@@ -873,6 +873,9 @@
         }
       }
     },
+    "%lld avoided" : {
+
+    },
     "%lld capsule" : {
       "comment" : "A whole count of capsules, such as 1 capsule or 2 capsules.",
       "localizations" : {
@@ -1753,6 +1756,9 @@
     "Add a drink" : {
 
     },
+    "Add a few things to your pantry, or turn off Only what I have." : {
+
+    },
     "Add a habit" : {
 
     },
@@ -1943,6 +1949,9 @@
     "AI Chef" : {
 
     },
+    "AI Chef couldn't use those choices. Change one and try again." : {
+
+    },
     "AI Chef couldn't write a recipe just now. This one didn't count; try again." : {
 
     },
@@ -2028,9 +2037,6 @@
 
     },
     "Also prefer · any" : {
-
-    },
-    "Always" : {
 
     },
     "Always check labels yourself. Recipe allergen tags come from the ingredients and can miss cross-contamination." : {
@@ -4696,6 +4702,9 @@
     "Note" : {
 
     },
+    "nothing avoided" : {
+
+    },
     "Nothing due today" : {
 
     },
@@ -4850,6 +4859,9 @@
 
     },
     "Omega-3" : {
+
+    },
+    "Omnivore" : {
 
     },
     "On chosen days" : {

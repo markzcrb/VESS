@@ -99,11 +99,14 @@ struct CreateWithAISheet: View {
                         .toggleStyle(VESSToggleStyle())
                         .frame(minHeight: VESSSize.rowHeight)
                         .accessibilityIdentifier("create.onlyWhatIHave")
-                        VESSListRow(
-                            title: Text("Diet and avoid"),
-                            subtitle: profile.map { Text(RecipeText.fitsYou($0).replacingOccurrences(of: String(localized: "Fits you: "), with: "")) },
-                            value: Text("Always"), showsChevron: false
-                        )
+                        NavigationLink { NutritionPreferencesView() } label: {
+                            VESSListRow(
+                                title: Text("Diet and avoid"),
+                                value: profile.map { Text(verbatim: ChefSheetRules.dietSummary(diet: $0.preferences.diet, allergies: $0.allergies, avoid: $0.preferences.avoidIngredients)) }
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("create.diet")
                     }
                     .vessHairlineBottom()
 
@@ -132,7 +135,16 @@ struct CreateWithAISheet: View {
                 .padding(.bottom, VESSSpacing.xl)
             }
             .safeAreaInset(edge: .bottom) {
+                let canCreate = ChefSheetRules.canCreate(onlyWhatIHave: onlyWhatIHave, pantryCount: pantry.count, mustUseCount: mustUse.count)
                 VStack(spacing: VESSSpacing.xs) {
+                    if !canCreate {
+                        Text("Add a few things to your pantry, or turn off Only what I have.")
+                            .vessTextStyle(.bodyS)
+                            .foregroundStyle(VESSColor.secondaryText)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("create.needsPantry")
+                    }
                     Button(action: create) {
                         if isCreating {
                             HStack(spacing: VESSSpacing.xs) {
@@ -145,7 +157,7 @@ struct CreateWithAISheet: View {
                     }
                     .buttonStyle(.vessPrimary)
                     // None left today: nothing to try until it resets.
-                    .disabled(isCreating || (remaining == 0 && remainingDay == AIQuota.serverDay(AppClock.now)))
+                    .disabled(isCreating || !canCreate || (remaining == 0 && remainingDay == AIQuota.serverDay(AppClock.now)))
                     .accessibilityIdentifier("create.go")
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
@@ -247,17 +259,9 @@ struct CreateWithAISheet: View {
         remainingDay = AIQuota.serverDay(AppClock.now)
     }
 
-    /// Calm words for what went wrong.
+    /// Calm words for what went wrong (`ChefSheetRules`).
     static func message(for error: BackendError, now: Date) -> String {
-        switch error {
-        case .dailyLimit: String(localized: "No AI recipes left today. Back tomorrow. \(AIQuotaText.resets(after: now))")
-        case .upstream: String(localized: "AI Chef couldn't write a recipe just now. This one didn't count; try again.")
-        case .notConfigured: String(localized: "AI Chef isn't available right now.")
-        case .busy: String(localized: BackendError.busy.message)
-        case .offline: String(localized: "You're offline. AI Chef needs a connection; everything else works without one.")
-        case .notSignedIn: String(localized: "Sign in to use AI Chef.")
-        default: String(localized: "Something went wrong. Try again.")
-        }
+        ChefSheetRules.message(for: error, resetsAt: AIQuotaText.resets(after: now))
     }
 }
 
