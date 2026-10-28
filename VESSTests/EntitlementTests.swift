@@ -39,6 +39,16 @@ struct EntitlementTests {
         #expect(EntitlementRules.status(response: EntitlementResponse(plan: .tester, limits: limits), storeKitHasPlus: false) == .tester)
     }
 
+    @Test("Foreground: asks again only when the last answer is 15 min old; nothing before the launch call")
+    func foregroundRule() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(!EntitlementRules.shouldRefreshOnForeground(lastAnswerAt: nil, lastAttemptAt: nil, now: t0))
+        #expect(!EntitlementRules.shouldRefreshOnForeground(lastAnswerAt: t0, lastAttemptAt: t0, now: t0 + 14 * 60))
+        #expect(EntitlementRules.shouldRefreshOnForeground(lastAnswerAt: t0, lastAttemptAt: t0, now: t0 + 15 * 60))
+        #expect(EntitlementRules.shouldRefreshOnForeground(lastAnswerAt: nil, lastAttemptAt: t0, now: t0 + 15 * 60), "The launch call failed")
+        #expect(!EntitlementRules.shouldRefreshOnForeground(lastAnswerAt: t0 + 10 * 60, lastAttemptAt: t0 + 10 * 60, now: t0 + 15 * 60))
+    }
+
     @Test("Retries after 2 s, 10 s and 60 s while activating, then wait for the next launch")
     func backoff() {
         #expect(EntitlementRules.retryDelays == [2, 10, 60])
@@ -69,7 +79,7 @@ struct PlanStoreTests {
     func plus() async {
         let defaults = defaults()
         let store = PlanStore(account: account(.plus), defaults: defaults, signedTransactions: { ["jws"] })
-        await store.sync()
+        await store.sync(.launch)
         #expect(store.isPlus)
         #expect(store.knownLimit(.coach) == 15 && store.knownLimit(.chef) == 5)
         let reopened = PlanStore(account: account(.plus), defaults: defaults, signedTransactions: { [] })
@@ -79,15 +89,49 @@ struct PlanStoreTests {
     @Test("A valid StoreKit purchase the server answers free for: activating, not an error")
     func activating() async {
         let store = PlanStore(account: account(.ok), defaults: defaults(), signedTransactions: { ["jws"] })
-        await store.sync()
+        await store.sync(.launch)
         #expect(store.status == .activating)
         #expect(!store.isPlus)
+    }
+
+    @Test("Throttle: once per launch, calls in flight merged, screens never call, foreground only after 15 min")
+    func throttle() async {
+        final class Clock { var now = Date(timeIntervalSince1970: 1_800_000_000) }
+        let clock = Clock()
+        let store = PlanStore(account: account(.plus), defaults: defaults(), signedTransactions: { [] }, now: { clock.now })
+
+        // A screen asking for a limit before any answer starts nothing.
+        #expect(await store.limit(.coach) == nil)
+        #expect(store.callCount == 0)
+
+        // Launch, asked by views rebuilt several times: one call.
+        await store.syncForSession()
+        await store.syncForSession()
+        await store.syncForSession()
+        #expect(store.callCount == 1)
+        #expect(await store.limit(.photo) == 10 && store.callCount == 1, "Read from the answer")
+
+        // Purchase and Transaction.updates at the same moment: merged.
+        async let purchase: Void = store.sync(.purchase)
+        async let update: Void = store.sync(.transactionUpdate)
+        _ = await (purchase, update)
+        #expect(store.callCount == 2)
+
+        // Back in the foreground: not before 15 min have passed.
+        clock.now += 14 * 60
+        await store.syncIfStale()
+        #expect(store.callCount == 2)
+        clock.now += 60
+        await store.syncIfStale()
+        #expect(store.callCount == 3)
+        await store.syncIfStale()
+        #expect(store.callCount == 3, "The answer is fresh again")
     }
 
     @Test("Signed out: nothing is assumed, nothing is sent")
     func signedOut() async {
         let store = PlanStore(account: account(.plus, signedIn: false), defaults: defaults(), signedTransactions: { [] })
-        await store.sync()
+        await store.sync(.launch)
         #expect(store.response == nil && store.status == .free)
         #expect(await store.limit(.coach) == nil)
     }

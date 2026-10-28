@@ -81,7 +81,7 @@ enum PlusStore {
                 await transaction.finish()
             }
             await VESSPlusTrial.reconcileReminder(reminders)
-            await plan.sync()
+            await plan.sync(.transactionUpdate)
         }
     }
 }

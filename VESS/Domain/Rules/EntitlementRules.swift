@@ -102,4 +102,16 @@ nonisolated enum EntitlementRules {
     static func shouldRetry(_ status: Status) -> Bool {
         status == .activating
     }
+
+    /// Back in the foreground, the plan is asked again only when the last
+    /// answer is older than this.
+    static let foregroundRefreshInterval: TimeInterval = 15 * 60
+
+    /// Returning to the foreground: ask only when the last answer (or, with
+    /// none yet, the last try) is older than 15 minutes. Before the launch
+    /// call has started, nothing: the launch call comes anyway.
+    static func shouldRefreshOnForeground(lastAnswerAt: Date?, lastAttemptAt: Date?, now: Date) -> Bool {
+        guard let since = lastAnswerAt ?? lastAttemptAt else { return false }
+        return now.timeIntervalSince(since) >= foregroundRefreshInterval
+    }
 }

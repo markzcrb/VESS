@@ -100,11 +100,9 @@ struct AppRootView: View {
                 // From launch: every verified transaction is finished and sent
                 // to the server; the trial reminder follows the subscription.
                 .task { await PlusStore.listen(reminders, plan: planStore) }
-                // Signed in: the plan and limits from the server, at launch and
-                // after each sign-in. Signed out: nothing is assumed.
-                .task(id: account.isSignedIn) {
-                    if account.isSignedIn { await planStore.sync() } else { planStore.reset() }
-                }
+                // Signed in: the plan and limits from the server, once at
+                // launch and after each sign-in. Signed out: nothing is assumed.
+                .task(id: account.isSignedIn) { await planStore.syncForSession() }
                 .animation(reduceMotion ? VESSMotion.reducedCrossfade : .default, value: store.profile == nil)
                 .animation(reduceMotion ? VESSMotion.reducedCrossfade : .default, value: showsAllSet)
                 #if DEBUG
@@ -165,6 +163,10 @@ struct AppRootView: View {
         // Apple Health is read when the app opens and each time it returns.
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { refreshOnActive() }
+        }
+        // Back in the foreground: the plan again only if the answer is old.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await planStore.syncIfStale() } }
         }
         // A meal logged today drops its reminder.
         .onChange(of: store?.foodEntries(on: AppClock.now, calendar: .current).count) {

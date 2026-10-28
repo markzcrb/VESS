@@ -797,11 +797,12 @@ struct AddPhotoContent: View {
         }
     }
 
-    /// What's left today, from the server.
-    /// Every time Photo opens: a count kept from earlier (another plan,
-    /// another device) may no longer be true. The kept one shows meanwhile.
+    /// What's left today, from the server, when there's no count for today
+    /// yet: after that, the count each estimate (photo or menu) returns.
+    /// New limits (UMEVA+ started or ended) clear the kept count, so it is
+    /// asked again then. Never asks for the plan itself.
     private func loadRemaining() async {
-        guard account.isSignedIn else { return }
+        guard account.isSignedIn, remainingToday == nil else { return }
         let limit = await planStore.limit(.photo)
 
         let left: Int

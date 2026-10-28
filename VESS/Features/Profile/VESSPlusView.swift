@@ -455,7 +455,7 @@ struct VESSPlusView: View {
     private func confirmWithServer(timeout: TimeInterval) async {
         let store = planStore
         await withTaskGroup(of: Void.self) { group in
-            group.addTask { await store.sync() }
+            group.addTask { await store.sync(.purchase) }
             group.addTask { try? await Task.sleep(for: .seconds(timeout)) }
             await group.next()
             group.cancelAll()
@@ -481,7 +481,7 @@ struct VESSPlusView: View {
             defer { isWorking = false }
             do {
                 let restored = try await PlusStore.restore()
-                await planStore.sync()
+                await planStore.sync(.restore)
                 message = restored
                     ? (planStore.isPlus ? String(localized: "UMEVA+ is active again.") : statusMessage)
                     : String(localized: "No UMEVA+ subscription was found for this Apple Account.")
