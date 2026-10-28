@@ -176,16 +176,19 @@ struct VESSPlusView: View {
             ? AnyLayout(VStackLayout(spacing: VESSSpacing.sm))
             : AnyLayout(HStackLayout(alignment: .top, spacing: VESSSpacing.sm))
         return layout {
+            // One structure in both: price, period, a secondary line.
+            let titles: [LocalizedStringResource] = ["Annual", "Monthly"]
+            let badge = Text(verbatim: "\u{2212}\(savingPercent)%")
             VESSPlanCard(
-                title: "Annual", price: Text(verbatim: price(.annual)),
-                detail: Text("a year · \(monthlyEquivalent) a month"),
-                badge: Text(verbatim: "\u{2212}\(savingPercent)%"),
+                title: "Annual", peerTitles: titles, price: Text(verbatim: price(.annual)),
+                period: Text("per year"), secondary: Text("\(monthlyEquivalent) a month"),
+                badge: badge, showsBadge: true,
                 isSelected: plan == .annual
             ) { select(.annual) }
             .accessibilityIdentifier("plus.plan.annual")
             VESSPlanCard(
-                title: "Monthly", price: Text(verbatim: price(.monthly)),
-                detail: Text("a month"),
+                title: "Monthly", peerTitles: titles, price: Text(verbatim: price(.monthly)),
+                period: Text("per month"), badge: badge,
                 isSelected: plan == .monthly
             ) { select(.monthly) }
             .accessibilityIdentifier("plus.plan.monthly")
@@ -376,9 +379,13 @@ struct VESSPlusView: View {
     }
 
     private func refreshEntitlement() async {
-        // A real subscription only: a tester account's higher limits aren't one.
-        let serverPlus = if case .plus = planStore.status { true } else { false }
-        isSubscribed = await PlusStore.isEntitled() || serverPlus
+        // Only the plus plan is "You have UMEVA+". A tester account's higher
+        // limits aren't a subscription: it can still buy one.
+        switch planStore.status {
+        case .plus: isSubscribed = true
+        case .tester: isSubscribed = false
+        case .free, .activating, .otherAccount: isSubscribed = await PlusStore.isEntitled()
+        }
     }
 
     /// The calm line for a purchase the server doesn't count yet.
@@ -386,7 +393,11 @@ struct VESSPlusView: View {
         switch planStore.status {
         case .activating: String(localized: "UMEVA+ is active. Updating your limits…")
         case .otherAccount: String(localized: "This UMEVA+ purchase belongs to another UMEVA account. Sign in with that account, or contact support.")
-        case .free, .plus, .tester: nil
+        case .tester:
+            planStore.response.map {
+                String(localized: "Test account · \($0.limits.coach) / \($0.limits.photo) / \($0.limits.chef) a day")
+            }
+        case .free, .plus: nil
         }
     }
 
@@ -506,6 +517,7 @@ enum VESSPlusTrial {
 /// "Compare Free and VESS+": the limits side by side.
 private struct VESSPlusComparison: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private struct Row: Identifiable {
         let title: LocalizedStringResource
@@ -520,49 +532,96 @@ private struct VESSPlusComparison: View {
             Row(title: "Photo and menu estimates", free: perDay(\.photoEstimates, UMEVAPlusLimits.free), plus: perDay(\.photoEstimates, UMEVAPlusLimits.plus)),
             Row(title: "AI Chef recipes", free: perDay(\.chefRecipes, UMEVAPlusLimits.free), plus: perDay(\.chefRecipes, UMEVAPlusLimits.plus)),
             Row(title: "Insights history", free: String(localized: "\(UMEVAPlusLimits.freeInsightsDays) days"), plus: String(localized: "All")),
-            Row(title: "Health patterns", free: "—", plus: "✓"),
-            Row(title: "Logging, recipes, pantry, grocery, Apple Health", free: "✓", plus: "✓"),
+            Row(title: "Health patterns", free: Self.none, plus: Self.included),
+            // Always free: ticked in both columns.
+            Row(title: "Logging, recipes, pantry, grocery, Apple Health", free: Self.included, plus: Self.included),
         ]
     }
+
+    private static let included = "✓"
+    private static let none = "—"
 
     private func perDay(_ limit: KeyPath<UMEVAPlusLimits.Tier, Int>, _ tier: UMEVAPlusLimits.Tier) -> String {
         String(localized: "\(tier[keyPath: limit]) a day")
     }
 
+    /// Short values, never wrapped; ✓ as a symbol; flush with the
+    /// column's trailing edge.
+    private func value(_ text: String) -> some View {
+        Group {
+            if text == Self.included {
+                Image(systemName: "checkmark")
+            } else {
+                Text(verbatim: text).monospacedDigit().fixedSize()
+            }
+        }
+        .gridCellAnchor(.trailing)
+    }
+
+    /// The row reads as one: the title with both values.
+    private func title(_ row: Row) -> some View {
+        Text(row.title)
+            .vessTextStyle(.bodyM)
+            .foregroundStyle(VESSColor.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: dynamicTypeSize.isAccessibilitySize ? nil : VESSSize.rowHeight, alignment: .leading)
+            .accessibilityValue(Text("Free: \(spoken(row.free)). UMEVA+: \(spoken(row.plus))"))
+    }
+
+    @ViewBuilder
+    private func values(_ row: Row) -> some View {
+        value(row.free).foregroundStyle(VESSColor.secondaryText)
+            .accessibilityHidden(true)
+        value(row.plus).foregroundStyle(VESSColor.text)
+            .accessibilityHidden(true)
+    }
+
+    private func spoken(_ text: String) -> String {
+        switch text {
+        case Self.included: String(localized: "Included")
+        case Self.none: String(localized: "Not included")
+        default: text
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-                    HStack {
-                        Spacer()
-                        Text("Free").frame(minWidth: 64, alignment: .trailing)
-                        Text("UMEVA+").frame(minWidth: 64, alignment: .trailing)
+                // Feature, Free, UMEVA+: the values in their own columns.
+                Grid(alignment: .leading, horizontalSpacing: VESSSpacing.md, verticalSpacing: 0) {
+                    GridRow {
+                        Color.clear.gridCellUnsizedAxes(.vertical)
+                        Text("Free").gridColumnAlignment(.trailing)
+                        Text("UMEVA+").gridColumnAlignment(.trailing)
                     }
                     .vessTextStyle(.caption)
                     .foregroundStyle(VESSColor.tertiaryText)
-                    VESSRowGroup {
-                        ForEach(rows) { row in
-                            ViewThatFits(in: .horizontal) {
-                                HStack {
-                                    Text(row.title).foregroundStyle(VESSColor.text)
-                                    Spacer(minLength: VESSSpacing.sm)
-                                    Text(verbatim: row.free).frame(minWidth: 64, alignment: .trailing).foregroundStyle(VESSColor.secondaryText)
-                                    Text(verbatim: row.plus).frame(minWidth: 64, alignment: .trailing).foregroundStyle(VESSColor.text)
-                                }
-                                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                                    Text(row.title).foregroundStyle(VESSColor.text)
-                                    Text("Free \(row.free) · UMEVA+ \(row.plus)").foregroundStyle(VESSColor.secondaryText)
-                                }
+                    .padding(.bottom, VESSSpacing.xs)
+                    .accessibilityHidden(true)
+                    ForEach(rows) { row in
+                        VESSHairline()
+                        if dynamicTypeSize.isAccessibilitySize {
+                            // Too narrow for three columns at these sizes:
+                            // the feature on its own line, the values under
+                            // their columns.
+                            title(row)
+                                .padding(.top, VESSSpacing.sm)
+                            GridRow(alignment: .firstTextBaseline) {
+                                Color.clear.gridCellUnsizedAxes(.vertical)
+                                values(row)
                             }
                             .vessTextStyle(.bodyM)
-                            .padding(.vertical, VESSSpacing.sm)
-                            .frame(maxWidth: .infinity, minHeight: VESSSize.rowHeight, alignment: .leading)
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(Text(row.title))
-                            .accessibilityValue(Text("Free: \(row.free). UMEVA+: \(row.plus)"))
+                            .padding(.bottom, VESSSpacing.sm)
+                        } else {
+                            GridRow(alignment: .firstTextBaseline) {
+                                title(row)
+                                values(row)
+                            }
+                            .vessTextStyle(.bodyM)
+                            .padding(.vertical, VESSSpacing.xs)
                         }
                     }
-                    .vessHairlineBottom()
+                    VESSHairline()
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .vessContentTop(VESSSpacing.md)

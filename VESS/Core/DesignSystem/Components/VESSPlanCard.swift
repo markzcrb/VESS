@@ -33,21 +33,26 @@ struct VESSFeatureRow: View {
     }
 }
 
-/// PlanCard (P02): the plan's caps name with an optional pill ("−48%")
-/// beside it, the price, and the period line; a check on the chosen card's
-/// corner.
-/// Both cards read the same; the chosen one only adds the outline and the
-/// check. In a row, give the row `.fixedSize(horizontal: false, vertical:
-/// true)` so the cards share the taller one's height.
+/// PlanCard (P02): the plan's caps name with an optional pill ("−48%"),
+/// the price, the period ("per year") and a secondary price line; a check
+/// on the chosen card's corner. Both cards have the same structure: the
+/// pill's place and the secondary line are reserved when a card has none,
+/// and the name is measured against every plan's name (`peerTitles`), so
+/// both cards put the pill on the name's line or both under it, and their
+/// prices share a baseline. In a row, give the row `.fixedSize(horizontal:
+/// false, vertical: true)` so the cards share the taller one's height.
 struct VESSPlanCard: View {
     let title: LocalizedStringResource
+    /// Every card's title in the row, this one's included.
+    var peerTitles: [LocalizedStringResource] = []
     let price: Text
-    let detail: Text
-    var badge: Text?
+    let period: Text
+    var secondary: Text?
+    /// The pill's text; shown when `showsBadge`, otherwise only its place.
+    var badge: Text = Text(verbatim: "\u{2212}0%")
+    var showsBadge = false
     let isSelected: Bool
     let action: () -> Void
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous)
@@ -57,15 +62,23 @@ struct VESSPlanCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 labelRow
-                price
-                    .vessTextStyle(.displayM)
-                    .foregroundStyle(VESSColor.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                detail
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                    price
+                        .vessTextStyle(.displayM)
+                        .foregroundStyle(VESSColor.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    period
+                        .vessTextStyle(.bodyS)
+                        .foregroundStyle(VESSColor.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // Reserved when empty, so both cards keep one structure.
+                    (secondary ?? Text(verbatim: " "))
+                        .vessTextStyle(.bodyS)
+                        .foregroundStyle(VESSColor.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHidden(secondary == nil)
+                }
                 Spacer(minLength: 0)
             }
             .padding(VESSSpacing.md)
@@ -82,40 +95,49 @@ struct VESSPlanCard: View {
         .vessHaptic(.selection, trigger: isSelected)
     }
 
-    /// Name and pill on one baseline; at accessibility sizes the pill goes
-    /// under the name, never cut.
-    @ViewBuilder
+    /// Name and pill on one line when both fit, otherwise the pill on its
+    /// own line; never cut. The one-line version is measured with every
+    /// plan's name (hidden), so every card in the row decides alike.
     private var labelRow: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-                name
-                pill
-            }
-        } else {
-            HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
-                name
-                pill
-                Spacer(minLength: 0)
+        ViewThatFits(in: .horizontal) {
+            ZStack(alignment: .leading) {
+                ForEach(Array(peerTitles.enumerated()), id: \.offset) { _, peer in
+                    inline(peer).hidden()
+                }
+                inline(title)
             }
             // Clear of the check on the corner.
             .padding(.trailing, VESSSpacing.md)
+            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                caps(title)
+                pill
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var name: some View {
-        Text(title)
+    private func inline(_ text: LocalizedStringResource) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
+            caps(text)
+            pill
+        }
+        .fixedSize()
+    }
+
+    private func caps(_ text: LocalizedStringResource) -> some View {
+        Text(text)
             .vessTextStyle(.labelCaps)
             .foregroundStyle(VESSColor.text)
             .lineLimit(1)
     }
 
-    /// A card without a pill keeps its height, so both prices line up.
+    /// A card without a pill keeps its place, so both prices line up.
     private var pill: some View {
-        VESSTag(text: badge ?? Text(verbatim: "\u{2212}0%"), tone: .accent)
+        VESSTag(text: badge, tone: .accent)
             .lineLimit(1)
             .fixedSize()
-            .opacity(badge == nil ? 0 : 1)
-            .accessibilityHidden(badge == nil)
+            .opacity(showsBadge ? 1 : 0)
+            .accessibilityHidden(!showsBadge)
     }
 
     /// On the chosen card's corner.
@@ -133,9 +155,11 @@ struct VESSPlanCard: View {
         VESSFeatureRow(systemImage: "bubble.left", title: Text(verbatim: "AI Coach"),
                        detail: Text(verbatim: "15 questions a day, with charts from your own data"))
         HStack(spacing: VESSSpacing.sm) {
-            VESSPlanCard(title: "Annual", price: Text(verbatim: "49,99 €"), detail: Text(verbatim: "a year · 4,17 € a month"),
-                         badge: Text(verbatim: "\u{2212}48%"), isSelected: true) {}
-            VESSPlanCard(title: "Monthly", price: Text(verbatim: "7,99 €"), detail: Text(verbatim: "a month"), isSelected: false) {}
+            VESSPlanCard(title: "Annual", peerTitles: ["Annual", "Monthly"], price: Text(verbatim: "49,99 €"),
+                         period: Text(verbatim: "per year"), secondary: Text(verbatim: "4,17 € a month"),
+                         badge: Text(verbatim: "\u{2212}48%"), showsBadge: true, isSelected: true) {}
+            VESSPlanCard(title: "Monthly", peerTitles: ["Annual", "Monthly"], price: Text(verbatim: "7,99 €"),
+                         period: Text(verbatim: "per month"), badge: Text(verbatim: "\u{2212}48%"), isSelected: false) {}
         }
         .fixedSize(horizontal: false, vertical: true)
     }

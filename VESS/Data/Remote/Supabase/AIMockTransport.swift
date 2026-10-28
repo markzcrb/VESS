@@ -5,11 +5,12 @@ import Foundation
 /// need the network or an account. `-aiMockScenario <name>` picks one:
 /// `ok` (default), `limit` (429), `offline`, `upstream` (502),
 /// `notConfigured` (503), `empty` (photo finds no food), `lowConfidence`,
-/// `chefConflict` (the chef's draft uses soy sauce, for the on-device check).
+/// `chefConflict` (the chef's draft uses soy sauce, for the on-device check),
+/// `plus` and `tester` (the entitlement's plan).
 /// `-aiMockSignedOut` starts signed out; any email code but 000000 works.
 nonisolated struct AIMockTransport: HTTPTransport {
     enum Scenario: String, Sendable {
-        case ok, limit, offline, upstream, notConfigured, busy, empty, lowConfidence, chefConflict, plus
+        case ok, limit, offline, upstream, notConfigured, busy, empty, lowConfidence, chefConflict, plus, tester
     }
 
     let scenario: Scenario
@@ -53,6 +54,9 @@ nonisolated struct AIMockTransport: HTTPTransport {
             if scenario == .plus {
                 return reply(200, ["plan": "plus", "product_id": "app.umeva.ios.plus.annual", "expires_at": "2026-11-04T10:00:00.000Z",
                                    "limits": ["coach": 15, "photo": 10, "chef": 5], "rejected": [[String: String]]()])
+            }
+            if scenario == .tester {
+                return reply(200, ["plan": "tester", "limits": ["coach": 50, "photo": 30, "chef": 30], "rejected": [[String: String]]()])
             }
             return reply(200, ["plan": "free", "limits": ["coach": 20, "photo": 10, "chef": 10], "rejected": [[String: String]]()])
         case path.contains("/functions/v1/"):

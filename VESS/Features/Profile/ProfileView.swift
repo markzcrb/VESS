@@ -174,7 +174,9 @@ struct ProfileView: View {
     /// The UMEVA+ badge, from the server's answer.
     private var plusStatus: Text {
         switch planStore.status {
-        case .plus, .tester: Text("Active")
+        case .plus: Text("Active")
+        // Higher limits for testing, not a subscription.
+        case .tester: Text("Test account")
         case .activating: Text("Updating…")
         case .otherAccount: Text("Other account")
         case .free: Text("Free")
