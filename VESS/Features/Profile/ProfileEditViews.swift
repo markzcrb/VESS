@@ -640,12 +640,7 @@ struct NumberEditSheet: View {
             .padding(VESSSpacing.screenInset)
             .frame(maxHeight: .infinity, alignment: .top)
             .background(VESSColor.card)
-            .vessDetailTitle(title)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
-                }
-            }
+            .vessSheetHeader(title, leading: .close { dismiss() })
         }
         .presentationDetents([.height(260)])
         .presentationDragIndicator(.visible)

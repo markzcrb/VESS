@@ -56,6 +56,7 @@ struct PlanView: View {
             .scrollEdgeEffectStyle(.soft, for: .top)
             .vessScrollsToTopOnReselect()
             .vessTabBarFade()
+            .vessStatusBarBackdrop()
             .vessDetailTitle("Plan")
             .vessErrorAlert(isPresented: $showError)
         }

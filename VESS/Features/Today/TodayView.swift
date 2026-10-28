@@ -161,6 +161,7 @@ struct TodayView: View {
         .refreshable { await health.refresh(stepsTarget: profile.dailyStepsTarget) }
         .vessScrollsToTopOnReselect()
         .vessTabBarFade()
+        .vessStatusBarBackdrop()
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $showEnergy) {
             EnergyDetailView()

@@ -34,6 +34,7 @@ struct ProfileView: View {
                 .vessScreenBackground()
                 .vessScrollsToTopOnReselect()
                 .vessTabBarFade()
+                .vessStatusBarBackdrop()
                 .toolbar(.hidden, for: .navigationBar)
                 .profileDestinations()
                 .healthDestinations()

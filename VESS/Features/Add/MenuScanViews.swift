@@ -344,6 +344,7 @@ struct MenuDishSheet: View {
     let onAdd: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         let nutrition = dish.nutrition(portion)
@@ -415,10 +416,7 @@ struct MenuDishSheet: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.xl)
         }
-        // Content scrolls under a solid strip behind the grabber, not the grabber.
-        .safeAreaInset(edge: .top, spacing: 0) {
-            VESSColor.card.frame(height: VESSSpacing.lg)
-        }
+        .vessSheetHeader("Dish", leading: .close { dismiss() })
         .vessBottomAction {
             Button(action: onAdd) {
                 Text("\(Text(meal.addToTitle)) · \(VESSFormat.calories(nutrition.calories))\u{00A0}kcal")

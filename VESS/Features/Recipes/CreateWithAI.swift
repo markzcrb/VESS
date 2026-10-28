@@ -132,6 +132,7 @@ struct CreateWithAISheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
+                .padding(.top, VESSSpacing.md)
                 .padding(.bottom, VESSSpacing.xl)
             }
             .safeAreaInset(edge: .bottom) {
@@ -168,12 +169,7 @@ struct CreateWithAISheet: View {
             .sheet(isPresented: $signsIn) { AISignInSheet() }
             .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
             .background(VESSColor.card)
-            .vessDetailTitle("Create with AI")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
-                }
-            }
+            .vessSheetHeader("Create with AI", leading: .close { dismiss() })
             .sheet(isPresented: $picksMore) { PantryPicker(selection: $mustUse) }
             .sheet(isPresented: $editsServings) {
                 NumberEditSheet(title: "Servings", unit: "", value: Double(servings), range: 1...8, step: 1) { servings = Int($0) }
@@ -342,12 +338,7 @@ private struct PantryPicker: View {
                     .background(VESSColor.card)
             }
             .background(VESSColor.card)
-            .vessDetailTitle("Must use")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
-                }
-            }
+            .vessSheetHeader("Must use", leading: .close { dismiss() })
         }
         // Full height: a medium sheet is drawn scaled down, below 44 pt targets.
         .presentationDetents([.large])

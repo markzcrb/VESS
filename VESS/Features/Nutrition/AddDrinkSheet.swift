@@ -58,16 +58,6 @@ struct AddDrinkSheet: View {
 
         return ScrollView {
             VStack(alignment: .leading, spacing: VESSSpacing.xl) {
-                if !embedded {
-                    HStack {
-                        Text("Add a drink")
-                            .vessTextStyle(.labelCaps)
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
-                    }
-                }
                 section("Type") { typeTiles }
                 section("Size") { sizes }
                 if DrinkFacts.offersStrength(saved == nil ? preset : nil) {
@@ -87,6 +77,7 @@ struct AddDrinkSheet: View {
             .vessContentTop(VESSSpacing.md)
             .padding(.bottom, VESSSpacing.xl)
         }
+        .modifier(StandaloneDrinkHeader(isOn: !embedded) { dismiss() })
         .vessFoodUndoToast()
         .navigationDestination(isPresented: $showMore) {
             MoreDrinksView(
@@ -956,3 +947,17 @@ struct HydrationTimeline: View {
         .preferredColorScheme(.dark)
 }
 #endif
+
+/// Shown on its own (not in the Add sheet): the sheet header with ✕.
+private struct StandaloneDrinkHeader: ViewModifier {
+    let isOn: Bool
+    let onClose: () -> Void
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content.vessSheetHeader("Add a drink", leading: .close(onClose))
+        } else {
+            content
+        }
+    }
+}

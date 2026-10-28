@@ -84,8 +84,6 @@ struct VESSPlusView: View {
                 .padding(.top, VESSSpacing.xs)
                 .padding(.bottom, VESSSpacing.xl)
             }
-            // Content never shows through under Close and Restore.
-            .scrollEdgeEffectStyle(.hard, for: .top)
             .background(VESSColor.background)
             // An inset, so the bar's height is reserved: the cards and the
             // rest of the page always end above it, never under it.
@@ -99,24 +97,8 @@ struct VESSPlusView: View {
                         .overlay(alignment: .top) { VESSHairline() }
                 }
             }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: restore) {
-                        Text("Restore")
-                            .vessTextStyle(.bodyM)
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(isWorking)
-                    .accessibilityIdentifier("plus.restore")
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
+            // Content scrolls under ✕ and Restore with the bar material.
+            .vessSheetHeader("UMEVA+", leading: .close { dismiss() }, trailing: AnyView(restoreButton))
             .navigationDestination(isPresented: $showPrivacy) { PrivacyView() }
             .sheet(isPresented: $showSignIn, onDismiss: {
                 if continuesAfterSignIn, account.isSignedIn {
@@ -140,6 +122,19 @@ struct VESSPlusView: View {
             await reminders.refreshAuthorization()
             await load()
         }
+    }
+
+    private var restoreButton: some View {
+        Button(action: restore) {
+            Text("Restore")
+                .vessTextStyle(.bodyM)
+                .foregroundStyle(VESSColor.secondaryText)
+                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isWorking)
+        .accessibilityIdentifier("plus.restore")
     }
 
     // MARK: Sections
@@ -573,12 +568,7 @@ private struct VESSPlusComparison: View {
                 .vessContentTop(VESSSpacing.md)
             }
             .background(VESSColor.card)
-            .vessDetailTitle("Free and UMEVA+")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
-                }
-            }
+            .vessSheetHeader("Free and UMEVA+", leading: .close { dismiss() })
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)

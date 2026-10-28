@@ -90,17 +90,8 @@ struct AddSheet: View {
             .background(VESSColor.background)
             .environment(\.vessInAddSheet, true)
             .safeAreaInset(edge: .top, spacing: 0) { carousel }
-                .navigationBarTitleDisplayMode(.inline)
                 .navigationTitle(Text("Add"))
-                .toolbar {
-                    closeButton
-                    ToolbarItem(placement: .principal) {
-                        Text("Add")
-                            .vessTextStyle(.labelCaps)
-                            .foregroundStyle(VESSColor.text)
-                            .accessibilityAddTraits(.isHeader)
-                    }
-                }
+                .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: FoodRoute.self) { route in
                     destination(for: route)
                         .toolbar { closeButton }
@@ -122,6 +113,7 @@ struct AddSheet: View {
 
     private var carousel: some View {
         VStack(spacing: 0) {
+            VESSSheetHeader(title: "Add", leading: .close { dismiss() })
             AddTypeCarousel(types: types, selection: Binding(get: { current }, set: select))
                 .padding(.top, VESSSpacing.xs)
                 .padding(.bottom, VESSSpacing.md)

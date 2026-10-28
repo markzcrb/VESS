@@ -90,6 +90,7 @@ struct NutritionView: View {
         .vessScreenBackground()
         .vessScrollsToTopOnReselect()
         .vessTabBarFade()
+        .vessStatusBarBackdrop()
         .vessDetailTitle("Nutrition")
         .sheet(item: $addFood) { request in
             AddSheet(request: request)

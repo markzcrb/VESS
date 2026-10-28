@@ -117,6 +117,8 @@ extension View {
     func vessDetailTitle(_ title: LocalizedStringResource, subtitle: Text? = nil) -> some View {
         navigationBarTitleDisplayMode(.inline)
             .navigationTitle(Text(title))
+            // Content scrolling under the bar gets a solid edge, never a ghost.
+            .scrollEdgeEffectStyle(.hard, for: .top)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 2) {
