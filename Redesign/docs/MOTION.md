@@ -36,7 +36,7 @@ All haptics go through `VESSHaptic` (`VESS/Core/DesignSystem/Tokens/VESSHaptics.
 - **Add:** a soft impact.
 - **Selection:** played by chips, tabs, segments, cards and calendar days.
 - **Success:** played when something is saved or added.
-- **Warning:** played when something is deleted.
+- **Warning:** played when something is deleted, and when an error alert appears.
 
 A view plays a haptic on a state change with `vessHaptic(_:trigger:)`. An action whose view closes straight away (Save or Delete in a sheet) calls `haptics.play(_:)` on `\.vessHaptics`, and the app root plays it, so it isn't lost when the sheet closes. Haptics follow the system setting; UMEVA has no switch of its own.
 
@@ -52,6 +52,7 @@ A view plays a haptic on a state change with `vessHaptic(_:trigger:)`. An action
 | Drink amount and strength | Selection | Value steps | `AddDrinkSheet`, `EditDrinkSheet` |
 | Favourite a food | Selection | Star toggled | `FoodDetailView` |
 | Plan week strip and month grid | Selection | Selected day changes (tap, arrows, swipe, Today) | `PlanView` |
+| Day strips (Diary, Move meal) | Selection | Selected day changes | `VESSDayStrip` |
 | Cycle calendar | Selection | Day opened to edit | `CycleView` |
 | Food, drink, workout or Cook & log logged | Success | Each log (with the Undo toast) | `AppRootView` via `FoodLogUndo.loggedCount` |
 | Water added on Today | Success | Each add | `TodayView` |
@@ -64,4 +65,5 @@ A view plays a haptic on a state change with `vessHaptic(_:trigger:)`. An action
 | Drink deleted (swipe, Nutrition or drinks sheet) | Warning | Delete | `NutritionView`, `AddDrinkSheet` |
 | Workout, habit, pantry item or supplement deleted | Warning | Delete | `ActivityDetailViews`, `AddHabitSheet`, `PantryItemView`, `SupplementsView` |
 | Cycle data or all data deleted | Warning | Delete confirmed | `ProfileView`, `SettingsViews` |
+| Error alert ("Something went wrong") | Warning | Alert appears | `vessErrorAlert` |
 

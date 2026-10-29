@@ -121,6 +121,27 @@ extension View {
     }
 }
 
+extension View {
+    /// A number that rolls to its new value when `value` changes, whether or
+    /// not the change was made inside `withAnimation` (a numeric content
+    /// transition alone only plays in an animated transaction). Instant with
+    /// Reduce Motion.
+    func vessNumericText<Value: Equatable>(value: Value) -> some View {
+        modifier(VESSNumericTextModifier(value: value))
+    }
+}
+
+private struct VESSNumericTextModifier<Value: Equatable>: ViewModifier {
+    let value: Value
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .contentTransition(.numericText())
+            .animation(reduceMotion ? nil : VESSMotion.selection, value: value)
+    }
+}
+
 private struct VESSBarGrowModifier: ViewModifier {
     let index: Int
     let isGrown: Bool

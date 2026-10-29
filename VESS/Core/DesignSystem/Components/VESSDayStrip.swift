@@ -32,6 +32,9 @@ struct VESSDayStrip: View {
         // still reads each full date.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .animation(reduceMotion ? nil : VESSMotion.selection, value: selection)
+        // Once per day picked; nothing on first appearance (the calendar
+        // day, so tapping the day already shown is silent).
+        .vessHaptic(.selection, trigger: calendar.startOfDay(for: selection))
     }
 
     private func dayButton(_ day: Date) -> some View {
