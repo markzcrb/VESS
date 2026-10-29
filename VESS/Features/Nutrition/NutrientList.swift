@@ -8,8 +8,10 @@ struct NutrientList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.lg) {
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                // The same section label as the Amount field above it.
                 Text("Calories")
-                    .vessTextStyle(.label)
+                    .vessTextStyle(.labelCaps)
+                    .foregroundStyle(VESSColor.secondaryText)
                 if nutrition.isReported(.calories) {
                     VESSMetric(value: Text(VESSFormat.calories(nutrition.calories)), context: Text("kcal"))
                         .accessibilityElement(children: .combine)

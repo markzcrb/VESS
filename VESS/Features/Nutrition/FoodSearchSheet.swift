@@ -497,7 +497,7 @@ enum FoodCollection: String, CaseIterable, Identifiable {
     var title: LocalizedStringResource {
         switch self {
         case .recent: "Recent"
-        case .favorites: "Favorites"
+        case .favorites: "Favourites"
         case .mine: "My foods"
         }
     }

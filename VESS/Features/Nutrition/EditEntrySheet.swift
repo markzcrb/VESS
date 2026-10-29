@@ -61,11 +61,16 @@ struct EditEntrySheet: View {
                         .buttonStyle(.vessPrimary)
                         .disabled(updated == nil)
                         .accessibilityIdentifier("editEntry.save")
-                    Button("Delete entry", role: .destructive, action: delete)
-                        .font(.body)
-                        .foregroundStyle(VESSColor.criticalText)
-                        .frame(minHeight: VESSHitTarget.minimum)
-                        .accessibilityIdentifier("editEntry.delete")
+                    // The 44 pt frame is on the label, so all of it is tappable.
+                    Button(role: .destructive, action: delete) {
+                        Text("Delete entry")
+                            .font(.body)
+                            .foregroundStyle(VESSColor.criticalText)
+                            .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("editEntry.delete")
                 }
             }
             .navigationBarTitleDisplayMode(.inline)

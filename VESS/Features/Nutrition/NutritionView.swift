@@ -82,7 +82,7 @@ struct NutritionView: View {
 
                 // Shortcuts into the Add sheet's saved foods.
                 VESSChipFlow {
-                    VESSChip(title: "Favorites", isSelected: false) {
+                    VESSChip(title: "Favourites", isSelected: false) {
                         addFood = AddFoodRequest(meal: .likely(at: now, calendar: calendar), day: selectedDay, collection: .favorites)
                     }
                     .accessibilityIdentifier("nutrition.favorites")

@@ -131,7 +131,7 @@ extension CoachChartRequest.Metric {
         case .protein: "Protein"
         case .carbs: "Carbs"
         case .fat: "Fat"
-        case .fiber: "Fiber"
+        case .fiber: "Fibre"
         case .water: "Water"
         case .caffeine: "Caffeine"
         case .sleep: "Sleep"
