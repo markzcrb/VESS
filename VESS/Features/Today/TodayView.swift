@@ -4,7 +4,6 @@ import SwiftUI
 /// line, the breakdown, an insight, intake, meals and hydration. Variants:
 /// first log (S1), syncing with Apple Health (S2), full day (I09).
 struct TodayView: View {
-    @Binding var selectedTab: AppTab
     /// Bumped by `VESSOpenCoachAction`: opens Coach.
     var coachRequests = 0
 
@@ -133,7 +132,7 @@ struct TodayView: View {
                             .accessibilityIdentifier("today.addMeal")
                         } else {
                             TodayIntake(summary: summary, entries: entries, calendar: calendar)
-                            TodayMeals(entries: entries, onOpenDiary: { selectedTab = .nutrition })
+                            TodayMeals(entries: entries, onOpenDiary: { path.append(TodayRoute.diary) })
                         }
 
                         TodayHydration(
@@ -170,6 +169,7 @@ struct TodayView: View {
             case .cycle: CycleView()
             case .habits: HabitsView()
             case .coach: CoachView()
+            case .diary: NutritionView(isPushed: true)
             case .ring(let ring): ringDetail(ring, now: now)
             }
         }
@@ -288,29 +288,25 @@ struct TodayView: View {
 
 #if DEBUG
 #Preview("Today · Dark") {
-    @Previewable @State var tab = AppTab.today
-    TodayView(selectedTab: $tab)
+    TodayView()
         .previewEnvironment(LocalStore.preview())
         .preferredColorScheme(.dark)
 }
 
 #Preview("Today · Light") {
-    @Previewable @State var tab = AppTab.today
-    TodayView(selectedTab: $tab)
+    TodayView()
         .previewEnvironment(LocalStore.preview())
         .preferredColorScheme(.light)
 }
 
 #Preview("First log (S1)") {
-    @Previewable @State var tab = AppTab.today
-    TodayView(selectedTab: $tab)
+    TodayView()
         .previewEnvironment(LocalStore.preview(.profileOnly), health: .notConnected)
         .preferredColorScheme(.dark)
 }
 
 #Preview("Syncing (S2)") {
-    @Previewable @State var tab = AppTab.today
-    TodayView(selectedTab: $tab)
+    TodayView()
         .previewEnvironment(LocalStore.preview(), health: .syncing)
         .preferredColorScheme(.dark)
 }
@@ -318,6 +314,6 @@ struct TodayView: View {
 
 /// The screens Today pushes.
 enum TodayRoute: Hashable {
-    case energy, cycle, habits, coach
+    case energy, cycle, habits, coach, diary
     case ring(TodayRing)
 }

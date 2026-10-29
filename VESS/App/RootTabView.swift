@@ -38,7 +38,7 @@ struct RootTabView: View {
         let _ = addTaps
         TabView(selection: tabSelection) {
             Tab(value: .today) {
-                TodayView(selectedTab: $selection, coachRequests: coachRequests)
+                TodayView(coachRequests: coachRequests)
                     .vessFoodUndoToast()
                     .environment(\.vessTabReselect, reselects[.today, default: 0])
             } label: {

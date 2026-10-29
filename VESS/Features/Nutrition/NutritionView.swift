@@ -1,7 +1,11 @@
 import SwiftUI
 
 /// Nutrition: the day diary. One day at a time, meal by meal, then drinks.
+/// The Nutrition tab's root, or pushed from Today as "Diary".
 struct NutritionView: View {
+    /// Pushed (Today › Diary): no stack of its own, titled Diary, no tab bar.
+    var isPushed = false
+
     @Environment(LocalStore.self) private var store
     @Environment(\.vessHaptics) private var haptics
     @State private var selectedDay = AppClock.now
@@ -12,9 +16,15 @@ struct NutritionView: View {
     private let calendar = Calendar.current
 
     var body: some View {
-        NavigationStack {
+        if isPushed {
             if let profile = store.profile {
                 content(profile: profile, now: AppClock.now)
+            }
+        } else {
+            NavigationStack {
+                if let profile = store.profile {
+                    content(profile: profile, now: AppClock.now)
+                }
             }
         }
     }
@@ -91,10 +101,7 @@ struct NutritionView: View {
             .padding(.bottom, VESSSpacing.huge)
         }
         .vessScreenBackground()
-        .vessScrollsToTopOnReselect()
-        .vessTabBarFade()
-        .vessStatusBarBackdrop()
-        .vessDetailTitle("Nutrition")
+        .modifier(NutritionChrome(isPushed: isPushed))
         .sheet(item: $addFood) { request in
             AddSheet(request: request)
         }
@@ -166,3 +173,23 @@ struct NutritionView: View {
         .preferredColorScheme(.dark)
 }
 #endif
+
+/// The tab root's bar fade, status-bar backdrop and scroll-to-top, or a
+/// pushed screen's title without the tab bar.
+private struct NutritionChrome: ViewModifier {
+    let isPushed: Bool
+
+    func body(content: Content) -> some View {
+        if isPushed {
+            content
+                .vessDetailTitle("Diary")
+                .vessHidesTabBar()
+        } else {
+            content
+                .vessScrollsToTopOnReselect()
+                .vessTabBarFade()
+                .vessStatusBarBackdrop()
+                .vessDetailTitle("Nutrition")
+        }
+    }
+}

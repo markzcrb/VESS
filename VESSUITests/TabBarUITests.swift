@@ -152,6 +152,17 @@ final class TabBarUITests: XCTestCase {
         }
     }
 
+    /// Meals › Diary is a push now, not a tab switch.
+    @MainActor
+    func testDiary() throws {
+        let app = launch()
+        checkPushes(app, title: "Diary", root: "Today") {
+            let link = app.buttons["Diary"].firstMatch
+            scrollTo(link, in: app)
+            link.tap()
+        }
+    }
+
     // MARK: Nutrition, Plan, You
 
     @MainActor
