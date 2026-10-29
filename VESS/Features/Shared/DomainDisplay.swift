@@ -247,13 +247,40 @@ extension DrinkPreset {
         }
     }
 
-    /// Outline SF Symbols only (ICONS.md).
+    /// Outline SF Symbols only (ICONS.md). No row has its neighbour's icon
+    /// (DrinkIconTests); where nothing fits, the neutral drop.
     var symbol: String {
         switch self {
+        case .water: "drop"
         case .sparklingWater: "humidity"
         case .espresso: "cup.and.heat.waves"
+        case .americano: "mug"
+        case .latte: "cup.and.saucer"
+        case .cappuccino: "cup.and.heat.waves"
+        case .flatWhite: "mug"
+        case .blackCoffee: "cup.and.saucer"
+        case .coldBrew: "snowflake"
+        case .instantCoffee: "drop"
+        // No caffeine: the evening.
+        case .decaf: "moon"
+        case .greenTea: "leaf"
+        case .tea: "mug"
+        case .herbalTea: "laurel.leading"
+        case .matcha: "leaf"
+        case .juice: "takeoutbag.and.cup.and.straw"
+        case .softDrink: "humidity"
+        case .cola: "takeoutbag.and.cup.and.straw"
+        case .energyDrink: "bolt"
         case .milk: "waterbottle"
-        default: type.symbol
+        case .smoothie: "carrot"
+        case .sportsDrink: "figure.run"
+        case .kombucha: "drop"
+        case .other: "drop"
+        case .beer: "mug"
+        case .wine: "wineglass"
+        case .spirit: "drop.halffull"
+        case .cocktail: "takeoutbag.and.cup.and.straw"
+        case .cider: "drop"
         }
     }
 }

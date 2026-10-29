@@ -54,8 +54,8 @@ Add sheet tiles (`AddType.symbol`): Photo `camera`, Quick add `bolt`, Food `fork
 | — | `cup.and.saucer` | Coffee tile (as the coffee log rows) |
 | tea | `mug` | Tea tile (as the tea log rows) |
 | milk | `waterbottle` | Milk tile |
-| juice / smoothie | `takeoutbag.and.cup.and.straw` | Juice, smoothie, soft drinks (no blender symbol exists) |
-| wine | `wineglass` | Every alcohol type |
+| juice | `takeoutbag.and.cup.and.straw` | Juice, cola, cocktail |
+| — | per drink | Every drink row has its own symbol, never its neighbour's (`DrinkPreset.symbol`, checked by `DrinkIconTests`): coffee `cup.and.heat.waves` / `mug` / `cup.and.saucer` alternating, cold brew `snowflake`, decaf `moon`; green tea and matcha `leaf`, herbal `laurel.leading`; soft drink `humidity`, energy `bolt`, smoothie `carrot`, sports drink `figure.run`; beer `mug`, wine `wineglass`, spirit `drop.halffull`; where nothing fits (instant coffee, kombucha, cider, other) the neutral `drop` |
 | more | `ellipsis` | More… tile |
 | menu | `menucard` | Menu mode in Photo |
 | scan | `viewfinder` | Camera framing |
