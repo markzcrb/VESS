@@ -91,7 +91,7 @@ struct FoodDetailView: View {
                     contextStyle: .bodyM
                 )
                 .foregroundStyle(VESSColor.text)
-                .contentTransition(.numericText())
+                .vessNumericText(value: nutrition.calories)
                 .accessibilityElement(children: .combine)
             } else {
                 Text("Calories not reported")

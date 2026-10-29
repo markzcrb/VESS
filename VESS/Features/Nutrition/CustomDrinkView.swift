@@ -239,7 +239,7 @@ struct CustomDrinkView: View {
                     Text("\(VESSFormat.grams(caffeineMilligrams))\u{00A0}mg")
                         .vessTextStyle(.numberRow)
                         .foregroundStyle(VESSColor.text)
-                        .contentTransition(.numericText())
+                        .vessNumericText(value: caffeineMilligrams)
                     Stepper("Caffeine", value: $caffeineMilligrams, in: 0...600, step: 5)
                         .labelsHidden()
                         .accessibilityValue(Text("\(VESSFormat.grams(caffeineMilligrams)) milligrams"))

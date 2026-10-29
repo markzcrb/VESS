@@ -169,7 +169,7 @@ struct AddDrinkSheet: View {
                     Text("\(VESSFormat.milliliters(volume))\u{00A0}ml")
                         .vessTextStyle(.numberRow)
                         .foregroundStyle(VESSColor.text)
-                        .contentTransition(.numericText())
+                        .vessNumericText(value: volume)
                         .frame(maxWidth: .infinity)
                     VESSIconButton(systemImage: "plus", label: "Larger amount") { setVolume(min(CustomDrinkView.volumeRange.upperBound, volume + step)) }
                         .disabled(volume >= CustomDrinkView.volumeRange.upperBound)
@@ -200,7 +200,7 @@ struct AddDrinkSheet: View {
             Text(verbatim: estimate.value)
                 .vessTextStyle(.displayM)
                 .foregroundStyle(VESSColor.text)
-                .contentTransition(.numericText())
+                .vessNumericText(value: estimate.value)
                 .fixedSize()
             Text(verbatim: estimate.context)
                 .vessTextStyle(.bodyS)

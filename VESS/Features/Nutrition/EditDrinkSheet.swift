@@ -54,7 +54,7 @@ struct EditDrinkSheet: View {
                             Text("\(VESSFormat.milliliters(volume))\u{00A0}ml")
                                 .vessTextStyle(.numberRow)
                                 .foregroundStyle(VESSColor.text)
-                                .contentTransition(.numericText())
+                                .vessNumericText(value: volume)
                                 .frame(maxWidth: .infinity)
                             VESSIconButton(systemImage: "plus", label: "More") { volume = min(Self.range.upperBound, volume + Self.step) }
                                 .disabled(volume >= Self.range.upperBound)
