@@ -50,6 +50,23 @@ struct FuelPartsTests {
         #expect(noHistory.map(\.maxPoints) == [45, 33, 22])
     }
 
+    @Test("The fibre target never changes Fuel: the same score with none, the default and another")
+    @MainActor
+    func fibreTargetLeavesFuelAlone() throws {
+        let now = try TestClock.date(2026, 3, 10, 18)
+        let data = MockData(now: now, calendar: TestClock.utc)
+        var profile = data.profile
+        func score() -> FuelScore? {
+            FuelView.score(on: now, entries: data.foodLog, drinks: data.hydrationLog, profile: profile, now: now, calendar: TestClock.utc)
+        }
+        profile.fiberTargetGrams = nil
+        let none = try #require(score())
+        profile.fiberTargetGrams = 40
+        let other = try #require(score())
+        #expect(none == other)
+        #expect(UserProfile.defaultFiberTargetGrams == 25)
+    }
+
     @Test("A day's score is built like Today's, and nil without food")
     func dayBuilder() throws {
         let day = try TestClock.date(2026, 10, 6, 18)

@@ -59,7 +59,7 @@ struct FuelView: View {
                     if let fuel {
                         whatMakes(fuel)
                     }
-                    againstTargets(summary)
+                    againstTargets(summary, fiberTarget: profile.dailyFiberTargetGrams)
                     VESSInsightCard(kicker: Text("How Fuel works"), text: Text(Self.howItWorks(fuel)), linkTitle: nil)
                     lastSevenDays(week, now: now)
                     ActivityFootnote(text: Text("Fuel is a daily summary of how today's logging lines up with your targets. It isn't a medical score."))
@@ -156,7 +156,7 @@ struct FuelView: View {
         }
     }
 
-    private func againstTargets(_ summary: DaySummary) -> some View {
+    private func againstTargets(_ summary: DaySummary, fiberTarget: Double) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             VESSSectionHeader(title: "Today against your targets")
             VESSRowGroup {
@@ -168,13 +168,11 @@ struct FuelView: View {
                     VESSListRow(title: Text("Protein"), value: Text("\(VESSFormat.grams(summary.consumed.proteinGrams)) of \(VESSFormat.grams(summary.targets.proteinGrams))\u{00A0}g"))
                 }
                 .buttonStyle(.plain)
-                // Fibre has no target; it isn't part of Fuel.
-                if let fibre = summary.consumed.fiberGrams {
-                    NavigationLink(value: FuelRoute.macros) {
-                        VESSListRow(title: Text("Fibre"), value: Text("\(VESSFormat.grams(fibre))\u{00A0}g"))
-                    }
-                    .buttonStyle(.plain)
+                // Fibre has a target but isn't part of Fuel.
+                NavigationLink(value: FuelRoute.macros) {
+                    VESSListRow(title: Text("Fibre"), value: Text("\(VESSFormat.grams(summary.consumed.fiberGrams ?? 0)) of \(VESSFormat.grams(fiberTarget))\u{00A0}g"))
                 }
+                .buttonStyle(.plain)
                 NavigationLink(value: HydrationRoute.hydration) {
                     VESSListRow(title: Text("Hydration"), value: Text("\(VESSFormat.liters(fromMilliliters: summary.hydration.consumedMilliliters)) of \(VESSFormat.liters(fromMilliliters: summary.hydration.targetMilliliters))\u{00A0}L"))
                 }

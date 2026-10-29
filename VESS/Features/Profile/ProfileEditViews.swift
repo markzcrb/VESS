@@ -9,7 +9,7 @@ struct GoalsView: View {
     @Environment(LocalStore.self) private var store
 
     private enum Field: String, Identifiable {
-        case calories, protein, carbs, fat, water, steps
+        case calories, protein, carbs, fat, fiber, water, steps
         var id: String { rawValue }
     }
 
@@ -44,6 +44,7 @@ struct GoalsView: View {
                         row(.protein, "Protein", "\(VESSFormat.grams(targets.proteinGrams))\u{00A0}g")
                         row(.carbs, "Carbs", "\(VESSFormat.grams(targets.carbohydrateGrams))\u{00A0}g")
                         row(.fat, "Fat", "\(VESSFormat.grams(targets.fatGrams))\u{00A0}g")
+                        row(.fiber, "Fibre", "\(VESSFormat.grams(profile.dailyFiberTargetGrams))\u{00A0}g")
                         row(.water, "Water", "\(VESSFormat.liters(fromMilliliters: profile.waterTargetMilliliters))\u{00A0}L")
                         row(.steps, "Steps", VESSFormat.steps(Double(profile.dailyStepsTarget)))
                     }
@@ -103,6 +104,10 @@ struct GoalsView: View {
         case .fat:
             NumberEditSheet(title: "Fat", unit: "g", value: targets.fatGrams, range: 20...300, step: 5) { value in
                 update { $0.nutritionTargets.fatGrams = value }
+            }
+        case .fiber:
+            NumberEditSheet(title: "Fibre", unit: "g", value: profile.dailyFiberTargetGrams, range: 5...80, step: 1) { value in
+                update { $0.fiberTargetGrams = value }
             }
         case .water:
             NumberEditSheet(title: "Water", unit: "L", value: profile.waterTargetMilliliters / 1000, range: 1...6, step: 0.1, fractionDigits: 1) { value in

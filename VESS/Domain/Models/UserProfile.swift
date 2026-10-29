@@ -41,6 +41,8 @@ nonisolated struct UserProfile: Identifiable, Codable, Hashable, Sendable {
     var isPregnant: Bool? = nil
     /// The sleep target on H01; `nil` is 8 h.
     var sleepTargetMinutes: Int? = nil
+    /// Grams a day; `nil` uses the default. Shown on F01 and Macros, never in Fuel.
+    var fiberTargetGrams: Double? = nil
     /// No reminders in these hours; `nil` is 22:00–07:00.
     var quietHours: QuietHours? = nil
     /// Today's rings, in order, as raw values so a ring a later build drops
@@ -52,6 +54,8 @@ nonisolated struct UserProfile: Identifiable, Codable, Hashable, Sendable {
     var savedDrinks: [SavedDrink]? = nil
 
     static let defaultSleepTargetMinutes = 8 * 60
+    /// EFSA adequate intake for adults.
+    static let defaultFiberTargetGrams = 25.0
 
     /// Offered unless Sex is Male; a stored value is ignored for Male.
     var canBePregnant: Bool { sex != .male }
@@ -60,6 +64,7 @@ nonisolated struct UserProfile: Identifiable, Codable, Hashable, Sendable {
     /// counts as maintaining. The stored goal comes back when Pregnant is off.
     var effectiveGoal: WellnessGoal { pregnant && goal == .loseWeight ? .maintainWeight : goal }
     var dailySleepTargetMinutes: Int { sleepTargetMinutes ?? Self.defaultSleepTargetMinutes }
+    var dailyFiberTargetGrams: Double { fiberTargetGrams ?? Self.defaultFiberTargetGrams }
     /// The rings to show, in the user's order (BMI only where H04 shows it).
     func todayRingList(on now: Date, calendar: Calendar) -> [TodayRing] {
         TodayRingRules.rings(stored: todayRings, cycleTrackingOn: isCycleTrackingOn, showsBMI: BodyRules.showsBMI(profile: self, now: now, calendar: calendar))

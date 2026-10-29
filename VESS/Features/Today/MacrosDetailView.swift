@@ -50,6 +50,8 @@ struct MacrosDetailView: View {
         let protein = IntakeAnalysis.average(totals, \.proteinGrams) ?? 0
         let carbs = IntakeAnalysis.average(totals, \.carbohydrateGrams) ?? 0
         let fat = IntakeAnalysis.average(totals, \.fatGrams) ?? 0
+        let fibre = IntakeAnalysis.average(totals) { $0.fiberGrams ?? 0 } ?? 0
+        let fibreTarget = profile.dailyFiberTargetGrams
         let calories = IntakeAnalysis.average(totals, \.calories) ?? 0
         let week = Self.dailyTotals(entries, drinks: drinks, endingOn: now, days: 7, calendar: calendar)
         let todayEntries = entries.filter { calendar.isDate($0.loggedAt, inSameDayAs: now) }
@@ -71,6 +73,8 @@ struct MacrosDetailView: View {
                     VESSMacroBar(name: "Protein", value: VESSFormat.grams(protein), target: "/ \(VESSFormat.grams(targets.proteinGrams))\u{00A0}g", adding: fraction(protein, targets.proteinGrams), metric: .protein)
                     VESSMacroBar(name: "Carbs", value: VESSFormat.grams(carbs), target: "/ \(VESSFormat.grams(targets.carbohydrateGrams))\u{00A0}g", adding: fraction(carbs, targets.carbohydrateGrams), metric: .carbs)
                     VESSMacroBar(name: "Fat", value: VESSFormat.grams(fat), target: "/ \(VESSFormat.grams(targets.fatGrams))\u{00A0}g", adding: fraction(fat, targets.fatGrams), metric: .fat)
+                    // Fibre has a target (You › Goals) but isn't part of Fuel.
+                    VESSMacroBar(name: "Fibre", value: VESSFormat.grams(fibre), target: "/ \(VESSFormat.grams(fibreTarget))\u{00A0}g", adding: fraction(fibre, fibreTarget), metric: .fuel)
                 }
 
                 if let split = IntakeAnalysis.energySplit(proteinGrams: protein, carbGrams: carbs, fatGrams: fat) {
