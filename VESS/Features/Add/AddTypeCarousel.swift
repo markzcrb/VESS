@@ -72,6 +72,10 @@ struct AddTypeCarousel: View {
     /// Off until the first layout has scrolled to the selection: that
     /// layout asks for a target too, from the first tile.
     @State private var isReady = false
+    /// A layout pass (a screen pushed over the sheet) asks for a target too,
+    /// still measured from the first tile, so landings only count while
+    /// the carousel is actually scrolling.
+    @State private var phase: ScrollPhase = .idle
 
     /// Each tile sits in an equal slot, so snapping is exact: 10 pt beside
     /// the centred tile, 18 pt between the smaller ones.
@@ -160,6 +164,7 @@ struct AddTypeCarousel: View {
                     #if DEBUG
                     Self.log.debug("phase \(String(describing: old)) →\u{00A0}\(String(describing: phase)), centred \(centred?.rawValue ?? "-")")
                     #endif
+                    self.phase = phase
                     // Fallback: whatever is centred once everything stops.
                     if isReady, phase == .idle, let centred, centred != selection { selection = centred }
                 }
@@ -244,7 +249,7 @@ struct AddTypeCarousel: View {
         #if DEBUG
         Self.log.debug("land \(index), ready \(isReady)")
         #endif
-        guard isReady else { return }
+        guard isReady, phase != .idle else { return }
         let type = types[min(max(index, 0), types.count - 1)]
         // At once, not in a Task: a main-actor task waits for the scroll's
         // deceleration to finish (0.8–1.7 s late in the logs).

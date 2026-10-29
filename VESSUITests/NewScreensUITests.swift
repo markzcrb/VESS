@@ -98,19 +98,25 @@ final class NewScreensUITests: XCTestCase {
         assertOpened("Alcohol", in: app, tab: "Today")
     }
 
-    /// The drink sheet on an alcoholic drink (the one used last) › See alcohol.
+    /// The drink sheet › More › Beer › See alcohol.
     @MainActor
     func testAlcoholFromDrinkSheet() throws {
-        let app = launch(["-drink.lastPreset", "beer"])
+        let app = launch()
         let header = app.buttons["today.hydration.open"].firstMatch
         reach(header, in: app)
         header.tap()
         let allDrinks = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'All drinks'")).firstMatch
         XCTAssertTrue(allDrinks.waitForExistence(timeout: 5))
         allDrinks.tap()
+        let more = app.buttons["addDrink.more"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.tap()
+        let beer = app.buttons["addDrink.drink.beer"].firstMatch
+        reach(beer, in: app)
+        beer.tap()
         let see = app.buttons["addDrink.seeAlcohol"].firstMatch
         XCTAssertTrue(see.waitForExistence(timeout: 5),
-                      "No See alcohol link; buttons: \(app.buttons.allElementsBoundByIndex.map(\.identifier).filter { !$0.isEmpty })")
+                      "Beer didn't select; the drink sheet shows no See alcohol link")
         see.tap()
         XCTAssertTrue(app.navigationBars["Alcohol"].waitForExistence(timeout: 5), "Alcohol didn't open from the drink sheet")
     }
