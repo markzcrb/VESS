@@ -31,12 +31,13 @@ Tokens: `VESSMotion.addTileScroll`, `addSwap`, `addSwapReduced`, `addFadeOut`, `
 
 ## Haptics
 
-All haptics go through `VESSHaptic` (`VESS/Core/DesignSystem/Tokens/VESSHaptics.swift`). There are four kinds and no others:
+All haptics go through `VESSHaptic` (`VESS/Core/DesignSystem/Tokens/VESSHaptics.swift`). There are five kinds and no others:
 
 - **Add:** a soft impact.
 - **Selection:** played by chips, tabs, segments, cards and calendar days.
 - **Success:** played when something is saved or added.
-- **Warning:** played when something is deleted, and when an error alert appears.
+- **Warning:** played when something is deleted.
+- **Error:** the system error feedback, played when an error alert appears.
 
 A view plays a haptic on a state change with `vessHaptic(_:trigger:)`. An action whose view closes straight away (Save or Delete in a sheet) calls `haptics.play(_:)` on `\.vessHaptics`, and the app root plays it, so it isn't lost when the sheet closes. Haptics follow the system setting; UMEVA has no switch of its own.
 
@@ -65,5 +66,5 @@ A view plays a haptic on a state change with `vessHaptic(_:trigger:)`. An action
 | Drink deleted (swipe, Nutrition or drinks sheet) | Warning | Delete | `NutritionView`, `AddDrinkSheet` |
 | Workout, habit, pantry item or supplement deleted | Warning | Delete | `ActivityDetailViews`, `AddHabitSheet`, `PantryItemView`, `SupplementsView` |
 | Cycle data or all data deleted | Warning | Delete confirmed | `ProfileView`, `SettingsViews` |
-| Error alert ("Something went wrong") | Warning | Alert appears | `vessErrorAlert` |
+| Error alert ("Something went wrong") | Error | Alert appears | `vessErrorAlert` |
 

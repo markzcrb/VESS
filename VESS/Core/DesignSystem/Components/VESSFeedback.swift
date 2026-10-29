@@ -43,6 +43,6 @@ extension View {
         } message: {
             Text("Your change wasn't saved. Please try again.")
         }
-        .vessHaptic(.warning, trigger: isPresented.wrappedValue) { _, shown in shown }
+        .vessHaptic(.error, trigger: isPresented.wrappedValue) { _, shown in shown }
     }
 }

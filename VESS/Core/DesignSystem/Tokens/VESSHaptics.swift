@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// The four haptics VESS uses, and nothing else (Redesign/docs/MOTION.md):
+/// The five haptics VESS uses, and nothing else (Redesign/docs/MOTION.md):
 /// - `add`: a soft impact when the + opens the Add sheet;
 /// - `selection`: chips, tabs, segments, cards and calendar days;
 /// - `success`: something saved or added;
-/// - `warning`: something deleted.
+/// - `warning`: something deleted;
+/// - `error`: an error alert appears.
 enum VESSHaptic {
-    case add, selection, success, warning
+    case add, selection, success, warning, error
 
     var feedback: SensoryFeedback {
         switch self {
@@ -14,6 +15,7 @@ enum VESSHaptic {
         case .selection: .selection
         case .success: .success
         case .warning: .warning
+        case .error: .error
         }
     }
 }
@@ -34,8 +36,9 @@ final class VESSHaptics {
         case .add: addCount += 1
         case .success: successCount += 1
         case .warning: warningCount += 1
-        // Selection follows a view's own state: use `vessHaptic(.selection, trigger:)`.
-        case .selection: break
+        // Selection follows a view's own state, and errors follow the alert
+        // being shown: use `vessHaptic(_:trigger:)` for both.
+        case .selection, .error: break
         }
     }
 }
