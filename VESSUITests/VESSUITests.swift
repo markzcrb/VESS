@@ -463,7 +463,8 @@ final class VESSUITests: XCTestCase {
         XCTAssertEqual(annual.frame.height, monthly.frame.height, accuracy: 1, "Same height")
         XCTAssertEqual(annual.frame.minY, monthly.frame.minY, accuracy: 1, "Same top")
         XCTAssertLessThanOrEqual(annual.frame.maxY, subscribe.frame.minY - 12, "Above the bar, not under it")
-        XCTAssertGreaterThan(annual.frame.minY, app.navigationBars.firstMatch.frame.minY, "Not under the top either")
+        // The sheet header (✕, UMEVA+, Restore) replaced the nav bar.
+        XCTAssertGreaterThanOrEqual(annual.frame.minY, app.buttons["sheet.close"].frame.maxY, "Not under the header either")
     }
 
     @MainActor
