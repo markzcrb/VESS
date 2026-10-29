@@ -387,7 +387,7 @@ struct GroceryItemView: View {
             Text(PlannedMeal.Item(name: line.name, quantity: line.quantity, unit: unit).amountText ?? String(localized: "Some"))
                 .vessTextStyle(.displayM)
                 .foregroundStyle(VESSColor.text)
-                .contentTransition(.numericText())
+                .vessNumericText(value: line.quantity)
             Spacer()
             VESSIconButton(systemImage: "plus", label: "More") {
                 update(line, model: model, now: now) {

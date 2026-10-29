@@ -134,7 +134,7 @@ struct PantryItemView: View {
             Text(value.quantityText)
                 .vessTextStyle(.displayM)
                 .foregroundStyle(VESSColor.text)
-                .contentTransition(.numericText())
+                .vessNumericText(value: value.quantity)
             Spacer()
             VESSIconButton(systemImage: "plus", label: "More") {
                 // From "some", the first tap sets an amount.

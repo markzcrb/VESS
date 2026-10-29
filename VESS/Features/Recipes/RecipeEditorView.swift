@@ -266,6 +266,7 @@ struct RecipeEditorView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("editor.addIngredient")
             }
+            .vessListChanges(ingredients.count)
             .vessHairlineBottom()
         }
     }
@@ -328,6 +329,7 @@ struct RecipeEditorView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("editor.addStep")
         }
+        .vessListChanges(steps.count)
     }
 
     // MARK: Nutrition

@@ -26,6 +26,7 @@ struct DiscoverContent: View {
     @Environment(LocalStore.self) private var store
     @Environment(RecipeCatalog.self) private var catalog
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var query = ""
     @State private var meal: RecipeDiscover.MealFilter = .all
@@ -262,7 +263,9 @@ struct DiscoverContent: View {
                         .foregroundStyle(VESSColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Button { showsWhy.toggle() } label: {
+                Button {
+                    withAnimation(reduceMotion ? nil : VESSMotion.selection) { showsWhy.toggle() }
+                } label: {
                     Text(showsWhy ? "Hide" : "Show why")
                         .vessTextStyle(.labelCapsLink)
                         .foregroundStyle(VESSColor.accent)

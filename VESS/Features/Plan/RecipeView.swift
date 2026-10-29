@@ -457,6 +457,7 @@ struct RecipeServingsStepper: View {
                 .foregroundStyle(VESSColor.text)
                 .monospacedDigit()
                 .fixedSize()
+                .vessNumericText(value: servings)
             VESSIconButton(systemImage: "plus", label: "More servings") { servings = min(range.upperBound, servings + 1) }
                 .disabled(servings >= range.upperBound)
         }
