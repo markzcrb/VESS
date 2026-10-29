@@ -915,7 +915,7 @@ struct PhotoReviewView: View {
         .scrollDismissesKeyboard(.interactively)
         .vessKeyboardDoneButton()
         .vessBottomAction {
-            Button(action: onSave) { Text(meal.addToTitle) }
+            Button(action: onSave) { Text(meal.addTitle) }
                 .buttonStyle(.vessPrimary)
                 .disabled(PhotoEstimateRules.entries(items, userID: UUID(), meal: meal, at: day).isEmpty)
                 .accessibilityIdentifier("photo.save")

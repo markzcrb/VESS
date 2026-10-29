@@ -268,7 +268,7 @@ struct MenuResultsView: View {
                     ForEach(MealType.dayOrder) { Text($0.title).tag($0) }
                 }
             } label: {
-                Text(meal.addToTitle)
+                Text(meal.addTitle)
             } primaryAction: {
                 log(picked.map { ($0, portions[$0.id] ?? .regular) })
             }
@@ -419,7 +419,7 @@ struct MenuDishSheet: View {
         .vessSheetHeader("Dish", leading: .close { dismiss() })
         .vessBottomAction {
             Button(action: onAdd) {
-                Text("\(Text(meal.addToTitle)) · \(VESSFormat.calories(nutrition.calories))\u{00A0}kcal")
+                Text("\(Text(meal.addTitle)) · \(VESSFormat.calories(nutrition.calories))\u{00A0}kcal")
             }
             .buttonStyle(.vessPrimary)
             .accessibilityIdentifier("menu.dish.add")
