@@ -347,11 +347,13 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 VESSSectionHeader(title: "About")
                 VESSRowGroup {
-                    VESSListRow(
+                    // The full attribution wraps instead of ending in "…".
+                    VESSRow(
                         title: Text("Data sources"),
                         subtitle: Text("Generic foods: USDA FoodData Central (public domain). Products: Open Food Facts, ODbL."),
-                        showsChevron: false
-                    )
+                        subtitleLineLimit: 3
+                    ) { EmptyView() }
+                    .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("settings.dataSources")
                 }
                 .vessHairlineBottom()

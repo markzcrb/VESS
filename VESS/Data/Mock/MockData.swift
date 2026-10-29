@@ -327,7 +327,7 @@ nonisolated struct MockData: Sendable {
             category: .performance, timeOfDay: .withMeal
         )
         let omega3 = Supplement(
-            id: UUID(), name: "Omega 3", dosage: 1, unit: .capsule,
+            id: UUID(), name: "Omega-3", dosage: 1, unit: .capsule,
             schedule: .weekdays([.monday, .wednesday, .friday]), reminderTime: nil,
             reminderEnabled: false, notes: nil, category: .omega3, timeOfDay: .withMeal
         )
