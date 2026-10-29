@@ -247,7 +247,7 @@ struct HabitTodayList: View {
         guard let time = habit.reminder, let date = calendar.date(from: DateComponents(year: 2000, month: 1, day: 1, hour: time.hour, minute: time.minute)) else {
             return schedule
         }
-        return Text("\(schedule) · \(date, format: .dateTime.hour().minute())")
+        return Text("\(schedule) · \(VESSFormat.time(date))")
     }
 
     /// One tap is one tick; "2× a day" counts up to its target, and a tap

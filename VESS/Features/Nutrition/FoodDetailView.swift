@@ -203,7 +203,7 @@ struct FoodDetailView: View {
                 VESSListRow(
                     systemImage: "clock",
                     title: Text("Logged as"),
-                    value: Text("\(Text(meal.title)) · \(logTime, format: .dateTime.hour().minute())")
+                    value: Text("\(Text(meal.title)) · \(VESSFormat.time(logTime))")
                 )
             }
             .buttonStyle(.plain)

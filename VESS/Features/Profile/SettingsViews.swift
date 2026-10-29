@@ -19,7 +19,7 @@ struct AppleHealthView: View {
                 VESSListRow(title: Text("Status"), value: Text(health.state.statusTitle), showsChevron: false)
                 VESSListRow(
                     title: Text("Last sync"),
-                    value: health.state.snapshot.map { Text($0.updatedAt, format: .dateTime.hour().minute()) } ?? Text(verbatim: "—"),
+                    value: health.state.snapshot.map { Text(VESSFormat.time($0.updatedAt)) } ?? Text(verbatim: "—"),
                     showsChevron: false
                 )
             }

@@ -70,7 +70,7 @@ struct PlannedMealView: View {
                         .foregroundStyle(VESSColor.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    Text("\(dayName(meal.day)) · \(Text(meal.mealType.title)) · \(time(for: meal), format: .dateTime.hour().minute())")
+                    Text("\(dayName(meal.day)) · \(Text(meal.mealType.title)) · \(VESSFormat.time(time(for: meal)))")
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
                 }

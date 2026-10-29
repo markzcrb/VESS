@@ -371,7 +371,7 @@ private struct IntakeChart: View {
             .frame(height: chartHeight)
             HStack {
                 ForEach([0, 6, 12, 18, 24], id: \.self) { hour in
-                    Text(verbatim: String(format: "%02d", hour))
+                    Text(verbatim: VESSFormat.axisHour(hour))
                         .vessTextStyle(.caption)
                         .foregroundStyle(VESSColor.tertiaryText)
                     if hour != 24 { Spacer(minLength: 0) }
@@ -486,7 +486,7 @@ struct TodayHydration: View {
             lastDrinkLayout {
                 Group {
                     if let lastDrink {
-                        Text("Last drink \(lastDrink, format: .dateTime.hour().minute()).")
+                        Text("Last drink \(VESSFormat.time(lastDrink)).")
                     } else {
                         Text("No drinks logged yet.")
                     }

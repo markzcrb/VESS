@@ -23,7 +23,7 @@ struct HealthHubView: View {
                 // The last sync failed: the values shown are the last known ones.
                 if case .failed(let lastKnown) = health.state {
                     VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-                        Text(lastKnown.map { "Couldn't reach Apple Health. Showing what was read at \($0.updatedAt.formatted(date: .omitted, time: .shortened))." }
+                        Text(lastKnown.map { "Couldn't reach Apple Health. Showing what was read at \(VESSFormat.time($0.updatedAt))." }
                              ?? String(localized: "Couldn't reach Apple Health."))
                             .vessTextStyle(.bodyS)
                             .foregroundStyle(VESSColor.warningText)
@@ -266,7 +266,7 @@ struct SleepView: View {
 
     @ViewBuilder
     private func stages(_ night: SleepRules.Night) -> some View {
-        let range = "\(night.start.formatted(date: .omitted, time: .shortened)) \u{2013} \(night.end.formatted(date: .omitted, time: .shortened))"
+        let range = "\(VESSFormat.time(night.start)) \u{2013} \(VESSFormat.time(night.end))"
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             VESSSectionHeader(title: "Stages · \(range)", detail: night.isWatch ? Text("Apple Watch") : nil)
             if night.hasStages {
@@ -470,14 +470,14 @@ struct HeartHourlyRange: View {
             }
             .frame(height: height)
             HStack {
-                Text(verbatim: "00")
+                Text(verbatim: VESSFormat.axisHour(0))
                 Spacer()
                 if lastHour >= 9 {
-                    Text(verbatim: "06")
+                    Text(verbatim: VESSFormat.axisHour(6))
                     Spacer()
                 }
                 if lastHour >= 15 {
-                    Text(verbatim: "12")
+                    Text(verbatim: VESSFormat.axisHour(12))
                     Spacer()
                 }
                 Text("Now")
@@ -594,7 +594,7 @@ struct StressView: View {
                 }
                 if let mood = snapshot.stateOfMind.last(where: { calendar.isDate($0.date, inSameDayAs: AppClock.now) }) {
                     VESSListRow(title: Text("State of Mind"),
-                                subtitle: Text("Logged at \(mood.date, format: .dateTime.hour().minute()) · Apple Health"),
+                                subtitle: Text("Logged at \(VESSFormat.time(mood.date)) · Apple Health"),
                                 value: Text(Self.valence(mood.value)), showsChevron: false)
                 }
             }

@@ -142,7 +142,7 @@ struct EnergyDetailView: View {
     @ViewBuilder
     private func nowLabel(now: Date, isToday: Bool) -> some View {
         if isToday {
-            Text("Now · \(now, format: .dateTime.hour().minute())")
+            Text("Now · \(VESSFormat.time(now))")
                 .vessTextStyle(.caption)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize()
@@ -330,7 +330,7 @@ private struct EnergyThroughDayChart: View {
                     .fill(VESSColor.chartGuide)
                     .frame(width: 1, height: 4)
                     .position(x: frame.minX + x, y: frame.maxY + 2)
-                Text(verbatim: String(format: "%02d", hour))
+                Text(verbatim: VESSFormat.axisHour(hour))
                     .vessTextStyle(.caption)
                     .monospacedDigit()
                     .foregroundStyle(VESSColor.tertiaryText)

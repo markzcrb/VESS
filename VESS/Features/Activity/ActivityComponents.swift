@@ -189,8 +189,8 @@ struct ActivityWorkoutRow: View {
 
 // MARK: - Hour bars
 
-/// Steps hour by hour: 24 slots on a dashed baseline, labelled 00 06 12 18
-/// 24. Decorative for VoiceOver; callers state the total and busiest hour.
+/// Steps hour by hour: 24 slots on a dashed baseline, labelled every 6 hours
+/// in the device's hour cycle. Decorative for VoiceOver; callers state the total and busiest hour.
 struct ActivityHourBars: View {
     let values: [HourlyValue]
     let day: Date
@@ -227,9 +227,9 @@ struct ActivityHourBars: View {
             }
             .frame(height: height)
             HStack {
-                ForEach(["00", "06", "12", "18", "24"], id: \.self) { label in
-                    Text(verbatim: label)
-                    if label != "24" { Spacer() }
+                ForEach([0, 6, 12, 18, 24], id: \.self) { hour in
+                    Text(verbatim: VESSFormat.axisHour(hour))
+                    if hour != 24 { Spacer() }
                 }
             }
             .vessTextStyle(.caption)

@@ -399,7 +399,7 @@ extension Supplement {
         guard let time = reminderTime,
               let date = Calendar.current.date(from: DateComponents(year: 2000, month: 1, day: 1, hour: time.hour, minute: time.minute))
         else { return Text("\(dose) · no reminder") }
-        return Text("\(dose) · \(date, format: .dateTime.hour().minute())")
+        return Text("\(dose) · \(VESSFormat.time(date))")
     }
 }
 

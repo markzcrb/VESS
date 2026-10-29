@@ -124,7 +124,7 @@ struct NutritionView: View {
               let usual = store.foodEntries(from: start, to: end).usualTime(for: meal, calendar: calendar),
               let time = calendar.date(bySettingHour: usual.hour ?? 0, minute: usual.minute ?? 0, second: 0, of: now)
         else { return nil }
-        let usually = Text("Usually around \(time, format: .dateTime.hour().minute())")
+        let usually = Text("Usually around \(VESSFormat.time(time))")
         let remaining = summary.caloriesRemaining
         guard summary.targets.calories > 0, remaining > 0 else { return usually }
         return Text("\(usually) · \(VESSFormat.calories(remaining))\u{00A0}kcal left")

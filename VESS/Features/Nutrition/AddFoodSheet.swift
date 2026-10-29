@@ -96,7 +96,7 @@ struct QuickAddForm: View {
                     } label: {
                         VESSListRow(
                             title: Text("Adding to \(Text(meal.title))"),
-                            value: Text(logTime, format: .dateTime.hour().minute())
+                            value: Text(VESSFormat.time(logTime))
                         )
                     }
                     .buttonStyle(.plain)

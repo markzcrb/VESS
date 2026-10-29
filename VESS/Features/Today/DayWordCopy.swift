@@ -66,7 +66,7 @@ enum TodayInsight {
                let time = calendar.date(bySettingHour: usual.hour ?? 0, minute: usual.minute ?? 0, second: 0, of: now) {
                 let mealName = String(localized: meal.title).lowercased()
                 return Content(
-                    text: String(localized: "You usually have \(mealName) around \(time.formatted(date: .omitted, time: .shortened)). Log it and your Fuel score starts building."),
+                    text: String(localized: "You usually have \(mealName) around \(VESSFormat.time(time)). Log it and your Fuel score starts building."),
                     logMeal: meal
                 )
             }

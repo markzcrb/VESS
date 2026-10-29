@@ -26,7 +26,7 @@ struct EditEntrySheet: View {
                         Text(entry.foodName)
                             .vessTextStyle(.detailTitle)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("Logged at \(entry.loggedAt, format: .dateTime.hour().minute())")
+                        Text("Logged at \(VESSFormat.time(entry.loggedAt))")
                             .vessTextStyle(.secondary)
                     }
 

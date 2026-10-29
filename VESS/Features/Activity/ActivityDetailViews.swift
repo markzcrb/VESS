@@ -283,7 +283,7 @@ struct WorkoutDetailView: View {
         } else {
             Text(end, format: .dateTime.weekday(.wide).day().month(.abbreviated))
         }
-        return Text("\(day) · \(start, format: .dateTime.hour().minute())–\(end, format: .dateTime.hour().minute())")
+        return Text("\(day) · \(VESSFormat.time(start))–\(VESSFormat.time(end))")
     }
 
     private func sourceNote(_ workout: Workout) -> Text {

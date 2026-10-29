@@ -76,6 +76,29 @@ enum VESSFormat {
 }
 
 extension VESSFormat {
+    /// The one clock-time format, in the device's hour cycle: "18:40" or
+    /// "6:40 PM". Rows, captions and charts all use it.
+    static func time(_ date: Date, locale: Locale = .current) -> String {
+        date.formatted(Date.FormatStyle(locale: locale).hour().minute())
+    }
+
+    /// Whether the locale (with the user's 24-hour setting) writes AM/PM.
+    static func uses12HourClock(locale: Locale = .current) -> Bool {
+        (DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: locale) ?? "").contains("a")
+    }
+
+    /// An hour mark on a day chart (0…24), in the same hour cycle as
+    /// `time(_:)`: "00 06 12 18 24", or "12 AM 6 AM 12 PM 6 PM 12 AM".
+    static func axisHour(_ hour: Int, locale: Locale = .current) -> String {
+        guard uses12HourClock(locale: locale) else { return String(format: "%02d", hour) }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        let date = calendar.date(from: DateComponents(year: 2026, month: 1, day: 1, hour: hour % 24)) ?? .now
+        var style = Date.FormatStyle(locale: locale).hour(.defaultDigits(amPM: .abbreviated))
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
+    }
+
     /// Whole steps: "6 420".
     static func steps(_ value: Double) -> String {
         number(value, fractionLength: 0...0)

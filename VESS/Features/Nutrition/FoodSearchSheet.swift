@@ -141,9 +141,9 @@ struct FoodSearchHome: View {
             }
             Group {
                 if calendar.isDate(day, inSameDayAs: AppClock.now) {
-                    Text("Today · \(time, format: .dateTime.hour().minute())")
+                    Text("Today · \(VESSFormat.time(time))")
                 } else {
-                    Text("\(day, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated)) · \(time, format: .dateTime.hour().minute())")
+                    Text("\(day, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated)) · \(VESSFormat.time(time))")
                 }
             }
             .vessTextStyle(.bodyS)

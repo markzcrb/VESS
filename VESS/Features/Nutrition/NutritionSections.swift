@@ -42,7 +42,7 @@ private struct DiaryHeader: View {
 enum DiaryHeaderDetail {
     static func meal(_ entries: [FoodLogEntry]) -> String? {
         guard let first = entries.map(\.loggedAt).min() else { return nil }
-        return "\(VESSFormat.calories(entries.totalNutrition.calories))\u{00A0}kcal · \(first.formatted(.dateTime.hour().minute()))"
+        return "\(VESSFormat.calories(entries.totalNutrition.calories))\u{00A0}kcal · \(VESSFormat.time(first))"
     }
 
     static func drinks(_ logs: [HydrationLog]) -> String? {
@@ -267,7 +267,7 @@ struct DrinksDiarySection: View {
                     // No icon at accessibility sizes: the value needs the width.
                     systemImage: dynamicTypeSize.isAccessibilitySize ? nil : "cup.and.saucer",
                     title: Text("Caffeine"),
-                    subtitle: logs.last(where: { $0.caffeineMilligrams > 0 }).map { Text("Last at \($0.loggedAt, format: .dateTime.hour().minute())") },
+                    subtitle: logs.last(where: { $0.caffeineMilligrams > 0 }).map { Text("Last at \(VESSFormat.time($0.loggedAt))") },
                     // No-break spaces: "36 of 400 mg" never splits.
                     value: Text("\(VESSFormat.grams(caffeine))\u{00A0}of\u{00A0}\(VESSFormat.grams(CaffeineModel.dailyLimitMilligrams))\u{00A0}mg")
                 )
@@ -317,7 +317,7 @@ struct DrinksDiarySection: View {
 
     private func subtitle(for group: DrinkGroup) -> Text {
         let latest = group.latest
-        let time = Text(latest.loggedAt, format: .dateTime.hour().minute())
+        let time = Text(VESSFormat.time(latest.loggedAt))
         if group.logs.count > 1 {
             return Text("^[\(group.logs.count) glass](inflect: true) · last at \(time)")
         }

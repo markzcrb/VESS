@@ -42,7 +42,7 @@ struct AddHabitSheet: View {
     private var quietText: String {
         let day = calendar.startOfDay(for: AppClock.now)
         func time(_ minutes: Int) -> String {
-            (calendar.date(byAdding: .minute, value: minutes, to: day) ?? day).formatted(.dateTime.hour().minute())
+            VESSFormat.time(calendar.date(byAdding: .minute, value: minutes, to: day) ?? day)
         }
         return "\(time(quiet.start))\u{2013}\(time(quiet.end))"
     }
@@ -186,7 +186,7 @@ struct AddHabitSheet: View {
                        symbol: "moon", category: .sleep, rule: .sleep(minutes: 7 * 60)),
             Suggestion(id: "mindful", name: String(localized: "10 mindful minutes"), detail: "From Apple Health",
                        symbol: "leaf", category: .other, rule: .mindfulMinutes(10)),
-            Suggestion(id: "caffeine", name: String(localized: "No caffeine after \(Self.cutoff.formatted(date: .omitted, time: .shortened))"), detail: "From the drinks you log",
+            Suggestion(id: "caffeine", name: String(localized: "No caffeine after \(VESSFormat.time(Self.cutoff))"), detail: "From the drinks you log",
                        symbol: "cup.and.saucer", category: .nutrition, rule: .noCaffeineAfter(hour: 14)),
             Suggestion(id: "fiber", name: String(localized: "Fibre 25\u{00A0}g"), detail: "From your food log",
                        symbol: "carrot", category: .nutrition, rule: .fiber(grams: 25)),
@@ -396,7 +396,7 @@ struct AddHabitSheet: View {
             } label: {
                 VESSListRow(
                     title: Text("Reminder"),
-                    value: reminderOn ? Text(reminderTime, format: .dateTime.hour().minute()) : Text("None")
+                    value: reminderOn ? Text(VESSFormat.time(reminderTime)) : Text("None")
                 )
                 .contentShape(Rectangle())
             }

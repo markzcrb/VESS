@@ -97,7 +97,7 @@ struct CaffeineView: View {
                             + Text("about \(VESSFormat.grams(atEvening))\u{00A0}mg at 22:00"))
                 }
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                Text("≈\u{00A0}\(VESSFormat.grams(atEvening))\u{00A0}mg in your system at \(evening, format: .dateTime.hour().minute())")
+                Text("≈\u{00A0}\(VESSFormat.grams(atEvening))\u{00A0}mg in your system at \(VESSFormat.time(evening))")
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.text)
                 Text("An estimate: caffeine halves about every \(VESSFormat.quantity(CaffeineModel.halfLifeHours)) hours, and this differs from person to person.")
@@ -247,7 +247,7 @@ private struct CaffeineCurve: View {
                     let frame = geometry[plotFrame]
                     ForEach(hourMarks, id: \.hour) { mark in
                         if let x = proxy.position(forX: mark.date) {
-                            Text(verbatim: String(format: "%02d", mark.hour))
+                            Text(verbatim: VESSFormat.axisHour(mark.hour))
                                 .vessTextStyle(.caption)
                                 .foregroundStyle(VESSColor.tertiaryText)
                                 .fixedSize()

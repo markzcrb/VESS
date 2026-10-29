@@ -112,7 +112,7 @@ struct AddSupplementsContent: View {
                 systemImage: item.takenAt == nil ? "clock" : "checkmark",
                 title: Text(verbatim: item.supplement.name),
                 subtitle: item.supplement.addSubtitle(calendar: calendar),
-                value: item.takenAt.map { Text("Taken \($0, format: .dateTime.hour().minute())") } ?? Text("Tap to log"),
+                value: item.takenAt.map { Text("Taken \(VESSFormat.time($0))") } ?? Text("Tap to log"),
                 showsChevron: false
             )
         }
@@ -256,7 +256,7 @@ extension Supplement {
         }
         if timeOfDay == .custom, let time = reminderTime,
            let date = calendar.date(from: DateComponents(year: 2000, month: 1, day: 1, hour: time.hour, minute: time.minute)) {
-            return Text("\(dose) · \(date, format: .dateTime.hour().minute())")
+            return Text("\(dose) · \(VESSFormat.time(date))")
         }
         switch schedule {
         case .daily: return Text("\(dose) · Daily")

@@ -97,7 +97,7 @@ struct ActivityView: View {
 
         if let typicalSteps {
             VESSInsightCard(
-                text: Text("\(VESSFormat.steps(Double(snapshot.steps))) steps so far. By this time on a typical \(weekday), you're at about \(VESSFormat.steps((typicalSteps / 10).rounded() * 10)). Last synced \(snapshot.updatedAt, format: .dateTime.hour().minute())."),
+                text: Text("\(VESSFormat.steps(Double(snapshot.steps))) steps so far. By this time on a typical \(weekday), you're at about \(VESSFormat.steps((typicalSteps / 10).rounded() * 10)). Last synced \(VESSFormat.time(snapshot.updatedAt))."),
                 linkTitle: "See step history",
                 action: {
                     // A value push where the stack has a path (Today), so a
@@ -221,7 +221,7 @@ struct ActivityView: View {
         VStack(spacing: VESSSpacing.sm) {
             Group {
                 if let lastKnown {
-                    Text("Couldn't reach Apple Health. Showing known data from \(lastKnown.updatedAt, format: .dateTime.hour().minute()).")
+                    Text("Couldn't reach Apple Health. Showing known data from \(VESSFormat.time(lastKnown.updatedAt)).")
                 } else {
                     Text("Couldn't reach Apple Health. Your entered workouts are still here.")
                 }
@@ -247,7 +247,7 @@ struct ActivityView: View {
             VESSScoreRing(
                 value: VESSFormat.steps(Double(lastKnown.steps)),
                 label: "Steps",
-                sublabel: Text("of \(VESSFormat.steps(Double(lastKnown.stepsTarget))) · last updated \(lastKnown.updatedAt, format: .dateTime.hour().minute())"),
+                sublabel: Text("of \(VESSFormat.steps(Double(lastKnown.stepsTarget))) · last updated \(VESSFormat.time(lastKnown.updatedAt))"),
                 progress: lastKnown.stepsFraction,
                 metric: .activity
             )
@@ -341,7 +341,7 @@ struct ActivityView: View {
     /// "12:00–13:00", in the user's clock format.
     static func hourRange(_ start: Date) -> Text {
         let end = start.addingTimeInterval(3600)
-        return Text("\(start, format: .dateTime.hour().minute())–\(end, format: .dateTime.hour().minute())")
+        return Text("\(VESSFormat.time(start))–\(VESSFormat.time(end))")
     }
 }
 

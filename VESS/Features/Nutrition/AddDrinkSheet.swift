@@ -735,9 +735,9 @@ struct DrinkTimeRow: View {
                     }
                     Group {
                         if abs(time.timeIntervalSince(AppClock.now)) < 60 {
-                            Text("Now · \(time, format: .dateTime.hour().minute())")
+                            Text("Now · \(VESSFormat.time(time))")
                         } else {
-                            Text(time, format: .dateTime.hour().minute())
+                            Text(VESSFormat.time(time))
                         }
                     }
                     .vessTextStyle(.bodyM)
@@ -784,7 +784,7 @@ struct DrinkLogRow: View {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                     name
-                    Text("\(log.loggedAt, format: .dateTime.hour().minute()) · \(amount)")
+                    Text("\(VESSFormat.time(log.loggedAt)) · \(amount)")
                         .vessTextStyle(.bodyS)
                         .foregroundStyle(VESSColor.secondaryText)
                 }
@@ -793,8 +793,8 @@ struct DrinkLogRow: View {
                 HStack(spacing: VESSSpacing.md) {
                     // As wide as the widest time, so names line up.
                     ZStack(alignment: .leading) {
-                        Text(Self.widestTime, format: .dateTime.hour().minute()).hidden()
-                        Text(log.loggedAt, format: .dateTime.hour().minute())
+                        Text(VESSFormat.time(Self.widestTime)).hidden()
+                        Text(VESSFormat.time(log.loggedAt))
                             .foregroundStyle(VESSColor.tertiaryText)
                     }
                     .vessTextStyle(.caption)
@@ -825,7 +825,7 @@ struct DrinkLogRow: View {
         .padding(.vertical, VESSSpacing.sm)
         .frame(minHeight: VESSSize.rowHeight)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(log.loggedAt, format: .dateTime.hour().minute()), \(log.drinkName), \(amount)"))
+        .accessibilityLabel(Text("\(VESSFormat.time(log.loggedAt)), \(log.drinkName), \(amount)"))
     }
 
     private var name: some View {
@@ -911,7 +911,7 @@ struct HydrationTimeline: View {
             .frame(height: height)
             HStack {
                 ForEach(Array(stride(from: start, through: 24, by: 6)), id: \.self) { hour in
-                    Text(verbatim: String(format: "%02d", hour))
+                    Text(verbatim: VESSFormat.axisHour(hour))
                     if hour != 24 { Spacer(minLength: 0) }
                 }
             }
@@ -933,7 +933,7 @@ struct HydrationTimeline: View {
 
     private var summary: Text {
         guard let last = logs.map(\.loggedAt).max() else { return Text("No drinks yet") }
-        return Text("^[\(logs.count) drink](inflect: true), last at \(last, format: .dateTime.hour().minute())")
+        return Text("^[\(logs.count) drink](inflect: true), last at \(VESSFormat.time(last))")
     }
 }
 
