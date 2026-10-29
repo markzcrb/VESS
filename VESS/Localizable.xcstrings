@@ -4653,6 +4653,9 @@
     "No value yet" : {
 
     },
+    "No workout" : {
+
+    },
     "No workouts in the last 7 days." : {
 
     },
@@ -5394,9 +5397,6 @@
     "Resets at %@." : {
 
     },
-    "Rest day" : {
-
-    },
     "Resting" : {
 
     },
@@ -5876,9 +5876,6 @@
 
     },
     "steps on %@" : {
-
-    },
-    "Steps only" : {
 
     },
     "steps today" : {

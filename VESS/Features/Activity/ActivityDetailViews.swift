@@ -370,7 +370,9 @@ struct ActivityHistoryView: View {
 
             VESSRowGroup {
                 if workouts.isEmpty {
-                    VESSRow(title: Text("Rest day"), subtitle: Text("Steps only")) { EmptyView() } trailing: { EmptyView() }
+                    // Not "Rest day": the day may have thousands of steps
+                    // (shown above), and rest days aren't something you mark.
+                    VESSRow(title: Text("No workout")) { EmptyView() } trailing: { EmptyView() }
                 } else {
                     ForEach(workouts) { workout in
                         NavigationLink(value: ActivityRoute.workout(workout.id)) {
