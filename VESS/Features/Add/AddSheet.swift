@@ -268,7 +268,7 @@ struct AddWeightContent: View {
                         .vessTextStyle(.displayM)
                         .monospacedDigit()
                         .foregroundStyle(VESSColor.text)
-                        .contentTransition(.numericText())
+                        .vessNumericText(value: weight)
                     Spacer()
                     VESSIconButton(systemImage: "plus", label: "More") { value = min(Self.range.upperBound, weight + Self.step) }
                         .disabled(weight >= Self.range.upperBound)

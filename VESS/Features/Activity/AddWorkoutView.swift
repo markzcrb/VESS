@@ -97,7 +97,7 @@ struct AddWorkoutView: View {
         // Wraps rather than truncates: "estimate" must always show.
         .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(VESSColor.text)
-        .contentTransition(.numericText())
+        .vessNumericText(value: estimate)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("addWorkout.estimate")
     }
@@ -150,7 +150,7 @@ struct AddWorkoutView: View {
                     Text("\(minutes)\u{00A0}min")
                         .vessTextStyle(.numberRow)
                         .foregroundStyle(VESSColor.text)
-                        .contentTransition(.numericText())
+                        .vessNumericText(value: minutes)
                         .frame(maxWidth: .infinity)
                     VESSIconButton(systemImage: "plus", label: "Longer") {
                         minutes = min(Self.durationRange.upperBound, minutes + Self.durationStep)

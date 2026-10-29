@@ -259,7 +259,7 @@ struct MenuResultsView: View {
                 Text("\(VESSFormat.calories(total.calories))\u{00A0}kcal")
                     .vessTextStyle(.numberRow)
                     .foregroundStyle(VESSColor.text)
-                    .contentTransition(.numericText())
+                    .vessNumericText(value: total.calories)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
@@ -379,7 +379,7 @@ struct MenuDishSheet: View {
                     Text("≈\u{00A0}\(VESSFormat.calories(nutrition.calories))\u{00A0}kcal")
                         .vessTextStyle(.displayM)
                         .foregroundStyle(VESSColor.text)
-                        .contentTransition(.numericText())
+                        .vessNumericText(value: nutrition.calories)
                         .fixedSize()
                     Text("estimate · \(Text(dish.confidence.title)) confidence")
                         .vessTextStyle(.bodyS)
