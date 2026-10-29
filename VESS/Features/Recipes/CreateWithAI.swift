@@ -460,7 +460,7 @@ struct AIRecipeReviewView: View {
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle(Text(draft.name))
             .toolbar {
-                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+                ToolbarItem(placement: .principal) { RecipeBarTitle(title: draft.name, isShown: scrolledUnderBar) }
                 ToolbarItem(placement: .topBarLeading) {
                     VESSIconButton(systemImage: "chevron.left", label: "Back") { dismiss() }
                 }

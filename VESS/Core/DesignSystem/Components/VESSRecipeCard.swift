@@ -135,14 +135,23 @@ struct VESSTextTabs<Value: Hashable>: View {
     let options: [(value: Value, title: LocalizedStringResource)]
     var identifier: (Value) -> String = { "\($0)" }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: VESSSpacing.xl) { tabItems }
                 .frame(maxWidth: .infinity, alignment: .leading)
-            // Too wide (large text): the tabs wrap onto more lines, all in
-            // view, never cut at an edge.
-            VESSChipFlow(spacing: VESSSpacing.lg) { tabItems }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            // Too wide (large text): one row that scrolls sideways, never
+            // wrapped, with the selected tab scrolled into view.
+            ScrollViewReader { proxy in
+                VESSBleedingRow {
+                    HStack(spacing: VESSSpacing.xl) { tabItems }
+                }
+                .onAppear { proxy.scrollTo(selection, anchor: .center) }
+                .onChange(of: selection) { _, new in
+                    withAnimation(reduceMotion ? nil : VESSMotion.selection) { proxy.scrollTo(new, anchor: .center) }
+                }
+            }
         }
         .overlay(alignment: .bottom) { VESSHairline() }
         .vessHaptic(.selection, trigger: selection)

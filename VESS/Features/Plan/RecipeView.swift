@@ -109,8 +109,9 @@ struct RecipeView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(Text(recipe.name))
         .toolbar {
-            // The photo carries the screen; the bar shows only the back button.
-            ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+            // The photo carries the screen; the name fades into the bar once
+            // it has scrolled away.
+            ToolbarItem(placement: .principal) { RecipeBarTitle(title: recipe.name, isShown: scrolledUnderBar) }
             // The user's own and saved AI recipes can be changed or deleted.
             if recipe.origin != .discover {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -268,6 +269,29 @@ extension View {
         } action: { _, scrolled in
             action(scrolled)
         }
+    }
+}
+
+/// A recipe's centred TRACKED CAPS title in the bar (like `vessDetailTitle`),
+/// faded in once the photo and the name on the page have scrolled away.
+struct RecipeBarTitle: View {
+    let title: String
+    let isShown: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Text(title)
+            .vessTextStyle(.labelCaps)
+            .foregroundStyle(VESSColor.text)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .opacity(isShown ? 1 : 0)
+            .animation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.selection, value: isShown)
+            // The page's own name is the header while this is hidden.
+            .accessibilityHidden(!isShown)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
