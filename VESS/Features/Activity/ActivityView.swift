@@ -11,6 +11,7 @@ struct ActivityView: View {
 
     @State private var showInfo = false
     @State private var showSteps = false
+    @Environment(\.vessPush) private var push
 
     private let calendar = Calendar.current
 
@@ -98,7 +99,11 @@ struct ActivityView: View {
             VESSInsightCard(
                 text: Text("\(VESSFormat.steps(Double(snapshot.steps))) steps so far. By this time on a typical \(weekday), you're at about \(VESSFormat.steps((typicalSteps / 10).rounded() * 10)). Last synced \(snapshot.updatedAt, format: .dateTime.hour().minute())."),
                 linkTitle: "See step history",
-                action: { showSteps = true }
+                action: {
+                    // A value push where the stack has a path (Today), so a
+                    // refresh can't drop it.
+                    if let push { push(ActivityRoute.steps(day: data.now)) } else { showSteps = true }
+                }
             )
         }
 

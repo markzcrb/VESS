@@ -164,6 +164,17 @@ struct AppRootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { refreshOnActive() }
         }
+        #if DEBUG
+        // `-healthRefreshLoop`: Apple Health is read again every second, so
+        // UI tests can check that a refresh never pops a pushed screen.
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-healthRefreshLoop") else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                if let profile = store?.profile { await health.refresh(stepsTarget: profile.dailyStepsTarget) }
+            }
+        }
+        #endif
         // Back in the foreground: the plan again only if the answer is old.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await planStore.syncIfStale() } }

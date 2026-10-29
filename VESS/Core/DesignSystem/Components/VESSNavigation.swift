@@ -203,10 +203,26 @@ extension View {
     }
 }
 
+/// Pushes a value on the enclosing stack's path, for screens that open
+/// another from an action rather than a `NavigationLink`. Stacks with a
+/// path provide it; without one it's `nil`.
+struct VESSPushAction {
+    let push: (any Hashable) -> Void
+
+    init(_ push: @escaping (any Hashable) -> Void) {
+        self.push = push
+    }
+
+    func callAsFunction(_ value: some Hashable) {
+        push(value)
+    }
+}
+
 extension EnvironmentValues {
     /// True for content shown inside the Add sheet (21), which brings its own
     /// background, title and top gap, so the content draws none of them.
     @Entry var vessInAddSheet = false
+    @Entry var vessPush: VESSPushAction?
 }
 
 private struct VESSScreenBackground: ViewModifier {

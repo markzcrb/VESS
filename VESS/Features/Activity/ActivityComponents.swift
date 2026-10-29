@@ -216,7 +216,9 @@ struct ActivityHourBars: View {
                         ForEach(hours.indices, id: \.self) { index in
                             Capsule()
                                 .fill(tint)
-                                .frame(width: 6, height: hours[index] > 0 ? max(6, proxy.size.height * hours[index] / scaleMax) * (grown ? 1 : 0.02) : 0)
+                                // From the chart's own height, not the first
+                                // layout pass, so the bars never rescale.
+                                .frame(width: 6, height: hours[index] > 0 ? max(6, height * hours[index] / scaleMax) * (grown ? 1 : 0.02) : 0)
                                 .vessBarGrow(index: index, isGrown: grown)
                                 .frame(maxWidth: .infinity)
                         }
@@ -234,7 +236,12 @@ struct ActivityHourBars: View {
             .foregroundStyle(VESSColor.tertiaryText)
         }
         .accessibilityHidden(true)
-        .onAppear { grown = true }
+        // Grows once, when there's something to draw: not first empty and
+        // then again when Apple Health answers.
+        .onAppear { if scaleMax > 1 { grown = true } }
+        .onChange(of: scaleMax > 1) { _, hasData in
+            if hasData { grown = true }
+        }
     }
 
     /// 24 values, one per hour of `day`; missing hours are 0.

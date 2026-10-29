@@ -13,13 +13,13 @@ struct TodayView: View {
     @Environment(\.vessOpenAdd) private var openAdd
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var addFood: AddFoodRequest?
-    @State private var showCoach = false
+    /// Every push from Today is a value on this path, so a refresh of Today
+    /// (Apple Health, a new log) never drops a screen pushed on top of
+    /// another (Steps › Statistics snapped back when pushes mixed state-driven
+    /// destinations with value links).
+    @State private var path = NavigationPath()
     @State private var showFuelInfo = false
-    @State private var showEnergy = false
-    @State private var showCycle = false
-    @State private var showHabits = false
     /// A ring tapped in the strip, pushed to its detail screen.
-    @State private var openRing: TodayRing?
     @State private var showEditRings = false
     @State private var undoLog: HydrationLog?
     @State private var undoDismissal: Task<Void, Never>?
@@ -29,7 +29,7 @@ struct TodayView: View {
     private let calendar = Calendar.current
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             if let profile = store.profile {
                 content(profile: profile, now: AppClock.now)
                     // Activity's pushes (workouts, history, statistics) are
@@ -38,6 +38,7 @@ struct TodayView: View {
                     .healthDestinations()
             }
         }
+        .environment(\.vessPush, VESSPushAction { path.append($0) })
     }
 
     private func content(profile: UserProfile, now: Date) -> some View {
@@ -75,7 +76,7 @@ struct TodayView: View {
                             TodayHeader(
                                 date: now,
                                 greeting: Greeting.text(for: now, name: profile.name, calendar: calendar),
-                                onCoach: { showCoach = true }
+                                onCoach: { path.append(TodayRoute.coach) }
                             )
                             if !entries.isEmpty {
                                 let rings = ringReadings(profile: profile, summary: summary, fuel: fuel, drinks: drinks, now: now)
@@ -116,7 +117,7 @@ struct TodayView: View {
                                     if let meal = insight.logMeal {
                                         addFood = AddFoodRequest(meal: meal, day: now)
                                     } else {
-                                        showEnergy = true
+                                        path.append(TodayRoute.energy)
                                     }
                                 }
                             )
@@ -143,12 +144,12 @@ struct TodayView: View {
                         )
 
                         if !store.habits.isEmpty {
-                            TodayHabitsRow(now: now) { showHabits = true }
+                            TodayHabitsRow(now: now) { path.append(TodayRoute.habits) }
                         }
 
                         // Opt-in: nothing about cycles shows while it's off.
                         if profile.isCycleTrackingOn {
-                            TodayCycleRow(now: now, onLog: { openAdd(.cycle) }) { showCycle = true }
+                            TodayCycleRow(now: now, onLog: { openAdd(.cycle) }) { path.append(TodayRoute.cycle) }
                         }
                     }
                 }
@@ -163,17 +164,14 @@ struct TodayView: View {
         .vessTabBarFade()
         .vessStatusBarBackdrop()
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(isPresented: $showEnergy) {
-            EnergyDetailView()
-        }
-        .navigationDestination(isPresented: $showCycle) {
-            CycleView()
-        }
-        .navigationDestination(isPresented: $showHabits) {
-            HabitsView()
-        }
-        .navigationDestination(item: $openRing) { ring in
-            ringDetail(ring, now: now)
+        .navigationDestination(for: TodayRoute.self) { route in
+            switch route {
+            case .energy: EnergyDetailView()
+            case .cycle: CycleView()
+            case .habits: HabitsView()
+            case .coach: CoachView()
+            case .ring(let ring): ringDetail(ring, now: now)
+            }
         }
         .sheet(isPresented: $showEditRings) {
             EditRingsSheet()
@@ -181,10 +179,7 @@ struct TodayView: View {
         .sheet(isPresented: $showFuelInfo) {
             FuelInfoSheet(fuel: fuel)
         }
-        .navigationDestination(isPresented: $showCoach) {
-            CoachView()
-        }
-        .onChange(of: coachRequests) { showCoach = true }
+        .onChange(of: coachRequests) { path.append(TodayRoute.coach) }
         .safeAreaInset(edge: .bottom) {
             if health.state == .syncing {
                 TodaySyncingLabel()
@@ -217,7 +212,7 @@ struct TodayView: View {
         switch ring {
         case .fuel: showFuelInfo = true
         case .water: openAdd(.drink)
-        default: openRing = ring
+        default: path.append(TodayRoute.ring(ring))
         }
     }
 
@@ -320,3 +315,9 @@ struct TodayView: View {
         .preferredColorScheme(.dark)
 }
 #endif
+
+/// The screens Today pushes.
+enum TodayRoute: Hashable {
+    case energy, cycle, habits, coach
+    case ring(TodayRing)
+}
