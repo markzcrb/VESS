@@ -24,12 +24,14 @@ struct VESSScreen<Content: View>: View {
 }
 
 /// A section heading: TRACKED CAPS title, then an optional trailing
-/// detail or action ("Diary ›").
+/// detail or action ("Diary ›"). With `titleAction` the title itself is a
+/// link ("HYDRATION ›") to the section's own screen.
 struct VESSSectionHeader: View {
     let title: LocalizedStringResource
     var detail: Text?
     var actionTitle: LocalizedStringResource?
     var action: (() -> Void)?
+    var titleAction: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -41,10 +43,28 @@ struct VESSSectionHeader: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
 
         layout {
-            Text(title)
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
+            if let titleAction {
+                Button(action: titleAction) {
+                    HStack(spacing: 2) {
+                        Text(title)
+                            .vessTextStyle(.labelCaps)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(VESSColor.tertiaryText)
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .frame(minHeight: VESSHitTarget.minimum, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
                 .accessibilityAddTraits(.isHeader)
+            } else {
+                Text(title)
+                    .vessTextStyle(.labelCaps)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .accessibilityAddTraits(.isHeader)
+            }
 
             if !dynamicTypeSize.isAccessibilitySize {
                 Spacer(minLength: VESSSpacing.md)

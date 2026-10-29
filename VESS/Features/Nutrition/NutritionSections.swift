@@ -7,6 +7,8 @@ import SwiftUI
 private struct DiaryHeader: View {
     let title: LocalizedStringResource
     var detail: Text?
+    /// A link to the section's own screen: a chevron after the title.
+    var isLink = false
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -25,9 +27,17 @@ private struct DiaryHeader: View {
     }
 
     private var titleText: some View {
-        Text(title)
-            .vessTextStyle(.labelCaps)
-            .foregroundStyle(VESSColor.secondaryText)
+        HStack(spacing: 2) {
+            Text(title)
+                .vessTextStyle(.labelCaps)
+            if isLink {
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(VESSColor.tertiaryText)
+                    .accessibilityHidden(true)
+            }
+        }
+        .foregroundStyle(VESSColor.secondaryText)
     }
 
     private var detailText: some View {
@@ -247,7 +257,14 @@ struct DrinksDiarySection: View {
         let caffeine = logs.reduce(0) { $0 + $1.caffeineMilligrams }
 
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            DiaryHeader(title: "Drinks", detail: DiaryHeaderDetail.drinks(logs).map { Text(verbatim: $0) })
+            // To W01 Hydration.
+            NavigationLink(value: HydrationRoute.hydration) {
+                DiaryHeader(title: "Drinks", detail: DiaryHeaderDetail.drinks(logs).map { Text(verbatim: $0) }, isLink: true)
+                    .frame(minHeight: VESSHitTarget.minimum)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("nutrition.drinks.open")
 
             if !logs.isEmpty {
                 VESSRowGroup {

@@ -515,6 +515,8 @@ struct TodayHydration: View {
     let lastDrink: Date?
     let onAddWater: () -> Void
     let onAddDrink: () -> Void
+    /// W01: the header's title and the water bar open it.
+    var onOpen: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -526,17 +528,25 @@ struct TodayHydration: View {
             : AnyLayout(HStackLayout(alignment: .center, spacing: VESSSpacing.sm))
 
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            VESSSectionHeader(title: "Hydration", actionTitle: "Add drink", action: onAddDrink)
-            VESSMacroBar(
-                name: "Water",
-                value: VESSFormat.liters(fromMilliliters: hydration.consumedMilliliters),
-                target: "/ \(VESSFormat.liters(fromMilliliters: hydration.targetMilliliters))\u{00A0}L",
-                adding: hydration.fractionComplete,
-                metric: .water
-            )
+            VESSSectionHeader(title: "Hydration", actionTitle: "Add drink", action: onAddDrink, titleAction: onOpen)
+                .accessibilityIdentifier("today.hydration.open")
+            Button { onOpen?() } label: {
+                VESSMacroBar(
+                    name: "Water",
+                    value: VESSFormat.liters(fromMilliliters: hydration.consumedMilliliters),
+                    target: "/ \(VESSFormat.liters(fromMilliliters: hydration.targetMilliliters))\u{00A0}L",
+                    adding: hydration.fractionComplete,
+                    metric: .water
+                )
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(onOpen == nil)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Water")
             .accessibilityValue(Text("\(VESSFormat.liters(fromMilliliters: hydration.consumedMilliliters)) of \(VESSFormat.liters(fromMilliliters: hydration.targetMilliliters)) liters"))
+            .accessibilityHint(onOpen == nil ? Text(verbatim: "") : Text("Opens Hydration"))
+            .accessibilityAddTraits(onOpen == nil ? [] : .isButton)
             .accessibilityIdentifier("today.water.value")
             lastDrinkLayout {
                 Group {

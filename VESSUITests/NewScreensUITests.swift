@@ -1,0 +1,85 @@
+import XCTest
+
+/// The new screens (W01 Hydration, F01 Fuel, A01 Alcohol, S01/S02 Sober):
+/// every entry point opens its screen, without the tab bar.
+final class NewScreensUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    private func launch(_ extra: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-add.lastTypeAt", "0"] + extra
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    private func reach(_ element: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10), "Missing \(element)")
+        for _ in 0..<10 where !element.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.isHittable, "Can't reach \(element)")
+    }
+
+    /// The screen is open and the tab bar has gone (`vessHidesTabBar`).
+    @MainActor
+    private func assertOpened(_ title: String, in app: XCUIApplication, tab: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5), "\(title) didn't open", file: file, line: line)
+        let tabButton = app.tabBars.buttons[tab]
+        let hidden = NSPredicate(format: "isHittable == false")
+        expectation(for: hidden, evaluatedWith: tabButton)
+        waitForExpectations(timeout: 3)
+    }
+
+    // MARK: W01 Hydration
+
+    @MainActor
+    func testHydrationFromTodayHeader() throws {
+        let app = launch()
+        let header = app.buttons["today.hydration.open"].firstMatch
+        reach(header, in: app)
+        header.tap()
+        assertOpened("Hydration", in: app, tab: "Today")
+    }
+
+    @MainActor
+    func testHydrationFromWaterBar() throws {
+        let app = launch()
+        let bar = app.buttons["today.water.value"].firstMatch
+        reach(bar, in: app)
+        bar.tap()
+        assertOpened("Hydration", in: app, tab: "Today")
+    }
+
+    @MainActor
+    func testHydrationFromNutritionDrinks() throws {
+        let app = launch()
+        app.tabBars.buttons["Nutrition"].tap()
+        let header = app.buttons["nutrition.drinks.open"].firstMatch
+        reach(header, in: app)
+        header.tap()
+        assertOpened("Hydration", in: app, tab: "Nutrition")
+    }
+
+    /// Quick add logs water: the drink list gains a row.
+    @MainActor
+    func testHydrationQuickAdd() throws {
+        let app = launch()
+        let header = app.buttons["today.hydration.open"].firstMatch
+        reach(header, in: app)
+        header.tap()
+        XCTAssertTrue(app.navigationBars["Hydration"].waitForExistence(timeout: 5))
+        // The section header is in tracked caps.
+        let before = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Today · '")).firstMatch
+        XCTAssertTrue(before.waitForExistence(timeout: 5), "No drink list header")
+        let count = Int(before.label.filter(\.isNumber)) ?? 0
+        let add = app.buttons["hydration.add250"].firstMatch
+        reach(add, in: app)
+        add.tap()
+        let after = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Today · \(count + 1) drinks")).firstMatch
+        XCTAssertTrue(after.waitForExistence(timeout: 5), "The new drink didn't appear")
+    }
+}

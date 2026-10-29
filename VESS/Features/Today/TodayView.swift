@@ -36,6 +36,7 @@ struct TodayView: View {
                     // registered at the stack root so every link can find them.
                     .activityDestinations()
                     .healthDestinations()
+                    .hydrationDestinations()
             }
         }
         .environment(\.vessPush, VESSPushAction { path.append($0) })
@@ -140,7 +141,8 @@ struct TodayView: View {
                             hydration: summary.hydration,
                             lastDrink: drinks.map(\.loggedAt).max(),
                             onAddWater: { addWater(250, profile: profile) },
-                            onAddDrink: { openAdd(.drink) }
+                            onAddDrink: { openAdd(.drink) },
+                            onOpen: { path.append(HydrationRoute.hydration) }
                         )
 
                         if !store.habits.isEmpty {

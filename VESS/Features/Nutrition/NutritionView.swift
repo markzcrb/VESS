@@ -18,6 +18,7 @@ struct NutritionView: View {
         NavigationStack {
             if let profile = store.profile {
                 content(profile: profile, now: AppClock.now)
+                    .hydrationDestinations()
             }
         }
         // Today › Diary lands on the same day Today shows.
