@@ -42,30 +42,35 @@ Done on 29 Oct 2026 on the `redesign` branch. It had two passes:
 - **Number format:** consistent in the app. Thousands use a space ("1 843") and decimals a comma ("1,6 L"), following the simulator's locale.
 - **Light mode and AX5:** Today, You, Plan › Recipes, the Add sheet and food detail look correct, apart from the items in these lists.
 
-## Open decisions for Mark
+## Decisions (Mark, 29 Oct) and what was done
 
-These need a design or product call. Screenshots are in `Redesign/Captures/bugfix/sweep/`.
+Screenshots of the original issues are in `Redesign/Captures/bugfix/sweep/`.
 
-1. **Side margins:** the brief says 16 pt; the design and the app use 20 pt. I kept 20.
-2. **Drinks in the Diary** (`nutrition-diary-drinks-mixed-units-and-caffeine-value.png`): the value column mixes volume ("330 ml") and caffeine ("36 mg" for green tea). Should every row show volume, with caffeine in the subtitle?
-3. **Chart axes** (`today-root-chart-24h-vs-ampm-times.png`): Intake and Through the day use 24-hour axis labels ("00 06 12 18 24"), while every time in the rows reads "7:45 AM". Should the axes follow the locale's hour format?
-4. **You root** (`you-root-no-centred-title.png`): it has no centred "YOU" title, unlike Nutrition and Plan. Add one, or keep it like Today's greeting?
-5. **Recipe detail** (`plan-recipe-detail-no-title-after-scroll.png`): after the photo scrolls away the header shows only ‹. Should the centred caps title fade in?
-6. **Appearance row** (`you-settings-data-sources-truncated-and-title-mismatch.png`): the row says "Appearance" but opens a screen titled "SETTINGS". Rename the row or the screen?
-7. **Recipes at AX5** (`ax5-plan-recipes-tabs-wrap-search-field-tight.png`): the three text tabs wrap so that "My recipes" sits alone on one row. Make them a scrolling row, or stack them?
-8. **Wording:**
-   - "Add drink ›" on Today vs "Add a drink" in the Diary.
-   - "Add to lunch" vs "Add dinner".
-   - "Diary ›" opens a DIARY screen that is the Nutrition tab's content.
-9. **Meal choice in Add:** Food shows "To dinner ⌄" at the top; Quick add shows an "Adding to Dinner ›" row at the bottom. Pick one pattern.
-10. **From the earlier Today pass:**
-    - The Fuel ring appears twice (small and hero), so VoiceOver reads it twice.
-    - The Intake chart has no accessibility element of its own.
-    - "1843" without a separator in one place vs "1 843" in another.
-11. **Warning haptic:** MOTION.md reserved it for deletes. The brief asks for it on errors, so errors now play it too. Say if you'd rather errors played the system's error feedback.
+| # | Decision | Done | Commit |
+|---|---|---|---|
+| 1 | Side margins stay 20 pt (design wins) | No change | — |
+| 2 | Diary drinks: value column always volume; caffeine in the subtitle | Subtitle reads "18:40 · 36 mg caffeine". Alcohol kcal and grams moved there too. | `45fbe58` |
+| 3 | Chart axes and row times follow the device's hour cycle, one shared formatter | `VESSFormat.time` everywhere and `VESSFormat.axisHour` on the six day charts; `FormattingTests/hourCycle` | `dc16d80` |
+| 4 | You root gets the centred YOU title | Done. It also fixed the scroll jump (see below). | `b56db2b` |
+| 5 | Recipe title fades into the header once the photo scrolls away | `RecipeBarTitle` on recipe detail and the AI draft | `4818546` |
+| 6 | Screen renamed APPEARANCE to match the row | Done | `b56db2b` |
+| 7 | Recipes tabs at AX5: one sideways-scrolling row, selected tab in view | `VESSTextTabs` falls back to a `VESSBleedingRow` | `4818546` |
+| 8 | Wording | "Add drink" everywhere; every meal button reads Add breakfast / Add lunch / Add dinner / Add a snack; Diary › switches to the Nutrition tab on today (`testDiaryOpensNutritionOnToday`) | `45fbe58`, `664eb07`, `4c8f360` |
+| 9 | One meal-choice pattern in Add | `AddMealSelector` ("To dinner ⌄" at the top) in Food and Quick add; the bottom row is gone | `45fbe58` |
+| 10 | Today accessibility | The strip's Fuel ring is hidden from VoiceOver; the Intake chart reads "1 843 kcal today, most at lunch" with an audio graph. No ungrouped calorie format was left in the code: every figure goes through `VESSFormat.calories`. | `4c8f360` |
+| 11 | Errors use the system error haptic; warning stays for deletes | `VESSHaptic.error` in `vessErrorAlert`; MOTION.md updated | `d231263` |
+
+The Plan rename "Add to Thu dinner" was kept: it plans a recipe into a slot, it doesn't log a meal.
+
+## You root scroll jump: reproduced and fixed
+
+`NavigationStabilityUITests/testYouScrollPositionSurvivesBack` (You › Notifications › back, ×10, then tap Supplements):
+
+- **Old root:** failed. After the first back the list moved from y = 495.3 to 503.0.
+- **With the YOU title:** passes.
+
+**Cause:** the root hid its navigation bar while every pushed screen showed one, so each pop changed the top inset.
 
 ## Not reproduced or not reached
-
-- **You root scroll jump:** seen once. After going back from Notifications, the rows sat about 49 pt lower and a tap opened the wrong row. A second back didn't repeat it, and the session closed before a clean repeat.
 - **Live camera:** in the demo the user isn't signed in, so Photo shows "Photo estimates need an account". The camera modes were covered on the phone in items 3 and 10.
 - **Onboarding, B01–B04 and the paywall:** not visited in this visual pass. They were covered by the phone UI test run (472 of 482) and the item 2 captures.
