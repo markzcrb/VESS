@@ -15,8 +15,7 @@ extension SoberKind {
         }
     }
 
-    /// SF Symbols. Vaping and sugar have no exact symbol: these are the
-    /// closest, listed for custom art.
+    /// SF Symbols, for the kinds without their own art (`icon`).
     var symbol: String {
         switch self {
         case .alcohol: "wineglass"
@@ -27,6 +26,18 @@ extension SoberKind {
         case .sugar: "birthday.cake"
         case .gambling: "dice"
         case .other: "ellipsis"
+        }
+    }
+
+    /// Smoking, vaping, sugar and gambling have their own template icons
+    /// (Redesign/Brand/icons); the rest use the symbol.
+    var icon: Image? {
+        switch self {
+        case .smoking: Image("sober-smoking")
+        case .vaping: Image("sober-vaping")
+        case .sugar: Image("sober-sugar")
+        case .gambling: Image("sober-gambling")
+        case .alcohol, .cannabis, .caffeine, .other: nil
         }
     }
 
@@ -607,7 +618,7 @@ struct NewTrackerSheet: View {
                         VESSSectionHeader(title: "What do you want to track?")
                         LazyVGrid(columns: VESSPickTile.columns(for: dynamicTypeSize), spacing: VESSSpacing.xs) {
                             ForEach(SoberKind.allCases, id: \.self) { option in
-                                VESSPickTile(title: Text(option.title), systemImage: option.symbol, isSelected: kind == option) { kind = option }
+                                VESSPickTile(title: Text(option.title), systemImage: option.symbol, isSelected: kind == option, action: { kind = option }, image: option.icon)
                                     .accessibilityIdentifier("sober.kind.\(option.rawValue)")
                             }
                         }
