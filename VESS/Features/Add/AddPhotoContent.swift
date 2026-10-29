@@ -386,21 +386,28 @@ struct AddPhotoContent: View {
                     .accessibilityShowsLargeContentViewer()
                     .vessTextStyle(.caption)
                     .foregroundStyle(VESSColor.text)
-                    // One line, so it never covers the frame's content.
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    // Up to two lines, centred; never cut, never shrunk.
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .padding(.horizontal, VESSSpacing.sm)
                     .padding(.vertical, VESSSpacing.xxs + 2)
-                    .background(VESSColor.background.opacity(0.7), in: Capsule())
-                    .padding(.top, VESSSpacing.sm)
-                    .padding(.horizontal, VESSSpacing.sm)
+                    .background(VESSColor.background.opacity(0.7), in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+                    // Clear of the light's corner on both sides, so it's
+                    // never under the button: the frame − 2 × (44 + 12).
+                    .frame(maxWidth: max(0, frameSize.width - 2 * (VESSHitTarget.minimum + Self.cornerInset)))
+                    .padding(.top, Self.cornerInset)
                     .contentTransition(.opacity)
                     .accessibilityIdentifier("photo.pill")
             }
         }
         .accessibilityElement(children: .contain)
     }
+
+    /// The light button's inset from the frame's corner; the hint keeps
+    /// the same distance plus the button's width on both sides.
+    private static let cornerInset = VESSSpacing.sm
 
     private var controls: some View {
         HStack {
@@ -453,7 +460,8 @@ struct AddPhotoContent: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .padding(VESSSpacing.xs)
+            // Its own 44 pt corner, 12 pt in from the frame's edges.
+            .padding(Self.cornerInset)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityLabel(lightLabel)
             .accessibilityHint(Text("Changes the light"))
