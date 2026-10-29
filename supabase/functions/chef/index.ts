@@ -1,18 +1,19 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-// VESS AI Chef. Writes one recipe draft from the user's pantry and choices.
-// Provider (Gemini or Claude) set by AI_PROVIDER. Nothing is stored or logged by VESS.
+// UMEVA AI Chef. Writes one recipe draft from the user's pantry and choices.
+// Provider (Gemini or Claude) set by AI_PROVIDER. Nothing is stored or logged by UMEVA.
 // The app recalculates nutrition from its own food data and re-checks allergens;
 // the model never supplies nutrition.
 
-const SYSTEM = `You write one home-cooking recipe for the VESS nutrition app.
+const SYSTEM = `You write one home-cooking recipe for the UMEVA nutrition app.
 Hard rules, never broken:
 - Never use any ingredient containing the listed allergens (EU allergen list), including hidden sources (soy sauce = soy + gluten, pesto = nuts + milk, worcestershire = fish, mayonnaise = eggs, most stock cubes = celery).
 - Never use any ingredient in the avoid list.
 - Follow the diet exactly (vegan: no animal products or honey; vegetarian: no meat or fish; pescatarian: fish and seafood allowed, no meat).
 - Use every must-use item. Prefer pantry items marked use_soon, then other pantry items.
 - If only_what_i_have is true, use only pantry items plus at most 2 missing items, and pantry basics (salt, pepper, water).
+- If the pantry is empty, write a simple recipe from common supermarket ingredients that fits the meal, goal, diet and rules.
 - Amounts in metric, for exactly the requested servings, realistic European home portions. grams = the weight used, raw or dry as bought (ml for liquids, grams = ml).
 - 4 to 8 short imperative steps, oven in °C (fan), times given, plain calm language, no emoji. Chicken and pork cooked through.
 - For each ingredient give usda_hint: a short generic description in USDA SR Legacy style ("Chickpeas, canned, drained", "Rice, white, long-grain, raw").
@@ -150,7 +151,8 @@ Deno.serve(async (req) => {
   const meal = MEALS.includes(String(b.meal)) ? b.meal : "dinner";
   const goal = GOALS.includes(String(b.goal)) ? b.goal : "none";
   const servings = Math.min(Math.max(Math.round(Number(b.servings) || 2), 1), 8);
-  if (!pantry.length && !mustUse.length) return json({ error: "bad_pantry" }, 400);
+  // An empty pantry is fine for a free recipe; "only what I have" needs something in it.
+  if (b.only_what_i_have && !pantry.length && !mustUse.length) return json({ error: "bad_pantry" }, 400);
 
   const prompt = JSON.stringify({
     language: str(b.locale ?? "en", 10), meal, goal, servings,
