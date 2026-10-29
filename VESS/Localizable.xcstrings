@@ -444,6 +444,19 @@
     "%@ kcal left" : {
 
     },
+    "%@ kcal today" : {
+
+    },
+    "%@ kcal today, most at %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ kcal today, most at %2$@"
+          }
+        }
+      }
+    },
     "%@ kcal. No daily target set." : {
 
     },
@@ -3840,6 +3853,9 @@
 
     },
     "Instant coffee" : {
+
+    },
+    "Intake through the day" : {
 
     },
     "Intake today" : {

@@ -10,6 +10,7 @@ struct TodayView: View {
     @Environment(LocalStore.self) private var store
     @Environment(HealthDataStore.self) private var health
     @Environment(\.vessOpenAdd) private var openAdd
+    @Environment(\.vessOpenDiary) private var openDiary
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var addFood: AddFoodRequest?
     /// Every push from Today is a value on this path, so a refresh of Today
@@ -132,7 +133,7 @@ struct TodayView: View {
                             .accessibilityIdentifier("today.addMeal")
                         } else {
                             TodayIntake(summary: summary, entries: entries, calendar: calendar)
-                            TodayMeals(entries: entries, onOpenDiary: { path.append(TodayRoute.diary) })
+                            TodayMeals(entries: entries, onOpenDiary: { openDiary() })
                         }
 
                         TodayHydration(
@@ -169,7 +170,6 @@ struct TodayView: View {
             case .cycle: CycleView()
             case .habits: HabitsView()
             case .coach: CoachView()
-            case .diary: NutritionView(isPushed: true)
             case .ring(let ring): ringDetail(ring, now: now)
             }
         }
@@ -314,6 +314,6 @@ struct TodayView: View {
 
 /// The screens Today pushes.
 enum TodayRoute: Hashable {
-    case energy, cycle, habits, coach, diary
+    case energy, cycle, habits, coach
     case ring(TodayRing)
 }

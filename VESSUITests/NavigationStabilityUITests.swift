@@ -22,7 +22,8 @@ final class NavigationStabilityUITests: XCTestCase {
         let steps = app.buttons["today.ring.steps"]
         XCTAssertTrue(steps.waitForExistence(timeout: 10))
         for _ in 0..<3 where !steps.isHittable {
-            app.buttons["today.ring.fuel"].firstMatch.swipeLeft()
+            // The strip's Fuel ring is hidden from VoiceOver (the hero reads it).
+            app.buttons["today.ring.energy"].firstMatch.swipeLeft()
         }
         steps.tap()
         XCTAssertTrue(app.navigationBars["Activity"].waitForExistence(timeout: 10))

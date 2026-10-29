@@ -71,6 +71,7 @@ struct TodayMetricStrip: View {
                     .buttonStyle(.plain)
                     .vessHairlineBottom()
                     .modifier(RingActions(reading: reading, onOpen: onOpen, onEdit: onEdit))
+                    .modifier(HeroFuelOnly(ring: reading.ring))
                 }
                 Button("Edit rings", systemImage: "plus", action: onEdit)
                     .buttonStyle(.vessQuiet)
@@ -91,6 +92,7 @@ struct TodayMetricStrip: View {
                         }
                         .buttonStyle(.plain)
                         .modifier(RingActions(reading: reading, onOpen: onOpen, onEdit: onEdit))
+                        .modifier(HeroFuelOnly(ring: reading.ring))
                         .accessibilityIdentifier("today.ring.\(reading.ring.rawValue)")
                         .frame(width: slot, alignment: .leading)
                     }
@@ -112,6 +114,16 @@ struct TodayMetricStrip: View {
             // Back to the start each time Today opens.
             .onAppear { position.scrollTo(edge: .leading) }
         }
+    }
+}
+
+/// The strip only shows with the hero Fuel ring below it, so VoiceOver
+/// reads Fuel once, on the hero; the strip's small Fuel ring is skipped.
+private struct HeroFuelOnly: ViewModifier {
+    let ring: TodayRing
+
+    func body(content: Content) -> some View {
+        content.accessibilityHidden(ring == .fuel)
     }
 }
 
@@ -316,7 +328,7 @@ struct TodayIntake: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            IntakeChart(entries: entries, calendar: calendar)
+            IntakeChart(entries: entries, total: summary.consumed.calories, calendar: calendar)
                 .padding(.top, VESSSpacing.sm)
         }
     }
@@ -339,10 +351,13 @@ struct TodayIntake: View {
     }
 }
 
-/// One bar per logging time, height relative to the largest. Decorative for
-/// VoiceOver; the totals above carry the numbers.
+/// One bar per logging time, height relative to the largest. VoiceOver
+/// reads one element, "1 843 kcal today, most at lunch", with an audio graph
+/// of the logging times.
 private struct IntakeChart: View {
     let entries: [FoodLogEntry]
+    /// The day's energy, drinks included, as in the total above.
+    let total: Double
     let calendar: Calendar
 
     @ScaledMetric(relativeTo: .body) private var chartHeight: CGFloat = 64
@@ -378,13 +393,53 @@ private struct IntakeChart: View {
                 }
             }
         }
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Intake through the day"))
+        .accessibilityValue(spokenSummary)
+        .accessibilityChartDescriptor(AudioGraph(bars: bars, calendar: calendar))
         .onAppear { grown = true }
+    }
+
+    /// "1 843 kcal today, most at lunch".
+    private var spokenSummary: Text {
+        let byMeal = Dictionary(grouping: entries, by: \.mealType).mapValues { $0.reduce(0) { $0 + $1.nutrition.calories } }
+        guard let top = byMeal.max(by: { $0.value < $1.value })?.key else {
+            return Text("\(VESSFormat.calories(total))\u{00A0}kcal today")
+        }
+        return Text("\(VESSFormat.calories(total))\u{00A0}kcal today, most at \(String(localized: top.title).lowercased())")
     }
 
     private struct Bar {
         let minute: Int
         let calories: Double
+    }
+
+    /// The bars as an audio graph: time of day against kcal logged then.
+    private struct AudioGraph: AXChartDescriptorRepresentable {
+        let bars: [Bar]
+        let calendar: Calendar
+
+        func makeChartDescriptor() -> AXChartDescriptor {
+            let start = calendar.startOfDay(for: AppClock.now)
+            let time = AXNumericDataAxisDescriptor(
+                title: String(localized: "Time"), range: 0...1440, gridlinePositions: [0, 360, 720, 1080, 1440]
+            ) { minute in
+                VESSFormat.time(start.addingTimeInterval(minute * 60))
+            }
+            let energy = AXNumericDataAxisDescriptor(
+                title: String(localized: "Energy"), range: 0...max(bars.map(\.calories).max() ?? 0, 1), gridlinePositions: []
+            ) { kcal in
+                "\(VESSFormat.calories(kcal))\u{00A0}kcal"
+            }
+            let logged = AXDataSeriesDescriptor(
+                name: String(localized: "Logged"), isContinuous: false,
+                dataPoints: bars.map { AXDataPoint(x: Double($0.minute), y: $0.calories) }
+            )
+            return AXChartDescriptor(
+                title: String(localized: "Intake through the day"), summary: nil,
+                xAxis: time, yAxis: energy, additionalAxes: [], series: [logged]
+            )
+        }
     }
 
     private static func bars(_ entries: [FoodLogEntry], calendar: Calendar) -> [Bar] {

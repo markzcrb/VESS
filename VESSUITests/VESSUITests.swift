@@ -506,7 +506,8 @@ final class VESSUITests: XCTestCase {
         let activity = app.buttons["today.ring.steps"]
         XCTAssertTrue(activity.waitForExistence(timeout: 10), "Missing \(activity)")
         for _ in 0..<3 where !activity.isHittable {
-            app.buttons["today.ring.fuel"].firstMatch.swipeLeft()
+            // The strip's Fuel ring is hidden from VoiceOver (the hero reads it).
+            app.buttons["today.ring.energy"].firstMatch.swipeLeft()
         }
         activity.tap()
         XCTAssertTrue(app.navigationBars["Activity"].waitForExistence(timeout: 10))

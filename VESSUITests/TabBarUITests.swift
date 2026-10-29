@@ -106,7 +106,8 @@ final class TabBarUITests: XCTestCase {
         let steps = app.buttons["today.ring.steps"]
         XCTAssertTrue(steps.waitForExistence(timeout: 10))
         for _ in 0..<3 where !steps.isHittable {
-            app.buttons["today.ring.fuel"].firstMatch.swipeLeft()
+            // The strip's Fuel ring is hidden from VoiceOver (the hero reads it).
+            app.buttons["today.ring.energy"].firstMatch.swipeLeft()
         }
         steps.tap()
     }
@@ -152,15 +153,33 @@ final class TabBarUITests: XCTestCase {
         }
     }
 
-    /// Meals › Diary is a push now, not a tab switch.
+    /// Meals › Diary switches to the Nutrition tab, on today, even when
+    /// Nutrition was left on another day; no pushed DIARY copy.
     @MainActor
-    func testDiary() throws {
-        let app = launch()
-        checkPushes(app, title: "Diary", root: "Today") {
-            let link = app.buttons["Diary"].firstMatch
-            scrollTo(link, in: app)
-            link.tap()
-        }
+    func testDiaryOpensNutritionOnToday() throws {
+        let app = XCUIApplication()
+        // The demo clock (Tue 6 Oct): the first pill of the week is always
+        // an earlier day that can be picked.
+        app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-add.lastTypeAt", "0"]
+        app.launch()
+        let days = app.buttons.matching(NSPredicate(format: "label CONTAINS 'October'"))
+        let selectedDay = days.matching(NSPredicate(format: "selected == true")).firstMatch
+
+        tab(app, "Nutrition")
+        XCTAssertTrue(selectedDay.waitForExistence(timeout: 10))
+        let today = selectedDay.label
+        days.element(boundBy: 0).tap()
+        XCTAssertNotEqual(selectedDay.label, today, "Couldn't pick another day")
+
+        tab(app, "Today")
+        let link = app.buttons["Diary"].firstMatch
+        scrollTo(link, in: app)
+        link.tap()
+
+        XCTAssertTrue(app.navigationBars["Nutrition"].waitForExistence(timeout: 5), "Diary didn't open Nutrition")
+        XCTAssertTrue(app.tabBars.buttons["Nutrition"].isSelected)
+        XCTAssertFalse(app.navigationBars["Diary"].exists, "A DIARY copy was pushed")
+        XCTAssertEqual(selectedDay.label, today, "Nutrition isn't on today")
     }
 
     // MARK: Nutrition, Plan, You

@@ -30,6 +30,8 @@ struct RootTabView: View {
     @State private var reselects: [AppTab: Int] = [:]
     /// Counts requests to open Coach from elsewhere (B04); Today opens it.
     @State private var coachRequests = 0
+    /// Counts Today › Diary taps; Nutrition shows today on each.
+    @State private var diaryRequests = 0
 
     private let calendar = Calendar.current
 
@@ -45,7 +47,7 @@ struct RootTabView: View {
                 tabLabel("Today", icon: .symbol("sun.max"), tab: .today)
             }
             Tab(value: .nutrition) {
-                NutritionView()
+                NutritionView(diaryRequests: diaryRequests)
                     .vessFoodUndoToast()
                     .environment(\.vessTabReselect, reselects[.nutrition, default: 0])
             } label: {
@@ -80,6 +82,10 @@ struct RootTabView: View {
         .environment(\.vessOpenCoach, VESSOpenCoachAction {
             selection = .today
             coachRequests += 1
+        })
+        .environment(\.vessOpenDiary, VESSOpenDiaryAction {
+            diaryRequests += 1
+            selection = .nutrition
         })
         .sheet(item: Binding(
             get: { addRequest },
@@ -254,6 +260,20 @@ struct VESSOpenCoachAction {
 
 extension EnvironmentValues {
     @Entry var vessOpenCoach: VESSOpenCoachAction = .none
+}
+
+/// Today › Diary: switches to the Nutrition tab, on today. Set by
+/// `RootTabView`; call it like a function, `openDiary()`.
+struct VESSOpenDiaryAction {
+    let handler: () -> Void
+
+    func callAsFunction() { handler() }
+
+    static let none = VESSOpenDiaryAction {}
+}
+
+extension EnvironmentValues {
+    @Entry var vessOpenDiary: VESSOpenDiaryAction = .none
 }
 
 /// DEBUG: how long the first "+" takes, tap to the sheet's content on
