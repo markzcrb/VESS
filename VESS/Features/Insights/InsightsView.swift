@@ -37,7 +37,7 @@ struct InsightsView: View {
         }
         .vessScreenBackground()
         .vessDetailTitle("Journal insights")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
     }
 
     /// Distinct days with something logged in the last 90 days.

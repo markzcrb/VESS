@@ -130,6 +130,9 @@ struct RootTabView: View {
                 try? await Task.sleep(for: .seconds(3))
             }
         }
+        #if DEBUG
+        .task { TabBarTrace.startIfAsked() }
+        #endif
         .task {
             guard !didPrewarm else { return }
             didPrewarm = true

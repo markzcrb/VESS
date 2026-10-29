@@ -36,7 +36,7 @@ struct ActivityView: View {
         }
         .vessScreenBackground(.activity)
         .vessDetailTitle("Activity")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 VESSToolbarInfoButton(label: "About Activity") { showInfo = true }

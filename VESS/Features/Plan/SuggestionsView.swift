@@ -84,7 +84,7 @@ struct SuggestionsView: View {
         }
         .vessScreenBackground()
         .vessDetailTitle("Suggestions")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .vessBottomAction(background: VESSColor.background) {
             Button {
                 add(selected.map { suggestions[$0] })

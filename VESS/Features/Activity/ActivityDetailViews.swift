@@ -38,7 +38,7 @@ struct StepsDetailView: View {
         }
         .vessScreenBackground(.activity)
         .vessDetailTitle("Steps")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
     }
 
     @ViewBuilder
@@ -208,7 +208,7 @@ struct WorkoutDetailView: View {
         }
         .vessScreenBackground(.activity)
         .vessDetailTitle("Workout")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .vessErrorAlert(isPresented: $showError)
         .confirmationDialog("Delete this workout?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
             Button("Delete", role: .destructive, action: delete)
@@ -342,7 +342,7 @@ struct ActivityHistoryView: View {
         }
         .vessScreenBackground(.activity)
         .vessDetailTitle("History")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
     }
 
     private func daySection(_ day: Date, steps: Double?, workouts: [Workout], data: ActivityData) -> some View {
@@ -467,7 +467,7 @@ struct ActivityStatisticsView: View {
         }
         .vessScreenBackground(.activity)
         .vessDetailTitle("Statistics")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
     }
 
     private func stat(_ value: String, caption: Text) -> some View {

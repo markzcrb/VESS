@@ -150,7 +150,7 @@ extension View {
         if embedded {
             self
         } else if hidesTabBar {
-            vessDetailTitle(title).toolbar(.hidden, for: .tabBar)
+            vessDetailTitle(title).vessHidesTabBar()
         } else {
             vessDetailTitle(title)
         }

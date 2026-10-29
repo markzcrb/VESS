@@ -97,7 +97,7 @@ struct AddToSlotView: View {
         .scrollDismissesKeyboard(.immediately)
         .vessScreenBackground()
         .vessDetailTitle(title)
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .vessErrorAlert(isPresented: $showError)
     }
 

@@ -33,6 +33,8 @@ struct VESSChip: View {
 /// Lays chips out in rows that wrap to the available width.
 struct VESSChipFlow: Layout {
     var spacing: CGFloat = VESSSpacing.xs
+    /// Each row centred instead of starting at the leading edge.
+    var centersRows = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let rows = rows(for: subviews, width: proposal.width ?? .infinity)
@@ -44,7 +46,7 @@ struct VESSChipFlow: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY
         for row in rows(for: subviews, width: bounds.width) {
-            var x = bounds.minX
+            var x = centersRows ? bounds.minX + max(0, (bounds.width - row.width) / 2) : bounds.minX
             for index in row.indices {
                 let size = Self.size(of: subviews[index], width: bounds.width)
                 subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))

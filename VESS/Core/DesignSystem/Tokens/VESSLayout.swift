@@ -41,6 +41,8 @@ enum VESSSize {
     /// MetricRow and StatusRow.
     static let rowHeight: CGFloat = 56
     static let iconButton: CGFloat = 40
+    /// The monogram in an empty state (Coach).
+    static let emptyStateMark: CGFloat = 48
     static let addButton: CGFloat = 62
     static let rowIcon: CGFloat = 20
     /// The canvas fade behind the floating tab bar, from the bar's top up.

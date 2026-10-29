@@ -30,7 +30,7 @@ struct MacrosDetailView: View {
         }
         .vessScreenBackground(.protein)
         .vessDetailTitle("Macros")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 VESSToolbarInfoButton(label: "How this is measured") { showInfo = true }

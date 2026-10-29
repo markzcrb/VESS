@@ -66,7 +66,7 @@ struct HabitsView: View {
         }
         .vessScreenBackground(.fuel)
         .vessDetailTitle("Habits")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 // The Add sheet, on Habits (21).

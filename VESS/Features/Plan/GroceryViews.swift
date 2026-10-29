@@ -304,7 +304,7 @@ struct GroceryItemView: View {
         }
         .vessScreenBackground()
         .vessDetailTitle("Grocery")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .vessErrorAlert(isPresented: $showError)
     }
 

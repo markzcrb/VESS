@@ -137,7 +137,7 @@ struct RecipeView: View {
         } message: {
             Text("It's removed from this iPhone. Meals you logged from it stay in your log.")
         }
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .safeAreaInset(edge: .bottom) {
             if !dynamicTypeSize.isAccessibilitySize {
                 // Side by side, or one under the other when they don't fit.

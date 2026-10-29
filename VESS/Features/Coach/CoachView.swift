@@ -32,6 +32,8 @@ struct CoachView: View {
     @FocusState private var isComposerFocused: Bool
 
     private let calendar = Calendar.current
+    /// The visible height of the conversation, for centring the empty state.
+    @State private var emptyHeight: CGFloat = 0
 
 
     var body: some View {
@@ -40,10 +42,14 @@ struct CoachView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: VESSSpacing.xl) {
-                    Text(greeting)
-                        .vessTextStyle(.bodyM)
-                        .foregroundStyle(VESSColor.text)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if showsEmptyState(messages) {
+                        emptyState
+                    } else {
+                        Text(greeting)
+                            .vessTextStyle(.bodyM)
+                            .foregroundStyle(VESSColor.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
 
                     ForEach(messages) { message in
                         bubble(message)
@@ -70,6 +76,11 @@ struct CoachView: View {
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.top, VESSSpacing.md)
                 .padding(.bottom, VESSSpacing.lg)
+                // Empty: the state sits in the middle of the free space.
+                .frame(minHeight: showsEmptyState(messages) ? emptyHeight : nil)
+            }
+            .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom } action: { _, height in
+                emptyHeight = max(0, height)
             }
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(.bottom)
@@ -92,7 +103,7 @@ struct CoachView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { composer(isEmpty: messages.isEmpty) }
         .vessScreenBackground(.fuel, clipsUnderBar: false)
         .vessDetailTitle("Coach")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showSettings = true } label: {
@@ -195,7 +206,8 @@ struct CoachView: View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             // Three prompts from today, when empty and after each answer;
             // at accessibility sizes not while typing, so the chat stays visible.
-            if account.isSignedIn, !isSending, isEmpty || store.coachMessages.last?.role == .assistant,
+            // Empty, the prompts sit in the centred empty state instead.
+            if account.isSignedIn, !isSending, !showsEmptyState(store.coachMessages), isEmpty || store.coachMessages.last?.role == .assistant,
                !(dynamicTypeSize.isAccessibilitySize && isComposerFocused) {
                 VESSBleedingRow {
                     HStack(spacing: VESSSpacing.xs) {
@@ -288,6 +300,43 @@ struct CoachView: View {
     }
 
     // MARK: Sending
+
+    /// No conversation yet: the centred empty state.
+    private func showsEmptyState(_ messages: [CoachMessage]) -> Bool {
+        messages.isEmpty && !isSending && failure == nil
+    }
+
+    /// The monogram, the greeting, what Coach can do, and today's prompts.
+    private var emptyState: some View {
+        VStack(spacing: VESSSpacing.md) {
+            UMEVAMonogram(size: VESSSize.emptyStateMark)
+                .foregroundStyle(VESSColor.secondaryText)
+                .accessibilityHidden(true)
+            VStack(spacing: VESSSpacing.xs) {
+                Text(greeting)
+                    .vessTextStyle(.bodyMStrong)
+                    .foregroundStyle(VESSColor.text)
+                Text("Ask about your food, sleep, steps or recovery.")
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(VESSColor.secondaryText)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            if account.isSignedIn {
+                VESSChipFlow(centersRows: true) {
+                    ForEach(CoachPrompts.today(store: store, health: health.state.snapshot, now: AppClock.now, calendar: calendar,
+                                               rotation: promptRotation), id: \.self) { prompt in
+                        Button(prompt) { ask(prompt) }
+                            .buttonStyle(.vessQuick)
+                    }
+                }
+                .padding(.top, VESSSpacing.xs)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityIdentifier("coach.empty")
+    }
 
     private var greeting: String {
         let hello = Greeting.text(for: AppClock.now, name: store.profile?.name ?? "", calendar: calendar)

@@ -48,7 +48,7 @@ struct CycleView: View {
         }
         .vessScreenBackground(.cycle)
         .vessDetailTitle("Cycle")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 VESSToolbarInfoButton(label: "About these estimates") { showInfo = true }

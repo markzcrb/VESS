@@ -21,7 +21,7 @@ struct EnergyDetailView: View {
         // Content scrolls softly under the glass buttons, not to a hard edge.
         .scrollEdgeEffectStyle(.soft, for: .top)
         .vessDetailTitle("Energy")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 VESSToolbarInfoButton(label: "How this is measured") { showInfo = true }

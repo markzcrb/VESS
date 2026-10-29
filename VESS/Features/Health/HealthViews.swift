@@ -97,7 +97,7 @@ struct HealthHubView: View {
         }
         .vessScreenBackground(.fuel)
         .vessDetailTitle("Health")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
     }
 
     /// The tile's caption; with no value, "Not shared" when Health isn't

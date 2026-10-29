@@ -21,7 +21,7 @@ struct PlannedMealView: View {
             if let meal = store.plannedMeal(id: mealID) {
                 content(meal)
                     .vessDetailTitle(title(for: meal))
-                    .toolbar(.hidden, for: .tabBar)
+                    .vessHidesTabBar()
                     .sheet(isPresented: $showMove) {
                         MoveMealSheet(meal: meal, onMoved: { dismiss() })
                     }

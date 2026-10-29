@@ -356,7 +356,7 @@ struct RecipeListScreen: View {
         }
         .vessScreenBackground()
         .vessDetailTitle(title)
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
     }
 }
 
@@ -388,6 +388,6 @@ private struct CollectionsList: View {
         }
         .vessScreenBackground()
         .vessDetailTitle("Collections")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
     }
 }

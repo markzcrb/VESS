@@ -181,7 +181,7 @@ struct HealthPage<Content: View>: View {
         }
         .vessScreenBackground(metric)
         .vessDetailTitle(title)
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 HealthInfoButton(label: infoLabel) { showInfo = true }

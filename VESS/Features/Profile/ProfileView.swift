@@ -416,7 +416,7 @@ struct ProfilePage<Content: View>: View {
         }
         .vessScreenBackground()
         .vessDetailTitle(title)
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
     }
 }
 

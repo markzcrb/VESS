@@ -55,7 +55,7 @@ struct CaffeineView: View {
         }
         .vessScreenBackground(.carbs)
         .vessDetailTitle("Caffeine")
-        .toolbar(.hidden, for: .tabBar)
+        .vessHidesTabBar()
         .vessErrorAlert(isPresented: $showError)
     }
 
