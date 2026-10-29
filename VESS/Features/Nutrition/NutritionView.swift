@@ -44,6 +44,9 @@ struct NutritionView: View {
                         calendar: calendar,
                         hasEntries: { loggedDays.contains(calendar.startOfDay(for: $0)) }
                     )
+                    // Once per day picked; nothing on first appearance (the
+                    // calendar day, so tapping the day already shown is silent).
+                    .sensoryFeedback(.selection, trigger: calendar.startOfDay(for: selectedDay))
                     Text(editorialLine(isEmpty: entries.isEmpty && drinks.isEmpty))
                         .vessTextStyle(.editorialL)
                         .foregroundStyle(VESSColor.text)
