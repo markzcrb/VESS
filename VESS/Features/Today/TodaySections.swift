@@ -192,16 +192,17 @@ struct TodayFuelRing: View {
     let fuel: FuelScore?
     /// Breakfast, lunch and dinner are all logged.
     let mainMealsLogged: Bool
-    let onInfo: () -> Void
+    /// F01 Fuel.
+    let onOpen: () -> Void
 
     var body: some View {
-        Button(action: onInfo) {
+        Button(action: onOpen) {
             ring
         }
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
         .accessibilityIdentifier("today.fuel")
-        .accessibilityHint("Explains how Fuel is calculated. A summary of today's logging, not a health measurement.")
+        .accessibilityHint("Opens Fuel: what makes today's score. A summary of today's logging, not a health measurement.")
     }
 
     private var ring: some View {
@@ -238,12 +239,12 @@ struct TodayBreakdown: View {
     var body: some View {
         VStack(spacing: VESSSpacing.sm + 2) {
             VESSRowGroup(staggered: true) {
-                NavigationLink(destination: EnergyDetailView()) {
+                NavigationLink(value: FuelRoute.energy) {
                     VESSMetricRow(systemImage: "flame", label: "Energy", value: value(VESSFormat.calories(summary.consumed.calories)), trend: mark(trends.energy))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                NavigationLink(destination: MacrosDetailView()) {
+                NavigationLink(value: FuelRoute.macros) {
                     VESSMetricRow(systemImage: "fish", label: "Protein", value: value("\(VESSFormat.grams(summary.consumed.proteinGrams))\u{00A0}g"), trend: mark(trends.protein))
                         .contentShape(Rectangle())
                 }
@@ -301,7 +302,7 @@ struct TodayIntake: View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             header {
                 VESSSectionHeader(title: "Intake today")
-                NavigationLink(destination: EnergyDetailView()) {
+                NavigationLink(value: FuelRoute.energy) {
                     HStack(spacing: 2) {
                         Text("Energy")
                             .vessTextStyle(.bodyS)

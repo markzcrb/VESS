@@ -65,7 +65,7 @@ final class VESSUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Energy"].exists)
         tapWhenReady(app.buttons["allSet.openToday"])
 
-        let dayWord = app.staticTexts["today.dayWord"]
+        let dayWord = app.descendants(matching: .any)["today.dayWord"]
         XCTAssertTrue(dayWord.waitForExistence(timeout: 5))
         XCTAssertEqual(dayWord.label, "Nothing logged yet today.")
         XCTAssertTrue(app.descendants(matching: .any)["today.fuel"].exists, "The Fuel ring shows \u{2014} before the first log")
@@ -181,7 +181,7 @@ final class VESSUITests: XCTestCase {
         let app = launch(seeded: true)
         let tabs = app.tabBars
 
-        XCTAssertTrue(app.staticTexts["today.dayWord"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["today.dayWord"].waitForExistence(timeout: 5))
         XCTAssertFalse(tabs.buttons["Activity"].exists, "Activity is a detail screen, not a tab")
         XCTAssertFalse(tabs.buttons["Profile"].exists, "Profile is now called You")
 
@@ -195,7 +195,7 @@ final class VESSUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["you.header"].waitForExistence(timeout: 10))
 
         tabs.buttons["Today"].tap()
-        XCTAssertTrue(app.staticTexts["today.dayWord"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["today.dayWord"].waitForExistence(timeout: 10))
     }
 
     @MainActor
@@ -223,7 +223,7 @@ final class VESSUITests: XCTestCase {
     func testFirstAddAfterLaunchKeepsTodayAndOpensSheet() throws {
         let app = launch(seeded: true)
         let tabs = app.tabBars
-        let dayWord = app.staticTexts["today.dayWord"]
+        let dayWord = app.descendants(matching: .any)["today.dayWord"]
         XCTAssertTrue(dayWord.waitForExistence(timeout: 10))
 
         for attempt in 1...3 {
@@ -390,7 +390,7 @@ final class VESSUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Energy"].exists, "The restored targets")
         XCTAssertFalse(app.buttons["onboarding.continue"].exists, "No onboarding question")
         tapWhenReady(app.buttons["allSet.openToday"])
-        XCTAssertTrue(app.staticTexts["today.dayWord"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["today.dayWord"].waitForExistence(timeout: 10))
     }
 
     /// New install, nothing in iCloud: "Nothing to restore", Apple Health
@@ -420,7 +420,7 @@ final class VESSUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Welcome, Mark."].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["onboarding.continue"].exists, "Never the seven steps")
         tapWhenReady(app.buttons["allSet.openToday"])
-        XCTAssertTrue(app.staticTexts["today.dayWord"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["today.dayWord"].waitForExistence(timeout: 10))
     }
 
     /// Buying UMEVA+ needs an account: signed out, the button signs in first.
@@ -481,7 +481,7 @@ final class VESSUITests: XCTestCase {
     func testAddRightAfterClosingOpensAgain() throws {
         let app = launch(seeded: true)
         let add = app.tabBars.buttons["Add"]
-        XCTAssertTrue(app.staticTexts["today.dayWord"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["today.dayWord"].waitForExistence(timeout: 10))
         let types = app.otherElements["add.types"]
 
         for attempt in 1...3 {

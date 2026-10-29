@@ -37,6 +37,7 @@ struct TodayView: View {
                     .activityDestinations()
                     .healthDestinations()
                     .hydrationDestinations()
+                    .fuelDestinations()
             }
         }
         .environment(\.vessPush, VESSPushAction { path.append($0) })
@@ -98,14 +99,21 @@ struct TodayView: View {
                         }
 
                         VStack(spacing: VESSSpacing.xl) {
-                            TodayFuelRing(fuel: fuel, mainMealsLogged: mainMealsLogged, onInfo: { showFuelInfo = true })
-                            Text(summary.editorialLine)
-                                .vessTextStyle(.editorialL)
-                                .foregroundStyle(VESSColor.text)
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity)
-                                .accessibilityIdentifier("today.dayWord")
+                            // The big ring and the line under it open F01 Fuel;
+                            // the ring itself doesn't change.
+                            TodayFuelRing(fuel: fuel, mainMealsLogged: mainMealsLogged, onOpen: { path.append(FuelRoute.fuel) })
+                            Button { path.append(FuelRoute.fuel) } label: {
+                                Text(summary.editorialLine)
+                                    .vessTextStyle(.editorialL)
+                                    .foregroundStyle(VESSColor.text)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Opens Fuel")
+                            .accessibilityIdentifier("today.dayWord")
                         }
 
                         TodayBreakdown(summary: summary, hasLogged: !entries.isEmpty, trends: trends)

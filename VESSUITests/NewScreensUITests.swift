@@ -82,4 +82,42 @@ final class NewScreensUITests: XCTestCase {
         let after = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Today · \(count + 1) drinks")).firstMatch
         XCTAssertTrue(after.waitForExistence(timeout: 5), "The new drink didn't appear")
     }
+
+    // MARK: F01 Fuel
+
+    @MainActor
+    func testFuelFromRing() throws {
+        let app = launch()
+        let ring = app.buttons["today.fuel"].firstMatch
+        reach(ring, in: app)
+        ring.tap()
+        assertOpened("Fuel", in: app, tab: "Today")
+    }
+
+    @MainActor
+    func testFuelFromHeadline() throws {
+        let app = launch()
+        let line = app.buttons["today.dayWord"].firstMatch
+        reach(line, in: app)
+        line.tap()
+        assertOpened("Fuel", in: app, tab: "Today")
+    }
+
+    /// Today › Energy › What moves your Fuel (Insights) › Fuel.
+    @MainActor
+    func testFuelFromInsights() throws {
+        let app = launch()
+        let energy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Energy'")).firstMatch
+        reach(energy, in: app)
+        energy.tap()
+        XCTAssertTrue(app.navigationBars["Energy"].waitForExistence(timeout: 5))
+        // The card's link is in tracked caps.
+        let insights = app.buttons.matching(NSPredicate(format: "label ==[c] 'What moves your Fuel'")).firstMatch
+        reach(insights, in: app)
+        insights.tap()
+        let fuel = app.buttons["insights.fuel"].firstMatch
+        reach(fuel, in: app)
+        fuel.tap()
+        assertOpened("Fuel", in: app, tab: "Today")
+    }
 }

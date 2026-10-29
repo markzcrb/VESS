@@ -8,6 +8,7 @@ struct EnergyDetailView: View {
     @State private var day = AppClock.now
     @State private var showInfo = false
     @State private var showInsights = false
+    @Environment(\.vessPush) private var push
 
     private let calendar = Calendar.current
 
@@ -112,7 +113,11 @@ struct EnergyDetailView: View {
                     VESSInsightCard(
                         text: Text("\(percent(beforeNoon)) of \(isToday ? String(localized: "today's") : String(localized: "the day's")) energy came before noon."),
                         linkTitle: "What moves your Fuel",
-                        action: { showInsights = true }
+                        action: {
+                            // A value push where the stack has a path (Today), so the
+                            // screens Insights opens push by value too.
+                            if let push { push(FuelRoute.insights) } else { showInsights = true }
+                        }
                     )
                 }
 

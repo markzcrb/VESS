@@ -30,6 +30,7 @@ struct InsightsView: View {
                 #else
                 notEnoughData
                 #endif
+                explore
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
@@ -46,6 +47,21 @@ struct InsightsView: View {
         let start = calendar.date(byAdding: .day, value: -(Self.windowDays - 1), to: today) ?? today
         let end = calendar.date(byAdding: .day, value: 1, to: today) ?? today
         return Set(store.foodEntries(from: start, to: end).map { calendar.startOfDay(for: $0.loggedAt) }).count
+    }
+
+    /// The detail pages that explain a day: Fuel, and Alcohol.
+    private var explore: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VESSSectionHeader(title: "Explore")
+            VESSRowGroup {
+                NavigationLink(value: FuelRoute.fuel) {
+                    VESSListRow(systemImage: "circle.dashed", title: Text("Fuel"), subtitle: Text("What makes today's score"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("insights.fuel")
+            }
+            .vessHairlineBottom()
+        }
     }
 
     // MARK: S3

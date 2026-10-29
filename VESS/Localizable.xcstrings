@@ -2140,6 +2140,9 @@
     "An average needs three days with drinks logged, not counting today." : {
 
     },
+    "An average needs three days with food logged, not counting today." : {
+
+    },
     "An estimate from Apple Watch data compared with your own baseline, not a medical measurement. If stress feels hard to manage, talk to someone you trust or a professional." : {
 
     },
@@ -2770,6 +2773,9 @@
     "Dashed line is your %@ L target. Today is still in progress." : {
 
     },
+    "Dashed line is your average. Today is still in progress." : {
+
+    },
     "Data sources" : {
 
     },
@@ -3103,6 +3109,9 @@
     "Energy is estimated from duration and effort, not measured. UMEVA never estimates steps." : {
 
     },
+    "Energy is the one to watch so far." : {
+
+    },
     "Energy through the day" : {
 
     },
@@ -3191,6 +3200,9 @@
     "Every message is removed from this iPhone." : {
 
     },
+    "Every part of Fuel is on track today." : {
+
+    },
     "Everything" : {
 
     },
@@ -3240,7 +3252,7 @@
     "Expires" : {
 
     },
-    "Explains how Fuel is calculated. A summary of today's logging, not a health measurement." : {
+    "Explore" : {
 
     },
     "Export my data" : {
@@ -3501,7 +3513,20 @@
     "Fuel" : {
 
     },
+    "Fuel adds up parts of today: energy against your target (%lld points), protein (%lld), hydration (%lld) and meal timing near your usual times (%lld)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fuel adds up parts of today: energy against your target (%1$lld points), protein (%2$lld), hydration (%3$lld) and meal timing near your usual times (%4$lld)."
+          }
+        }
+      }
+    },
     "Fuel compares what you've logged with your full-day targets, like the rings above it. It builds as you log through the day, so a low number in the morning is expected." : {
+
+    },
+    "Fuel is a daily summary of how today's logging lines up with your targets. It isn't a medical score." : {
 
     },
     "Fuel is a summary of what you've logged today against your own targets. It is not a health measurement and says nothing about how healthy you are." : {
@@ -3511,6 +3536,9 @@
 
     },
     "Fuel shows — until you log something to eat." : {
+
+    },
+    "Fuel starts once you log your first food today." : {
 
     },
     "Full day" : {
@@ -3571,6 +3599,9 @@
 
     },
     "Goals" : {
+
+    },
+    "Going well past your energy target costs energy points too. Alcohol's energy doesn't count toward Fuel." : {
 
     },
     "Good afternoon" : {
@@ -3772,6 +3803,9 @@
     "How Fuel is calculated" : {
 
     },
+    "How Fuel works" : {
+
+    },
     "How Heart is read" : {
 
     },
@@ -3840,6 +3874,9 @@
       }
     },
     "Hydration contribution" : {
+
+    },
+    "Hydration is the one to watch so far." : {
 
     },
     "I already have it" : {
@@ -4089,6 +4126,9 @@
 
     },
     "Last 7 days · avg %@ L" : {
+
+    },
+    "Last 7 days · avg %lld" : {
 
     },
     "Last 7 nights" : {
@@ -4363,6 +4403,12 @@
 
     },
     "Meal reminders" : {
+
+    },
+    "Meal timing" : {
+
+    },
+    "Meal timing is the one to watch so far." : {
 
     },
     "Meal: %@" : {
@@ -4679,6 +4725,9 @@
 
     },
     "No food found. Try another photo or search instead." : {
+
+    },
+    "No food logged" : {
 
     },
     "No foods match “%@”." : {
@@ -5061,6 +5110,12 @@
     "Open Today" : {
 
     },
+    "Opens Fuel" : {
+
+    },
+    "Opens Fuel: what makes today's score. A summary of today's logging, not a health measurement." : {
+
+    },
     "Opens Hydration" : {
 
     },
@@ -5358,6 +5413,9 @@
           }
         }
       }
+    },
+    "Protein is the one to watch so far." : {
+
     },
     "Protein is the one to watch." : {
 
@@ -6403,6 +6461,9 @@
     "Today · your usual %@" : {
 
     },
+    "Today against your targets" : {
+
+    },
     "Today vs. a typical %@" : {
 
     },
@@ -6611,6 +6672,9 @@
 
     },
     "Unpleasant" : {
+
+    },
+    "Until there are a few days of meal times, meal timing is left out and the other parts share its points." : {
 
     },
     "Up to %@ ml at a time." : {
@@ -6896,6 +6960,12 @@
 
     },
     "What is sent" : {
+
+    },
+    "What makes %lld" : {
+
+    },
+    "What makes today's score" : {
 
     },
     "What matters to you?" : {
