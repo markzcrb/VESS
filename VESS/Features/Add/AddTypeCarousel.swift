@@ -222,6 +222,10 @@ struct AddTypeCarousel: View {
                     }
                 }
             }
+            // The carousel spans the full width, so the bleeding row (which
+            // expects a padded screen) needs the inset back to keep its
+            // 20 pt end margins on screen.
+            .padding(.horizontal, VESSSpacing.screenInset)
             .onAppear { proxy.scrollTo(selection, anchor: .center) }
             .onChange(of: selection) { _, new in proxy.scrollTo(new, anchor: .center) }
         }
