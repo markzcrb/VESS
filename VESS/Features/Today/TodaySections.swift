@@ -325,7 +325,7 @@ struct TodayIntake: View {
         Text(VESSFormat.calories(summary.consumed.calories))
             .vessTextStyle(.displayM)
             .foregroundStyle(VESSColor.text)
-            .contentTransition(.numericText())
+            .vessNumericText(value: summary.consumed.calories)
     }
 
     private var context: some View {
