@@ -246,6 +246,16 @@
         }
       }
     },
+    "%@ %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ · %3$@"
+          }
+        }
+      }
+    },
     "%@ %@ is light on protein." : {
       "localizations" : {
         "en" : {
@@ -408,6 +418,16 @@
     },
     "%@ g left" : {
 
+    },
+    "%@ g of pure alcohol: about %@ beer, %@ wine or %@ spirit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ g of pure alcohol: about %2$@ beer, %3$@ wine or %4$@ spirit."
+          }
+        }
+      }
     },
     "%@ g protein" : {
 
@@ -1385,6 +1405,16 @@
     "^[%lld day](inflect: true)" : {
 
     },
+    "^[%lld day](inflect: true) with a drink in the last 7, and %lld without." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld day](inflect: true) with a drink in the last 7, and %2$lld without."
+          }
+        }
+      }
+    },
     "^[%lld dish](inflect: true)" : {
 
     },
@@ -2046,7 +2076,19 @@
     "Alcohol" : {
 
     },
+    "Alcohol counts in your energy, not in Fuel or water. UMEVA shows what you log and doesn't judge it." : {
+
+    },
+    "Alcohol counts in your energy, not in Fuel or water. UMEVA shows what you log and doesn't judge it. If you'd like support with drinking, your doctor can help." : {
+
+    },
     "Alcohol doesn't count. " : {
+
+    },
+    "Alcohol-free" : {
+
+    },
+    "Alcohol-free days" : {
 
     },
     "All" : {
@@ -2978,13 +3020,28 @@
     "Drank 2 L or more" : {
 
     },
+    "drink" : {
+
+    },
     "Drink" : {
+
+    },
+    "drinks" : {
 
     },
     "Drinks" : {
 
     },
     "drinks and caffeine" : {
+
+    },
+    "Drinks per week" : {
+
+    },
+    "Drinks per week · Last 7 weeks" : {
+
+    },
+    "Drinks per week, average" : {
 
     },
     "Drinks set to 0 % don't count. " : {
@@ -3084,6 +3141,9 @@
 
     },
     "Energy for workouts you enter is estimated from type, duration, effort and your weight, so it's shown with ≈. Recorded workouts use Apple Health's measurement." : {
+
+    },
+    "Energy from alcohol" : {
 
     },
     "Energy is at %@ of %@ kcal, %@ above your guide. One day doesn't define a pattern." : {
@@ -4206,6 +4266,9 @@
     "Log a day" : {
 
     },
+    "Log a drink" : {
+
+    },
     "Log a meal" : {
 
     },
@@ -4546,6 +4609,9 @@
     "Most days, most of the list." : {
 
     },
+    "Most logged" : {
+
+    },
     "Most often: %@, then %@." : {
       "localizations" : {
         "en" : {
@@ -4671,6 +4737,9 @@
 
     },
     "No AI recipes left today. Back tomorrow. %@" : {
+
+    },
+    "No alcohol logged in the last 7 days." : {
 
     },
     "No analytics and no ads. An account only if you use Coach, photo estimates or AI Chef." : {
@@ -4874,6 +4943,9 @@
     "Nothing logged for %@ yet. Add it when you're ready." : {
 
     },
+    "Nothing logged this week." : {
+
+    },
     "Nothing logged yet" : {
 
     },
@@ -5022,6 +5094,16 @@
     "Omnivore" : {
 
     },
+    "on ^[%lld day](inflect: true) · ^[%lld alcohol-free day](inflect: true)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "on ^[%1$lld day](inflect: true) · ^[%2$lld alcohol-free day](inflect: true)"
+          }
+        }
+      }
+    },
     "On chosen days" : {
 
     },
@@ -5063,6 +5145,9 @@
 
     },
     "One ingredient, such as coriander or blue cheese." : {
+
+    },
+    "One standard drink" : {
 
     },
     "Only for Coach, photo estimates and AI Chef: your email or Apple ID and a daily count of AI uses. Delete it any time in Account." : {
@@ -5698,6 +5783,12 @@
 
     },
     "Sedentary" : {
+
+    },
+    "See alcohol" : {
+
+    },
+    "See alcohol %@" : {
 
     },
     "See all" : {
@@ -6978,6 +7069,12 @@
 
     },
     "What stays here" : {
+
+    },
+    "What you logged" : {
+
+    },
+    "What you logged, without judgement" : {
 
     },
     "What you've logged as a share of your daily target. The level compares it with the share expected by this time of day: optimal within 90–105 %." : {

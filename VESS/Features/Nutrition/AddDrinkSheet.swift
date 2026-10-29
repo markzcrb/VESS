@@ -17,7 +17,10 @@ struct AddDrinkSheet: View {
     let day: Date
     /// Inside the Add sheet (21): its stack, X and title, so no own header close.
     var embedded = false
+    /// Opens on this group (A01's Log a drink opens on Alcohol).
+    var initialCategory: DrinkCategory?
     @State private var preset: DrinkPreset = .water
+    @State private var showAlcohol = false
     /// One of the user's saved drinks, when that's what's chosen.
     @State private var saved: SavedDrink?
     @State private var editingSaved: SavedDrink?
@@ -59,6 +62,20 @@ struct AddDrinkSheet: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                 section("Type") { typeTiles }
+                // A01 Alcohol, from the Alcohol group.
+                if saved == nil && preset.category == .alcohol {
+                    Button { showAlcohol = true } label: {
+                        Text("See alcohol \(Image(systemName: "chevron.right"))")
+                            .vessTextStyle(.bodyS)
+                            .foregroundStyle(VESSColor.secondaryText)
+                            .frame(minHeight: VESSHitTarget.minimum, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, -VESSSpacing.md)
+                    .accessibilityLabel("See alcohol")
+                    .accessibilityIdentifier("addDrink.seeAlcohol")
+                }
                 section("Size") { sizes }
                 if DrinkFacts.offersStrength(saved == nil ? preset : nil) {
                     section("Caffeine") {
@@ -100,13 +117,22 @@ struct AddDrinkSheet: View {
         .navigationDestination(isPresented: $showToday) {
             DrinksDayView(day: day)
         }
+        // Log a drink there just comes back here, already on Alcohol.
+        .navigationDestination(isPresented: $showAlcohol) {
+            AlcoholView(onLogDrink: { showAlcohol = false })
+        }
         .vessErrorAlert(isPresented: $showError, retry: add)
         .onAppear {
             guard !hasLoaded else { return }
             hasLoaded = true
             time = DrinkTime.defaultTime(on: day, calendar: calendar)
-            // The drink and size used last.
-            if let last = DrinkPreset(rawValue: lastPreset) { preset = last }
+            // The drink and size used last, within the asked-for group.
+            let last = DrinkPreset(rawValue: lastPreset)
+            if let initialCategory {
+                preset = last.flatMap { $0.category == initialCategory ? $0 : nil } ?? initialCategory.presets.first ?? preset
+            } else if let last {
+                preset = last
+            }
             volume = DrinkFacts.rememberedSize(for: preset, in: lastSizes)
         }
     }

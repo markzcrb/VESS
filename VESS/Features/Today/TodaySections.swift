@@ -529,7 +529,7 @@ struct TodayHydration: View {
             : AnyLayout(HStackLayout(alignment: .center, spacing: VESSSpacing.sm))
 
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            VESSSectionHeader(title: "Hydration", actionTitle: "Add drink", action: onAddDrink, titleAction: onOpen)
+            VESSSectionHeader(title: "Hydration", actionTitle: "Add drink", titleAction: onOpen, action: onAddDrink)
                 .accessibilityIdentifier("today.hydration.open")
             Button { onOpen?() } label: {
                 VESSMacroBar(

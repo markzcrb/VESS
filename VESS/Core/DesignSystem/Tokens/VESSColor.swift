@@ -74,6 +74,8 @@ enum VESSColor {
     static let sleep = Color(.vessSleep)
     /// Heart (H02): the ring, range bars, the hub icon.
     static let heart = Color(.vessHeart)
+    /// Alcohol (A01): the day strip and the weekly bars. Never a ring or a goal.
+    static let alcohol = Color(.vessAlcohol)
 
     // MARK: Status
 
@@ -107,6 +109,7 @@ enum VESSColor {
     static let atmosActivity = Color(.vessAtmosActivity)
     static let atmosProtein = Color(.vessAtmosProtein)
     static let atmosCycle = Color(.vessAtmosCycle)
+    static let atmosAlcohol = Color(.vessAtmosAlcohol)
 
     // MARK: Tints, strokes, materials
 
@@ -138,7 +141,7 @@ enum VESSColor {
 
 /// Which metric a view is about. Drives its hue and screen atmosphere.
 enum VESSMetricKind {
-    case fuel, energy, protein, carbs, fat, water, activity, cycle, sleep, heart
+    case fuel, energy, protein, carbs, fat, water, activity, cycle, sleep, heart, alcohol
 
     var tint: Color {
         switch self {
@@ -152,6 +155,7 @@ enum VESSMetricKind {
         case .cycle: VESSColor.cycle
         case .sleep: VESSColor.sleep
         case .heart: VESSColor.heart
+        case .alcohol: VESSColor.alcohol
         }
     }
 
@@ -163,6 +167,7 @@ enum VESSMetricKind {
         case .water: VESSColor.atmosWater
         case .activity: VESSColor.atmosActivity
         case .cycle: VESSColor.atmosCycle
+        case .alcohol: VESSColor.atmosAlcohol
         }
     }
 }

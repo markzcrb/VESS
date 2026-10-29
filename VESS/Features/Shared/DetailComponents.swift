@@ -77,10 +77,13 @@ struct VESSWeekBars: View {
     }
 
     let bars: [Bar]
-    let target: Double
-    let targetLabel: String
+    /// `nil` for a measure with no target (alcohol): no line, no label column.
+    let target: Double?
+    let targetLabel: String?
     let tint: Color
     var highlightsReached = false
+    /// Labels under the bars instead of narrow weekdays ("38" for a week).
+    var labels: [String]?
 
     @ScaledMetric(relativeTo: .body) private var height: CGFloat = 120
     @State private var grown = false
@@ -88,22 +91,24 @@ struct VESSWeekBars: View {
     private static let emptyDash: CGFloat = 4
 
     var body: some View {
-        let scaleMax = max(target * 1.1, bars.map(\.value).max() ?? 0, 1)
+        let scaleMax = max((target ?? 0) * 1.1, bars.map(\.value).max() ?? 0, 1)
 
         VStack(spacing: VESSSpacing.xs) {
             HStack(alignment: .top, spacing: VESSChartAxis.labelGap) {
                 GeometryReader { proxy in
-                    let targetY = proxy.size.height * (1 - target / scaleMax)
-                    Path { path in
-                        path.move(to: CGPoint(x: 0, y: targetY))
-                        path.addLine(to: CGPoint(x: proxy.size.width, y: targetY))
+                    if let target {
+                        let targetY = proxy.size.height * (1 - target / scaleMax)
+                        Path { path in
+                            path.move(to: CGPoint(x: 0, y: targetY))
+                            path.addLine(to: CGPoint(x: proxy.size.width, y: targetY))
+                        }
+                        .stroke(VESSColor.decorative, style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
                     }
-                    .stroke(VESSColor.decorative, style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
                     HStack(alignment: .bottom, spacing: 0) {
                         ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
                             let barHeight = bar.value > 0 ? max(Self.emptyDash, proxy.size.height * bar.value / scaleMax) : Self.emptyDash
                             Capsule()
-                                .fill(index == bars.count - 1 || (highlightsReached && bar.value >= target) ? tint : VESSColor.chartMuted)
+                                .fill(index == bars.count - 1 || (highlightsReached && bar.value >= (target ?? .infinity)) ? tint : VESSColor.chartMuted)
                                 .frame(width: 12, height: barHeight * (grown ? 1 : 0.02))
                                 .vessBarGrow(index: index, isGrown: grown)
                                 .frame(maxWidth: .infinity)
@@ -111,23 +116,33 @@ struct VESSWeekBars: View {
                     }
                     .frame(maxHeight: .infinity, alignment: .bottom)
                 }
-                GeometryReader { proxy in
-                    VESSChartAxis.label(targetLabel)
-                        .position(x: VESSChartAxis.labelColumn / 2, y: proxy.size.height * (1 - target / scaleMax))
+                if let target, let targetLabel {
+                    GeometryReader { proxy in
+                        VESSChartAxis.label(targetLabel)
+                            .position(x: VESSChartAxis.labelColumn / 2, y: proxy.size.height * (1 - target / scaleMax))
+                    }
+                    .frame(width: VESSChartAxis.labelColumn)
                 }
-                .frame(width: VESSChartAxis.labelColumn)
             }
             .frame(height: height)
             HStack(spacing: VESSChartAxis.labelGap) {
                 HStack(spacing: 0) {
                     ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
-                        Text(bar.day, format: .dateTime.weekday(.narrow))
-                            .vessTextStyle(.caption)
-                            .foregroundStyle(index == bars.count - 1 ? VESSColor.text : VESSColor.tertiaryText)
-                            .frame(maxWidth: .infinity)
+                        Group {
+                            if let labels, labels.indices.contains(index) {
+                                Text(verbatim: labels[index])
+                            } else {
+                                Text(bar.day, format: .dateTime.weekday(.narrow))
+                            }
+                        }
+                        .vessTextStyle(.caption)
+                        .foregroundStyle(index == bars.count - 1 ? VESSColor.text : VESSColor.tertiaryText)
+                        .frame(maxWidth: .infinity)
                     }
                 }
-                Color.clear.frame(width: VESSChartAxis.labelColumn, height: 1)
+                if target != nil {
+                    Color.clear.frame(width: VESSChartAxis.labelColumn, height: 1)
+                }
             }
         }
         // Chart labels stop growing at accessibility sizes, so the target

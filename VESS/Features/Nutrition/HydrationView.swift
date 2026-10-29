@@ -5,6 +5,7 @@ enum HydrationRoute: Hashable {
     case hydration
     case history
     case caffeine(day: Date)
+    case alcohol
 }
 
 extension View {
@@ -15,6 +16,7 @@ extension View {
             case .hydration: HydrationView()
             case .history: HydrationHistoryView()
             case .caffeine(let day): CaffeineView(day: day)
+            case .alcohol: AlcoholView()
             }
         }
     }
@@ -119,7 +121,7 @@ struct HydrationView: View {
 
     private func quickAdd(profile: UserProfile) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            VESSSectionHeader(title: "Quick add · Water", actionTitle: "All drinks") { openAdd(.drink) }
+            VESSSectionHeader(title: "Quick add · Water", actionTitle: "All drinks", action: { openAdd(.drink) })
             LazyVGrid(columns: VESSPickTile.columns(for: dynamicTypeSize), spacing: VESSSpacing.xs) {
                 ForEach(Self.quickSizes, id: \.milliliters) { size in
                     VESSPickTile(title: Text("\(VESSFormat.milliliters(size.milliliters))\u{00A0}ml"), systemImage: size.symbol, isSelected: false) {
@@ -144,6 +146,11 @@ struct HydrationView: View {
                 ForEach(breakdown.rows, id: \.group) { row in
                     countedRow(row)
                 }
+                // Alcohol always has its row: it explains that it doesn't
+                // count, and opens A01.
+                if !breakdown.rows.contains(where: { $0.group == .alcohol }) {
+                    countedRow(.init(group: .alcohol, volumeMilliliters: 0, countedMilliliters: 0))
+                }
             }
             .vessListChanges(breakdown.rows.map(\.countedMilliliters))
             .vessHairlineBottom()
@@ -157,7 +164,16 @@ struct HydrationView: View {
             : row.countedPercent >= 100
                 ? Text("\(VESSFormat.liters(fromMilliliters: row.countedMilliliters))\u{00A0}L")
                 : Text("\(VESSFormat.liters(fromMilliliters: row.countedMilliliters))\u{00A0}L · counts \(row.countedPercent)\u{00A0}%")
-        VESSListRow(title: Text(Self.title(row.group)), value: value, showsChevron: false)
+        if row.group == .alcohol {
+            // Alcohol · Doesn't count › A01.
+            NavigationLink(value: HydrationRoute.alcohol) {
+                VESSListRow(title: Text(Self.title(row.group)), value: value)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("hydration.alcohol")
+        } else {
+            VESSListRow(title: Text(Self.title(row.group)), value: value, showsChevron: false)
+        }
     }
 
     static func title(_ group: HydrationBreakdown.Group) -> LocalizedStringResource {

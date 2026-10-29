@@ -83,6 +83,54 @@ final class NewScreensUITests: XCTestCase {
         XCTAssertTrue(after.waitForExistence(timeout: 5), "The new drink didn't appear")
     }
 
+    // MARK: A01 Alcohol
+
+    @MainActor
+    func testAlcoholFromHydration() throws {
+        let app = launch()
+        let header = app.buttons["today.hydration.open"].firstMatch
+        reach(header, in: app)
+        header.tap()
+        XCTAssertTrue(app.navigationBars["Hydration"].waitForExistence(timeout: 5))
+        let alcohol = app.buttons["hydration.alcohol"].firstMatch
+        reach(alcohol, in: app)
+        alcohol.tap()
+        assertOpened("Alcohol", in: app, tab: "Today")
+    }
+
+    /// The drink sheet on an alcoholic drink (the one used last) › See alcohol.
+    @MainActor
+    func testAlcoholFromDrinkSheet() throws {
+        let app = launch(["-drink.lastPreset", "beer"])
+        let header = app.buttons["today.hydration.open"].firstMatch
+        reach(header, in: app)
+        header.tap()
+        let allDrinks = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'All drinks'")).firstMatch
+        XCTAssertTrue(allDrinks.waitForExistence(timeout: 5))
+        allDrinks.tap()
+        let see = app.buttons["addDrink.seeAlcohol"].firstMatch
+        XCTAssertTrue(see.waitForExistence(timeout: 5),
+                      "No See alcohol link; buttons: \(app.buttons.allElementsBoundByIndex.map(\.identifier).filter { !$0.isEmpty })")
+        see.tap()
+        XCTAssertTrue(app.navigationBars["Alcohol"].waitForExistence(timeout: 5), "Alcohol didn't open from the drink sheet")
+    }
+
+    /// Today › Energy › What moves your Fuel (Insights) › Alcohol.
+    @MainActor
+    func testAlcoholFromInsights() throws {
+        let app = launch()
+        let energy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Energy'")).firstMatch
+        reach(energy, in: app)
+        energy.tap()
+        let insights = app.buttons.matching(NSPredicate(format: "label ==[c] 'What moves your Fuel'")).firstMatch
+        reach(insights, in: app)
+        insights.tap()
+        let alcohol = app.buttons["insights.alcohol"].firstMatch
+        reach(alcohol, in: app)
+        alcohol.tap()
+        assertOpened("Alcohol", in: app, tab: "Today")
+    }
+
     // MARK: F01 Fuel
 
     @MainActor

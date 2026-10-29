@@ -59,6 +59,11 @@ struct InsightsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("insights.fuel")
+                NavigationLink(value: HydrationRoute.alcohol) {
+                    VESSListRow(systemImage: "wineglass", title: Text("Alcohol"), subtitle: Text("What you logged, without judgement"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("insights.alcohol")
             }
             .vessHairlineBottom()
         }

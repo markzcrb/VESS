@@ -30,8 +30,10 @@ struct VESSSectionHeader: View {
     let title: LocalizedStringResource
     var detail: Text?
     var actionTitle: LocalizedStringResource?
-    var action: (() -> Void)?
+    /// Before `action` on purpose: a trailing closure must still bind to
+    /// `action` (Swift 5 matches it to the last closure parameter).
     var titleAction: (() -> Void)?
+    var action: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
