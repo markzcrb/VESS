@@ -35,7 +35,9 @@ struct ProfileView: View {
                 .vessScrollsToTopOnReselect()
                 .vessTabBarFade()
                 .vessStatusBarBackdrop()
-                .toolbar(.hidden, for: .navigationBar)
+                // The centred YOU title, like Nutrition and Plan. The bar
+                // stays visible on the root as on its pushed screens.
+                .vessDetailTitle("You")
                 .profileDestinations()
                 .healthDestinations()
                 .vessErrorAlert(isPresented: $showError)

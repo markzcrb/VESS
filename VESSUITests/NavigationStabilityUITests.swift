@@ -86,4 +86,37 @@ final class NavigationStabilityUITests: XCTestCase {
         tapLink("SEE STEP HISTORY", in: app)
         assertStays("Steps", in: app)
     }
+
+    /// You › Notifications › back, 10 times: the You list stays where it
+    /// was, and a tap afterwards opens the row that was tapped. (The sweep
+    /// once saw the rows land 49 pt lower after a back, and a tap open Habits
+    /// instead of Supplements.)
+    @MainActor
+    func testYouScrollPositionSurvivesBack() throws {
+        let app = launch()
+        let youTab = app.tabBars.buttons["You"]
+        XCTAssertTrue(youTab.waitForExistence(timeout: 10))
+        youTab.tap()
+        let notifications = app.buttons["Notifications"].firstMatch
+        let supplements = app.buttons["Supplements"].firstMatch
+        for _ in 0..<8 where !(notifications.isHittable && supplements.isHittable) {
+            app.swipeUp()
+        }
+        XCTAssertTrue(notifications.isHittable && supplements.isHittable, "Can't reach the rows")
+        let before = supplements.frame.minY
+
+        for round in 1...10 {
+            notifications.tap()
+            let bar = app.navigationBars["Notifications"]
+            XCTAssertTrue(bar.waitForExistence(timeout: 5), "Notifications didn't open (\(round))")
+            bar.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(youTab.waitForExistence(timeout: 5))
+            // Let the pop and the tab bar's return settle.
+            Thread.sleep(forTimeInterval: 0.6)
+            XCTAssertEqual(supplements.frame.minY, before, accuracy: 1, "The You list moved after back (\(round))")
+        }
+
+        supplements.tap()
+        XCTAssertTrue(app.navigationBars["Supplements"].waitForExistence(timeout: 5), "The tap didn't open Supplements")
+    }
 }

@@ -315,7 +315,7 @@ struct SettingsView: View {
         let weekStart = calendar.standaloneWeekdaySymbols[(calendar.firstWeekday - 1) % 7]
         let language = Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "en") ?? "English"
 
-        ProfilePage(title: "Settings") {
+        ProfilePage(title: "Appearance") {
             ProfileIntro(title: "Make UMEVA feel familiar.")
 
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
