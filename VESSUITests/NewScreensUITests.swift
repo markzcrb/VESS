@@ -131,6 +131,84 @@ final class NewScreensUITests: XCTestCase {
         assertOpened("Alcohol", in: app, tab: "Today")
     }
 
+    // MARK: S01 / S02 Sober
+
+    /// You › Sober with no tracker opens S02; Start tracking shows it in S01.
+    @MainActor
+    private func createTracker(_ app: XCUIApplication, kind: String = "smoking") {
+        app.tabBars.buttons["You"].tap()
+        let row = app.buttons["Sober"].firstMatch
+        reach(row, in: app)
+        row.tap()
+        let tile = app.buttons["sober.kind.\(kind)"].firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 5), "S02 didn't open")
+        tile.tap()
+        app.buttons["sober.save"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["sober.chip.\(kind)"].waitForExistence(timeout: 5), "The tracker isn't in S01")
+    }
+
+    @MainActor
+    func testSoberCreateTracker() throws {
+        let app = launch()
+        createTracker(app)
+        assertOpened("Sober", in: app, tab: "You")
+        XCTAssertTrue(app.descendants(matching: .any)["sober.ring"].exists)
+    }
+
+    /// Log a slip, confirmed, restarts the streak at 0.
+    @MainActor
+    func testSoberSlipRestartsStreak() throws {
+        let app = launch()
+        createTracker(app)
+        let slip = app.buttons["sober.slip"].firstMatch
+        reach(slip, in: app)
+        slip.tap()
+        // The dialog's button has the page button's label: tap the dialog's.
+        let buttons = app.buttons.matching(NSPredicate(format: "label == 'Log a slip'"))
+        let dialogShown = NSPredicate(format: "count >= 2")
+        expectation(for: dialogShown, evaluatedWith: buttons)
+        waitForExpectations(timeout: 5)
+        let confirm = (0..<buttons.count).map { buttons.element(boundBy: $0) }.first { $0.identifier != "sober.slip" } ?? buttons.element(boundBy: 1)
+        confirm.tap()
+        let headline = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Day one starts tomorrow'")).firstMatch
+        for _ in 0..<6 where !headline.exists { app.swipeDown() }
+        XCTAssertTrue(headline.waitForExistence(timeout: 5), "The streak didn't restart")
+    }
+
+    @MainActor
+    func testSoberFromHabits() throws {
+        let app = launch()
+        app.tabBars.buttons["You"].tap()
+        let habits = app.buttons["Habits"].firstMatch
+        reach(habits, in: app)
+        habits.tap()
+        let link = app.buttons["habits.sober"].firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 5))
+        link.tap()
+        XCTAssertTrue(app.buttons["sober.kind.alcohol"].waitForExistence(timeout: 5), "Sober (S02) didn't open from Habits")
+    }
+
+    /// A01 › Start an alcohol-free streak: S02 with Alcohol picked.
+    @MainActor
+    func testSoberFromAlcohol() throws {
+        let app = launch()
+        let energy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Energy'")).firstMatch
+        reach(energy, in: app)
+        energy.tap()
+        let insights = app.buttons.matching(NSPredicate(format: "label ==[c] 'What moves your Fuel'")).firstMatch
+        reach(insights, in: app)
+        insights.tap()
+        let alcohol = app.buttons["insights.alcohol"].firstMatch
+        reach(alcohol, in: app)
+        alcohol.tap()
+        let streak = app.buttons["alcohol.streak"].firstMatch
+        reach(streak, in: app)
+        streak.tap()
+        let tile = app.buttons["sober.kind.alcohol"].firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 5), "S02 didn't open from A01")
+        XCTAssertTrue(tile.isSelected, "Alcohol isn't preselected")
+    }
+
     // MARK: F01 Fuel
 
     @MainActor

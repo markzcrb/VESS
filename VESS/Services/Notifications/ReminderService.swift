@@ -21,6 +21,8 @@ final class ReminderService {
 
     private static let mealsKey = "reminders.meals"
     static let supplementPrefix = "supplement."
+    /// Sober daily check-ins (neutral text).
+    static let soberPrefix = "sober."
 
     /// - Parameter center: `nil` for previews and tests: nothing is scheduled.
     init(center: UNUserNotificationCenter? = .current(), defaults: UserDefaults = .standard) {
@@ -108,6 +110,7 @@ final class ReminderService {
         let pending = await center.pendingNotificationRequests().map(\.identifier)
         center.removePendingNotificationRequests(withIdentifiers: pending.filter {
             $0.hasPrefix(MealReminders.idPrefix) || $0.hasPrefix(Self.supplementPrefix) || $0.hasPrefix(HabitRules.idPrefix)
+                || $0.hasPrefix(Self.soberPrefix)
         })
         guard [.authorized, .provisional, .ephemeral].contains(authorization) else { return }
 
@@ -164,6 +167,19 @@ final class ReminderService {
                 let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.date)
                 return UNNotificationRequest(identifier: reminder.id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
             }
+        }
+        // Sober check-ins: neutral words that never name the habit, so
+        // nothing private shows on the lock screen.
+        for tracker in store.soberTrackers where !tracker.isPaused {
+            guard let time = tracker.checkInTime else { continue }
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "UMEVA")
+            content.body = String(localized: "How did today go?")
+            requests.append(UNNotificationRequest(
+                identifier: "\(Self.soberPrefix)\(tracker.id.uuidString)",
+                content: content,
+                trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: time.hour, minute: time.minute), repeats: true)
+            ))
         }
         for request in requests {
             do {

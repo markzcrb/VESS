@@ -68,6 +68,13 @@ struct HabitsView: View {
         .vessDetailTitle("Habits")
         .vessHidesTabBar()
         .toolbar {
+            // S01: something to stop rather than start.
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink { SoberView() } label: {
+                    Text("Sober").vessTextStyle(.bodyS)
+                }
+                .accessibilityIdentifier("habits.sober")
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 // The Add sheet, on Habits (21).
                 Button { openAdd(.habits) } label: {

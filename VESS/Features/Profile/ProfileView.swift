@@ -157,6 +157,7 @@ struct ProfileView: View {
                 .accessibilityIdentifier("you.health")
                 link(.body, title: "Body")
                 link(.habits, title: "Habits")
+                link(.sober, title: "Sober")
                 link(.supplements, title: "Supplements")
                 link(.notifications, title: "Notifications")
                 link(.account, title: "Account", value: account.isSignedIn ? Text("Signed in") : Text("Not signed in"))
@@ -197,7 +198,7 @@ struct ProfileView: View {
 
 /// The You screens, pushed by value on the You stack.
 enum ProfileRoute: Hashable {
-    case goals, body, nutrition, supplements, appleHealth, notifications, privacy, settings, help, habits, account
+    case goals, body, nutrition, supplements, appleHealth, notifications, privacy, settings, help, habits, account, sober
     case helpArticle(HelpArticle)
 }
 
@@ -215,6 +216,7 @@ extension View {
             case .settings: SettingsView()
             case .help: HelpView()
             case .habits: HabitsView()
+            case .sober: SoberView()
             case .account: AccountView()
             case .helpArticle(let article): HelpArticleView(article: article)
             }

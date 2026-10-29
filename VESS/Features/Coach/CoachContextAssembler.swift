@@ -44,6 +44,18 @@ enum CoachContextAssembler {
             )
         }
 
+        // Sober only with its own consent (You › Privacy); never the reason or notes.
+        var sober: [CoachContextInput.SoberShare] = []
+        if SoberSettings.sharesWithCoach {
+            let events = store.soberEvents
+            sober = store.soberTrackers.filter { !$0.isPaused }.map { tracker in
+                .init(kind: tracker.kind,
+                      streakDays: SoberRules.streakDays(tracker, events: events, now: now, calendar: calendar),
+                      goalDays: tracker.goalDays,
+                      checkInsThisWeek: SoberRules.checkInsThisWeek(tracker, events: events, now: now, calendar: calendar))
+            }
+        }
+
         let input = CoachContextInput(
             now: now,
             calendar: calendar,
@@ -61,6 +73,7 @@ enum CoachContextAssembler {
             supplementsDue: due,
             cycle: cycle,
             pregnant: profile.pregnant,
+            sober: sober,
             preferences: profile.preferences,
             allergens: profile.allergies,
             health: health,

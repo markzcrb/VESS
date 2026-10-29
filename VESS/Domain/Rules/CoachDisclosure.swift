@@ -31,6 +31,7 @@ nonisolated enum CoachDisclosure {
         Item(label: "your diet, preferences, allergies and the ingredients you avoid", keys: ["diet", "prefer", "allergens", "avoid"]),
         Item(label: "whether you're pregnant, only if you turned it on", keys: ["pregnant"]),
         Item(label: "your cycle day and next-period estimate, only if you turn on sharing", keys: ["cycle"]),
+        Item(label: "your Sober trackers' kind, streak, goal and this week's check-ins, only if you turn on sharing", keys: ["sober"]),
     ]
 
     static var allKeys: Set<String> { Set(items.flatMap(\.keys)) }

@@ -234,3 +234,33 @@ final class StoredRecipe {
         self.photo = photo
     }
 }
+
+/// A Sober tracker (S01/S02). Stays on this iPhone. Additive.
+@Model
+final class StoredSoberTracker {
+    @Attribute(.unique) var id: UUID
+    var createdAt: Date
+    var payload: Data
+
+    init(id: UUID, createdAt: Date, payload: Data) {
+        self.id = id
+        self.createdAt = createdAt
+        self.payload = payload
+    }
+}
+
+/// A Sober check-in, craving or slip. Additive.
+@Model
+final class StoredSoberEvent {
+    @Attribute(.unique) var id: UUID
+    var trackerID: UUID
+    var date: Date
+    var payload: Data
+
+    init(id: UUID, trackerID: UUID, date: Date, payload: Data) {
+        self.id = id
+        self.trackerID = trackerID
+        self.date = date
+        self.payload = payload
+    }
+}

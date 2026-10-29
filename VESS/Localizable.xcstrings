@@ -943,6 +943,26 @@
     "%lld" : {
 
     },
+    "%lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld · %2$@"
+          }
+        }
+      }
+    },
+    "%lld · in %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld · in %2$lld"
+          }
+        }
+      }
+    },
     "%lld a day" : {
 
     },
@@ -1387,6 +1407,9 @@
         }
       }
     },
+    "%lld this week" : {
+
+    },
     "%lld to buy" : {
 
     },
@@ -1411,6 +1434,52 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "^[%1$lld day](inflect: true) with a drink in the last 7, and %2$lld without."
+          }
+        }
+      }
+    },
+    "^[%lld day](inflect: true), next" : {
+
+    },
+    "^[%lld day](inflect: true), reached %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld day](inflect: true), reached %2$@"
+          }
+        }
+      }
+    },
+    "^[%lld day](inflect: true)." : {
+
+    },
+    "^[%lld day](inflect: true). ^[%lld more day](inflect: true) to your %lld-day goal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld day](inflect: true). ^[%2$lld more day](inflect: true) to your %3$lld-day goal."
+          }
+        }
+      }
+    },
+    "^[%lld day](inflect: true). The next milestone is %lld days." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld day](inflect: true). The next milestone is %2$lld days."
+          }
+        }
+      }
+    },
+    "^[%lld day](inflect: true). Your %lld-day goal is reached." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld day](inflect: true). Your %2$lld-day goal is reached."
           }
         }
       }
@@ -1538,6 +1607,9 @@
         }
       }
     },
+    "+ Add" : {
+
+    },
     "+ Pick more" : {
 
     },
@@ -1625,10 +1697,19 @@
     "100 %@" : {
 
     },
+    "a bet" : {
+
+    },
+    "a cup" : {
+
+    },
     "A cycle runs from the first day of one period to the first day of the next. UMEVA uses your last six completed cycles." : {
 
     },
     "a day" : {
+
+    },
+    "a drink" : {
 
     },
     "A few things Apple Health doesn't know." : {
@@ -1641,6 +1722,9 @@
 
     },
     "A full day. A little above is still a steady day." : {
+
+    },
+    "a gram" : {
 
     },
     "A guide, not a grade." : {
@@ -1682,10 +1766,19 @@
     "A nudge, when it helps." : {
 
     },
+    "a pack" : {
+
+    },
     "A photo of a meal or a menu, made smaller and without location or other details from the camera." : {
 
     },
+    "a pod" : {
+
+    },
     "A protein-led dinner closes the gap." : {
+
+    },
+    "A quiet reminder that never names the habit" : {
 
     },
     "A record of your movement." : {
@@ -1703,11 +1796,30 @@
     "A steady day." : {
 
     },
+    "a time" : {
+
+    },
+    "a treat" : {
+
+    },
     "A–Z" : {
 
     },
     "About" : {
 
+    },
+    "about %@" : {
+
+    },
+    "about %@ × %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "about %1$@ × %2$@"
+          }
+        }
+      }
     },
     "about %@ kcal" : {
 
@@ -2331,6 +2443,12 @@
     "Before noon" : {
 
     },
+    "Before the start" : {
+
+    },
+    "Before: %@" : {
+
+    },
     "below" : {
 
     },
@@ -2449,6 +2567,9 @@
     "Calculated · partial" : {
 
     },
+    "Call your local emergency number." : {
+
+    },
     "Calm" : {
 
     },
@@ -2477,6 +2598,9 @@
 
     },
     "Cancel anytime in Settings before day 7" : {
+
+    },
+    "Cannabis" : {
 
     },
     "Cappuccino" : {
@@ -2513,6 +2637,9 @@
 
     },
     "Change" : {
+
+    },
+    "Change goal" : {
 
     },
     "Change ingredient" : {
@@ -2695,6 +2822,9 @@
     "Core" : {
 
     },
+    "Cost of %@" : {
+
+    },
     "Couldn't look it up" : {
 
     },
@@ -2726,6 +2856,9 @@
 
     },
     "Cravings" : {
+
+    },
+    "Cravings pass. Noting one can help you see when they come." : {
 
     },
     "Create a food" : {
@@ -2788,6 +2921,9 @@
     "Daily · from your log" : {
 
     },
+    "Daily check-in" : {
+
+    },
     "Daily goals" : {
 
     },
@@ -2824,6 +2960,9 @@
     "Date" : {
 
     },
+    "day" : {
+
+    },
     "Day" : {
 
     },
@@ -2839,7 +2978,13 @@
     "day of your cycle" : {
 
     },
+    "Day one starts tomorrow. One day at a time." : {
+
+    },
     "Day shows what you've logged today. Week and Month show daily averages over the days with at least one meal logged." : {
+
+    },
+    "days" : {
 
     },
     "Days" : {
@@ -2912,6 +3057,9 @@
 
     },
     "Delete this workout?" : {
+
+    },
+    "Delete tracker" : {
 
     },
     "Delete your account?" : {
@@ -3101,6 +3249,9 @@
     "Edit supplements" : {
 
     },
+    "Edit tracker" : {
+
+    },
     "Edit, or delete" : {
 
     },
@@ -3222,6 +3373,16 @@
     },
     "Estimated caffeine in your system through the day" : {
 
+    },
+    "Estimated from %@ a week before %@. You can change it in the tracker." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Estimated from %1$@ a week before %2$@. You can change it in the tracker."
+          }
+        }
+      }
     },
     "Estimated from a photo" : {
 
@@ -3364,6 +3525,15 @@
 
     },
     "Filter coffee" : {
+
+    },
+    "Find a helpline" : {
+
+    },
+    "Find support near you" : {
+
+    },
+    "findahelpline.com: free, confidential helplines in your country" : {
 
     },
     "fish" : {
@@ -3622,6 +3792,9 @@
     "Gaining weight" : {
 
     },
+    "Gambling" : {
+
+    },
     "Generic · USDA" : {
 
     },
@@ -3851,6 +4024,9 @@
     "How did I sleep?" : {
 
     },
+    "How did today go?" : {
+
+    },
     "How do you like to eat?" : {
 
     },
@@ -3873,6 +4049,9 @@
 
     },
     "How many steps did I do this week?" : {
+
+    },
+    "How much before, per week" : {
 
     },
     "How much caffeine have I had today?" : {
@@ -3912,6 +4091,9 @@
 
     },
     "How's my weight trending?" : {
+
+    },
+    "How's today?" : {
 
     },
     "HRV" : {
@@ -3970,6 +4152,9 @@
 
     },
     "In a week" : {
+
+    },
+    "In an emergency" : {
 
     },
     "In bed" : {
@@ -4137,6 +4322,9 @@
     "kg · weighed today" : {
 
     },
+    "Kind, streak, goal and this week's check-ins. Never your reasons or notes." : {
+
+    },
     "Known values are kept until the next successful sync." : {
 
     },
@@ -4257,10 +4445,16 @@
     "Likely in it" : {
 
     },
+    "Lock Sober with Face ID" : {
+
+    },
     "Log" : {
 
     },
     "Log %@" : {
+
+    },
+    "Log a craving" : {
 
     },
     "Log a day" : {
@@ -4272,6 +4466,12 @@
     "Log a meal" : {
 
     },
+    "Log a slip" : {
+
+    },
+    "Log a slip?" : {
+
+    },
     "Log a workout" : {
 
     },
@@ -4279,6 +4479,9 @@
 
     },
     "Log caffeine" : {
+
+    },
+    "Log craving" : {
 
     },
     "Log manually" : {
@@ -4510,6 +4713,9 @@
     "mg" : {
 
     },
+    "Milestones" : {
+
+    },
     "milk" : {
 
     },
@@ -4571,6 +4777,9 @@
 
     },
     "Molluscs" : {
+
+    },
+    "Money kept" : {
 
     },
     "Month" : {
@@ -4712,6 +4921,9 @@
     "New recipe" : {
 
     },
+    "New tracker" : {
+
+    },
     "Next day" : {
 
     },
@@ -4800,6 +5012,15 @@
 
     },
     "No foods match “%@”." : {
+
+    },
+    "No goal" : {
+
+    },
+    "No judgement. The streak starts again, and your %lld days stay in your history." : {
+
+    },
+    "No judgement. The streak starts again, and your days stay in your history." : {
 
     },
     "No matches here, and Open Food Facts can't be reached right now." : {
@@ -4913,7 +5134,13 @@
     "Not signed in" : {
 
     },
+    "Not used" : {
+
+    },
     "Note" : {
+
+    },
+    "Note · optional" : {
 
     },
     "nothing avoided" : {
@@ -5088,6 +5315,9 @@
     "OK" : {
 
     },
+    "Okay" : {
+
+    },
     "Omega-3" : {
 
     },
@@ -5225,6 +5455,12 @@
     "Optional" : {
 
     },
+    "Optional · for money kept" : {
+
+    },
+    "Optional · or from your drinks log" : {
+
+    },
     "Optional. Stays on this iPhone." : {
 
     },
@@ -5259,6 +5495,9 @@
         }
       }
     },
+    "Overnight HRV" : {
+
+    },
     "pack" : {
 
     },
@@ -5278,6 +5517,15 @@
 
     },
     "Pattern" : {
+
+    },
+    "Patterns, not causes. Compared with the 4 weeks before you started." : {
+
+    },
+    "Pause" : {
+
+    },
+    "Paused. No reminders until you resume it." : {
 
     },
     "pcs" : {
@@ -5305,6 +5553,9 @@
 
     },
     "Per serving · calculated · partial" : {
+
+    },
+    "Per week before" : {
 
     },
     "per year" : {
@@ -5689,6 +5940,9 @@
     "Results" : {
 
     },
+    "Resume" : {
+
+    },
     "Retry" : {
 
     },
@@ -5863,6 +6117,15 @@
     "Share of energy counts 4 kcal per gram of protein and carbs and 9 kcal per gram of fat. The target split comes from your daily targets." : {
 
     },
+    "Share Sober with Coach" : {
+
+    },
+    "Share Sober with Coach?" : {
+
+    },
+    "Share with Coach" : {
+
+    },
     "Shares are estimates you can change per drink; your target is in You › Goals." : {
 
     },
@@ -5950,6 +6213,22 @@
     "Signing in didn't work. Try again." : {
 
     },
+    "since %@" : {
+
+    },
+    "Since %@" : {
+
+    },
+    "since %@ · goal ^[%lld day](inflect: true)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "since %1$@ · goal ^[%2$lld day](inflect: true)"
+          }
+        }
+      }
+    },
     "Single" : {
 
     },
@@ -5971,10 +6250,16 @@
     "Sleep analysis" : {
 
     },
+    "Sleep and recovery" : {
+
+    },
     "Sleep last night" : {
 
     },
     "Sleep target" : {
+
+    },
+    "Sleep, average" : {
 
     },
     "Sleep, Heart and Stress (You › Health) are read and estimated on your iPhone. Stress is an estimate against your own baseline, not a medical measurement." : {
@@ -5987,6 +6272,9 @@
 
     },
     "slice" : {
+
+    },
+    "Slip" : {
 
     },
     "Small" : {
@@ -6010,6 +6298,9 @@
     "Smaller amount" : {
 
     },
+    "Smoking" : {
+
+    },
     "Smoothie" : {
 
     },
@@ -6023,6 +6314,24 @@
 
     },
     "So you don't log them twice" : {
+
+    },
+    "Sober" : {
+
+    },
+    "Sober · %@" : {
+
+    },
+    "Sober asks for Face ID or your passcode each time it opens." : {
+
+    },
+    "Sober is locked." : {
+
+    },
+    "Sober since" : {
+
+    },
+    "Sober: one day at a time" : {
 
     },
     "Soda" : {
@@ -6103,6 +6412,15 @@
     "Start 7-day free trial" : {
 
     },
+    "Start a tracker" : {
+
+    },
+    "Start an alcohol-free streak" : {
+
+    },
+    "Start tracking" : {
+
+    },
     "Started %@" : {
 
     },
@@ -6119,6 +6437,9 @@
 
     },
     "Status" : {
+
+    },
+    "Stays on this iPhone. Coach sees it only if you allow it in You › Privacy. You can add more than one tracker." : {
 
     },
     "Step %lld" : {
@@ -6159,6 +6480,9 @@
 
     },
     "Still" : {
+
+    },
+    "Stopping some things suddenly, like alcohol after heavy daily drinking or certain medicines, can be risky. Talk to a doctor, and reach out any time you'd like support." : {
 
     },
     "Stored in" : {
@@ -6221,6 +6545,9 @@
     "Supplements" : {
 
     },
+    "Support" : {
+
+    },
     "Swap %@ for %@" : {
       "localizations" : {
         "en" : {
@@ -6274,6 +6601,9 @@
 
     },
     "Taken %@" : {
+
+    },
+    "Talk to a doctor" : {
 
     },
     "Tap + to log a meal or a drink: search, scan a barcode, or enter it yourself. Today shows how your day is going against your own targets." : {
@@ -6434,6 +6764,9 @@
 
     },
     "The summary sent with each question" : {
+
+    },
+    "The tracker and its days are removed from this iPhone. This can't be undone." : {
 
     },
     "The window runs from your shortest to your longest of those cycles. It says when they vary by more than a week." : {
@@ -6612,6 +6945,9 @@
     "toward water" : {
 
     },
+    "Track something you'd like to stop, one day at a time." : {
+
+    },
     "Tree nuts" : {
 
     },
@@ -6675,6 +7011,9 @@
       }
     },
     "Typical values: about %@ kcal, counted in your energy." : {
+
+    },
+    "UMEVA" : {
 
     },
     "UMEVA %@ (%@)" : {
@@ -6760,6 +7099,12 @@
 
     },
     "Unit: %@" : {
+
+    },
+    "Unlock" : {
+
+    },
+    "Unlock Sober" : {
 
     },
     "Unpleasant" : {
@@ -6897,6 +7242,9 @@
 
     },
     "Usually around %@" : {
+
+    },
+    "Vaping" : {
 
     },
     "Vegan" : {
@@ -7044,6 +7392,9 @@
     "What counted · %@ L" : {
 
     },
+    "What do you want to track?" : {
+
+    },
     "What does my HRV say?" : {
 
     },
@@ -7051,6 +7402,9 @@
 
     },
     "What is sent" : {
+
+    },
+    "What it costs you" : {
 
     },
     "What makes %lld" : {
@@ -7089,6 +7443,9 @@
     "When Apple Health has a weight newer than the one in your profile, that weight is used." : {
 
     },
+    "When you ask Coach something, it gets each tracker's kind, the days in the streak, the goal and this week's check-ins, sent to %@ through UMEVA's server and not stored. Your reasons and craving notes never leave this iPhone. Turn it off here any time." : {
+
+    },
     "When you search or scan, the search words or the barcode go to Open Food Facts to find the product. Nothing else is sent." : {
 
     },
@@ -7099,6 +7456,9 @@
 
     },
     "whether you're pregnant, only if you turned it on" : {
+
+    },
+    "Why it matters to you · only you see this" : {
 
     },
     "Wine" : {
@@ -7179,6 +7539,16 @@
     },
     "You have UMEVA+" : {
 
+    },
+    "You marked %lld of %lld %@s as hard. From your own check-ins: a pattern, not a cause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You marked %1$lld of %2$lld %3$@s as hard. From your own check-ins: a pattern, not a cause."
+          }
+        }
+      }
     },
     "You move most on weekdays." : {
 
@@ -7269,6 +7639,9 @@
     "your diet, preferences, allergies and the ingredients you avoid" : {
 
     },
+    "Your doctor can help you stop safely and find support nearby." : {
+
+    },
     "Your drinks" : {
 
     },
@@ -7323,7 +7696,7 @@
     "Your period may come later than estimated." : {
 
     },
-    "Your profile, meals, drinks, workouts, pantry, plans, supplements, habits, cycle days and the Coach conversation will be removed from this iPhone. Your account, if you have one, is deleted separately in Account. This can't be undone." : {
+    "Your profile, meals, drinks, workouts, pantry, plans, supplements, habits, cycle days, Sober trackers and the Coach conversation will be removed from this iPhone. Your account, if you have one, is deleted separately in Account. This can't be undone." : {
 
     },
     "Your question, the conversation so far, and a summary made on this iPhone: %@. Nothing else from your log." : {
@@ -7333,6 +7706,15 @@
 
     },
     "Your rings" : {
+
+    },
+    "your Sober trackers' kind, streak, goal and this week's check-ins, only if you turn on sharing" : {
+
+    },
+    "Your trackers stay on this iPhone. Coach sees them only if you allow it in You › Privacy. UMEVA isn't a treatment programme." : {
+
+    },
+    "Your trackers, check-ins, cravings and slips stay on this iPhone. Coach gets the kind, streak, goal and this week's check-ins only if you turn on Share Sober with Coach, never your reasons or notes. Check-in reminders never name the habit." : {
 
     },
     "Your UMEVA+ trial ends in 2 days" : {

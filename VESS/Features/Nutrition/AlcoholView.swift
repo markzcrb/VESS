@@ -38,6 +38,12 @@ struct AlcoholView: View {
                 logged(weekLogs)
                 lastThirty(month, logs: logs.filter { $0.loggedAt >= monthStart })
                 perWeek(AlcoholRules.weeks(logs, count: 7, endingOn: now, calendar: calendar))
+                NavigationLink { SoberView(startKind: .alcohol) } label: {
+                    VESSListRow(systemImage: "calendar.badge.checkmark", title: Text("Start an alcohol-free streak"), subtitle: Text("Sober: one day at a time"))
+                }
+                .buttonStyle(.plain)
+                .vessHairlineBottom()
+                .accessibilityIdentifier("alcohol.streak")
                 VESSInsightCard(kicker: Text("One standard drink"), text: Text(Self.standardDrink), linkTitle: nil)
                 ActivityFootnote(text: Text(pregnant
                     ? "Alcohol counts in your energy, not in Fuel or water. UMEVA shows what you log and doesn't judge it."

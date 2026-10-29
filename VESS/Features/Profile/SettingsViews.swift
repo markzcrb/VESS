@@ -195,6 +195,10 @@ struct PrivacyView: View {
 
     @State private var confirmDelete = false
     @State private var asking: AIFeature?
+    @AppStorage(SoberSettings.shareWithCoachKey) private var shareSober = false
+    @AppStorage(SoberSettings.consentVersionKey) private var soberConsent = 0
+    @AppStorage(SoberSettings.lockKey) private var locksSober = false
+    @State private var asksSober = false
     @State private var showError = false
 
     var body: some View {
@@ -213,6 +217,7 @@ struct PrivacyView: View {
                 fact("AI Chef", "Only when you create a recipe: your pantry list, the choices you made, your diet, the ingredients you don't eat, your allergies and today's protein gap go to the AI processor once. UMEVA doesn't store them, nutrition is calculated on this iPhone, and the recipe is saved only if you save it.")
                 fact("Account", "Only for Coach, photo estimates and AI Chef: your email or Apple ID and a daily count of AI uses. Delete it any time in Account.")
                 fact("Cycle tracking", "Off unless you turn it on. Cycle days stay on this iPhone and are never shared with Apple Health. Coach gets your cycle day and next estimated window only if you turn on Share cycle with Coach.")
+                fact("Sober", "Your trackers, check-ins, cravings and slips stay on this iPhone. Coach gets the kind, streak, goal and this week's check-ins only if you turn on Share Sober with Coach, never your reasons or notes. Check-in reminders never name the habit.")
                 fact("Open Food Facts", "When you search or scan, the search words or the barcode go to Open Food Facts to find the product. Nothing else is sent.")
                 fact("Apple Health", "Read only: steps, workouts, active energy, weight, body fat, waist, sleep, heart rate, HRV, State of Mind and mindful minutes. UMEVA shows them but doesn't keep a copy. Only steps and recorded workouts go into Coach's summary, when you ask.")
                 fact("Pregnant", "Set in You › Body and stored on this iPhone. While it's on, Coach's summary says so, so Coach never suggests losing weight.")
@@ -238,6 +243,29 @@ struct PrivacyView: View {
                 AIConsentSheet(feature: feature, onAllow: {})
             }
 
+            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                VESSSectionHeader(title: "Sober")
+                VESSRowGroup {
+                    ProfileToggleRow(
+                        title: Text("Share Sober with Coach"),
+                        subtitle: Text("Kind, streak, goal and this week's check-ins. Never your reasons or notes."),
+                        isOn: Binding(
+                            get: { shareSober && soberConsent == SoberSettings.consentVersion },
+                            set: { on in if on { asksSober = true } else { shareSober = false; soberConsent = 0 } }
+                        )
+                    )
+                    .accessibilityIdentifier("privacy.shareSober")
+                    ProfileToggleRow(title: Text("Lock Sober with Face ID"), subtitle: Text("Sober asks for Face ID or your passcode each time it opens."), isOn: $locksSober)
+                        .accessibilityIdentifier("privacy.lockSober")
+                }
+                .vessHairlineBottom()
+            }
+            .confirmationDialog("Share Sober with Coach?", isPresented: $asksSober, titleVisibility: .visible) {
+                Button("Share with Coach") { shareSober = true; soberConsent = SoberSettings.consentVersion }
+            } message: {
+                Text("When you ask Coach something, it gets each tracker's kind, the days in the streak, the goal and this week's check-ins, sent to \(AIProcessor.displayName) through UMEVA's server and not stored. Your reasons and craving notes never leave this iPhone. Turn it off here any time.")
+            }
+
             if let export {
                 ShareLink(item: export, preview: SharePreview(Text("UMEVA data export"))) {
                     VESSListRow(title: Text("Export my data"), subtitle: Text("Everything stored on this iPhone, as a JSON file"))
@@ -255,7 +283,7 @@ struct PrivacyView: View {
                 .confirmationDialog("Delete all data?", isPresented: $confirmDelete, titleVisibility: .visible) {
                     Button("Delete all data", role: .destructive, action: deleteAll)
                 } message: {
-                    Text("Your profile, meals, drinks, workouts, pantry, plans, supplements, habits, cycle days and the Coach conversation will be removed from this iPhone. Your account, if you have one, is deleted separately in Account. This can't be undone.")
+                    Text("Your profile, meals, drinks, workouts, pantry, plans, supplements, habits, cycle days, Sober trackers and the Coach conversation will be removed from this iPhone. Your account, if you have one, is deleted separately in Account. This can't be undone.")
                 }
         }
         .vessErrorAlert(isPresented: $showError, retry: deleteAll)

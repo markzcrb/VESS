@@ -52,6 +52,19 @@ nonisolated struct CoachContext: Codable, Equatable, Sendable {
         var open: [String]
     }
 
+    /// Only with "Share Sober with Coach" on: the kind, the streak, the goal
+    /// and this week's check-ins. Never the reason or a craving note.
+    struct Sober: Codable, Equatable, Sendable {
+        var kind: String
+        var streakDays: Int
+        var goalDays: Int?
+        var checkInsThisWeek: [String: Int]
+
+        enum CodingKeys: String, CodingKey {
+            case kind, streakDays = "streak_days", goalDays = "goal_days", checkInsThisWeek = "check_ins_this_week"
+        }
+    }
+
     struct Cycle: Codable, Equatable, Sendable {
         var cycleDay: Int?
         /// The estimated window for the next period, if there is one.
@@ -74,6 +87,8 @@ nonisolated struct CoachContext: Codable, Equatable, Sendable {
     /// Set (true) only when the user has switched on Pregnant in You › Body;
     /// absent otherwise. The Coach must not suggest losing weight.
     var pregnant: Bool? = nil
+    /// Set only with "Share Sober with Coach" on and a tracker; absent otherwise.
+    var sober: [Sober]? = nil
 
     /// P01: the diet ("pescatarian"), extra preferences, the EU-14 allergens
     /// (raw values) and the ingredients not eaten. Every food suggestion
@@ -134,7 +149,7 @@ nonisolated struct CoachContext: Codable, Equatable, Sendable {
     var last30Days: Month? = nil
 
     enum CodingKeys: String, CodingKey {
-        case date, time, name, targets, today, cycle, pregnant, diet, prefer, allergens, avoid
+        case date, time, name, targets, today, cycle, pregnant, sober, diet, prefer, allergens, avoid
         case carbs, fat, fiber, sugar, caffeine, workouts, sleep, hrv, stress, body
         case drinksToday = "drinks_today", activeEnergy = "active_energy", restingHr = "resting_hr"
         case habitsCompletion7dPct = "habits_completion_7d_pct", plannedMealsToday = "planned_meals_today"
@@ -173,6 +188,8 @@ nonisolated struct CoachContextInput: Sendable {
     var cycle: CycleShare?
     /// You › Body › Pregnant.
     var pregnant = false
+    /// Only set when "Share Sober with Coach" is on (`CoachSettings`).
+    var sober: [SoberShare] = []
     /// P01 and the allergens.
     var preferences = NutritionPreferences()
     var allergens: Set<Allergen> = []
@@ -194,6 +211,13 @@ nonisolated struct CoachContextInput: Sendable {
     struct CycleShare: Sendable {
         var cycleDay: Int?
         var nextPeriod: DateInterval?
+    }
+
+    struct SoberShare: Sendable {
+        var kind: SoberKind
+        var streakDays: Int
+        var goalDays: Int?
+        var checkInsThisWeek: [SoberEvent.Mood: Int]
     }
 }
 
@@ -287,6 +311,10 @@ nonisolated enum CoachContextBuilder {
         result.prefer = input.preferences.alsoPrefer.map(\.rawValue).sorted()
         result.allergens = input.allergens.map(\.rawValue).sorted()
         result.avoid = input.preferences.avoidIngredients
+        result.sober = input.sober.isEmpty ? nil : input.sober.map { share in
+            .init(kind: share.kind.rawValue, streakDays: share.streakDays, goalDays: share.goalDays,
+                  checkInsThisWeek: Dictionary(uniqueKeysWithValues: share.checkInsThisWeek.map { ($0.key.rawValue, $0.value) }))
+        }
 
         // The 7 days before today, oldest first.
         let days = (1...7).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }

@@ -142,6 +142,8 @@ enum VESSColor {
 /// Which metric a view is about. Drives its hue and screen atmosphere.
 enum VESSMetricKind {
     case fuel, energy, protein, carbs, fat, water, activity, cycle, sleep, heart, alcohol
+    /// Sober (S01): the streak ring and calendar, in status/optimal.
+    case sober
 
     var tint: Color {
         switch self {
@@ -156,12 +158,13 @@ enum VESSMetricKind {
         case .sleep: VESSColor.sleep
         case .heart: VESSColor.heart
         case .alcohol: VESSColor.alcohol
+        case .sober: VESSColor.statusOptimal
         }
     }
 
     var atmosphere: Color {
         switch self {
-        case .fuel, .carbs, .fat, .sleep, .heart: VESSColor.atmosNeutral
+        case .fuel, .carbs, .fat, .sleep, .heart, .sober: VESSColor.atmosNeutral
         case .energy: VESSColor.atmosEnergy
         case .protein: VESSColor.atmosProtein
         case .water: VESSColor.atmosWater

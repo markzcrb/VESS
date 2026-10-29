@@ -78,6 +78,7 @@ final class LocalStore {
             StoredInventoryItem.self, StoredPlannedMeal.self, StoredGroceryItem.self, StoredWorkout.self, StoredSupplement.self,
             StoredCycleDay.self, StoredHabit.self, StoredHabitCheck.self,
             StoredSupplementLog.self, StoredCoachMessage.self, StoredRecipe.self,
+            StoredSoberTracker.self, StoredSoberEvent.self,
         ])
     }
 
@@ -496,6 +497,57 @@ final class LocalStore {
         try save()
     }
 
+    // MARK: Sober
+
+    /// Every Sober tracker, oldest first.
+    var soberTrackers: [SoberTracker] {
+        _ = revision
+        return fetchDecoded(FetchDescriptor<StoredSoberTracker>(sortBy: [SortDescriptor(\.createdAt)]), as: SoberTracker.self) { $0.payload }
+    }
+
+    /// Every check-in, craving and slip, oldest first.
+    var soberEvents: [SoberEvent] {
+        _ = revision
+        return fetchDecoded(FetchDescriptor<StoredSoberEvent>(sortBy: [SortDescriptor(\.date)]), as: SoberEvent.self) { $0.payload }
+    }
+
+    /// Adds or updates a tracker.
+    func save(_ tracker: SoberTracker) throws {
+        let payload = try encoder.encode(tracker)
+        let id = tracker.id
+        if let existing = try context.fetch(FetchDescriptor<StoredSoberTracker>(predicate: #Predicate { $0.id == id })).first {
+            existing.payload = payload
+        } else {
+            context.insert(StoredSoberTracker(id: id, createdAt: tracker.createdAt, payload: payload))
+        }
+        try save()
+    }
+
+    /// Removes a tracker and its history.
+    func deleteSoberTracker(id: UUID) throws {
+        try context.delete(model: StoredSoberTracker.self, where: #Predicate { $0.id == id })
+        try context.delete(model: StoredSoberEvent.self, where: #Predicate { $0.trackerID == id })
+        try save()
+    }
+
+    /// Adds or updates an event.
+    func save(_ event: SoberEvent) throws {
+        let payload = try encoder.encode(event)
+        let id = event.id
+        if let existing = try context.fetch(FetchDescriptor<StoredSoberEvent>(predicate: #Predicate { $0.id == id })).first {
+            existing.payload = payload
+            existing.date = event.date
+        } else {
+            context.insert(StoredSoberEvent(id: id, trackerID: event.trackerID, date: event.date, payload: payload))
+        }
+        try save()
+    }
+
+    func deleteSoberEvent(id: UUID) throws {
+        try context.delete(model: StoredSoberEvent.self, where: #Predicate { $0.id == id })
+        try save()
+    }
+
     // MARK: Habits
 
     /// The user's habits, in the order they were added.
@@ -648,7 +700,9 @@ final class LocalStore {
             habits: habits,
             habitChecks: fetchDecoded(FetchDescriptor<StoredHabitCheck>(sortBy: [SortDescriptor(\.day)]), as: HabitCheck.self) { $0.payload },
             coachMessages: coachMessages,
-            recipes: userRecipes
+            recipes: userRecipes,
+            soberTrackers: soberTrackers,
+            soberEvents: soberEvents
         )
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
@@ -677,6 +731,9 @@ final class LocalStore {
         let coachMessages: [CoachMessage]
         /// The user's own and saved AI recipes (photos left out).
         let recipes: [Recipe]
+        /// Sober trackers and their days: the reasons and notes are the user's own.
+        let soberTrackers: [SoberTracker]
+        let soberEvents: [SoberEvent]
     }
 
     // MARK: Account data
@@ -698,6 +755,8 @@ final class LocalStore {
         try context.delete(model: StoredHabit.self)
         try context.delete(model: StoredHabitCheck.self)
         try context.delete(model: StoredRecipe.self)
+        try context.delete(model: StoredSoberTracker.self)
+        try context.delete(model: StoredSoberEvent.self)
         try save()
         profile = nil
         insights = []
