@@ -43,32 +43,12 @@
         }
       }
     },
-    "%@ · %@ · %@ g alcohol · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@ · %3$@ g alcohol · %4$@"
-          }
-        }
-      }
-    },
     "%@ · %@ · %@ kcal" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · %2$@ · %3$@ kcal"
-          }
-        }
-      }
-    },
-    "%@ · %@ · counts as %@ ml" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@ · counts as %3$@ ml"
           }
         }
       }
@@ -93,6 +73,16 @@
         }
       }
     },
+    "%@ · %@ kcal · %@ g alcohol · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ kcal · %3$@ g alcohol · %4$@"
+          }
+        }
+      }
+    },
     "%@ · %@ kcal left" : {
       "localizations" : {
         "en" : {
@@ -109,6 +99,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · %2$@ km"
+          }
+        }
+      }
+    },
+    "%@ · %@ mg caffeine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ mg caffeine"
           }
         }
       }
@@ -161,6 +161,16 @@
     },
     "%@ · As needed" : {
 
+    },
+    "%@ · counts as %@ ml" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · counts as %2$@ ml"
+          }
+        }
+      }
     },
     "%@ · Daily" : {
 
@@ -1750,9 +1760,6 @@
     "Add 250 milliliters of water" : {
 
     },
-    "Add a drink" : {
-
-    },
     "Add a few things to your pantry, or turn off Only what I have." : {
 
     },
@@ -1829,12 +1836,6 @@
         }
       }
     },
-    "Add to breakfast" : {
-
-    },
-    "Add to dinner" : {
-
-    },
     "Add to favorites" : {
 
     },
@@ -1844,13 +1845,7 @@
     "Add to list" : {
 
     },
-    "Add to lunch" : {
-
-    },
     "Add to pantry" : {
-
-    },
-    "Add to snacks" : {
 
     },
     "Add type" : {
@@ -1908,9 +1903,6 @@
 
     },
     "Added to %@ · Estimated" : {
-
-    },
-    "Adding to %@" : {
 
     },
     "Adds %lld to grocery" : {

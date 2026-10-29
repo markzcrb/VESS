@@ -148,7 +148,7 @@ struct ProductFoundSheet: View {
             .buttonStyle(.vessSecondary)
             .accessibilityIdentifier("productFound.details")
             Button(action: add) {
-                Text(meal.addToTitle)
+                Text(meal.addTitle)
             }
             .buttonStyle(.vessPrimary)
             .disabled(!food.nutrition.canBeLogged)

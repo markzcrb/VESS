@@ -54,6 +54,9 @@ struct QuickAddForm: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
+                // The meal is chosen at the top, as in Food.
+                AddMealSelector(meal: $meal, day: day, calendar: calendar)
+
                 VESSTextField("Food", text: $name, error: nameError) { focusedField = .name }
                     .id(Field.name)
                     .textInputAutocapitalization(.sentences)
@@ -86,21 +89,6 @@ struct QuickAddForm: View {
                     .toggleStyle(.vess)
                     .frame(minHeight: VESSSize.rowHeight)
                     .accessibilityIdentifier("addFood.saveToMyFoods")
-
-                    Menu {
-                        Picker("Meal", selection: $meal) {
-                            ForEach(MealType.dayOrder) { meal in
-                                Text(meal.title).tag(meal)
-                            }
-                        }
-                    } label: {
-                        VESSListRow(
-                            title: Text("Adding to \(Text(meal.title))"),
-                            value: Text(VESSFormat.time(logTime))
-                        )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("mealPicker")
                 }
                 .vessHairlineBottom()
             }
@@ -121,7 +109,7 @@ struct QuickAddForm: View {
         .vessScreenBackground()
         .vessBottomAction(background: VESSColor.background) {
             Button(action: add) {
-                Text(meal.addToTitle)
+                Text(meal.addTitle)
             }
             .buttonStyle(.vessPrimary)
             .disabled(nutrition == nil)

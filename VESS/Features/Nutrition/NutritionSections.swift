@@ -173,7 +173,7 @@ struct MealDiarySection: View {
             }
 
             Button(action: onAdd) {
-                Text(entries.isEmpty ? meal.addTitle : meal.addToTitle)
+                Text(meal.addTitle)
             }
             .buttonStyle(.vessSecondary)
             .padding(.top, VESSSpacing.xs)
@@ -276,7 +276,7 @@ struct DrinksDiarySection: View {
             .vessHairlineBottom()
             .accessibilityIdentifier("nutrition.caffeine")
 
-            Button("Add a drink", action: onAdd)
+            Button("Add drink", action: onAdd)
                 .buttonStyle(.vessSecondary)
                 .padding(.top, VESSSpacing.xs)
                 .accessibilityIdentifier("nutrition.addDrink")
@@ -315,30 +315,29 @@ struct DrinksDiarySection: View {
         .accessibilityAction(named: Text(deleteTitle)) { onDelete(group.latest) }
     }
 
+    /// The time, then what the drink carries besides its volume (the value
+    /// column has that): "18:40 · 36 mg caffeine",
+    /// "18:40 · 120 kcal · 13 g alcohol · 1.3 drinks", "18:40 · counts as 300 ml".
     private func subtitle(for group: DrinkGroup) -> Text {
         let latest = group.latest
         let time = Text(VESSFormat.time(latest.loggedAt))
         if group.logs.count > 1 {
             return Text("^[\(group.logs.count) glass](inflect: true) · last at \(time)")
         }
-        let volume = Text("\(VESSFormat.milliliters(latest.volumeMilliliters))\u{00A0}ml")
-        // "330 ml · 18:40 · 13 g alcohol · 1.3 drinks"
         if latest.isAlcoholic, let grams = latest.alcoholGrams {
-            return Text("\(volume) · \(time) · \(VESSFormat.grams(grams))\u{00A0}g alcohol · \(DrinkFacts.drinksText(StandardDrink.count(alcoholGrams: grams)))")
+            return Text("\(time) · \(VESSFormat.calories(latest.alcoholCalories))\u{00A0}kcal · \(VESSFormat.grams(grams))\u{00A0}g alcohol · \(DrinkFacts.drinksText(StandardDrink.count(alcoholGrams: grams)))")
+        }
+        if latest.caffeineMilligrams > 0 {
+            return Text("\(time) · \(VESSFormat.grams(latest.caffeineMilligrams))\u{00A0}mg caffeine")
         }
         if latest.hydrationContributionPercent < 100 {
-            return Text("\(volume) · \(time) · counts as \(VESSFormat.milliliters(latest.hydrationMilliliters))\u{00A0}ml")
+            return Text("\(time) · counts as \(VESSFormat.milliliters(latest.hydrationMilliliters))\u{00A0}ml")
         }
-        return Text("\(volume) · \(time)")
+        return time
     }
 
-    /// kcal for alcohol (they count in the day's energy); caffeine when the
-    /// drink has any; otherwise the volume (litres for a group).
+    /// Always the volume: millilitres for one drink, litres for a group.
     private func value(for group: DrinkGroup) -> String {
-        let alcoholCalories = group.logs.reduce(0) { $0 + $1.alcoholCalories }
-        if group.logs.contains(where: \.isAlcoholic) { return "\(VESSFormat.calories(alcoholCalories))\u{00A0}kcal" }
-        let caffeine = group.logs.reduce(0) { $0 + $1.caffeineMilligrams }
-        if caffeine > 0 { return "\(VESSFormat.grams(caffeine))\u{00A0}mg" }
         let volume = group.logs.reduce(0) { $0 + $1.volumeMilliliters }
         return group.logs.count > 1
             ? "\(VESSFormat.liters(fromMilliliters: volume))\u{00A0}L"

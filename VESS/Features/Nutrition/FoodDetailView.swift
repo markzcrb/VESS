@@ -250,9 +250,9 @@ struct FoodDetailView: View {
             }
             Button(action: add) {
                 if portion != nil, food.nutrition.canBeLogged {
-                    Text("\(Text(meal.addToTitle)) · \(VESSFormat.calories(nutrition.calories))\u{00A0}kcal")
+                    Text("\(Text(meal.addTitle)) · \(VESSFormat.calories(nutrition.calories))\u{00A0}kcal")
                 } else {
-                    Text(meal.addToTitle)
+                    Text(meal.addTitle)
                 }
             }
             .buttonStyle(.vessPrimary)

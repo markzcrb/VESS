@@ -938,7 +938,7 @@ struct HydrationTimeline: View {
 }
 
 #if DEBUG
-#Preview("Add a drink") {
+#Preview("Add drink") {
     Color.clear
         .sheet(isPresented: .constant(true)) {
             AddDrinkSheet(day: AppClock.now)
@@ -955,7 +955,7 @@ private struct StandaloneDrinkHeader: ViewModifier {
 
     func body(content: Content) -> some View {
         if isOn {
-            content.vessSheetHeader("Add a drink", leading: .close(onClose))
+            content.vessSheetHeader("Add drink", leading: .close(onClose))
         } else {
             content
         }

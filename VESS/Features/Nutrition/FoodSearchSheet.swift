@@ -107,48 +107,9 @@ struct FoodSearchHome: View {
 
     // MARK: Header
 
-    /// "To dinner ⌄ · Today · 19:30": the meal is a menu so it can change
-    /// without leaving. At accessibility sizes the time goes under it.
+    /// "To dinner ⌄ · Today · 19:30", shared with Quick add.
     private var mealSelector: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.xxs))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
-        let time = meal.logTime(on: day, calendar: calendar)
-        return layout {
-            Menu {
-                Picker("Meal", selection: $meal) {
-                    ForEach(MealType.dayOrder) { meal in
-                        Text(meal.title).tag(meal)
-                    }
-                }
-            } label: {
-                HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
-                    Text(meal.toTitle)
-                        .vessTextStyle(.titleL)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Image(systemName: "chevron.down")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(VESSColor.secondaryText)
-                }
-                .foregroundStyle(VESSColor.text)
-                .frame(minHeight: VESSHitTarget.minimum)
-                .contentShape(Rectangle())
-            }
-            .accessibilityLabel(Text("Meal: \(Text(meal.title))"))
-            .accessibilityIdentifier("mealPicker")
-            if !dynamicTypeSize.isAccessibilitySize {
-                Spacer(minLength: VESSSpacing.sm)
-            }
-            Group {
-                if calendar.isDate(day, inSameDayAs: AppClock.now) {
-                    Text("Today · \(VESSFormat.time(time))")
-                } else {
-                    Text("\(day, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated)) · \(VESSFormat.time(time))")
-                }
-            }
-            .vessTextStyle(.bodyS)
-            .foregroundStyle(VESSColor.secondaryText)
-        }
+        AddMealSelector(meal: $meal, day: day, calendar: calendar)
     }
 
     private var searchField: some View {
@@ -441,7 +402,7 @@ struct FoodSearchHome: View {
             .accessibilityElement(children: .combine)
             .layoutPriority(1)
             Button(action: addSelected) {
-                Text(meal.addToTitle)
+                Text(meal.addTitle)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }

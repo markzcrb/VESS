@@ -22,23 +22,13 @@ extension MealType {
         }
     }
 
-    /// "Add dinner", for the Today suggestion row.
+    /// "Add dinner": every button that adds or logs to a meal.
     var addTitle: LocalizedStringResource {
         switch self {
         case .breakfast: "Add breakfast"
         case .lunch: "Add lunch"
         case .dinner: "Add dinner"
         case .snack: "Add a snack"
-        }
-    }
-
-    /// "Add to dinner", for Nutrition sections.
-    var addToTitle: LocalizedStringResource {
-        switch self {
-        case .breakfast: "Add to breakfast"
-        case .lunch: "Add to lunch"
-        case .dinner: "Add to dinner"
-        case .snack: "Add to snacks"
         }
     }
 
