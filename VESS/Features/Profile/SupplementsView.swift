@@ -6,6 +6,7 @@ struct SupplementsView: View {
     @Environment(LocalStore.self) private var store
     @Environment(ReminderService.self) private var reminders
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var editing: Supplement?
     @State private var adding = false
@@ -91,12 +92,9 @@ struct SupplementsView: View {
             return
         }
         Task {
-            if await reminders.requestPermissionIfNeeded() {
-                showDenied = false
-                save(supplement, reminder: true)
-            } else {
-                showDenied = true
-            }
+            let granted = await reminders.requestPermissionIfNeeded()
+            withAnimation(reduceMotion ? nil : VESSMotion.selection) { showDenied = !granted }
+            if granted { save(supplement, reminder: true) }
         }
     }
 

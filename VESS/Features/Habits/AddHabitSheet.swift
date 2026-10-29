@@ -292,7 +292,7 @@ struct AddHabitSheet: View {
                 Text(timesPerDay == 1 ? "Once" : "\(timesPerDay)× a day")
                     .vessTextStyle(.numberRow)
                     .foregroundStyle(VESSColor.text)
-                    .contentTransition(.numericText())
+                    .vessNumericText(value: timesPerDay)
                     .frame(maxWidth: .infinity)
                 VESSIconButton(systemImage: "plus", label: "More") { timesPerDay = min(10, timesPerDay + 1) }
                     .disabled(timesPerDay >= 10)
@@ -357,7 +357,7 @@ struct AddHabitSheet: View {
                         Text("^[\(times) time](inflect: true) a week")
                             .vessTextStyle(.numberRow)
                             .foregroundStyle(VESSColor.text)
-                            .contentTransition(.numericText())
+                            .vessNumericText(value: times)
                             .frame(maxWidth: .infinity)
                         VESSIconButton(systemImage: "plus", label: "More") { times = min(6, times + 1) }
                             .disabled(times >= 6)

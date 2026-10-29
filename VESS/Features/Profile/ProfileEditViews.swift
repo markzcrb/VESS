@@ -622,7 +622,7 @@ struct NumberEditSheet: View {
                     Text(verbatim: unit.isEmpty ? formatted : "\(formatted) \(unit)")
                         .vessTextStyle(.displayM)
                         .foregroundStyle(VESSColor.text)
-                        .contentTransition(.numericText())
+                        .vessNumericText(value: value)
                     Spacer()
                     VESSIconButton(systemImage: "plus", label: "More") { value = min(range.upperBound, value + step) }
                         .disabled(value >= range.upperBound)
