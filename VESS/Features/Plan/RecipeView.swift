@@ -105,7 +105,9 @@ struct RecipeView: View {
         // With a photo it runs under the bar; without one the page starts below it.
         .ignoresSafeArea(edges: photo == nil ? [] : .top)
         .modifier(RecipeTopFadeIfPhoto(hasPhoto: photo != nil, isScrolled: scrolledUnderBar))
-        .vessScreenBackground(clipsUnderBar: false)
+        // Only the photo runs under the bar; without one the content stops
+        // at it, so the name fading into the bar never sits on text.
+        .vessScreenBackground(clipsUnderBar: photo != nil)
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(Text(recipe.name))
         .toolbar {

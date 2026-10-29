@@ -71,6 +71,13 @@ The Plan rename "Add to Thu dinner" was kept: it plans a recipe into a slot, it 
 
 **Cause:** the root hid its navigation bar while every pushed screen showed one, so each pop changed the top inset.
 
+## Tests
+
+- **Simulator (Sweep A):** VESSTests ran 450 of 451. `PlusStoreKitTests/expiry()` failed twice in a row: after `expireSubscription` the entitlement never turned off.
+- **Mark's iPhone 17 Pro:** all 5 `PlusStoreKitTests` pass, `expiry()` included.
+
+This is a simulator-only StoreKit issue: the simulator's StoreKit test session doesn't report the expiry in time. The app's code is not at fault.
+
 ## Not reproduced or not reached
 - **Live camera:** in the demo the user isn't signed in, so Photo shows "Photo estimates need an account". The camera modes were covered on the phone in items 3 and 10.
 - **Onboarding, B01–B04 and the paywall:** not visited in this visual pass. They were covered by the phone UI test run (472 of 482) and the item 2 captures.

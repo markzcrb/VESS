@@ -456,6 +456,10 @@ struct AIRecipeReviewView: View {
             .onPhotoScrolled { scrolledUnderBar = $0 }
             .ignoresSafeArea(edges: draftPhoto == nil ? [] : .top)
             .modifier(RecipeTopFadeIfPhoto(hasPhoto: draftPhoto != nil, isScrolled: scrolledUnderBar))
+            // Only a photo runs under the bar. Without one the content fades
+            // out at the bar, so the name in the bar never sits on text (the
+            // Add-sheet context skips the screen background's own clip).
+            .modifier(DraftFadeUnderBar(isOn: draftPhoto == nil))
             .vessScreenBackground(clipsUnderBar: false)
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle(Text(draft.name))
@@ -464,6 +468,15 @@ struct AIRecipeReviewView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     VESSIconButton(systemImage: "chevron.left", label: "Back") { dismiss() }
                 }
+                // Balances the back button, so the title is centred on the bar;
+                // no glass circle of its own. 8 pt wider: the bar leaves 16 pt
+                // after a leading item but only 8 pt before a trailing one.
+                ToolbarItem(placement: .topBarTrailing) {
+                    Color.clear
+                        .frame(width: VESSHitTarget.minimum + VESSSpacing.xs, height: VESSHitTarget.minimum)
+                        .accessibilityHidden(true)
+                }
+                .sharedBackgroundVisibility(.hidden)
             }
             .safeAreaInset(edge: .bottom) {
                 if !dynamicTypeSize.isAccessibilitySize {
@@ -577,6 +590,19 @@ struct AIRecipeReviewView: View {
             onSaved()
         } catch {
             showError = true
+        }
+    }
+}
+
+/// A draft without a photo: content fades out at the bottom of the bar.
+private struct DraftFadeUnderBar: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content.vessFadeUnderNavBar()
+        } else {
+            content
         }
     }
 }
