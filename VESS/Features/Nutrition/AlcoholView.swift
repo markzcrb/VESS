@@ -13,6 +13,7 @@ struct AlcoholView: View {
     @Environment(LocalStore.self) private var store
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var logsDrink = false
+    @State private var showsInfo = false
 
     private let calendar = Calendar.current
 
@@ -44,7 +45,6 @@ struct AlcoholView: View {
                 .buttonStyle(.plain)
                 .vessHairlineBottom()
                 .accessibilityIdentifier("alcohol.streak")
-                VESSInsightCard(kicker: Text("One standard drink"), text: Text(Self.standardDrink), linkTitle: nil)
                 ActivityFootnote(text: Text(pregnant
                     ? "Alcohol counts in your energy, not in Fuel or water. UMEVA shows what you log and doesn't judge it."
                     : "Alcohol counts in your energy, not in Fuel or water. UMEVA shows what you log and doesn't judge it. If you'd like support with drinking, your doctor can help."))
@@ -56,6 +56,12 @@ struct AlcoholView: View {
         .vessDetailTitle("Alcohol")
         .vessHidesTabBar()
         .sheet(isPresented: $logsDrink) { AddDrinkSheet(day: now, initialCategory: .alcohol) }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                VESSToolbarInfoButton(label: "One standard drink") { showsInfo = true }
+            }
+        }
+        .sheet(isPresented: $showsInfo) { AlcoholInfoSheet() }
     }
 
     // MARK: Sections
@@ -210,5 +216,32 @@ private struct DayCircle: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(day.day, format: .dateTime.weekday(.wide)))
         .accessibilityValue(day.isAlcoholFree ? Text("Alcohol-free") : DrinkFacts.drinksText(day.drinks))
+    }
+}
+
+/// A01's info: what one standard drink is, and how alcohol's energy counts.
+private struct AlcoholInfoSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: VESSSpacing.lg) {
+                VESSSectionHeader(title: "One standard drink")
+                Text(AlcoholView.standardDrink)
+                    .vessTextStyle(.bodyM)
+                    .foregroundStyle(VESSColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                VESSSectionHeader(title: "Energy")
+                Text("Alcohol counts in your energy, at 7 kcal a gram on top of the drink's other kcal. It doesn't count in Fuel or toward water.")
+                    .vessTextStyle(.bodyM)
+                    .foregroundStyle(VESSColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer()
+            }
+            .padding(.horizontal, VESSSpacing.screenInset)
+            .vessContentTop(VESSSpacing.md)
+            .vessSheetHeader("Alcohol", leading: .close { dismiss() })
+        }
+        .presentationDetents([.medium])
     }
 }

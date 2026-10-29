@@ -268,7 +268,7 @@ struct PrivacyView: View {
 
             if let export {
                 ShareLink(item: export, preview: SharePreview(Text("UMEVA data export"))) {
-                    VESSListRow(title: Text("Export my data"), subtitle: Text("Everything stored on this iPhone, as a JSON file"))
+                    VESSListRow(title: Text("Export my data"), subtitle: Text("Everything stored on this iPhone, as a JSON file. Includes your Sober trackers and notes."))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

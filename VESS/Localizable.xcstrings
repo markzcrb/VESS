@@ -2188,6 +2188,9 @@
     "Alcohol" : {
 
     },
+    "Alcohol counts in your energy, at 7 kcal a gram on top of the drink's other kcal. It doesn't count in Fuel or toward water." : {
+
+    },
     "Alcohol counts in your energy, not in Fuel or water. UMEVA shows what you log and doesn't judge it." : {
 
     },
@@ -3455,7 +3458,7 @@
     "Everything is unlocked. Your free week runs until %@." : {
 
     },
-    "Everything stored on this iPhone, as a JSON file" : {
+    "Everything stored on this iPhone, as a JSON file. Includes your Sober trackers and notes." : {
 
     },
     "Everything you log: meals, drinks, workouts, pantry, plans, supplements, habits, cycle days, the Coach conversation and your profile." : {
