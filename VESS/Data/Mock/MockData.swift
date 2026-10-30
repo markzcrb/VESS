@@ -93,9 +93,15 @@ nonisolated struct MockData: Sendable {
             fiber: Double? = nil,
             sugar: Double? = nil,
             allergens: Set<Allergen> = [],
-            processing: ProcessingLevel = .unprocessed
+            processing: ProcessingLevel = .unprocessed,
+            usda: (ndb: String, grams: Double)? = nil
         ) -> Food {
-            Food(
+            // Vitamins, minerals and the other fats from the linked USDA
+            // food, for the serving's grams; never typed in.
+            let micros = usda.flatMap { link in
+                MockData.genericFoods[link.ndb]?.per100g.additional.mapValues { $0 * link.grams / 100 }
+            } ?? [:]
+            return Food(
                 id: UUID(),
                 name: name,
                 brand: nil,
@@ -108,7 +114,8 @@ nonisolated struct MockData: Sendable {
                     carbohydrateGrams: carbs,
                     fatGrams: fat,
                     fiberGrams: fiber,
-                    sugarGrams: sugar
+                    sugarGrams: sugar,
+                    additional: micros
                 ),
                 ingredients: [],
                 allergens: allergens,
@@ -121,15 +128,15 @@ nonisolated struct MockData: Sendable {
 
         // Breakfast 674 kcal, lunch 894 kcal, snack 272 kcal: 1,840 kcal, 108 g
         // protein, 196 g carbs, 58 g fat and 21 g fibre (DATA.md).
-        let yogurt = food("Greek yogurt", serving: 260, unit: .gram, kcal: 189, protein: 23, carbs: 9, fat: 6, sugar: 9, allergens: [.milk], processing: .processed)
-        let oats = food("Oats", serving: 95, unit: .gram, kcal: 369, protein: 12, carbs: 54, fat: 8, fiber: 7.5, sugar: 1, allergens: [.gluten])
-        let blueberries = food("Blueberries", serving: 200, unit: .gram, kcal: 116, protein: 1, carbs: 23, fat: 1, fiber: 3.5, sugar: 19)
-        let salmonPoke = food("Salmon poke", serving: 155, unit: .gram, kcal: 324, protein: 31, carbs: 0, fat: 24)
-        let edamame = food("Edamame", serving: 105, unit: .gram, kcal: 126, protein: 11, carbs: 8, fat: 6, fiber: 4, allergens: [.soy])
-        let brownRice = food("Brown rice", serving: 325, unit: .gram, kcal: 444, protein: 8, carbs: 77, fat: 4, fiber: 4)
+        let yogurt = food("Greek yogurt", serving: 260, unit: .gram, kcal: 189, protein: 23, carbs: 9, fat: 6, sugar: 9, allergens: [.milk], processing: .processed, usda: (ndb: "01287", grams: 260))
+        let oats = food("Oats", serving: 95, unit: .gram, kcal: 369, protein: 12, carbs: 54, fat: 8, fiber: 7.5, sugar: 1, allergens: [.gluten], usda: (ndb: "08120", grams: 95))
+        let blueberries = food("Blueberries", serving: 200, unit: .gram, kcal: 116, protein: 1, carbs: 23, fat: 1, fiber: 3.5, sugar: 19, usda: (ndb: "09050", grams: 200))
+        let salmonPoke = food("Salmon poke", serving: 155, unit: .gram, kcal: 324, protein: 31, carbs: 0, fat: 24, usda: (ndb: "15236", grams: 155))
+        let edamame = food("Edamame", serving: 105, unit: .gram, kcal: 126, protein: 11, carbs: 8, fat: 6, fiber: 4, allergens: [.soy], usda: (ndb: "11212", grams: 105))
+        let brownRice = food("Brown rice", serving: 325, unit: .gram, kcal: 444, protein: 8, carbs: 77, fat: 4, fiber: 4, usda: (ndb: "20037", grams: 325))
         let skyr = food("Skyr", serving: 195, unit: .gram, kcal: 123, protein: 18, carbs: 7, fat: 0.5, sugar: 7, allergens: [.milk], processing: .processed)
-        let pumpkinSeeds = food("Pumpkin seeds", serving: 13, unit: .gram, kcal: 73, protein: 3.7, carbs: 2, fat: 8.2, fiber: 0.6)
-        let apple = food("Apple", serving: 1, unit: .piece, kcal: 76, protein: 0.3, carbs: 16, fat: 0.3, fiber: 1.4, sugar: 12)
+        let pumpkinSeeds = food("Pumpkin seeds", serving: 13, unit: .gram, kcal: 73, protein: 3.7, carbs: 2, fat: 8.2, fiber: 0.6, usda: (ndb: "12014", grams: 13))
+        let apple = food("Apple", serving: 1, unit: .piece, kcal: 76, protein: 0.3, carbs: 16, fat: 0.3, fiber: 1.4, sugar: 12, usda: (ndb: "09003", grams: 182))
         foods = [yogurt, oats, blueberries, salmonPoke, edamame, brownRice, skyr, pumpkinSeeds, apple]
 
         // MARK: Today's food log (breakfast, lunch, snack; dinner not yet logged)
