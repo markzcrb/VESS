@@ -57,6 +57,10 @@ final class VESSUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["What matters to you?"].waitForExistence(timeout: 10))
         continueButton.tap()
 
+        // Where you shop: optional, with Skip.
+        XCTAssertTrue(app.staticTexts["Where do you shop?"].waitForExistence(timeout: 10))
+        tapWhenReady(app.buttons["onboarding.skip"])
+
         // Apple Health: choosing "Not now" finishes without any permission prompt.
         tapWhenReady(app.buttons["onboarding.notNow"])
 

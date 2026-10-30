@@ -189,7 +189,19 @@ struct FocusStep: View {
     }
 }
 
-// MARK: - Step 8: Apple Health
+// MARK: - Step 8: Where you shop
+
+struct ShopStep: View {
+    @Bindable var draft: OnboardingDraft
+
+    var body: some View {
+        QuestionScaffold(title: "Where do you shop?", subtitle: "Food search shows products sold there first, and prices use its currency. You can change it in You.") {
+            ShoppingLocationFields(countryCode: $draft.shopCountry, city: $draft.shopCity)
+        }
+    }
+}
+
+// MARK: - Step 9: Apple Health
 
 /// Explains what VESS reads from Apple Health and why. No permission is
 /// requested here; VESS asks when the user connects in Activity or Settings.

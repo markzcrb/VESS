@@ -2728,6 +2728,9 @@
     "Cholesterol" : {
 
     },
+    "Choose" : {
+
+    },
     "Choose %@" : {
 
     },
@@ -2747,6 +2750,9 @@
 
     },
     "Cider" : {
+
+    },
+    "City" : {
 
     },
     "Clear conversation" : {
@@ -2900,6 +2906,9 @@
 
     },
     "Counter" : {
+
+    },
+    "Country" : {
 
     },
     "Counts as %@ ml toward water." : {
@@ -3667,6 +3676,12 @@
     "Food database" : {
 
     },
+    "Food search shows products sold there first, and prices use its currency." : {
+
+    },
+    "Food search shows products sold there first, and prices use its currency. You can change it in You." : {
+
+    },
     "Food that fits your life." : {
 
     },
@@ -4379,6 +4394,9 @@
 
     },
     "Kept data stays hidden and comes back when you turn tracking on again." : {
+
+    },
+    "Kept on this iPhone. Only the country goes to our server, to look up typical prices; the city is used only to prefer local prices and is never stored there." : {
 
     },
     "Kept?" : {
@@ -6144,6 +6162,9 @@
     "Search %lld recipes" : {
 
     },
+    "Search countries" : {
+
+    },
     "Search foods" : {
 
     },
@@ -6371,6 +6392,9 @@
 
     },
     "Size" : {
+
+    },
+    "Skip" : {
 
     },
     "Skipped · you don't eat it" : {
@@ -7620,7 +7644,16 @@
     "When your Apple Watch and another app both recorded the same time, the Watch is used." : {
 
     },
+    "Where do you shop?" : {
+
+    },
     "Where these numbers come from" : {
+
+    },
+    "Where you buy your food." : {
+
+    },
+    "Where you shop" : {
 
     },
     "whether you're pregnant, only if you turned it on" : {

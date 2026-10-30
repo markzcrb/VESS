@@ -1,0 +1,96 @@
+import SwiftUI
+
+/// You › Where you shop: the country (suggested from the iPhone's region)
+/// and an optional city. Saved as soon as it changes.
+struct ShoppingLocationView: View {
+    @State private var countryCode = ShoppingLocation.current()?.countryCode
+    @State private var city = ShoppingLocation.stored()?.city ?? ""
+
+    var body: some View {
+        ProfilePage(title: "Where you shop") {
+            ProfileIntro(title: "Where you buy your food.",
+                         text: "Food search shows products sold there first, and prices use its currency.")
+            ShoppingLocationFields(countryCode: $countryCode, city: $city)
+        }
+        .vessHidesTabBar()
+        .onChange(of: countryCode) { save() }
+        .onChange(of: city) { save() }
+    }
+
+    private func save() {
+        guard let countryCode else { return }
+        ShoppingLocation(countryCode: countryCode, city: city).save()
+    }
+}
+
+/// The country row (opens the list) and the city field, shared by You and
+/// onboarding.
+struct ShoppingLocationFields: View {
+    @Binding var countryCode: String?
+    @Binding var city: String
+    @State private var showsCountries = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.lg) {
+            VESSRowGroup {
+                Button { showsCountries = true } label: {
+                    VESSListRow(title: Text("Country"),
+                                value: countryCode.map { Text(verbatim: ShoppingLocation(countryCode: $0).countryName()) } ?? Text("Choose"))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("shop.country")
+            }
+            .vessHairlineBottom()
+
+            VESSTextField("City", text: $city, prompt: Text("Optional"))
+                .textContentType(.addressCity)
+                .accessibilityIdentifier("shop.city")
+
+            ActivityFootnote(text: Text("Kept on this iPhone. Only the country goes to our server, to look up typical prices; the city is used only to prefer local prices and is never stored there."))
+        }
+        .sheet(isPresented: $showsCountries) {
+            CountryPickerSheet(selection: $countryCode)
+        }
+    }
+}
+
+/// Every country by name, searchable.
+struct CountryPickerSheet: View {
+    @Binding var selection: String?
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+
+    private let countries = ShoppingLocation.countries()
+
+    var body: some View {
+        let shown = query.isEmpty ? countries : countries.filter { $0.name.localizedStandardContains(query) }
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: VESSSpacing.md) {
+                    VESSSearchField(prompt: "Search countries", text: $query)
+                    LazyVStack(spacing: 0) {
+                        ForEach(shown, id: \.code) { country in
+                            ProfileCheckRow(title: Text(verbatim: country.name), isSelected: selection == country.code) {
+                                selection = country.code
+                                dismiss()
+                            }
+                            .accessibilityIdentifier("shop.country.\(country.code)")
+                        }
+                    }
+                    .vessHairlineBottom()
+                }
+                .padding(.horizontal, VESSSpacing.screenInset)
+                .vessContentTop(VESSSpacing.md)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .vessSheetHeader("Country", leading: .close { dismiss() })
+        }
+    }
+}
+
+#if DEBUG
+#Preview("Where you shop") {
+    NavigationStack { ShoppingLocationView() }
+}
+#endif

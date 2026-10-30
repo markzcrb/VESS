@@ -169,7 +169,7 @@ struct OpenFoodFactsMapperTests {
 @Suite("Open Food Facts client")
 struct OpenFoodFactsClientTests {
     private func client(_ http: StubHTTPClient) -> OpenFoodFactsClient {
-        OpenFoodFactsClient(http: http, now: { Fixture.retrievedAt })
+        OpenFoodFactsClient(http: http, now: { Fixture.retrievedAt }, countryTag: { nil })
     }
 
     @Test("Product lookup calls the v3 endpoint with a User-Agent and limited fields")

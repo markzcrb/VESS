@@ -8,6 +8,8 @@ struct ProfileView: View {
     @Environment(HealthDataStore.self) private var health
     @Environment(AccountStore.self) private var account
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.default
+    /// Read so the row updates when Where you shop changes.
+    @AppStorage(ShoppingLocation.countryKey) private var shopCountry = ""
     @State private var showError = false
     @State private var confirmCycleOff = false
     @State private var confirmCycleDelete = false
@@ -92,6 +94,7 @@ struct ProfileView: View {
             VESSRowGroup {
                 link(.nutrition, title: "Diet", value: Text(profile.dietTitle))
                 link(.settings, title: "Appearance", value: Text(appearance.title))
+                link(.shopping, title: "Where you shop", value: shoppingCountry)
                 link(.appleHealth, title: "Apple Health", value: Text(health.state.statusTitle))
                 ProfileToggleRow(
                     title: Text("Cycle tracking"),
@@ -188,6 +191,12 @@ struct ProfileView: View {
         }
     }
 
+    /// The chosen country, else the one suggested from the iPhone's region.
+    private var shoppingCountry: Text? {
+        let code = ShoppingLocation.isCountry(shopCountry) ? shopCountry : ShoppingLocation.suggestedCountryCode()
+        return code.map { Text(verbatim: ShoppingLocation(countryCode: $0).countryName()) }
+    }
+
     private func link(_ route: ProfileRoute, icon: String? = nil, title: LocalizedStringResource, value: Text? = nil) -> some View {
         NavigationLink(value: route) {
             VESSListRow(systemImage: icon, title: Text(title), value: value)
@@ -200,7 +209,7 @@ struct ProfileView: View {
 
 /// The You screens, pushed by value on the You stack.
 enum ProfileRoute: Hashable {
-    case goals, body, nutrition, supplements, appleHealth, notifications, privacy, settings, help, habits, account, sober
+    case goals, body, nutrition, supplements, appleHealth, notifications, privacy, settings, help, habits, account, sober, shopping
     case helpArticle(HelpArticle)
 }
 
@@ -216,6 +225,7 @@ extension View {
             case .notifications: NotificationsView()
             case .privacy: PrivacyView()
             case .settings: SettingsView()
+            case .shopping: ShoppingLocationView()
             case .help: HelpView()
             case .habits: HabitsView()
             case .sober: SoberView()

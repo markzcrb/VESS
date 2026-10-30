@@ -16,7 +16,13 @@ struct OnboardingFlow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var draft = OnboardingDraft()
-    @State private var step: OnboardingStep = .welcome
+    /// DEBUG `-captureShopStep` opens on Where you shop, for captures.
+    @State private var step: OnboardingStep = {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-captureShopStep") { return .shop }
+        #endif
+        return .welcome
+    }()
     @State private var isMovingForward = true
     @State private var showError = false
     @State private var pendingHealthPreference: Bool?
@@ -153,6 +159,7 @@ struct OnboardingFlow: View {
         case .diet: DietStep(draft: draft)
         case .restrictions: RestrictionsStep(draft: draft)
         case .focus: FocusStep(draft: draft)
+        case .shop: ShopStep(draft: draft)
         case .appleHealth: AppleHealthStep()
         }
     }
@@ -167,6 +174,22 @@ struct OnboardingFlow: View {
                 Button("Not now") { finish(prefersAppleHealth: false) }
                     .buttonStyle(.vessSecondary)
                     .accessibilityIdentifier("onboarding.notNow")
+            }
+        } else if step == .shop {
+            VStack(spacing: VESSSpacing.sm) {
+                Button("Continue") {
+                    if let country = draft.shopCountry {
+                        ShoppingLocation(countryCode: country, city: draft.shopCity).save()
+                    }
+                    if let next = step.next { go(to: next) }
+                }
+                .buttonStyle(.vessPrimary)
+                .accessibilityIdentifier("onboarding.continue")
+                Button("Skip") {
+                    if let next = step.next { go(to: next) }
+                }
+                .buttonStyle(.vessSecondary)
+                .accessibilityIdentifier("onboarding.skip")
             }
         } else {
             Button("Continue") {
@@ -284,6 +307,7 @@ private extension OnboardingStep {
         case .diet: "Diet"
         case .restrictions: "Avoid"
         case .focus: "Focus"
+        case .shop: "Where you shop"
         case .appleHealth: "Apple Health"
         }
     }

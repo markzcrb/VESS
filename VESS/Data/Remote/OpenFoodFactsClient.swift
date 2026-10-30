@@ -34,17 +34,21 @@ actor OpenFoodFactsClient: RemoteFoodProvider {
     private let configuration: Configuration
     private let http: HTTPClient
     private let now: @Sendable () -> Date
+    /// Open Food Facts' tag for where the user shops ("en:czech-republic").
+    private let countryTag: @Sendable () -> String?
     private var productLimiter: RateLimiter
     private var searchLimiter: RateLimiter
 
     init(
         configuration: Configuration = Configuration(),
         http: HTTPClient = URLSessionHTTPClient(),
-        now: @escaping @Sendable () -> Date = { .now }
+        now: @escaping @Sendable () -> Date = { .now },
+        countryTag: @escaping @Sendable () -> String? = { ShoppingLocation.current()?.openFoodFactsCountryTag }
     ) {
         self.configuration = configuration
         self.http = http
         self.now = now
+        self.countryTag = countryTag
         self.productLimiter = RateLimiter(limit: configuration.productReadsPerMinute)
         self.searchLimiter = RateLimiter(limit: configuration.searchesPerMinute)
     }
@@ -57,7 +61,7 @@ actor OpenFoodFactsClient: RemoteFoodProvider {
     nonisolated static let fields = [
         "code", "product_name", "product_name_en", "generic_name", "brands", "quantity",
         "serving_size", "serving_quantity", "nutriments", "nutrition_data_per",
-        "allergens_tags", "nova_group", "ingredients_text",
+        "allergens_tags", "nova_group", "ingredients_text", "countries_tags",
     ].joined(separator: ",")
 
     // MARK: RemoteFoodProvider
@@ -126,7 +130,17 @@ actor OpenFoodFactsClient: RemoteFoodProvider {
             throw FoodProviderError.invalidResponse
         }
         let retrievedAt = now()
-        return hits.compactMap { OpenFoodFactsMapper.food(from: $0, code: nil, retrievedAt: retrievedAt) }
+        return Self.soldFirst(hits, in: countryTag())
+            .compactMap { OpenFoodFactsMapper.food(from: $0, code: nil, retrievedAt: retrievedAt) }
+    }
+
+    /// Products sold where the user shops first, otherwise in Open Food
+    /// Facts' order. Done here, so the country isn't sent to Open Food Facts.
+    nonisolated static func soldFirst(_ hits: [[String: Any]], in countryTag: String?) -> [[String: Any]] {
+        guard let countryTag else { return hits }
+        let sold = hits.filter { ($0["countries_tags"] as? [String])?.contains(countryTag) == true }
+        let others = hits.filter { ($0["countries_tags"] as? [String])?.contains(countryTag) != true }
+        return sold + others
     }
 
     // MARK: Networking

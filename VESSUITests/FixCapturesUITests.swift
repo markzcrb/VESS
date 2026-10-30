@@ -166,4 +166,35 @@ final class FixCapturesUITests: XCTestCase {
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sleep'")).firstMatch, in: app)
         try capture("nutrients-b", "ax5-sleep-ring")
     }
+
+    // MARK: C Where you shop
+
+    @MainActor
+    func testWhereYouShop() throws {
+        for appearance in Self.appearances {
+            let app = launch(appearance)
+            tap(app.tabBars.buttons["You"], in: app)
+            tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Where you shop'")).firstMatch, in: app)
+            XCTAssertTrue(app.navigationBars["Where you shop"].waitForExistence(timeout: 10))
+            tap(app.buttons["shop.country"], in: app)
+            let search = app.textFields.firstMatch
+            XCTAssertTrue(search.waitForExistence(timeout: 10))
+            search.tap()
+            search.typeText("Cze")
+            try capture("shop-c", "c-country-picker-\(appearance)")
+            tap(app.buttons["shop.country.CZ"], in: app)
+            let city = app.textFields["City"]
+            tap(city, in: app)
+            city.typeText("Prague\n")
+            try capture("shop-c", "c-where-you-shop-\(appearance)")
+            app.navigationBars.buttons.firstMatch.tap()
+            try capture("shop-c", "c-you-row-\(appearance)")
+            app.terminate()
+        }
+        let onboarding = XCUIApplication()
+        onboarding.launchArguments = ["-uiTesting", "-captureShopStep", "-appearance", "dark"]
+        onboarding.launch()
+        XCTAssertTrue(onboarding.staticTexts["Where do you shop?"].waitForExistence(timeout: 15))
+        try capture("shop-c", "c-onboarding-dark")
+    }
 }

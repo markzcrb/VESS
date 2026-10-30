@@ -10,6 +10,8 @@ enum OnboardingStep: Int, CaseIterable, Comparable {
     case diet
     case restrictions
     case focus
+    /// Where you shop, after the questions behind the targets; skippable.
+    case shop
     case appleHealth
 
     static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
@@ -37,6 +39,9 @@ final class OnboardingDraft {
     var allergies: Set<Allergen> = []
     var otherRestriction = ""
     var focusAreas: Set<FocusArea> = []
+    /// Suggested from the iPhone's region; saved on Continue, not on Skip.
+    var shopCountry: String? = ShoppingLocation.suggestedCountryCode()
+    var shopCity = ""
 
     static let ageRange = 13...100
     static let heightRange = 100.0...250.0
@@ -60,7 +65,7 @@ final class OnboardingDraft {
     /// Whether the user can continue past `step`. Optional steps are always complete.
     func isComplete(_ step: OnboardingStep) -> Bool {
         switch step {
-        case .welcome, .restrictions, .focus, .appleHealth:
+        case .welcome, .restrictions, .focus, .shop, .appleHealth:
             return true
         case .goal:
             return goal != nil
