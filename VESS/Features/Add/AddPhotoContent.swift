@@ -761,7 +761,9 @@ struct AddPhotoContent: View {
 
     private func detected(_ code: String) {
         guard mode == .barcode, scan == .scanning, !code.isEmpty else { return }
+        #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-cameraShots") { print("CameraBarcode read a \(code.count)-digit code at \(Date.now.formatted(date: .omitted, time: .standard))") }
+        #endif
         scan = .reading(code)
         updateDetection()
         haptics.play(.success)

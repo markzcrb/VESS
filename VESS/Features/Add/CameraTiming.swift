@@ -9,7 +9,14 @@ import OSLog
 nonisolated enum CameraTiming {
     private static let signposter = OSSignposter(subsystem: AppLog.subsystem, category: "CameraTiming")
     private static let logger = Logger(subsystem: AppLog.subsystem, category: "CameraTiming")
-    static let isPrinting = ProcessInfo.processInfo.arguments.contains("-cameraTiming")
+    /// DEBUG only: in Release no launch argument changes what the app does.
+    static let isPrinting: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-cameraTiming")
+        #else
+        return false
+        #endif
+    }()
 
     private struct Run {
         var start: Date

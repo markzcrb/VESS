@@ -120,6 +120,7 @@ struct RootTabView: View {
                     }
             }
         }
+        #if DEBUG
         .task {
             // `-cameraTiming`: open Add on Photo three times (one cold, two
             // warm), so the console shows how long the camera takes.
@@ -136,7 +137,6 @@ struct RootTabView: View {
                 try? await Task.sleep(for: .seconds(3))
             }
         }
-        #if DEBUG
         .task { TabBarTrace.startIfAsked() }
         #endif
         .task {

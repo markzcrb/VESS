@@ -4,14 +4,13 @@
 SUPABASE_HOST = ysiuljqenyugxrwmajmo.supabase.co
 SUPABASE_PUBLISHABLE_KEY = sb_publishable_vK6Sn8Pi2AIZsY0IEEjg2g_jABKWR9N
 
-// Sign in with Apple needs the paid Apple Developer Program. Set YES together
-// with the com.apple.developer.applesignin entitlement in VESS.entitlements;
-// while NO, the Account screen offers only the email code.
-VESS_APPLE_SIGN_IN = NO
+// Sign in with Apple (paid Apple Developer Program, team KRS3AM9G73), with
+// the com.apple.developer.applesignin entitlement in VESS.entitlements. NO
+// offers only the email code on the Account screen.
+VESS_APPLE_SIGN_IN = YES
 
 // The profile's answers and targets in the user's iCloud (key-value
-// storage), so a new install can skip the questions after sign-in. Needs the
-// iCloud capability, which personal teams can't sign. Set YES together with
+// storage), so a new install can skip the questions after sign-in. Uses
 // com.apple.developer.ubiquity-kvstore-identifier =
 // $(TeamIdentifierPrefix)$(CFBundleIdentifier) in VESS.entitlements.
-VESS_ICLOUD_PROFILE = NO
+VESS_ICLOUD_PROFILE = YES
