@@ -107,7 +107,7 @@ struct RecipeView: View {
         .modifier(RecipeTopFadeIfPhoto(hasPhoto: photo != nil, isScrolled: scrolledUnderBar))
         // Only the photo runs under the bar; without one the content stops
         // at it, so the name fading into the bar never sits on text.
-        .vessScreenBackground(clipsUnderBar: photo != nil)
+        .vessScreenBackground(clipsUnderBar: photo == nil)
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(Text(recipe.name))
         .toolbar {
@@ -242,22 +242,16 @@ extension View {
     func recipeTopFade(isScrolled: Bool) -> some View {
         overlay(alignment: .top) {
             GeometryReader { proxy in
-                let bar = proxy.safeAreaInsets.top + VESSHitTarget.minimum
-                VStack(spacing: 0) {
-                    VESSColor.background
-                        .frame(height: bar)
-                        .opacity(isScrolled ? 1 : 0)
-                    LinearGradient(colors: [VESSColor.background, VESSColor.background.opacity(0)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: VESSSpacing.xl)
-                        .opacity(isScrolled ? 1 : 0)
-                }
-                .overlay(alignment: .top) {
-                    LinearGradient(colors: [VESSColor.background.opacity(0.7), VESSColor.background.opacity(0)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: bar + VESSSpacing.xl)
-                        .opacity(isScrolled ? 0 : 1)
-                }
-                .animation(.easeOut(duration: 0.15), value: isScrolled)
-                .ignoresSafeArea(edges: .top)
+                // At rest nothing covers the photo: only the floating back
+                // button. Once it has scrolled under the bar, the bar
+                // material and a hairline fade in with the title.
+                Rectangle()
+                    .fill(.bar)
+                    .overlay(alignment: .bottom) { VESSHairline() }
+                    .frame(height: proxy.safeAreaInsets.top + VESSHitTarget.minimum)
+                    .opacity(isScrolled ? 1 : 0)
+                    .animation(.easeOut(duration: 0.15), value: isScrolled)
+                    .ignoresSafeArea(edges: .top)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -401,7 +395,10 @@ struct RecipeTopFadeIfPhoto: ViewModifier {
 
     func body(content: Content) -> some View {
         if hasPhoto {
-            content.recipeTopFade(isScrolled: isScrolled)
+            content
+                .recipeTopFade(isScrolled: isScrolled)
+                // The system's own soft edge would tint the photo at rest.
+                .scrollEdgeEffectHidden(true, for: .top)
         } else {
             content.scrollEdgeEffectStyle(.soft, for: .top)
         }
