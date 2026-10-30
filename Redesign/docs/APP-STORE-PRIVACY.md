@@ -19,7 +19,7 @@ What Coach sends is listed in one place, `CoachDisclosure` (the consent sheet's 
 
 Everything UMEVA stores (profile, food log, drinks, workouts, pantry, plans, supplements, cycle days, habits, the Coach conversation, the user's own and saved AI recipes with their photos) stays on the iPhone. The server keeps only the account (user ID and email) and a per-day count of AI uses (`ai_usage`). Apple Health data (read only: steps, workouts, active energy, weight, body fat, waist circumference, sleep analysis, heart rate, resting heart rate, walking heart rate average, heart rate variability, State of Mind and mindful minutes) is read on the device and not kept; nothing from it leaves the iPhone except in Coach's summary, when the user asks: steps, active energy, recorded workouts (type, minutes, kcal), sleep (time asleep, bedtime, wake time, stages), resting heart rate, heart rate variability, the stress estimate (calm, elevated or high) and weight. Body fat, waist, walking heart rate, State of Mind and mindful minutes are never sent. Sleep, Heart and Stress are worked out on the device. "Restore from Apple Health" (a returning user on a new install with nothing to restore) also reads sex, date of birth and height, once, to fill in those answers on the iPhone; they're not sent anywhere. The Pregnant switch (You › Body) is stored only on the iPhone.
 
-**Profile in iCloud (when built with `VESS_ICLOUD_PROFILE = YES`, needs a paid team):** the profile's answers and targets (name, goal, sex, birth year, height, weight, goal weight, activity, diet and preferences, allergens, avoid list, daily targets) are kept in the user's own iCloud key-value storage when iCloud is on for UMEVA, so a new install can restore them after sign-in. That's Apple's iCloud, under the user's Apple Account; UMEVA's server never receives it, so it isn't "collected" for the label. Never the log, cycle days or the Pregnant switch. Delete all data removes it. No analytics, no ads, no tracking, no third-party SDKs.
+**Profile in iCloud (on in 1.0: `VESS_ICLOUD_PROFILE = YES`, iCloud key-value storage entitlement):** the profile's answers and targets (name, goal, sex, birth year, height, weight, goal weight, activity, diet and preferences, allergens, avoid list, daily targets) are kept in the user's own iCloud key-value storage when iCloud is on for UMEVA, so a new install can restore them after sign-in. That's Apple's iCloud, under the user's Apple Account; UMEVA's server never receives it, so it isn't "collected" for the label. Never the log, cycle days or the Pregnant switch. Delete all data removes it. No analytics, no ads, no tracking, no third-party SDKs.
 
 **Third-party processor:** Anthropic (Claude API, Claude Haiku 5.5), for Coach answers, photo and menu estimates and AI Chef recipes, through UMEVA's server (Supabase, EU, Frankfurt). Anthropic processes the requests under its API terms (commercial API: inputs aren't used to train models).
 
@@ -60,6 +60,10 @@ Everything UMEVA stores (profile, food log, drinks, workouts, pantry, plans, sup
 >
 > **To test UMEVA+:** sign in first (buying needs an account; the purchase is tied to it with `appAccountToken`), then You › UMEVA+ › Start 7-day free trial with a Sandbox Apple Account. The server verifies the signed transaction and raises the limits; You › UMEVA+ shows "Active" and Coach shows the new count. Restore is at the top right of the UMEVA+ screen. Terms of Use (with Apple's standard EULA) and the Privacy Policy are linked under the button.
 >
+> Alcohol and Sober: drinks, including alcoholic ones, can be logged like any drink, and the Alcohol screen shows standard drinks and their energy as facts, without judgement. Sober (You › Sober) lets the user track a habit they want to stop (alcohol, smoking, vaping, cannabis, caffeine, sugar, gambling or their own): a streak, check-ins, cravings and slips. It is a self-tracking aid, not a treatment programme; it links to findahelpline.com and says to talk to a doctor. Sober data stays on the device; it reaches Coach only if the user turns on "Share Sober with Coach" (off by default, its own consent), and then only the kind, streak, goal and this week's check-ins. An optional Face ID lock protects it.
+>
+> UMEVA is not medical advice. It logs food, drinks and activity, estimates nutrition and shows patterns; it does not diagnose, treat or prevent any condition, and its estimates are labelled as estimates.
+>
 > Cycle tracking is opt-in (You › Preferences). Cycle data is stored only on the device and is not shared with HealthKit; it is sent to Coach only if the user turns on "Share cycle with Coach" (off by default). The estimate is labelled as an estimate, not medical advice and not contraception; there are no fertility or ovulation features. A Pregnant switch (You › Body, stored on the device) only hides BMI and weight-loss wording and tells Coach not to suggest weight loss; there is no pregnancy tracking. HealthKit is read-only (steps, workouts, active energy, weight, body fat, waist circumference, sleep analysis, heart rate, resting and walking heart rate, heart rate variability, State of Mind, mindful minutes). Sleep, heart and stress screens are on-device estimates, labelled as not medical measurements; no HealthKit data is sent off the device except in the Coach summary, when the user asks (steps, active energy, workouts, sleep, resting heart rate, heart rate variability, the stress estimate and weight).
 
 ## Sober (S01, S02)
@@ -70,3 +74,54 @@ Everything UMEVA stores (profile, food log, drinks, workouts, pantry, plans, sup
 - **Face ID:** "Lock Sober with Face ID" (off by default) uses LocalAuthentication on the device, with the passcode as fallback. `NSFaceIDUsageDescription` explains it. Nothing biometric leaves the device or reaches the app.
 - **Deletion:** Delete all data and account deletion remove all Sober data. The data export includes it, at the user's request.
 - **App Privacy label:** no change. Sober data is not collected (it never leaves the device), and the AI processor's use is covered under the existing Coach disclosure. Review notes: Sober is a self-tracking aid, not a treatment programme. It links to findahelpline.com and says to talk to a doctor.
+
+## App Store Connect, screen by screen
+
+**App Privacy** (the app › App Privacy › Get Started):
+
+1. "Do you or your third-party partners collect data from this app?" › **Yes, we collect data from this app** › Next.
+2. Tick these data types, nothing else › Save:
+   - Contact Info › **Email Address**
+   - Health & Fitness › **Health**, **Fitness**
+   - Purchases › **Purchase History**
+   - User Content › **Photos or Videos**, **Other User Content**
+   - Search History › **Search History**
+   - Identifiers › **User ID**
+3. For each type, **Set Up** and answer:
+
+| Data type | Purposes (tick only) | Linked to the user's identity? | Used for tracking? |
+|---|---|---|---|
+| Email Address | App Functionality | Yes | No |
+| Health | App Functionality | Yes | No |
+| Fitness | App Functionality | Yes | No |
+| Purchase History | App Functionality | Yes | No |
+| Photos or Videos | App Functionality | Yes | No |
+| Other User Content | App Functionality | Yes | No |
+| Search History | App Functionality | **No** | No |
+| User ID | App Functionality | Yes | No |
+
+   Why: email, user ID and purchases are the account; health, fitness, photos and other content go only to the AI features through the signed-in server request (not kept); search words and barcodes go to Open Food Facts without any account. No analytics, advertising, personalisation for ads, or tracking anywhere.
+4. **Publish**. Then App Privacy › **Privacy Policy URL** › `https://umeva.app/privacy`.
+
+Not collected (don't tick): Location, Contacts, Browsing History, Diagnostics, Usage Data, Sensitive Info, Financial Info, Contacts. Sober, cycle days, the food log and the iCloud profile copy stay on the device or in the user's own iCloud.
+
+## Age rating answers
+
+The app › App Information › Age Rating › Edit. Answer as the app is; App Store Connect computes the rating. Don't soften an answer to get a lower one.
+
+| Question | Answer | Why |
+|---|---|---|
+| Parental controls | No | none in the app |
+| Age assurance | No | |
+| Unrestricted web access | No | only fixed links (privacy, terms, Apple's EULA, findahelpline.com) open in Safari |
+| User-generated content | No | nothing a user makes is shown to other users |
+| Messaging and chat | No | no chat between people; Coach is an AI assistant answering the user's own questions |
+| Advertising | No | |
+| Alcohol, tobacco or drug use or references | **Frequent** | alcoholic drinks are logged like any drink, the Alcohol screen, and Sober trackers for alcohol, smoking, vaping and cannabis |
+| Medical or treatment information | **Infrequent** | nutrition targets, health readings and estimates, labelled as not medical; Sober points to a doctor and helplines |
+| Health or wellness topics | **Yes** | food, hydration, activity, sleep and recovery |
+| Gambling (real money) | No | Sober's "Gambling" tracker counts days without gambling; there is no gambling |
+| Simulated gambling, contests, loot boxes | None / No | |
+| Violence, horror, profanity, sexual content, nudity, mature or suggestive themes | None | |
+
+Expect a high rating (likely 17+ or 18+) because of the frequent alcohol, tobacco and drug references. That's correct for what the app shows; keep it.
