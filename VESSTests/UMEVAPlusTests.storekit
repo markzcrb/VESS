@@ -14,7 +14,7 @@
     {
       "id" : "21500001",
       "localizations" : [ ],
-      "name" : "VESS+",
+      "name" : "UMEVA+",
       "subscriptions" : [
         {
           "adHocOffers" : [ ],
@@ -30,14 +30,14 @@
           },
           "localizations" : [
             {
-              "description" : "All of VESS+, billed once a year.",
-              "displayName" : "VESS+ Annual",
+              "description" : "All of UMEVA+, billed once a year.",
+              "displayName" : "UMEVA+ Annual",
               "locale" : "en_US"
             }
           ],
           "productID" : "app.umeva.ios.plus.annual",
           "recurringSubscriptionPeriod" : "P1Y",
-          "referenceName" : "VESS+ Annual",
+          "referenceName" : "UMEVA+ Annual",
           "subscriptionGroupID" : "21500001",
           "type" : "RecurringSubscription",
           "winbackOffers" : [ ]
@@ -51,14 +51,14 @@
           "internalID" : "6754000002",
           "localizations" : [
             {
-              "description" : "All of VESS+, billed monthly.",
-              "displayName" : "VESS+ Monthly",
+              "description" : "All of UMEVA+, billed monthly.",
+              "displayName" : "UMEVA+ Monthly",
               "locale" : "en_US"
             }
           ],
           "productID" : "app.umeva.ios.plus.monthly",
           "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "VESS+ Monthly",
+          "referenceName" : "UMEVA+ Monthly",
           "subscriptionGroupID" : "21500001",
           "type" : "RecurringSubscription",
           "winbackOffers" : [ ]
