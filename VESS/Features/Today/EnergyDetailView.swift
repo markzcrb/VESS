@@ -389,7 +389,9 @@ private struct EnergyThroughDayChart: View {
                 }
             }
             .font(.caption)
-            .foregroundStyle(VESSColor.secondaryText)
+            // The line's energy hue at full opacity: a metric icon (grey was
+            // too faint in light mode).
+            .foregroundStyle(VESSColor.calories)
             .fixedSize()
             .position(
                 x: frame.minX + min(max(group.x, Self.iconSlot / 2), frame.width - Self.iconSlot / 2),
