@@ -92,6 +92,8 @@ struct CoachMetricsTests {
         context.cycle = CoachContext.Cycle(cycleDay: 12, nextPeriodFrom: "2026-10-20", nextPeriodTo: "2026-10-23", note: "")
         context.pregnant = true
         context.sober = [CoachContext.Sober(kind: "alcohol", streakDays: 23, goalDays: 30, checkInsThisWeek: ["easy": 2])]
+        // Only with foods that have vitamin or mineral data.
+        context.micronutrientsToday = context.micronutrientsToday ?? .init(values: ["vitamin_c_mg": 12], partial: nil)
         let json = try #require(JSONSerialization.jsonObject(with: CoachContextBuilder.json(context)) as? [String: Any])
         let sent = Set(json.keys)
         #expect(sent.subtracting(CoachDisclosure.allKeys).isEmpty, "Sent but not disclosed: \(sent.subtracting(CoachDisclosure.allKeys).sorted())")

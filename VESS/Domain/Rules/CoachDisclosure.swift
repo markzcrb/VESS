@@ -21,6 +21,7 @@ nonisolated enum CoachDisclosure {
                     "protein_by_day", "protein_7d_total", "protein_7d_avg_known_days",
                     "water_by_day", "water_7d_total", "water_7d_avg_known_days",
                     "carbs", "fat", "fiber", "sugar", "last_30_days"]),
+        Item(label: "today's vitamins, minerals, cholesterol and the types of fat from the foods you logged", keys: ["micronutrients_today"]),
         Item(label: "drinks and caffeine", keys: ["drinks_today", "caffeine"]),
         Item(label: "steps, active energy and workouts", keys: ["steps_by_day", "steps_7d_total", "steps_7d_avg_known_days",
                                                                "active_energy", "workouts", "workouts_last_7_days"]),

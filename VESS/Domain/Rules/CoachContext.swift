@@ -89,6 +89,28 @@ nonisolated struct CoachContext: Codable, Equatable, Sendable {
     var pregnant: Bool? = nil
     /// Set only with "Share Sober with Coach" on and a tracker; absent otherwise.
     var sober: [Sober]? = nil
+    /// Today's vitamins, minerals and the other fats from the logged foods,
+    /// keyed with their unit ("vitamin_c_mg"); absent when no food has any.
+    var micronutrientsToday: Micronutrients? = nil
+
+    struct Micronutrients: Codable, Equatable, Sendable {
+        var values: [String: Double]
+        /// Keys whose value leaves out foods without data.
+        var partial: [String]?
+
+        /// From a day's total (`NutrientTotals.total`); `nil` with no values.
+        static func from(_ facts: NutritionFacts) -> Micronutrients? {
+            var values: [String: Double] = [:]
+            var partial: [String] = []
+            for nutrient in Micronutrient.allCases {
+                guard let value = facts.additional[nutrient.id] else { continue }
+                let key = "\(nutrient.rawValue)_\(nutrient.unit == .micrograms ? "ug" : nutrient.unit.rawValue)"
+                values[key] = (value * 100).rounded() / 100
+                if facts.partialNutrients?.contains(nutrient.id) == true { partial.append(key) }
+            }
+            return values.isEmpty ? nil : Micronutrients(values: values, partial: partial.isEmpty ? nil : partial.sorted())
+        }
+    }
 
     /// P01: the diet ("pescatarian"), extra preferences, the EU-14 allergens
     /// (raw values) and the ingredients not eaten. Every food suggestion
@@ -150,6 +172,7 @@ nonisolated struct CoachContext: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case date, time, name, targets, today, cycle, pregnant, sober, diet, prefer, allergens, avoid
+        case micronutrientsToday = "micronutrients_today"
         case carbs, fat, fiber, sugar, caffeine, workouts, sleep, hrv, stress, body
         case drinksToday = "drinks_today", activeEnergy = "active_energy", restingHr = "resting_hr"
         case habitsCompletion7dPct = "habits_completion_7d_pct", plannedMealsToday = "planned_meals_today"
@@ -341,6 +364,8 @@ nonisolated enum CoachContextBuilder {
         let water = series { drinksByDay[$0].map { $0.reduce(0) { $0 + $1.hydrationMilliliters } } }
         (result.waterByDay, result.water7dTotal, result.water7dAvgKnownDays) = (water.days, water.total, water.average)
         addMetrics(&result, input: input)
+        // Already consented nutrition data: what today's foods add up to.
+        result.micronutrientsToday = .from(NutrientTotals.total(todayEntries.map(\.nutrition)))
         return fitted(result)
     }
 
@@ -369,7 +394,9 @@ nonisolated enum CoachContextBuilder {
     static func fitted(_ context: CoachContext) -> CoachContext {
         var context = context
         while characters(context) > maxCharacters {
-            if context.last30Days != nil {
+            if context.micronutrientsToday != nil {
+                context.micronutrientsToday = nil
+            } else if context.last30Days != nil {
                 context.last30Days = nil
             } else if context.pantryUseSoon.count > 5 {
                 context.pantryUseSoon = Array(context.pantryUseSoon.prefix(5))
