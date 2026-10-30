@@ -21,6 +21,9 @@ nonisolated struct HydrationLog: Identifiable, Codable, Hashable, Sendable {
     /// Grams of pure alcohol. `nil` for drinks without alcohol and for logs
     /// saved before alcohol was tracked (they decode without it).
     var alcoholGrams: Double? = nil
+    /// Which drink it was (milk, juice…). `nil` for logs saved before it was
+    /// kept: they decode without it, values unchanged, type unknown.
+    var drinkPreset: DrinkPreset? = nil
 
     /// The estimated amount counted toward the daily water target.
     var hydrationMilliliters: Double {

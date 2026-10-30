@@ -8,6 +8,7 @@ struct NutrientsView: View {
 
     @Environment(LocalStore.self) private var store
     @Environment(PlanStore.self) private var plan
+    @Environment(GenericFoodDatabase.self) private var usda
     @State private var range: Range = .day
     @State private var showsPlus = false
 
@@ -55,6 +56,8 @@ struct NutrientsView: View {
         .vessDetailTitle("Nutrients")
         .vessHidesTabBar()
         .fullScreenCover(isPresented: $showsPlus) { VESSPlusView() }
+        // Drinks' vitamins and minerals come from the USDA table.
+        .task { await usda.load() }
     }
 
     /// "Today" / the day, or "Average per day, of 6 days with meals logged".
@@ -86,16 +89,13 @@ struct NutrientsView: View {
         for offset in 0..<range.days {
             guard let date = calendar.date(byAdding: .day, value: -offset, to: end) else { continue }
             let entries = store.foodEntries(on: date, calendar: calendar)
-            // Drinks with nutrition data (milk, juice, smoothies…) count with
-            // what their log carries: energy and sugars.
-            let drinks = store.hydrationLogs(on: date, calendar: calendar).filter { $0.calories > 0 || $0.sugarGrams > 0 }
+            // Drinks with nutrition data (milk, juice, smoothies…): energy and
+            // sugars as logged, and vitamins and minerals from their USDA food.
+            let drinks = store.hydrationLogs(on: date, calendar: calendar).compactMap { $0.nutrients(usda: usda.food(ndb:)) }
             guard !entries.isEmpty || !drinks.isEmpty else { continue }
             days += 1
             items += entries.map(\.nutrition)
-            items += drinks.map {
-                NutritionFacts(calories: $0.calories, proteinGrams: 0, carbohydrateGrams: 0, fatGrams: 0,
-                               fiberGrams: nil, sugarGrams: $0.sugarGrams, sodiumMilligrams: nil)
-            }
+            items += drinks
         }
         let total = NutrientTotals.total(items)
         return (range == .day ? total : NutrientTotals.average(total, days: days), days)

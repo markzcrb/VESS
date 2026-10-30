@@ -156,4 +156,56 @@ struct NutrientsTests {
         #expect(abs((facts.additional[Micronutrient.cholesterol.id] ?? 0) - 10) < 1e-6, "10 mg")
         #expect(facts.additional[Micronutrient.iron.id] == nil)
     }
+
+    // MARK: Drinks
+
+    private static let foods: [String: GenericFood] = Dictionary(
+        ((try? GenericFoodDatabase.bundled()) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }
+    )
+
+    @Test("A drink log saved before its type was kept decodes with the type unknown and its values unchanged")
+    func drinkLogMigration() throws {
+        let log = DrinkPreset.milk.drink(name: "Milk").log(userID: UUID(), volumeMilliliters: 250, at: Date(timeIntervalSince1970: 1_790_000_000))
+        #expect(log.drinkPreset == .milk, "New logs keep the drink")
+        var json = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(log)) as? [String: Any])
+        json.removeValue(forKey: "drinkPreset")
+        let old = try JSONDecoder().decode(HydrationLog.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(old.drinkPreset == nil)
+        var expected = log
+        expected.drinkPreset = nil
+        #expect(old == expected, "Volume, kcal, sugar, caffeine and share unchanged")
+    }
+
+    @Test("A glass of milk adds its USDA calcium and B12 to Nutrients; kcal and sugars as logged")
+    func milkAddsMicros() throws {
+        let log = DrinkPreset.milk.drink(name: "Milk").log(userID: UUID(), volumeMilliliters: 250, at: .now)
+        let facts = try #require(log.nutrients(usda: { Self.foods[$0] }))
+        // 01174: 120 mg calcium and 0.53 µg B12 per 100 g; 250 ml is 257.5 g.
+        #expect(abs((facts.additional[Micronutrient.calcium.id] ?? 0) - 309) < 0.01)
+        #expect(abs((facts.additional[Micronutrient.vitaminB12.id] ?? 0) - 1.3648) < 0.001)
+        #expect(facts.calories == log.calories)
+        #expect(facts.sugarGrams == log.sugarGrams)
+        #expect(facts.proteinGrams == 0, "Drinks' macros as in the day's totals")
+        // Water, tea, coffee and alcohol keep their handling.
+        #expect(DrinkPreset.water.usdaLink == nil && DrinkPreset.latte.usdaLink == nil && DrinkPreset.beer.usdaLink == nil)
+        let water = DrinkPreset.water.drink(name: "Water").log(userID: UUID(), volumeMilliliters: 500, at: .now)
+        #expect(water.nutrients(usda: { Self.foods[$0] }) == nil)
+        // Every link points at a food in the bundle.
+        for preset in DrinkPreset.allCases {
+            if let link = preset.usdaLink { #expect(Self.foods[link.ndb] != nil, "\(preset)") }
+        }
+    }
+
+    @Test("An old milk log without a type adds kcal and sugars only, so calcium shows as partial")
+    func oldDrinkLogStaysPartial() throws {
+        var old = DrinkPreset.milk.drink(name: "Milk").log(userID: UUID(), volumeMilliliters: 250, at: .now)
+        old.drinkPreset = nil
+        let drink = try #require(old.nutrients(usda: { Self.foods[$0] }))
+        #expect(drink.additional.isEmpty)
+        let yogurt = NutritionFacts(calories: 100, proteinGrams: 10, carbohydrateGrams: 4, fatGrams: 3,
+                                    additional: [Micronutrient.calcium.id: 110])
+        let total = NutrientTotals.total([yogurt, drink])
+        #expect(total.additional[Micronutrient.calcium.id] == 110)
+        #expect(total.partialNutrients?.contains(Micronutrient.calcium.id) == true)
+    }
 }

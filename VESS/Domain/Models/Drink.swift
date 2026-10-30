@@ -18,6 +18,9 @@ nonisolated struct Drink: Identifiable, Codable, Hashable, Sendable {
     var hydrationContributionPercent: Double
     /// Grams of pure alcohol per 100 ml; 0 for drinks without alcohol.
     var alcoholGramsPer100Milliliters: Double = 0
+    /// The built-in drink this is (or is based on); `nil` for drinks made
+    /// before it was kept. Saved with each log for its USDA nutrients.
+    var preset: DrinkPreset? = nil
 
     /// Creates a hydration log for `volumeMilliliters` of this drink.
     /// Pass `hydrationContributionPercent` to override the drink's default for this log.
@@ -41,7 +44,8 @@ nonisolated struct Drink: Identifiable, Codable, Hashable, Sendable {
             sugarGrams: sugarGramsPer100Milliliters * factor,
             caffeineMilligrams: caffeineMilligramsPer100Milliliters * factor,
             loggedAt: date,
-            alcoholGrams: alcoholGramsPer100Milliliters > 0 ? alcoholGramsPer100Milliliters * factor : nil
+            alcoholGrams: alcoholGramsPer100Milliliters > 0 ? alcoholGramsPer100Milliliters * factor : nil,
+            drinkPreset: preset
         )
     }
 }
@@ -337,7 +341,8 @@ nonisolated enum DrinkPreset: String, Codable, CodingKeyRepresentable, CaseItera
             sugarGramsPer100Milliliters: typical.sugar,
             caffeineMilligramsPer100Milliliters: typical.caffeine,
             hydrationContributionPercent: hydrationContributionPercent ?? defaultHydrationContributionPercent,
-            alcoholGramsPer100Milliliters: alcohol
+            alcoholGramsPer100Milliliters: alcohol,
+            preset: self
         )
     }
 }
