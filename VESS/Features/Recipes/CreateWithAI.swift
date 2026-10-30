@@ -597,10 +597,24 @@ struct AIRecipeReviewView: View {
 /// A draft without a photo: content fades out at the bottom of the bar.
 private struct DraftFadeUnderBar: ViewModifier {
     let isOn: Bool
+    /// The fade only once the page has scrolled: at rest the photo card
+    /// sits 12 pt under the bar, inside the 24 pt fade.
+    @State private var isScrolled = false
 
     func body(content: Content) -> some View {
         if isOn {
-            content.vessFadeUnderNavBar()
+            content
+                .mask {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [isScrolled ? .clear : .black, .black], startPoint: .top, endPoint: .bottom)
+                            .frame(height: VESSSpacing.xl)
+                        Rectangle()
+                    }
+                    .ignoresSafeArea(edges: .bottom)
+                }
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 1 } action: { _, scrolled in
+                    isScrolled = scrolled
+                }
         } else {
             content
         }

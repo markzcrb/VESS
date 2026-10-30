@@ -379,6 +379,9 @@ struct RecipePhotoHeader: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
             .padding(.horizontal, VESSSpacing.screenInset)
+            // Without a photo the page starts below the bar: the card keeps
+            // 12 pt from it instead of touching the back button's row.
+            .padding(.top, VESSSpacing.sm)
             .onChange(of: pickerItem) { _, item in
                 Task {
                     if let data = try? await item?.loadTransferable(type: Data.self) {
