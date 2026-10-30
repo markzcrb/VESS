@@ -103,7 +103,7 @@ Everything UMEVA stores (profile, food log, drinks, workouts, pantry, plans, sup
    Why: email, user ID and purchases are the account; health, fitness, photos and other content go only to the AI features through the signed-in server request (not kept); search words and barcodes go to Open Food Facts without any account. No analytics, advertising, personalisation for ads, or tracking anywhere.
 4. **Publish**. Then App Privacy › **Privacy Policy URL** › `https://umeva.app/privacy`.
 
-Not collected (don't tick): Location, Contacts, Browsing History, Diagnostics, Usage Data, Sensitive Info, Financial Info, Contacts. Sober, cycle days, the food log and the iCloud profile copy stay on the device or in the user's own iCloud.
+Not collected (don't tick): Location, Contacts, Browsing History, Diagnostics, Usage Data, Sensitive Info, Financial Info. Sober, cycle days, the food log and the iCloud profile copy stay on the device or in the user's own iCloud.
 
 ## Age rating answers
 
