@@ -296,19 +296,25 @@ private struct CollectionTile: View {
     let collection: RecipeDiscover.Collection
     let count: Int
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             Circle().fill(collection.color).frame(width: 8, height: 8).accessibilityHidden(true)
             Text(collection.title)
                 .vessTextStyle(.bodyMStrong)
                 .foregroundStyle(VESSColor.text)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                 .fixedSize(horizontal: false, vertical: true)
             Text("\(count) for you")
                 .vessTextStyle(.bodyS)
                 .foregroundStyle(VESSColor.secondaryText)
         }
         .padding(VESSSpacing.md)
-        .frame(maxWidth: .infinity, minHeight: 88, alignment: .topLeading)
+        // Fills its grid row, so both cards in a row are as tall as the
+        // taller one, content at the top.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(minHeight: 88)
         .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous).strokeBorder(VESSColor.divider))
         .accessibilityElement(children: .combine)
