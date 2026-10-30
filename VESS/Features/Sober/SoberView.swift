@@ -586,6 +586,11 @@ struct NewTrackerSheet: View {
     @State private var checkInTime = Calendar.current.date(bySettingHour: 21, minute: 0, second: 0, of: AppClock.now) ?? AppClock.now
     @State private var editsCost = false
     @State private var editsBaseline = false
+    @State private var editsStart = false
+    @State private var editsReason = false
+    @State private var editsCheckInTime = false
+    /// Every S02 row is as tall as one with a subtitle, so the list is even.
+    @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 68
     @State private var showError = false
 
     init(tracker: SoberTracker?, kind: SoberKind?, onSaved: @escaping (SoberTracker) -> Void) {
@@ -627,48 +632,56 @@ struct NewTrackerSheet: View {
                                 .accessibilityIdentifier("sober.customName")
                         }
                     }
-                    VESSRowGroup {
-                        DatePicker(selection: $start, in: ...AppClock.now, displayedComponents: .date) {
-                            Text("Sober since").vessTextStyle(.bodyM).foregroundStyle(VESSColor.text)
-                        }
-                        .frame(minHeight: VESSSize.rowHeight)
-                        Menu {
-                            Picker("Goal", selection: $goal) {
-                                Text("No goal").tag(Int?.none)
-                                ForEach(SoberRules.goalOptions, id: \.self) { days in
-                                    Text("^[\(days) day](inflect: true)").tag(Int?.some(days))
+                    // Every row is a list row (title, optional subtitle, value
+                    // and chevron) at the same minimum height; the footnote
+                    // sits 16 pt under the last one.
+                    VStack(alignment: .leading, spacing: VESSSpacing.md) {
+                        VESSRowGroup {
+                            row(id: "sober.start", action: { editsStart = true }) {
+                                VESSListRow(title: Text("Sober since"), value: Text(verbatim: SoberSheetText.day(start)))
+                            }
+                            Menu {
+                                Picker("Goal", selection: $goal) {
+                                    Text("No goal").tag(Int?.none)
+                                    ForEach(SoberRules.goalOptions, id: \.self) { days in
+                                        Text("^[\(days) day](inflect: true)").tag(Int?.some(days))
+                                    }
+                                }
+                            } label: {
+                                VESSListRow(title: Text("Goal"), value: goal.map { Text("^[\($0) day](inflect: true)") } ?? Text("No goal"))
+                                    .frame(minHeight: rowHeight)
+                            }
+                            .buttonStyle(.plain)
+                            row(id: "sober.cost", action: { editsCost = true }) {
+                                VESSListRow(title: Text("What it costs you"), subtitle: Text("Optional · for money kept"),
+                                            value: cost.map { Text("\($0.formatted(.currency(code: Locale.current.currency?.identifier ?? "EUR"))) \(unitName.isEmpty ? (kind ?? .other).defaultUnit : unitName)") } ?? Text("Add"))
+                            }
+                            row(id: "sober.baseline", action: { editsBaseline = true }) {
+                                VESSListRow(title: Text("How much before, per week"), subtitle: Text(kind == .alcohol ? "Optional · or from your drinks log" : "Optional"),
+                                            value: baseline.map { Text(VESSFormat.number($0, fractionLength: 0...1)) } ?? Text("Add"))
+                            }
+                            row(id: "sober.reason", action: { editsReason = true }) {
+                                VESSListRow(title: Text("Why it matters to you"), subtitle: Text("Only you see this"),
+                                            value: SoberSheetText.preview(reason).map { Text(verbatim: $0) } ?? Text("Add"))
+                            }
+                            Toggle(isOn: $checkInOn) {
+                                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                                    Text("Daily check-in").vessTextStyle(.bodyM).foregroundStyle(VESSColor.text)
+                                    Text("A quiet reminder that never names the habit").vessTextStyle(.bodyS).foregroundStyle(VESSColor.secondaryText)
                                 }
                             }
-                        } label: {
-                            VESSListRow(title: Text("Goal"), value: goal.map { Text("^[\($0) day](inflect: true)") } ?? Text("No goal"))
-                        }
-                        .buttonStyle(.plain)
-                        Button { editsCost = true } label: {
-                            VESSListRow(title: Text("What it costs you"), subtitle: Text("Optional · for money kept"),
-                                        value: cost.map { Text("\($0.formatted(.currency(code: Locale.current.currency?.identifier ?? "EUR"))) \(unitName.isEmpty ? (kind ?? .other).defaultUnit : unitName)") } ?? Text("Add"))
-                        }
-                        .buttonStyle(.plain)
-                        Button { editsBaseline = true } label: {
-                            VESSListRow(title: Text("How much before, per week"), subtitle: Text(kind == .alcohol ? "Optional · or from your drinks log" : "Optional"),
-                                        value: baseline.map { Text(VESSFormat.number($0, fractionLength: 0...1)) } ?? Text("Add"))
-                        }
-                        .buttonStyle(.plain)
-                        VESSTextField("Why it matters to you · only you see this", text: $reason)
-                        Toggle(isOn: $checkInOn) {
-                            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                                Text("Daily check-in").vessTextStyle(.bodyM).foregroundStyle(VESSColor.text)
-                                Text("A quiet reminder that never names the habit").vessTextStyle(.bodyS).foregroundStyle(VESSColor.secondaryText)
+                            .toggleStyle(.vess)
+                            .padding(.vertical, VESSSpacing.sm + 2)
+                            .frame(minHeight: rowHeight)
+                            if checkInOn {
+                                row(id: "sober.checkInTime", action: { editsCheckInTime = true }) {
+                                    VESSListRow(title: Text("Time"), value: Text(VESSFormat.time(checkInTime)))
+                                }
                             }
                         }
-                        .toggleStyle(.vess)
-                        .frame(minHeight: VESSSize.rowHeight)
-                        if checkInOn {
-                            DatePicker("Time", selection: $checkInTime, displayedComponents: .hourAndMinute)
-                                .frame(minHeight: VESSSize.rowHeight)
-                        }
+                        .vessHairlineBottom()
+                        ActivityFootnote(text: Text("Stays on this iPhone. Coach sees it only if you allow it in You › Privacy. You can add more than one tracker."))
                     }
-                    .vessHairlineBottom()
-                    ActivityFootnote(text: Text("Stays on this iPhone. Coach sees it only if you allow it in You › Privacy. You can add more than one tracker."))
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .vessContentTop(VESSSpacing.md)
@@ -688,8 +701,26 @@ struct NewTrackerSheet: View {
             .sheet(isPresented: $editsBaseline) {
                 NumberEditSheet(title: "Per week before", unit: "", value: baseline ?? 7, range: 0...500, step: 1) { baseline = $0 }
             }
+            .sheet(isPresented: $editsStart) {
+                SoberDateSheet(title: "Sober since", value: start, components: .date) { start = $0 }
+            }
+            .sheet(isPresented: $editsCheckInTime) {
+                SoberDateSheet(title: "Check-in time", value: checkInTime, components: .hourAndMinute) { checkInTime = $0 }
+            }
+            .sheet(isPresented: $editsReason) {
+                SoberReasonSheet(text: reason) { reason = $0 }
+            }
             .vessErrorAlert(isPresented: $showError)
         }
+    }
+
+    /// A tappable list row at the sheet's row height.
+    private func row<Label: View>(id: String, action: @escaping () -> Void, @ViewBuilder label: () -> Label) -> some View {
+        Button(action: action) {
+            label().frame(minHeight: rowHeight)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
     }
 
     private func save() {
@@ -726,5 +757,121 @@ struct NewTrackerSheet: View {
         } catch {
             showError = true
         }
+    }
+}
+
+/// What S02's rows show. Pure, for tests.
+enum SoberSheetText {
+    /// "Today", else "12 Oct 2026".
+    static func day(_ date: Date, now: Date = AppClock.now, calendar: Calendar = .current) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return String(localized: "Today") }
+        return date.formatted(.dateTime.day().month(.abbreviated).year())
+    }
+
+    /// The note's first three words ("more energy in…"), or `nil` when empty.
+    static func preview(_ note: String, words: Int = 3) -> String? {
+        let parts = note.split(whereSeparator: \.isWhitespace)
+        guard !parts.isEmpty else { return nil }
+        let head = parts.prefix(words).joined(separator: " ")
+        return parts.count > words ? head + "…" : head
+    }
+}
+
+/// A small sheet with one date or time and Save (S02's Sober since and
+/// check-in time). The date can't be in the future.
+private struct SoberDateSheet: View {
+    let title: LocalizedStringResource
+    let components: DatePickerComponents
+    let onSave: (Date) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var value: Date
+
+    init(title: LocalizedStringResource, value: Date, components: DatePickerComponents, onSave: @escaping (Date) -> Void) {
+        self.title = title
+        self.components = components
+        self.onSave = onSave
+        _value = State(initialValue: value)
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: VESSSpacing.xl) {
+                if components == .date {
+                    DatePicker(String(localized: title), selection: $value, in: ...AppClock.now, displayedComponents: .date)
+                        .datePickerStyle(.graphical)
+                        .labelsHidden()
+                } else {
+                    DatePicker(String(localized: title), selection: $value, displayedComponents: components)
+                        .datePickerStyle(.wheel)
+                        .labelsHidden()
+                }
+                Button("Save") {
+                    onSave(value)
+                    dismiss()
+                }
+                .buttonStyle(.vessPrimary)
+                .accessibilityIdentifier("sober.dateSave")
+            }
+            .tint(VESSColor.text)
+            .padding(VESSSpacing.screenInset)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .background(VESSColor.card)
+            .vessSheetHeader(title, leading: .close { dismiss() })
+        }
+        .presentationDetents(components == .date ? [.height(560)] : [.height(380)])
+        .presentationDragIndicator(.visible)
+        .presentationCornerRadius(VESSRadius.sheet)
+    }
+}
+
+/// A small sheet for S02's "Why it matters to you": a few lines of text,
+/// private to this iPhone.
+private struct SoberReasonSheet: View {
+    let onSave: (String) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var text: String
+    @FocusState private var isFocused: Bool
+
+    init(text: String, onSave: @escaping (String) -> Void) {
+        self.onSave = onSave
+        _text = State(initialValue: text)
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: VESSSpacing.md) {
+                TextField("Why it matters to you", text: $text,
+                          prompt: Text("For example: more energy in the mornings").foregroundStyle(VESSColor.tertiaryText),
+                          axis: .vertical)
+                    .lineLimit(3...6)
+                    .font(.body)
+                    .foregroundStyle(VESSColor.text)
+                    .focused($isFocused)
+                    .padding(VESSSpacing.md)
+                    .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
+                    .accessibilityIdentifier("sober.reasonField")
+                Text("Only you see this. It stays on this iPhone and is never sent to Coach.")
+                    .vessTextStyle(.caption)
+                    .foregroundStyle(VESSColor.tertiaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Save") {
+                    onSave(text.trimmingCharacters(in: .whitespacesAndNewlines))
+                    dismiss()
+                }
+                .buttonStyle(.vessPrimary)
+                .accessibilityIdentifier("sober.reasonSave")
+            }
+            .padding(VESSSpacing.screenInset)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .background(VESSColor.card)
+            .vessSheetHeader("Why it matters to you", leading: .close { dismiss() })
+            .onAppear { isFocused = true }
+        }
+        // Sized to its content; it rides above the keyboard.
+        .presentationDetents([.height(340)])
+        .presentationDragIndicator(.visible)
+        .presentationCornerRadius(VESSRadius.sheet)
     }
 }
