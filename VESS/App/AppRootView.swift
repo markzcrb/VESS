@@ -252,6 +252,14 @@ struct AppRootView: View {
             #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
             if arguments.contains("-uiTesting") || arguments.contains("-seedSampleData") || arguments.contains("-seedProfileOnly") {
+                if arguments.contains("-uiTesting") {
+                    // Sober's privacy settings start off, like the rest of a
+                    // test's state: a lock left on from using the app would
+                    // show Face ID over S01.
+                    for key in [SoberSettings.lockKey, SoberSettings.shareWithCoachKey, SoberSettings.consentVersionKey] {
+                        UserDefaults.standard.removeObject(forKey: key)
+                    }
+                }
                 let store = try LocalStore.inMemory()
                 let data = MockData(now: AppClock.now, calendar: .current)
                 if arguments.contains("-seedProfileOnly") {

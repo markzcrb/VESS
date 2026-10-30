@@ -2663,6 +2663,9 @@
     "Check this" : {
 
     },
+    "Check-in time" : {
+
+    },
     "Checked" : {
 
     },
@@ -3636,6 +3639,9 @@
 
     },
     "For example, overnight oats" : {
+
+    },
+    "For example: more energy in the mornings" : {
 
     },
     "For information only, not a medical device. If you feel unwell or notice unusual readings, talk to a doctor." : {
@@ -5399,6 +5405,12 @@
 
     },
     "Only when you take or pick a photo: the photo, made smaller and without location or camera details, goes to the AI processor once. UMEVA doesn't store it, and nothing is logged until you confirm." : {
+
+    },
+    "Only you see this" : {
+
+    },
+    "Only you see this. It stays on this iPhone and is never sent to Coach." : {
 
     },
     "Open details" : {
@@ -7461,7 +7473,7 @@
     "whether you're pregnant, only if you turned it on" : {
 
     },
-    "Why it matters to you · only you see this" : {
+    "Why it matters to you" : {
 
     },
     "Wine" : {
