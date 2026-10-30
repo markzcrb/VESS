@@ -67,16 +67,16 @@ struct PantryItemView: View {
                     // A date that matches no chip gets its own picker.
                     if let date = value.expirationDate,
                        ExpiryPreset.matching(date, now: AppClock.now, calendar: calendar) == nil {
-                        DatePicker(
-                            "Use by",
-                            selection: Binding(
+                        VESSDateRow(
+                            title: Text("Use by"),
+                            date: Binding(
                                 get: { date },
                                 set: { item.wrappedValue.expirationDate = calendar.startOfDay(for: $0) }
                             ),
-                            displayedComponents: .date
+                            components: .date,
+                            sheetTitle: "Use by"
                         )
-                        .vessTextStyle(.bodyM)
-                        .foregroundStyle(VESSColor.text)
+                        .vessHairlineBottom()
                     }
                 }
 

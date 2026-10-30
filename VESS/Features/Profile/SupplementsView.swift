@@ -206,9 +206,8 @@ struct SupplementEditSheet: View {
                         VESSSectionHeader(title: "Time of day")
                         VESSSegmented(selection: $timeOfDay, options: SupplementTimeOfDay.allCases.map { ($0, $0.title) })
                         if timeOfDay == .custom {
-                            DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
-                                .vessTextStyle(.bodyM)
-                                .foregroundStyle(VESSColor.text)
+                            VESSDateRow(title: Text("Time"), date: $time, components: .hourAndMinute, sheetTitle: "Time")
+                                .vessHairlineBottom()
                         }
                     }
                     VStack(alignment: .leading, spacing: VESSSpacing.sm) {
@@ -227,9 +226,8 @@ struct SupplementEditSheet: View {
                     VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                         ProfileToggleRow(title: Text("Reminder"), isOn: $remind)
                         if remind, timeOfDay != .custom {
-                            DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
-                                .vessTextStyle(.bodyM)
-                                .foregroundStyle(VESSColor.text)
+                            VESSDateRow(title: Text("Time"), date: $time, components: .hourAndMinute, sheetTitle: "Time")
+                                .vessHairlineBottom()
                         }
                     }
                     Text("UMEVA records the dose you choose. It doesn't recommend supplements or doses.")

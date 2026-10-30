@@ -34,7 +34,6 @@ struct CycleDayForm: View {
     @State private var symptoms: Set<CycleSymptom> = []
     @State private var note = ""
     @State private var existing: CycleDay?
-    @State private var showDatePicker = false
     @State private var hasLoaded = false
     @State private var showError = false
 
@@ -154,24 +153,12 @@ struct CycleDayForm: View {
 
     /// "Date · Thu 9 Oct ›", opening a calendar up to today.
     private var dateRow: some View {
-        VStack(spacing: 0) {
-            Button {
-                withAnimation(reduceMotion ? nil : VESSMotion.selection) { showDatePicker.toggle() }
-            } label: {
-                VESSListRow(title: Text("Date"), value: Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(showDatePicker ? "Hides the calendar" : "Shows a calendar")
+        VESSDateRow(title: Text("Date"), date: dayBinding, components: .date,
+                    range: Date.distantPast ... calendar.startOfDay(for: AppClock.now), sheetTitle: "Date",
+                    value: Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+            .accessibilityHint("Shows a calendar")
             .accessibilityIdentifier("cycleDay.date")
-            if showDatePicker {
-                DatePicker("Date", selection: dayBinding, in: ...calendar.startOfDay(for: AppClock.now), displayedComponents: .date)
-                    .datePickerStyle(.graphical)
-                    .tint(VESSColor.text)
-                    .labelsHidden()
-            }
-        }
-        .vessHairlineBottom()
+            .vessHairlineBottom()
     }
 
     private var dayBinding: Binding<Date> {

@@ -113,9 +113,9 @@ struct NotificationsView: View {
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 VESSSectionHeader(title: "Quiet hours")
                 VESSRowGroup {
-                    quietRow(Text("From"), minutes: \.start)
+                    quietRow(Text("From"), sheetTitle: "Quiet hours from", minutes: \.start)
                         .accessibilityIdentifier("notifications.quietFrom")
-                    quietRow(Text("To"), minutes: \.end)
+                    quietRow(Text("To"), sheetTitle: "Quiet hours to", minutes: \.end)
                         .accessibilityIdentifier("notifications.quietTo")
                 }
                 .vessHairlineBottom()
@@ -126,19 +126,9 @@ struct NotificationsView: View {
         .vessErrorAlert(isPresented: $showError)
     }
 
-    /// "From · 22:00" with a compact time picker; saves and plans again.
-    private func quietRow(_ title: Text, minutes: WritableKeyPath<QuietHours, Int>) -> some View {
-        HStack(spacing: VESSSpacing.sm) {
-            title
-                .vessTextStyle(.bodyM)
-                .foregroundStyle(VESSColor.text)
-            Spacer(minLength: VESSSpacing.sm)
-            DatePicker(selection: quietBinding(minutes), displayedComponents: .hourAndMinute) { title }
-                .datePickerStyle(.compact)
-                .labelsHidden()
-                .tint(VESSColor.text)
-        }
-        .frame(minHeight: VESSSize.rowHeight)
+    /// "From · 22:00 ›", opening a time sheet; saves and plans again.
+    private func quietRow(_ title: Text, sheetTitle: LocalizedStringResource, minutes: WritableKeyPath<QuietHours, Int>) -> some View {
+        VESSDateRow(title: title, date: quietBinding(minutes), components: .hourAndMinute, sheetTitle: sheetTitle)
     }
 
     private func quietBinding(_ minutes: WritableKeyPath<QuietHours, Int>) -> Binding<Date> {

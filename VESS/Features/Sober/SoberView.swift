@@ -586,9 +586,7 @@ struct NewTrackerSheet: View {
     @State private var checkInTime = Calendar.current.date(bySettingHour: 21, minute: 0, second: 0, of: AppClock.now) ?? AppClock.now
     @State private var editsCost = false
     @State private var editsBaseline = false
-    @State private var editsStart = false
     @State private var editsReason = false
-    @State private var editsCheckInTime = false
     /// Every S02 row is as tall as one with a subtitle, so the list is even.
     @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 68
     @State private var showError = false
@@ -637,9 +635,9 @@ struct NewTrackerSheet: View {
                     // sits 16 pt under the last one.
                     VStack(alignment: .leading, spacing: VESSSpacing.md) {
                         VESSRowGroup {
-                            row(id: "sober.start", action: { editsStart = true }) {
-                                VESSListRow(title: Text("Sober since"), value: Text(verbatim: SoberSheetText.day(start)))
-                            }
+                            VESSDateRow(title: Text("Sober since"), date: $start, components: .date,
+                                        range: Date.distantPast ... AppClock.now, sheetTitle: "Sober since", minHeight: rowHeight)
+                                .accessibilityIdentifier("sober.start")
                             Menu {
                                 Picker("Goal", selection: $goal) {
                                     Text("No goal").tag(Int?.none)
@@ -674,9 +672,9 @@ struct NewTrackerSheet: View {
                             .padding(.vertical, VESSSpacing.sm + 2)
                             .frame(minHeight: rowHeight)
                             if checkInOn {
-                                row(id: "sober.checkInTime", action: { editsCheckInTime = true }) {
-                                    VESSListRow(title: Text("Time"), value: Text(VESSFormat.time(checkInTime)))
-                                }
+                                VESSDateRow(title: Text("Time"), date: $checkInTime, components: .hourAndMinute,
+                                            sheetTitle: "Check-in time", minHeight: rowHeight)
+                                    .accessibilityIdentifier("sober.checkInTime")
                             }
                         }
                         .vessHairlineBottom()
@@ -700,12 +698,6 @@ struct NewTrackerSheet: View {
             }
             .sheet(isPresented: $editsBaseline) {
                 NumberEditSheet(title: "Per week before", unit: "", value: baseline ?? 7, range: 0...500, step: 1) { baseline = $0 }
-            }
-            .sheet(isPresented: $editsStart) {
-                SoberDateSheet(title: "Sober since", value: start, components: .date) { start = $0 }
-            }
-            .sheet(isPresented: $editsCheckInTime) {
-                SoberDateSheet(title: "Check-in time", value: checkInTime, components: .hourAndMinute) { checkInTime = $0 }
             }
             .sheet(isPresented: $editsReason) {
                 SoberReasonSheet(text: reason) { reason = $0 }
@@ -764,8 +756,7 @@ struct NewTrackerSheet: View {
 enum SoberSheetText {
     /// "Today", else "12 Oct 2026".
     static func day(_ date: Date, now: Date = AppClock.now, calendar: Calendar = .current) -> String {
-        if calendar.isDate(date, inSameDayAs: now) { return String(localized: "Today") }
-        return date.formatted(.dateTime.day().month(.abbreviated).year())
+        VESSDateSheet.text(date, components: .date, now: now, calendar: calendar)
     }
 
     /// The note's first three words ("more energy in…"), or `nil` when empty.
@@ -774,54 +765,6 @@ enum SoberSheetText {
         guard !parts.isEmpty else { return nil }
         let head = parts.prefix(words).joined(separator: " ")
         return parts.count > words ? head + "…" : head
-    }
-}
-
-/// A small sheet with one date or time and Save (S02's Sober since and
-/// check-in time). The date can't be in the future.
-private struct SoberDateSheet: View {
-    let title: LocalizedStringResource
-    let components: DatePickerComponents
-    let onSave: (Date) -> Void
-
-    @Environment(\.dismiss) private var dismiss
-    @State private var value: Date
-
-    init(title: LocalizedStringResource, value: Date, components: DatePickerComponents, onSave: @escaping (Date) -> Void) {
-        self.title = title
-        self.components = components
-        self.onSave = onSave
-        _value = State(initialValue: value)
-    }
-
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: VESSSpacing.xl) {
-                if components == .date {
-                    DatePicker(String(localized: title), selection: $value, in: ...AppClock.now, displayedComponents: .date)
-                        .datePickerStyle(.graphical)
-                        .labelsHidden()
-                } else {
-                    DatePicker(String(localized: title), selection: $value, displayedComponents: components)
-                        .datePickerStyle(.wheel)
-                        .labelsHidden()
-                }
-                Button("Save") {
-                    onSave(value)
-                    dismiss()
-                }
-                .buttonStyle(.vessPrimary)
-                .accessibilityIdentifier("sober.dateSave")
-            }
-            .tint(VESSColor.text)
-            .padding(VESSSpacing.screenInset)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .background(VESSColor.card)
-            .vessSheetHeader(title, leading: .close { dismiss() })
-        }
-        .presentationDetents(components == .date ? [.height(560)] : [.height(380)])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(VESSRadius.sheet)
     }
 }
 

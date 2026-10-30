@@ -572,13 +572,7 @@ private struct MealTimesSheet: View {
     }
 
     private func picker(_ title: LocalizedStringResource, _ value: Binding<Date>) -> some View {
-        DatePicker(selection: value, displayedComponents: .hourAndMinute) {
-            Text(title)
-                .vessTextStyle(.bodyM)
-                .foregroundStyle(VESSColor.text)
-        }
-        .tint(VESSColor.text)
-        .frame(minHeight: VESSSize.rowHeight)
+        VESSDateRow(title: Text(title), date: value, components: .hourAndMinute, sheetTitle: title)
     }
 
     private static func date(_ minutes: Int) -> Date {

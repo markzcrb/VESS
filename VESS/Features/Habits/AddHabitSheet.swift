@@ -409,10 +409,8 @@ struct AddHabitSheet: View {
                     isOn: $reminderOn
                 )
                 if reminderOn {
-                    DatePicker("Time", selection: $reminderTime, displayedComponents: .hourAndMinute)
-                        .datePickerStyle(.wheel)
-                        .labelsHidden()
-                        .frame(maxWidth: .infinity)
+                    VESSDateRow(title: Text("Time"), date: $reminderTime, components: .hourAndMinute, sheetTitle: "Reminder time")
+                        .accessibilityIdentifier("habitSheet.reminderTime")
                     if quiet.contains(reminderTime, calendar: calendar) {
                         ActivityFootnote(text: Text("This time is in quiet hours, so no reminder will be sent."))
                     }
