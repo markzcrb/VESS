@@ -56,6 +56,13 @@ struct NutritionView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     DiaryTotals(summary: summary)
+                    // The full label for the day: vitamins, minerals and more.
+                    NavigationLink { NutrientsView(day: selectedDay) } label: {
+                        VESSListRow(title: Text("Nutrients"), subtitle: Text("Vitamins, minerals and more"))
+                    }
+                    .buttonStyle(.plain)
+                    .vessHairlineBottom()
+                    .accessibilityIdentifier("nutrition.nutrients")
                 }
 
                 ForEach(MealType.dayOrder) { meal in

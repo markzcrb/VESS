@@ -58,6 +58,13 @@ struct RecipeView: View {
                 VStack(alignment: .leading, spacing: VESSSpacing.lg) {
                     RecipeStats(minutes: recipe.minutes, extraTime: recipe.extraTime, nutrition: cooked.nutrition)
                     RecipeMacroKey(nutrition: cooked.nutrition, includesProtein: false)
+                    // The full label per serving: vitamins, minerals and more.
+                    NavigationLink { RecipeNutritionFactsView(name: recipe.name, nutrition: cooked.nutrition) } label: {
+                        VESSListRow(title: Text("Nutrition facts"), subtitle: Text("Per serving · vitamins, minerals and more"))
+                    }
+                    .buttonStyle(.plain)
+                    .vessHairlineBottom()
+                    .accessibilityIdentifier("recipe.nutritionFacts")
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
 
@@ -653,5 +660,31 @@ extension RecipeText {
         let base = String(localized: "\(use.atHomeCount) of \(use.countedTotal) at home")
         guard !use.useSoon.isEmpty else { return base }
         return String(localized: "\(base) · uses \(use.useSoon.count) use-soon")
+    }
+}
+
+/// Recipe › Nutrition facts: the full label per serving, from the
+/// ingredients ("partial" where some have no data).
+struct RecipeNutritionFactsView: View {
+    let name: String
+    let nutrition: NutritionFacts
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+                Text(verbatim: name)
+                    .vessTextStyle(.titleL)
+                    .foregroundStyle(VESSColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                NutritionFactsBasis(text: Text("Per serving, from the ingredients"))
+                NutritionFactsList(facts: nutrition)
+            }
+            .padding(.horizontal, VESSSpacing.screenInset)
+            .vessContentTop(VESSSpacing.md)
+            .padding(.bottom, VESSSpacing.huge)
+        }
+        .vessScreenBackground(nil)
+        .vessDetailTitle("Nutrition facts")
+        .vessHidesTabBar()
     }
 }

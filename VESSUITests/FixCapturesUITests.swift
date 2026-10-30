@@ -107,4 +107,48 @@ final class FixCapturesUITests: XCTestCase {
             app.terminate()
         }
     }
+
+    // MARK: B nutrients
+
+    @MainActor
+    func testNutrients() throws {
+        for appearance in Self.appearances {
+            let app = launch(appearance)
+            // Food detail: raw spinach, Nutrition facts with Vitamins open.
+            tap(app.tabBars.buttons["Add"], in: app)
+            let search = app.textFields["foodSearch.query"]
+            XCTAssertTrue(search.waitForExistence(timeout: 10))
+            search.tap()
+            search.typeText("spinach")
+            let row = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'foodRow.Spinach'")).firstMatch
+            tap(row, in: app)
+            if app.buttons["keyboard.done"].exists { app.buttons["keyboard.done"].tap() }
+            tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Vitamins'")).firstMatch, in: app)
+            try capture("nutrients-b", "b-food-detail-\(appearance)")
+            app.swipeUp()
+            try capture("nutrients-b", "b-food-detail-vitamins-\(appearance)")
+            app.terminate()
+
+            // Nutrition › Nutrients for the demo day.
+            let day = launch(appearance)
+            tap(day.tabBars.buttons["Nutrition"], in: day)
+            tap(day.buttons["nutrition.nutrients"], in: day)
+            XCTAssertTrue(day.navigationBars["Nutrients"].waitForExistence(timeout: 10))
+            try capture("nutrients-b", "b-nutrients-\(appearance)")
+            day.swipeUp()
+            day.swipeUp()
+            try capture("nutrients-b", "b-nutrients-vitamins-\(appearance)")
+            day.terminate()
+
+            // A recipe's Nutrition facts.
+            let recipe = launch(appearance)
+            tap(recipe.tabBars.buttons["Plan"], in: recipe)
+            tap(recipe.buttons["Recipes"].firstMatch, in: recipe)
+            tap(recipe.buttons["discover.featured"].firstMatch, in: recipe)
+            tap(recipe.buttons["recipe.nutritionFacts"], in: recipe)
+            XCTAssertTrue(recipe.navigationBars["Nutrition facts"].waitForExistence(timeout: 10))
+            try capture("nutrients-b", "b-recipe-facts-\(appearance)")
+            recipe.terminate()
+        }
+    }
 }

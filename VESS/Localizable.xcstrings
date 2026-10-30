@@ -7,7 +7,16 @@
     "—" : {
 
     },
+    ", %@ of the reference value" : {
+
+    },
     ", and %@ of it came after noon" : {
+
+    },
+    ", partial: some foods have no data" : {
+
+    },
+    "% of the EU reference value for adults (NRV)." : {
 
     },
     "%@" : {
@@ -181,6 +190,16 @@
     "%@ · Estimated" : {
 
     },
+    "%@ · expires %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · expires %2$@"
+          }
+        }
+      }
+    },
     "%@ · no date" : {
 
     },
@@ -192,16 +211,6 @@
     },
     "%@ · planned" : {
 
-    },
-    "%@ · use by %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · use by %2$@"
-          }
-        }
-      }
     },
     "%@ · uses %lld use-soon" : {
       "localizations" : {
@@ -929,6 +938,16 @@
     },
     "%@. What's on your mind?" : {
 
+    },
+    "%@%@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@%3$@"
+          }
+        }
+      }
     },
     "%@Open Food Facts · per 100 %@" : {
       "localizations" : {
@@ -1683,6 +1702,12 @@
     "3 portions of veg" : {
 
     },
+    "7 days" : {
+
+    },
+    "7- and 30-day nutrient averages are part of UMEVA+." : {
+
+    },
     "8 to 14 digits" : {
 
     },
@@ -1690,6 +1715,9 @@
 
     },
     "22:00" : {
+
+    },
+    "30 days" : {
 
     },
     "30 minutes after a main meal's usual time, only if it isn't logged" : {
@@ -2414,6 +2442,9 @@
         }
       }
     },
+    "Average per day, of ^[%lld day](inflect: true) with meals logged" : {
+
+    },
     "Average while walking" : {
 
     },
@@ -2571,6 +2602,9 @@
     "Caffeine today" : {
 
     },
+    "Calcium" : {
+
+    },
     "Calculated" : {
 
     },
@@ -2691,6 +2725,9 @@
     "Checking…" : {
 
     },
+    "Cholesterol" : {
+
+    },
     "Choose %@" : {
 
     },
@@ -2781,6 +2818,9 @@
     "Cold brew" : {
 
     },
+    "Collapsed" : {
+
+    },
     "Collections" : {
 
     },
@@ -2827,6 +2867,9 @@
 
     },
     "Cooked %lld×" : {
+
+    },
+    "Copper" : {
 
     },
     "Copy this week's plan" : {
@@ -3477,6 +3520,9 @@
     "Exercise 3–5 days a week" : {
 
     },
+    "Expanded" : {
+
+    },
     "Expired %lld days ago" : {
 
     },
@@ -3612,6 +3658,9 @@
     "Focus" : {
 
     },
+    "Folate (B9)" : {
+
+    },
     "Food" : {
 
     },
@@ -3637,6 +3686,9 @@
 
     },
     "Foods you log appear here. Search above to find one." : {
+
+    },
+    "For %@" : {
 
     },
     "For ^[%lld planned meal](inflect: true)" : {
@@ -3723,6 +3775,9 @@
 
     },
     "From the drinks you log" : {
+
+    },
+    "From the foods you logged. Drinks and supplements aren't included. Estimates, not medical advice." : {
 
     },
     "from the menu" : {
@@ -3988,6 +4043,9 @@
     "Hides the time picker" : {
 
     },
+    "Hides the values" : {
+
+    },
     "high" : {
 
     },
@@ -4248,6 +4306,9 @@
     "iOS decides what UMEVA can read. To change access, open the Health app, tap your profile, then Apps › UMEVA." : {
 
     },
+    "Iron" : {
+
+    },
     "It only goes up as you log. The one thing that lowers it is going well past your energy target." : {
 
     },
@@ -4401,13 +4462,13 @@
     "Last at %@" : {
 
     },
+    "last drink %@" : {
+
+    },
     "Last drink %@." : {
 
     },
     "Last night" : {
-
-    },
-    "Last night · Apple Health" : {
 
     },
     "Last night is your main sleep that ended between 03:00 and 14:00 today. Naps don't count." : {
@@ -4417,6 +4478,9 @@
 
     },
     "Last sync" : {
+
+    },
+    "last updated %@" : {
 
     },
     "Later" : {
@@ -4633,6 +4697,9 @@
         }
       }
     },
+    "Magnesium" : {
+
+    },
     "Main meals logged" : {
 
     },
@@ -4658,6 +4725,9 @@
 
     },
     "Manage subscription" : {
+
+    },
+    "Manganese" : {
 
     },
     "Manual entry" : {
@@ -4793,6 +4863,9 @@
 
     },
     "Money kept" : {
+
+    },
+    "Monounsaturated" : {
 
     },
     "Month" : {
@@ -4953,6 +5026,9 @@
 
     },
     "Next week" : {
+
+    },
+    "Niacin (B3)" : {
 
     },
     "Nights appear here once Apple Health has sleep data. Sleep needs Apple Watch or a sleep app." : {
@@ -5183,6 +5259,12 @@
     "Nothing logged for %@ yet. Add it when you're ready." : {
 
     },
+    "Nothing logged in these days yet." : {
+
+    },
+    "Nothing logged on this day yet." : {
+
+    },
     "Nothing logged this week." : {
 
     },
@@ -5261,7 +5343,13 @@
     "nut-free" : {
 
     },
+    "Nutrients" : {
+
+    },
     "Nutrition" : {
+
+    },
+    "Nutrition facts" : {
 
     },
     "Nutrition per" : {
@@ -5276,19 +5364,6 @@
     "of %@" : {
 
     },
-    "of %@ · Apple Health" : {
-
-    },
-    "of %@ · last updated %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "of %1$@ · last updated %2$@"
-          }
-        }
-      }
-    },
     "of %@ kcal · %@" : {
       "localizations" : {
         "en" : {
@@ -5301,16 +5376,6 @@
     },
     "of %@ L" : {
 
-    },
-    "of %@ L · last drink %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "of %1$@ L · last drink %2$@"
-          }
-        }
-      }
     },
     "of %@ mg %@" : {
       "localizations" : {
@@ -5520,6 +5585,9 @@
     "pack" : {
 
     },
+    "Pantothenic acid (B5)" : {
+
+    },
     "Pantry" : {
 
     },
@@ -5527,6 +5595,9 @@
 
     },
     "Pantry staples" : {
+
+    },
+    "partial: some foods have no data" : {
 
     },
     "Partial: some ingredients have no nutrition data." : {
@@ -5574,6 +5645,12 @@
     "Per serving · calculated · partial" : {
 
     },
+    "Per serving · vitamins, minerals and more" : {
+
+    },
+    "Per serving, from the ingredients" : {
+
+    },
     "Per week before" : {
 
     },
@@ -5593,6 +5670,9 @@
 
     },
     "Pescatarian" : {
+
+    },
+    "Phosphorus" : {
 
     },
     "Photo" : {
@@ -5617,6 +5697,9 @@
 
     },
     "Physical job or training twice a day" : {
+
+    },
+    "Pick a date…" : {
 
     },
     "Pick a photo" : {
@@ -5664,10 +5747,16 @@
     "Point at the barcode" : {
 
     },
+    "Polyunsaturated" : {
+
+    },
     "pork" : {
 
     },
     "Portions" : {
+
+    },
+    "Potassium" : {
 
     },
     "poultry" : {
@@ -5974,6 +6063,9 @@
     "Retry" : {
 
     },
+    "Riboflavin (B2)" : {
+
+    },
     "ride" : {
 
     },
@@ -5984,6 +6076,12 @@
 
     },
     "running" : {
+
+    },
+    "Salt" : {
+
+    },
+    "Saturated" : {
 
     },
     "Save" : {
@@ -6079,10 +6177,16 @@
     "See step history" : {
 
     },
+    "See UMEVA+" : {
+
+    },
     "Select %@" : {
 
     },
     "Select all that apply, or continue if none do." : {
+
+    },
+    "Selenium" : {
 
     },
     "Send" : {
@@ -6209,6 +6313,9 @@
 
     },
     "Shows the time picker" : {
+
+    },
+    "Shows the values" : {
 
     },
     "Sign in" : {
@@ -6803,6 +6910,9 @@
     "These use what's in your pantry first. Check use-by dates before cooking." : {
 
     },
+    "Thiamin (B1)" : {
+
+    },
     "This device can't scan barcodes. Type the number under the barcode instead." : {
 
     },
@@ -6910,9 +7020,6 @@
     "Today · hourly range" : {
 
     },
-    "Today · your usual %@" : {
-
-    },
     "Today against your targets" : {
 
     },
@@ -6941,6 +7048,9 @@
 
     },
     "today's totals, meals and planned meals" : {
+
+    },
+    "today's vitamins, minerals, cholesterol and the types of fat from the foods you logged" : {
 
     },
     "tomorrow" : {
@@ -6974,6 +7084,9 @@
 
     },
     "Track something you'd like to stop, one day at a time." : {
+
+    },
+    "Trans" : {
 
     },
     "Tree nuts" : {
@@ -7290,7 +7403,31 @@
     "View recipe" : {
 
     },
+    "Vitamin A" : {
+
+    },
+    "Vitamin B6" : {
+
+    },
+    "Vitamin B12" : {
+
+    },
+    "Vitamin C" : {
+
+    },
+    "Vitamin D" : {
+
+    },
+    "Vitamin E" : {
+
+    },
+    "Vitamin K" : {
+
+    },
     "Vitamins" : {
+
+    },
+    "Vitamins, minerals and more" : {
 
     },
     "vs 30 g a day" : {
@@ -7748,6 +7885,9 @@
     "Your UMEVA+ trial ends in 2 days" : {
 
     },
+    "your usual %@" : {
+
+    },
     "Your usual is the middle value of the 28 nights before. The ring fills toward your sleep target." : {
 
     },
@@ -7761,6 +7901,9 @@
 
     },
     "Zero" : {
+
+    },
+    "Zinc" : {
 
     },
     "µg" : {

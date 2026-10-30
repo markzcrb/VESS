@@ -36,6 +36,7 @@ struct FoodDetailView: View {
                 macros
                 serving
                 details
+                nutritionFacts
                 if !food.allergens.isEmpty {
                     Text("Contains \(food.allergens.sorted { $0.rawValue < $1.rawValue }.map { String(localized: $0.title) }.formatted(.list(type: .and)))")
                         .vessTextStyle(.bodyS)
@@ -212,17 +213,19 @@ struct FoodDetailView: View {
             if let per100 {
                 VESSListRow(systemImage: "info.circle", title: Text(per100.title), value: per100.value, showsChevron: false)
             }
-            if let fiber = nutrition.fiberGrams {
-                VESSListRow(title: Text("Fibre"), value: Text("\(VESSFormat.quantity(fiber))\u{00A0}g"), showsChevron: false)
-            }
-            if let sugar = nutrition.sugarGrams {
-                VESSListRow(title: Text("Sugars"), value: Text("\(VESSFormat.quantity(sugar))\u{00A0}g"), showsChevron: false)
-            }
-            if let sodium = nutrition.sodiumMilligrams {
-                VESSListRow(title: Text("Sodium"), value: Text("\(VESSFormat.milliliters(sodium))\u{00A0}mg"), showsChevron: false)
-            }
         }
         .vessHairlineBottom()
+    }
+
+    /// The full label for the amount above: fibre and sugars, the fats,
+    /// cholesterol, salt and sodium, then vitamins and minerals (folded).
+    private var nutritionFacts: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            VESSSectionHeader(title: "Nutrition facts")
+            NutritionFactsBasis(text: Text("For \(amountText)"))
+            NutritionFactsList(facts: nutrition, folded: [.vitamins, .minerals])
+        }
+        .accessibilityIdentifier("food.nutritionFacts")
     }
 
     private var attribution: some View {
