@@ -183,9 +183,6 @@ final class FixCapturesUITests: XCTestCase {
             search.typeText("Cze")
             try capture("shop-c", "c-country-picker-\(appearance)")
             tap(app.buttons["shop.country.CZ"], in: app)
-            let city = app.textFields["City"]
-            tap(city, in: app)
-            city.typeText("Prague\n")
             try capture("shop-c", "c-where-you-shop-\(appearance)")
             app.navigationBars.buttons.firstMatch.tap()
             try capture("shop-c", "c-you-row-\(appearance)")

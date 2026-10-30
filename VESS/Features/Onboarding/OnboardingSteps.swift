@@ -196,7 +196,7 @@ struct ShopStep: View {
 
     var body: some View {
         QuestionScaffold(title: "Where do you shop?", subtitle: "Food search shows products sold there first, and prices use its currency. You can change it in You.") {
-            ShoppingLocationFields(countryCode: $draft.shopCountry, city: $draft.shopCity)
+            ShoppingLocationFields(countryCode: $draft.shopCountry)
         }
     }
 }

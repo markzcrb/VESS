@@ -11,7 +11,7 @@ struct ShoppingLocationTests {
         return defaults
     }
 
-    @Test("The country is suggested from the iPhone's region until one is chosen; the city is optional and kept on the device")
+    @Test("The country is suggested from the iPhone's region until one is chosen; only the country is kept, on the device")
     func storage() {
         let defaults = defaults()
         let czech = Locale(identifier: "cs_CZ")
@@ -19,10 +19,10 @@ struct ShoppingLocationTests {
         #expect(ShoppingLocation.current(in: defaults, locale: czech)?.countryCode == "CZ")
         #expect(ShoppingLocation.suggestedCountryCode(locale: Locale(identifier: "en_001")) == nil, "The world isn't a country")
 
-        ShoppingLocation(countryCode: "de", city: "  Berlin ").save(in: defaults)
-        #expect(ShoppingLocation.current(in: defaults, locale: czech) == ShoppingLocation(countryCode: "DE", city: "Berlin"))
-        ShoppingLocation(countryCode: "DE", city: "   ").save(in: defaults)
-        #expect(ShoppingLocation.stored(in: defaults)?.city == nil, "A blank city is no city")
+        defaults.set("Berlin", forKey: ShoppingLocation.legacyCityKey)
+        ShoppingLocation(countryCode: "de").save(in: defaults)
+        #expect(ShoppingLocation.current(in: defaults, locale: czech) == ShoppingLocation(countryCode: "DE"))
+        #expect(defaults.string(forKey: ShoppingLocation.legacyCityKey) == nil, "A city from a test build is removed")
     }
 
     @Test("Open Food Facts' country tags")

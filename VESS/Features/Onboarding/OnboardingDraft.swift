@@ -41,7 +41,6 @@ final class OnboardingDraft {
     var focusAreas: Set<FocusArea> = []
     /// Suggested from the iPhone's region; saved on Continue, not on Skip.
     var shopCountry: String? = ShoppingLocation.suggestedCountryCode()
-    var shopCity = ""
 
     static let ageRange = 13...100
     static let heightRange = 100.0...250.0

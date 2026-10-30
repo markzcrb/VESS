@@ -179,7 +179,7 @@ struct OnboardingFlow: View {
             VStack(spacing: VESSSpacing.sm) {
                 Button("Continue") {
                     if let country = draft.shopCountry {
-                        ShoppingLocation(countryCode: country, city: draft.shopCity).save()
+                        ShoppingLocation(countryCode: country).save()
                     }
                     if let next = step.next { go(to: next) }
                 }

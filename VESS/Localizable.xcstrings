@@ -2752,9 +2752,6 @@
     "Cider" : {
 
     },
-    "City" : {
-
-    },
     "Clear conversation" : {
 
     },
@@ -4396,7 +4393,7 @@
     "Kept data stays hidden and comes back when you turn tracking on again." : {
 
     },
-    "Kept on this iPhone. Only the country goes to our server, to look up typical prices; the city is used only to prefer local prices and is never stored there." : {
+    "Kept on this iPhone. Only the country goes to our server, to look up typical prices." : {
 
     },
     "Kept?" : {

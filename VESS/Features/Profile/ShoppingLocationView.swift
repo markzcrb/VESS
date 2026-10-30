@@ -1,33 +1,27 @@
 import SwiftUI
 
-/// You › Where you shop: the country (suggested from the iPhone's region)
-/// and an optional city. Saved as soon as it changes.
+/// You › Where you shop: the country (suggested from the iPhone's region).
+/// Saved as soon as it changes.
 struct ShoppingLocationView: View {
     @State private var countryCode = ShoppingLocation.current()?.countryCode
-    @State private var city = ShoppingLocation.stored()?.city ?? ""
 
     var body: some View {
         ProfilePage(title: "Where you shop") {
             ProfileIntro(title: "Where you buy your food.",
                          text: "Food search shows products sold there first, and prices use its currency.")
-            ShoppingLocationFields(countryCode: $countryCode, city: $city)
+            ShoppingLocationFields(countryCode: $countryCode)
         }
         .vessHidesTabBar()
-        .onChange(of: countryCode) { save() }
-        .onChange(of: city) { save() }
-    }
-
-    private func save() {
-        guard let countryCode else { return }
-        ShoppingLocation(countryCode: countryCode, city: city).save()
+        .onChange(of: countryCode) {
+            guard let countryCode else { return }
+            ShoppingLocation(countryCode: countryCode).save()
+        }
     }
 }
 
-/// The country row (opens the list) and the city field, shared by You and
-/// onboarding.
+/// The country row (opens the list), shared by You and onboarding.
 struct ShoppingLocationFields: View {
     @Binding var countryCode: String?
-    @Binding var city: String
     @State private var showsCountries = false
 
     var body: some View {
@@ -43,11 +37,7 @@ struct ShoppingLocationFields: View {
             }
             .vessHairlineBottom()
 
-            VESSTextField("City", text: $city, prompt: Text("Optional"))
-                .textContentType(.addressCity)
-                .accessibilityIdentifier("shop.city")
-
-            ActivityFootnote(text: Text("Kept on this iPhone. Only the country goes to our server, to look up typical prices; the city is used only to prefer local prices and is never stored there."))
+            ActivityFootnote(text: Text("Kept on this iPhone. Only the country goes to our server, to look up typical prices."))
         }
         .sheet(isPresented: $showsCountries) {
             CountryPickerSheet(selection: $countryCode)

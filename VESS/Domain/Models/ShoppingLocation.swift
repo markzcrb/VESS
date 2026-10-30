@@ -1,21 +1,20 @@
 import Foundation
 
-/// Where the user shops (You › Where you shop): a country and an optional
-/// city. Kept on this iPhone only, in `UserDefaults`, never in the profile
-/// (which goes to the user's iCloud). Open Food Facts results are ordered
-/// on the device; only the country code goes to our server, for prices.
+/// Where the user shops (You › Where you shop): a country. Kept on this
+/// iPhone only, in `UserDefaults`, never in the profile (which goes to the
+/// user's iCloud). Open Food Facts results are ordered on the device; only
+/// the country code goes to our server, for prices.
 nonisolated struct ShoppingLocation: Hashable, Sendable {
     /// ISO 3166-1 alpha-2, upper case ("CZ").
     var countryCode: String
-    var city: String?
 
     static let countryKey = "shop.country"
-    static let cityKey = "shop.city"
+    /// A city saved by test builds before 1.0 (prices use the country only):
+    /// removed on save and by Delete all data.
+    static let legacyCityKey = "shop.city"
 
-    init(countryCode: String, city: String? = nil) {
+    init(countryCode: String) {
         self.countryCode = countryCode.uppercased()
-        let trimmed = city?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        self.city = trimmed.isEmpty ? nil : String(trimmed.prefix(80))
     }
 
     /// The country the user chose, else the iPhone's region (the suggestion).
@@ -27,12 +26,12 @@ nonisolated struct ShoppingLocation: Hashable, Sendable {
     /// The country the user chose, if any.
     static func stored(in defaults: UserDefaults = .standard) -> ShoppingLocation? {
         guard let code = defaults.string(forKey: countryKey), isCountry(code) else { return nil }
-        return ShoppingLocation(countryCode: code, city: defaults.string(forKey: cityKey))
+        return ShoppingLocation(countryCode: code)
     }
 
     func save(in defaults: UserDefaults = .standard) {
         defaults.set(countryCode, forKey: Self.countryKey)
-        defaults.set(city, forKey: Self.cityKey)
+        defaults.removeObject(forKey: Self.legacyCityKey)
     }
 
     /// The iPhone's region, when it is a country.

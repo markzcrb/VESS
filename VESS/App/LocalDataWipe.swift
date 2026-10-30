@@ -11,6 +11,6 @@ enum LocalDataWipe {
         mirror.clear()
         // Where you shop is kept outside the store.
         UserDefaults.standard.removeObject(forKey: ShoppingLocation.countryKey)
-        UserDefaults.standard.removeObject(forKey: ShoppingLocation.cityKey)
+        UserDefaults.standard.removeObject(forKey: ShoppingLocation.legacyCityKey)
     }
 }
