@@ -69,9 +69,10 @@ struct ActivityView: View {
         VESSScoreRing(
             value: VESSFormat.steps(Double(snapshot.steps)),
             label: "Steps",
-            sublabel: Text("of \(VESSFormat.steps(Double(snapshot.stepsTarget))) · Apple Health"),
+            sublabel: Text("of \(VESSFormat.steps(Double(snapshot.stepsTarget)))"),
             progress: snapshot.stepsFraction,
-            metric: .activity
+            metric: .activity,
+            sublabelDetail: Text("Apple Health")
         )
         .frame(maxWidth: .infinity)
 
@@ -247,9 +248,10 @@ struct ActivityView: View {
             VESSScoreRing(
                 value: VESSFormat.steps(Double(lastKnown.steps)),
                 label: "Steps",
-                sublabel: Text("of \(VESSFormat.steps(Double(lastKnown.stepsTarget))) · last updated \(VESSFormat.time(lastKnown.updatedAt))"),
+                sublabel: Text("of \(VESSFormat.steps(Double(lastKnown.stepsTarget)))"),
                 progress: lastKnown.stepsFraction,
-                metric: .activity
+                metric: .activity,
+                sublabelDetail: Text("last updated \(VESSFormat.time(lastKnown.updatedAt))")
             )
             .frame(maxWidth: .infinity)
 

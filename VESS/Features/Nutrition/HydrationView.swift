@@ -91,7 +91,8 @@ struct HydrationView: View {
     /// calm line from the day's pace (`DaySummary`).
     private func header(progress: HydrationProgress, lastDrink: Date?, now: Date) -> some View {
         let target = VESSFormat.liters(fromMilliliters: progress.targetMilliliters)
-        let sublabel = lastDrink.map { Text("of \(target)\u{00A0}L · last drink \(VESSFormat.time($0))") } ?? Text("of \(target)\u{00A0}L")
+        let sublabel = Text("of \(target)\u{00A0}L")
+        let detail = lastDrink.map { Text("last drink \(VESSFormat.time($0))") }
         return VStack(spacing: VESSSpacing.xl) {
             VESSScoreRing(
                 value: VESSFormat.liters(fromMilliliters: progress.consumedMilliliters),
@@ -99,7 +100,8 @@ struct HydrationView: View {
                 label: "Hydration",
                 sublabel: sublabel,
                 progress: progress.fractionComplete,
-                metric: .water
+                metric: .water,
+                sublabelDetail: detail
             )
             .accessibilityIdentifier("hydration.ring")
             Text(Self.headline(progress: progress, now: now, calendar: calendar))

@@ -38,6 +38,9 @@ struct VESSScoreRing: View {
     /// With no value: only "—" inside the ring and this one line under it
     /// ("No sleep recorded last night"). Without it, the label stays inside.
     var emptyCaption: Text?
+    /// A second part of the caption ("last drink 3:49 AM"): beside the
+    /// sublabel after " · " when both fit inside the ring, else under it.
+    var sublabelDetail: Text?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -57,7 +60,7 @@ struct VESSScoreRing: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityHidden(true)
             } else if dynamicTypeSize.isAccessibilitySize, let sublabel {
-                sublabel
+                joined(sublabel)
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.secondaryText)
                     .multilineTextAlignment(.center)
@@ -78,7 +81,30 @@ struct VESSScoreRing: View {
         // "—" is read as "em dash"; say what it means instead.
         let value = self.value == Self.empty ? Text("No value yet") : Text(verbatim: "\(self.value)\(unit ?? "")")
         guard let sublabel else { return value }
-        return Text("\(value), \(sublabel)")
+        return Text("\(value), \(joined(sublabel))")
+    }
+
+    /// "of 1,6 L · last drink 3:49 AM".
+    private func joined(_ sublabel: Text) -> Text {
+        guard let sublabelDetail else { return sublabel }
+        return Text("\(sublabel) · \(sublabelDetail)")
+    }
+
+    /// Inside the ring: as wide as the inner circle less 16 pt, never
+    /// touching the track; the detail moves to a second line when needed.
+    private func caption(_ sublabel: Text) -> some View {
+        let inner = diameter - 2 * VESSRing.lineWidth(diameter: diameter) - VESSSpacing.md
+        return ViewThatFits(in: .horizontal) {
+            joined(sublabel).lineLimit(1)
+            VStack(spacing: 0) {
+                sublabel.lineLimit(2)
+                sublabelDetail?.lineLimit(1)
+            }
+        }
+        .vessTextStyle(.caption)
+        .foregroundStyle(VESSColor.secondaryText)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: inner)
     }
 
     private var ring: some View {
@@ -114,9 +140,7 @@ struct VESSScoreRing: View {
                 }
                 // At accessibility sizes the caption is shown once, below the ring.
                 if let sublabel, !dynamicTypeSize.isAccessibilitySize, !isEmptyWithCaption {
-                    sublabel
-                        .vessTextStyle(.caption)
-                        .foregroundStyle(VESSColor.secondaryText)
+                    caption(sublabel)
                 }
             }
             .multilineTextAlignment(.center)

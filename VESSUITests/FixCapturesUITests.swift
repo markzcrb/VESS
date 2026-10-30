@@ -1,0 +1,104 @@
+import XCTest
+
+/// After-screenshots for review rounds, light and dark, written into
+/// Redesign/Captures/<folder>/ (the simulator's runner writes to the Mac).
+/// Simulator only; demo data.
+final class FixCapturesUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("Captures are taken on the simulator")
+        #endif
+    }
+
+    private static let root = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .appending(path: "Redesign/Captures")
+
+    @MainActor
+    private func launch(_ appearance: String, _ extra: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-aiMock", "-aiConsentGranted",
+                               "-appearance", appearance, "-add.lastTypeAt", "0"] + extra
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    private func capture(_ folder: String, _ name: String) throws {
+        Thread.sleep(forTimeInterval: 1.2)
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        let directory = Self.root.appending(path: folder)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try screenshot.pngRepresentation.write(to: directory.appending(path: "\(name).png"))
+    }
+
+    @MainActor
+    private func tap(_ element: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(element.waitForExistence(timeout: 15), "Missing \(element)")
+        for _ in 0..<10 where !element.isHittable { app.swipeUp() }
+        element.tap()
+    }
+
+    private static let appearances = ["dark", "light"]
+
+    // MARK: A1 ring captions
+
+    @MainActor
+    func testRings() throws {
+        for appearance in Self.appearances {
+            let app = launch(appearance)
+            tap(app.buttons["today.hydration.open"].firstMatch, in: app)
+            XCTAssertTrue(app.navigationBars["Hydration"].waitForExistence(timeout: 10))
+            try capture("fixes-a", "a1-w01-\(appearance)")
+            app.navigationBars.buttons.firstMatch.tap()
+            tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sleep'")).firstMatch, in: app)
+            try capture("fixes-a", "a1-sleep-\(appearance)")
+            app.terminate()
+        }
+    }
+
+    // MARK: A2 hero photo header, A3 the draft's back button
+
+    @MainActor
+    func testRecipeHeaders() throws {
+        for appearance in Self.appearances {
+            let app = launch(appearance)
+            tap(app.tabBars.buttons["Plan"], in: app)
+            tap(app.buttons["Recipes"].firstMatch, in: app)
+            tap(app.buttons["discover.featured"].firstMatch, in: app)
+            try capture("fixes-a", "a2-recipe-rest-\(appearance)")
+            app.swipeUp()
+            try capture("fixes-a", "a2-recipe-scrolled-\(appearance)")
+            app.navigationBars.buttons.firstMatch.tap()
+            tap(app.buttons["tabs.chef"], in: app)
+            tap(app.buttons["chef.create"], in: app)
+            tap(app.buttons["create.go"], in: app)
+            XCTAssertTrue(app.buttons["draft.save"].waitForExistence(timeout: 15))
+            try capture("fixes-a", "a3-draft-\(appearance)")
+            app.terminate()
+        }
+    }
+
+    // MARK: A4 pantry custom date
+
+    @MainActor
+    func testPantryCustomDate() throws {
+        for appearance in Self.appearances {
+            let app = launch(appearance)
+            tap(app.tabBars.buttons["Plan"], in: app)
+            tap(app.buttons["plan.pantry"], in: app)
+            tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Baby spinach'")).firstMatch, in: app)
+            tap(app.buttons["pantry.pickDate"], in: app)
+            XCTAssertTrue(app.buttons["dateSheet.save"].waitForExistence(timeout: 10))
+            try capture("fixes-a", "a4-date-sheet-\(appearance)")
+            app.buttons["dateSheet.save"].tap()
+            try capture("fixes-a", "a4-pantry-picked-\(appearance)")
+            app.terminate()
+        }
+    }
+}

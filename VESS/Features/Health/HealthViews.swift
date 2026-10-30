@@ -186,10 +186,11 @@ struct SleepView: View {
             VESSScoreRing(
                 value: night.map { HealthFormat.duration(minutes: $0.asleepMinutes) } ?? "—",
                 label: "Sleep",
-                sublabel: Text("Last night · Apple Health"),
+                sublabel: Text("Last night"),
                 progress: (night?.asleepMinutes ?? 0) / Double(target),
                 metric: .sleep,
-                emptyCaption: Text("No sleep recorded last night")
+                emptyCaption: Text("No sleep recorded last night"),
+                sublabelDetail: Text("Apple Health")
             )
             .frame(maxWidth: .infinity)
 
@@ -366,10 +367,11 @@ struct HeartView: View {
                 value: readings?.restingToday.map(HealthFormat.whole) ?? "—",
                 unit: readings?.restingToday == nil ? nil : "bpm",
                 label: "Resting",
-                sublabel: readings?.restingUsual.map { Text("Today · your usual \(HealthFormat.range($0))") } ?? Text("Today"),
+                sublabel: Text("Today"),
                 progress: readings.flatMap { r in r.restingToday.flatMap { today in r.restingUsual.map { HeartRules.ringFraction(today, in: $0) } } } ?? 0,
                 metric: .heart,
-                emptyCaption: Text("No resting heart rate recorded today")
+                emptyCaption: Text("No resting heart rate recorded today"),
+                sublabelDetail: readings?.restingUsual.map { Text("your usual \(HealthFormat.range($0))") }
             )
             .frame(maxWidth: .infinity)
 
