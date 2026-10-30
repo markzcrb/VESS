@@ -37,11 +37,12 @@ struct HydrationView: View {
 
     private let calendar = Calendar.current
 
-    /// The quick-add sizes: Glass, Bottle, Large bottle.
-    private static let quickSizes: [(milliliters: Double, title: LocalizedStringResource, symbol: String)] = [
-        (250, "Glass", "cup.and.saucer"),
-        (330, "Bottle", "waterbottle"),
-        (500, "Large bottle", "waterbottle.fill"),
+    /// The quick-add sizes: Glass, Bottle, Large bottle, with their own
+    /// outline icons (Redesign/Brand/icons). The cup is only for caffeine.
+    private static let quickSizes: [(milliliters: Double, title: LocalizedStringResource, icon: String)] = [
+        (250, "Glass", "water-glass"),
+        (330, "Bottle", "water-bottle"),
+        (500, "Large bottle", "water-bottle-large"),
     ]
 
     var body: some View {
@@ -124,9 +125,9 @@ struct HydrationView: View {
             VESSSectionHeader(title: "Quick add · Water", actionTitle: "All drinks", action: { openAdd(.drink) })
             LazyVGrid(columns: VESSPickTile.columns(for: dynamicTypeSize), spacing: VESSSpacing.xs) {
                 ForEach(Self.quickSizes, id: \.milliliters) { size in
-                    VESSPickTile(title: Text("\(VESSFormat.milliliters(size.milliliters))\u{00A0}ml"), systemImage: size.symbol, isSelected: false) {
+                    VESSPickTile(title: Text("\(VESSFormat.milliliters(size.milliliters))\u{00A0}ml"), systemImage: "drop", isSelected: false, action: {
                         addWater(size.milliliters, profile: profile)
-                    }
+                    }, image: Image(size.icon))
                     .accessibilityLabel(Text("Add \(VESSFormat.milliliters(size.milliliters)) milliliters of water, \(Text(size.title))"))
                     .accessibilityIdentifier("hydration.add\(Int(size.milliliters))")
                 }
