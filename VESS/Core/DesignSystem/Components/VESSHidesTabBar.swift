@@ -9,6 +9,34 @@ extension View {
     func vessHidesTabBar() -> some View {
         modifier(VESSHidesTabBar())
     }
+
+    /// Tab roots' scroll views: the room under the content stays the
+    /// height of the tab bar while a pushed screen hides it. Otherwise the
+    /// bottom inset shrinks during the push, a list scrolled to its end is
+    /// clamped up by the bar's height, and comes back 49 pt off after Back.
+    func vessStableBottomInset() -> some View {
+        modifier(VESSStableBottomInset())
+    }
+}
+
+private struct VESSStableBottomInset: ViewModifier {
+    /// The largest bottom safe area seen: the one with the tab bar.
+    @State private var inset: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .contentMargins(.bottom, inset, for: .scrollContent)
+            .contentMargins(.bottom, inset, for: .scrollIndicators)
+            .ignoresSafeArea(.container, edges: .bottom)
+            .background {
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear { inset = max(inset, proxy.safeAreaInsets.bottom) }
+                        .onChange(of: proxy.safeAreaInsets.bottom) { _, new in inset = max(inset, new) }
+                }
+                .accessibilityHidden(true)
+            }
+    }
 }
 
 private struct VESSHidesTabBar: ViewModifier {
