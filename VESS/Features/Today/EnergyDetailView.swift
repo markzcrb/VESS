@@ -275,15 +275,6 @@ private struct EnergyThroughDayChart: View {
             RuleMark(y: .value("Target", target))
                 .foregroundStyle(VESSColor.decorative)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
-            ForEach(meals, id: \.0) { meal, minute in
-                PointMark(x: .value("Time", minute), y: .value("Energy", yMax))
-                    .opacity(0)
-                    .annotation(position: .overlay) {
-                        Image(systemName: meal.chartSymbol)
-                            .font(.caption)
-                            .foregroundStyle(VESSColor.secondaryText)
-                    }
-            }
             if let now {
                 RuleMark(x: .value("Now", minute(now)))
                     .foregroundStyle(VESSColor.decorative)
@@ -304,6 +295,7 @@ private struct EnergyThroughDayChart: View {
                 if let plotFrame = proxy.plotFrame {
                     let frame = geometry[plotFrame]
                     axes(proxy: proxy, frame: frame, isEmpty: isEmpty)
+                    mealIcons(meals, proxy: proxy, frame: frame)
                 }
             }
         }
@@ -380,9 +372,64 @@ private struct EnergyThroughDayChart: View {
         }
     }
 
+    /// One icon per meal along the top of the plot, centred on the meal's
+    /// first entry, kept inside the plot (never over the axis labels);
+    /// icons that would overlap become one icon with a count.
+    @ViewBuilder
+    private func mealIcons(_ meals: [(MealType, Int)], proxy: ChartProxy, frame: CGRect) -> some View {
+        let placed = meals.compactMap { meal, minute in proxy.position(forX: minute).map { (meal, $0) } }
+        ForEach(Array(EnergyChartIcons.groups(placed.map(\.1), minDistance: Self.iconSlot).enumerated()), id: \.offset) { _, group in
+            let first = placed[group.indices[0]].0
+            HStack(spacing: 1) {
+                Image(systemName: first.chartSymbol)
+                if group.indices.count > 1 {
+                    Text(verbatim: "\(group.indices.count)")
+                        .font(.caption2.weight(.semibold))
+                        .monospacedDigit()
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(VESSColor.secondaryText)
+            .fixedSize()
+            .position(
+                x: frame.minX + min(max(group.x, Self.iconSlot / 2), frame.width - Self.iconSlot / 2),
+                y: frame.minY + VESSSpacing.xs
+            )
+        }
+    }
+
+    /// The width one icon (and its count) needs.
+    private static let iconSlot: CGFloat = 24
+
     private func minute(_ date: Date) -> Int {
         let parts = calendar.dateComponents([.hour, .minute], from: date)
         return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+    }
+}
+
+/// Groups chart icons that would overlap. Pure, for tests.
+enum EnergyChartIcons {
+    struct Group: Equatable {
+        /// Indices into the input, in x order.
+        var indices: [Int]
+        /// The group's centre: the mean of its members' x.
+        var x: CGFloat
+    }
+
+    /// Walks left to right; an icon closer than `minDistance` to the last
+    /// group's centre joins it.
+    static func groups(_ xs: [CGFloat], minDistance: CGFloat) -> [Group] {
+        var groups: [Group] = []
+        for index in xs.indices.sorted(by: { xs[$0] < xs[$1] }) {
+            if var last = groups.last, xs[index] - last.x < minDistance {
+                last.indices.append(index)
+                last.x = last.indices.map { xs[$0] }.reduce(0, +) / CGFloat(last.indices.count)
+                groups[groups.count - 1] = last
+            } else {
+                groups.append(Group(indices: [index], x: xs[index]))
+            }
+        }
+        return groups
     }
 }
 
