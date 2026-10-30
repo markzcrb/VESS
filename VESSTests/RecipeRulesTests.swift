@@ -64,6 +64,14 @@ struct RecipeRulesTests {
                 if let a, let b { #expect(abs(a - b) <= tolerance + 1e-9, "\(recipe.id) \(name) \(a) vs \(b)") }
             }
             #expect(RecipeNutritionCalculator.isHighProtein(expected) == recipe.highProtein, "\(recipe.id) high protein")
+            // Vitamins, minerals and the other fats: the same known values
+            // (within 0.1 %) and the same partial ones.
+            for nutrient in Micronutrient.allCases where nutrient != .saturatedFat {
+                let a = calculated.additional[nutrient.id], b = expected.additional[nutrient.id]
+                #expect((a == nil) == (b == nil), "\(recipe.id) \(nutrient) known")
+                if let a, let b { #expect(abs(a - b) <= max(abs(b) * 0.001, 1e-6), "\(recipe.id) \(nutrient) \(a) vs \(b)") }
+            }
+            #expect(calculated.partialNutrients == expected.partialNutrients, "\(recipe.id) partial")
         }
     }
 

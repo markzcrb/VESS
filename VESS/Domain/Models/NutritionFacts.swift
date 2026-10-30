@@ -35,6 +35,9 @@ nonisolated struct NutritionFacts: Codable, Hashable, Sendable {
     var additional: [NutrientID: Double] = [:]
     /// Core values the source did not report. `nil` (older data) means all reported.
     var unreportedCoreNutrients: Set<CoreNutrient>? = nil
+    /// Nutrients whose value leaves out some foods or ingredients without
+    /// data ("partial: some foods have no data"). `nil`: none.
+    var partialNutrients: Set<NutrientID>? = nil
 
     static let zero = NutritionFacts(calories: 0, proteinGrams: 0, carbohydrateGrams: 0, fatGrams: 0)
 }
@@ -68,7 +71,8 @@ nonisolated extension NutritionFacts {
             sugarGrams: sugarGrams.map { $0 * factor },
             sodiumMilligrams: sodiumMilligrams.map { $0 * factor },
             additional: additional.mapValues { $0 * factor },
-            unreportedCoreNutrients: unreportedCoreNutrients
+            unreportedCoreNutrients: unreportedCoreNutrients,
+            partialNutrients: partialNutrients
         )
     }
 
@@ -77,6 +81,7 @@ nonisolated extension NutritionFacts {
     /// unreported in the total, so the total is never presented as complete.
     static func + (lhs: NutritionFacts, rhs: NutritionFacts) -> NutritionFacts {
         let unreported = (lhs.unreportedCoreNutrients ?? []).union(rhs.unreportedCoreNutrients ?? [])
+        let partial = (lhs.partialNutrients ?? []).union(rhs.partialNutrients ?? [])
         return NutritionFacts(
             calories: lhs.calories + rhs.calories,
             proteinGrams: lhs.proteinGrams + rhs.proteinGrams,
@@ -86,7 +91,8 @@ nonisolated extension NutritionFacts {
             sugarGrams: sum(lhs.sugarGrams, rhs.sugarGrams),
             sodiumMilligrams: sum(lhs.sodiumMilligrams, rhs.sodiumMilligrams),
             additional: lhs.additional.merging(rhs.additional, uniquingKeysWith: +),
-            unreportedCoreNutrients: unreported.isEmpty ? nil : unreported
+            unreportedCoreNutrients: unreported.isEmpty ? nil : unreported,
+            partialNutrients: partial.isEmpty ? nil : partial
         )
     }
 

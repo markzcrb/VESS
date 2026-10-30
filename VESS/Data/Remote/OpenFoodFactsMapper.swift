@@ -46,8 +46,12 @@ nonisolated enum OpenFoodFactsMapper {
             sodiumMilligrams: sodium,
             unreportedCoreNutrients: unreported.isEmpty ? nil : unreported
         )
-        if let saturated = value("saturated-fat_100g") {
-            nutrition.additional[.saturatedFat] = saturated
+        // Fats, cholesterol, vitamins and minerals when the product lists
+        // them; OFF stores them in grams, the app in each nutrient's unit.
+        for nutrient in Micronutrient.allCases {
+            if let grams = nutrient.openFoodFactsKeys.lazy.compactMap(value).first {
+                nutrition.additional[nutrient.id] = grams * nutrient.fromGrams
+            }
         }
 
         let unit = isLiquid(product) ? QuantityUnit.milliliter : .gram

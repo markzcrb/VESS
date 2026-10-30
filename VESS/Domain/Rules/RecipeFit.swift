@@ -142,6 +142,10 @@ nonisolated extension Recipe {
             if let value = per100.sugarGrams { copy.nutrition.sugarGrams = copy.nutrition.sugarGrams.map { $0 - value * factor } }
             if let value = per100.sodiumMilligrams { copy.nutrition.sodiumMilligrams = copy.nutrition.sodiumMilligrams.map { $0 - value * factor } }
             if let value = per100.additional[.saturatedFat] { copy.nutrition.additional[.saturatedFat] = copy.nutrition.additional[.saturatedFat].map { $0 - value * factor } }
+            for nutrient in Micronutrient.allCases where nutrient != .saturatedFat {
+                guard let value = per100.additional[nutrient.id] else { continue }
+                copy.nutrition.additional[nutrient.id] = copy.nutrition.additional[nutrient.id].map { max(0, $0 - value * factor) }
+            }
         }
         copy.highProtein = RecipeNutritionCalculator.isHighProtein(copy.nutrition)
         return copy

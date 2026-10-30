@@ -71,6 +71,11 @@ private nonisolated struct Entry: Decodable {
         let sugarGrams: Double?
         let sodiumMilligrams: Double?
         let saturatedFatGrams: Double?
+        /// Vitamins, minerals and the other fats per serving, by
+        /// `NutrientID` (scripts/recipes-nutrients.py); `microsPartial`
+        /// lists those some ingredients have no data for.
+        let micros: [String: Double]?
+        let microsPartial: [String]?
 
         var facts: NutritionFacts {
             var facts = NutritionFacts(
@@ -78,6 +83,9 @@ private nonisolated struct Entry: Decodable {
                 fiberGrams: fiberGrams, sugarGrams: sugarGrams, sodiumMilligrams: sodiumMilligrams
             )
             if let saturatedFatGrams { facts.additional[.saturatedFat] = saturatedFatGrams }
+            for (key, value) in micros ?? [:] { facts.additional[NutrientID(rawValue: key)] = value }
+            let partial = Set((microsPartial ?? []).map(NutrientID.init(rawValue:)))
+            facts.partialNutrients = partial.isEmpty ? nil : partial
             return facts
         }
     }

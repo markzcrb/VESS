@@ -21,6 +21,11 @@ nonisolated enum RecipeNutritionCalculator {
         var fiber: Double? = 0, sugar: Double? = 0, sodium: Double? = 0, saturatedFat: Double? = 0
         var unreported = Set<CoreNutrient>()
         var isPartial = false
+        // Vitamins, minerals and the other fats: the ingredients that know
+        // them add up; the rest make the value partial, never 0.
+        let micros = Micronutrient.allCases.filter { $0 != .saturatedFat }.map(\.id)
+        var microSums: [NutrientID: Double] = [:]
+        var microCounts: [NutrientID: Int] = [:]
 
         for ingredient in ingredients {
             guard let grams = ingredient.grams, let values = values(for: ingredient, per100: per100) else {
@@ -40,6 +45,11 @@ nonisolated enum RecipeNutritionCalculator {
             sugar = add(sugar, values.sugarGrams, factor)
             sodium = add(sodium, values.sodiumMilligrams, factor)
             saturatedFat = add(saturatedFat, values.additional[.saturatedFat], factor)
+            for id in micros {
+                guard let value = values.additional[id] else { continue }
+                microSums[id, default: 0] += value * factor
+                microCounts[id, default: 0] += 1
+            }
         }
 
         let divisor = Double(max(servings, 1))
@@ -53,6 +63,12 @@ nonisolated enum RecipeNutritionCalculator {
             sodiumMilligrams: sodium.map { $0 / divisor }
         )
         if let saturatedFat { result.additional[.saturatedFat] = saturatedFat / divisor }
+        var partial = Set<NutrientID>()
+        for (id, sum) in microSums {
+            result.additional[id] = sum / divisor
+            if microCounts[id, default: 0] < ingredients.count { partial.insert(id) }
+        }
+        result.partialNutrients = partial.isEmpty ? nil : partial
         result.unreportedCoreNutrients = unreported.isEmpty ? nil : unreported
         return (result, isPartial)
     }

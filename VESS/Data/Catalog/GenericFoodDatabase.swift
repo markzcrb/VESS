@@ -78,7 +78,9 @@ final class GenericFoodDatabase {
     }
 
     nonisolated static func decode(_ data: Data) throws -> [GenericFood] {
-        try JSONDecoder().decode(Table.self, from: data).foods.map(\.food)
+        let table = try JSONDecoder().decode(Table.self, from: data)
+        let micros = (table.micros ?? []).map(NutrientID.init(rawValue:))
+        return table.foods.map { $0.food(micros: micros) }
     }
 }
 
@@ -247,13 +249,19 @@ private nonisolated struct Table: Decodable {
         let na: Double?
         let sat: Double?
         let portions: [Portion]
+        /// The micronutrients in the order of the table's `micros`; `null`
+        /// where USDA has no value (left out, never 0).
+        let m: [Double?]?
 
-        var food: GenericFood {
+        func food(micros: [NutrientID]) -> GenericFood {
             var facts = NutritionFacts(
                 calories: kcal, proteinGrams: p, carbohydrateGrams: c, fatGrams: f,
                 fiberGrams: fib, sugarGrams: sug, sodiumMilligrams: na
             )
             if let sat { facts.additional[.saturatedFat] = sat }
+            for (id, value) in zip(micros, m ?? []) {
+                if let value { facts.additional[id] = value }
+            }
             return GenericFood(
                 id: id, name: name, per100g: facts,
                 portions: portions.map { ServingOption(label: $0.label, amount: $0.grams) }
@@ -273,5 +281,7 @@ private nonisolated struct Table: Decodable {
         }
     }
 
+    /// The keys of each row's `m` (`NutrientID` raw values).
+    let micros: [String]?
     let foods: [Row]
 }

@@ -17,6 +17,25 @@ enum VESSFormat {
         groupThousands(value.formatted(.number.precision(.fractionLength(fractionLength)).grouping(.never)))
     }
 
+    /// A nutrient amount with its unit: "372 mg", "12,4 mg", "0,07 mg",
+    /// "< 0,01 µg". Fewer decimals as the number grows.
+    static func nutrient(_ value: Double, unit: NutrientUnit) -> String {
+        let text: String
+        if value > 0, value < 0.01 {
+            text = "<\(unitSpace)" + number(0.01, fractionLength: 2...2)
+        } else {
+            let digits: ClosedRange<Int> = value >= 100 ? 0...0 : (value >= 1 ? 0...1 : 0...2)
+            text = number(value, fractionLength: digits)
+        }
+        return text + unitSpace + unit.rawValue
+    }
+
+    /// "% of the NRV" as "18 %", "<1 %" for a trace.
+    static func percentOfNRV(_ percent: Double) -> String {
+        if percent > 0, percent < 0.5 { return "<1\(unitSpace)%" }
+        return number(percent, fractionLength: 0...0) + unitSpace + "%"
+    }
+
     /// "1040" → "1 040", "-12345,6" → "-12 345,6": U+202F every three
     /// digits of the whole part. The locale's own grouping isn't used: the
     /// region can make it a breaking or a different space.
