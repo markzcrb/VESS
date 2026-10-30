@@ -240,17 +240,23 @@ struct SoberView: View {
             VESSSectionHeader(title: "Milestones", actionTitle: "Change goal", action: { editing = tracker })
             LazyVGrid(columns: VESSPickTile.columns(for: dynamicTypeSize), spacing: VESSSpacing.xs) {
                 ForEach(Array(shown), id: \.days) { milestone in
+                    let left = milestone.days - SoberRules.streakDays(tracker, events: events, now: now, calendar: calendar)
                     VESSPickTile(
                         title: Text(milestone.isReached
                                     ? "\(milestone.days) · \(milestone.date.formatted(.dateTime.day().month(.abbreviated)))"
-                                    : "\(milestone.days) · in \(milestone.days - SoberRules.streakDays(tracker, events: events, now: now, calendar: calendar))"),
+                                    : "\(milestone.days) · in \(left)"),
                         systemImage: milestone.isReached ? "checkmark" : "calendar",
+                        // Highlights the next one; it isn't a choice.
                         isSelected: !milestone.isReached
                     ) {}
                     .allowsHitTesting(false)
-                    .accessibilityLabel(milestone.isReached
-                        ? Text("^[\(milestone.days) day](inflect: true), reached \(milestone.date.formatted(.dateTime.day().month(.wide)))")
-                        : Text("^[\(milestone.days) day](inflect: true), next"))
+                    // Facts, not controls: VoiceOver reads plain text, with
+                    // no Button or Selected trait from the tile.
+                    .accessibilityRepresentation {
+                        milestone.isReached
+                            ? Text("^[\(milestone.days) day](inflect: true), reached on \(milestone.date.formatted(.dateTime.day().month(.wide)))")
+                            : Text("^[\(milestone.days) day](inflect: true), next milestone, in ^[\(left) day](inflect: true)")
+                    }
                 }
             }
         }

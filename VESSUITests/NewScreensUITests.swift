@@ -161,6 +161,23 @@ final class NewScreensUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["sober.ring"].exists)
     }
 
+    /// Milestones are facts for VoiceOver: "7 days, next milestone, in 6
+    /// days" and "1 day, reached on …", never buttons or selected.
+    @MainActor
+    func testSoberMilestonesAreNotControls() throws {
+        let app = launch()
+        createTracker(app)
+        let next = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '7 days, next milestone, in '")).firstMatch
+        let reached = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '1 day, reached on '")).firstMatch
+        reach(next, in: app)
+        XCTAssertTrue(reached.exists, "No reached milestone")
+        for milestone in [next, reached] {
+            XCTAssertNotEqual(milestone.elementType, .button, "\(milestone.label) is a button")
+            XCTAssertFalse(milestone.isSelected, "\(milestone.label) is selected")
+        }
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label BEGINSWITH '7 · ' OR label BEGINSWITH '1 · '")).count, 0, "A milestone tile is still a button")
+    }
+
     /// Log a slip, confirmed, restarts the streak at 0.
     @MainActor
     func testSoberSlipRestartsStreak() throws {
