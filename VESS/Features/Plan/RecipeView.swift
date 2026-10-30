@@ -8,6 +8,7 @@ import SwiftUI
 struct RecipeView: View {
     @Environment(LocalStore.self) private var store
     @Environment(FoodLogUndo.self) private var undo
+    @Environment(PriceStore.self) private var prices
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -58,6 +59,7 @@ struct RecipeView: View {
                 VStack(alignment: .leading, spacing: VESSSpacing.lg) {
                     RecipeStats(minutes: recipe.minutes, extraTime: recipe.extraTime, nutrition: cooked.nutrition)
                     RecipeMacroKey(nutrition: cooked.nutrition, includesProtein: false)
+                    RecipePriceSummary(ingredients: cooked.ingredients, missing: use.missing, baseServings: recipe.servings, servings: servings)
                     // The full label per serving: vitamins, minerals and more.
                     NavigationLink { RecipeNutritionFactsView(name: recipe.name, nutrition: cooked.nutrition) } label: {
                         VESSListRow(title: Text("Nutrition facts"), subtitle: Text("Per serving · vitamins, minerals and more"))
@@ -109,6 +111,7 @@ struct RecipeView: View {
             .padding(.bottom, VESSSpacing.huge)
         }
         .onPhotoScrolled { scrolledUnderBar = $0 }
+        .task { await prices.load(cooked.ingredients.compactMap { PriceRules.line(for: $0, scale: 1) }) }
         // With a photo it runs under the bar; without one the page starts below it.
         .ignoresSafeArea(edges: photo == nil ? [] : .top)
         .modifier(RecipeTopFadeIfPhoto(hasPhoto: photo != nil, isScrolled: scrolledUnderBar))

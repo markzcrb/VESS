@@ -181,6 +181,7 @@ struct PrivacyView: View {
     @Environment(\.vessHaptics) private var haptics
     @Environment(AIConsentStore.self) private var consent
     @Environment(ReminderService.self) private var reminders
+    @Environment(PriceStore.self) private var prices
     @Environment(ProfileMirror.self) private var mirror
 
     @State private var confirmDelete = false
@@ -299,7 +300,7 @@ struct PrivacyView: View {
 
     private func deleteAll() {
         do {
-            try LocalDataWipe.run(store: store, consent: consent, reminders: reminders, mirror: mirror)
+            try LocalDataWipe.run(store: store, consent: consent, reminders: reminders, mirror: mirror, prices: prices)
             haptics.play(.warning)
         } catch {
             showError = true

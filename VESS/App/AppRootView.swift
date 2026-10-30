@@ -16,7 +16,9 @@ struct AppRootView: View {
     @State private var consent = AIConsentStore.make()
     @State private var catalog = RecipeCatalog()
     /// USDA generic foods, read in the background with the recipes.
-    @State private var genericFoods = GenericFoodDatabase()
+    @State private var genericFoods: GenericFoodDatabase
+    /// Approximate prices (PRICES-API.md), cached on this iPhone.
+    @State private var prices: PriceStore
     /// The profile's answers in the user's iCloud, when that's on.
     @State private var mirror = ProfileMirror.make()
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.default
@@ -38,6 +40,9 @@ struct AppRootView: View {
         let account = AccountStore.make()
         _account = State(initialValue: account)
         _planStore = State(initialValue: PlanStore(account: account, defaults: Self.planDefaults()))
+        let genericFoods = GenericFoodDatabase()
+        _genericFoods = State(initialValue: genericFoods)
+        _prices = State(initialValue: PriceStore(account: account, usda: genericFoods))
         // DEBUG flags build an in-memory store at once (captures, UI tests);
         // the real store opens in the background (see `openLiveStore`).
         let store = Self.makeDebugStore()
@@ -88,6 +93,7 @@ struct AppRootView: View {
                 .environment(consent)
                 .environment(catalog)
                 .environment(genericFoods)
+                .environment(prices)
                 .environment(mirror)
                 .environment(planStore)
                 // The iCloud copy follows the profile (when that's on).

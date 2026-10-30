@@ -194,4 +194,60 @@ final class FixCapturesUITests: XCTestCase {
         XCTAssertTrue(onboarding.staticTexts["Where do you shop?"].waitForExistence(timeout: 15))
         try capture("shop-c", "c-onboarding-dark")
     }
+
+    // MARK: D prices on the mock
+
+    /// Prices from `-aiMock`'s `prices` (PRICES-API.md), shopping in Czechia.
+    @MainActor
+    func testPrices() throws {
+        for appearance in Self.appearances {
+            let app = launch(appearance, ["-shop.country", "CZ"])
+            // Product detail: raw spinach.
+            tap(app.tabBars.buttons["Add"], in: app)
+            let search = app.textFields["foodSearch.query"]
+            XCTAssertTrue(search.waitForExistence(timeout: 10))
+            search.tap()
+            search.typeText("spinach")
+            tap(app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'foodRow.Spinach'")).firstMatch, in: app)
+            if app.buttons["keyboard.done"].exists { app.buttons["keyboard.done"].tap() }
+            let product = app.descendants(matching: .any)["price.product"]
+            XCTAssertTrue(product.waitForExistence(timeout: 15))
+            for _ in 0..<4 where !product.isHittable { app.swipeUp() }
+            try capture("prices-d", "d-product-\(appearance)")
+            app.terminate()
+
+            // Recipe detail, then the grocery list.
+            let plan = launch(appearance, ["-shop.country", "CZ"])
+            tap(plan.tabBars.buttons["Plan"], in: plan)
+            tap(plan.buttons["Recipes"].firstMatch, in: plan)
+            tap(plan.buttons["discover.featured"].firstMatch, in: plan)
+            let recipe = plan.descendants(matching: .any)["price.recipe"]
+            XCTAssertTrue(recipe.waitForExistence(timeout: 15))
+            for _ in 0..<4 where !recipe.isHittable { plan.swipeUp() }
+            try capture("prices-d", "d-recipe-\(appearance)")
+            plan.navigationBars.buttons.firstMatch.tap()
+            tap(plan.buttons["Grocery"].firstMatch, in: plan)
+            XCTAssertTrue(plan.descendants(matching: .any)["price.grocery"].waitForExistence(timeout: 15))
+            try capture("prices-d", "d-grocery-\(appearance)")
+
+            // The AI Chef draft.
+            tap(plan.buttons["Recipes"].firstMatch, in: plan)
+            tap(plan.buttons["tabs.chef"], in: plan)
+            tap(plan.buttons["chef.create"], in: plan)
+            tap(plan.buttons["create.go"], in: plan)
+            let draft = plan.descendants(matching: .any)["price.recipe"]
+            XCTAssertTrue(draft.waitForExistence(timeout: 20))
+            for _ in 0..<4 where !draft.isHittable { plan.swipeUp() }
+            try capture("prices-d", "d-chef-draft-\(appearance)")
+            plan.terminate()
+
+            // You › Where you shop: Show prices.
+            let you = launch(appearance, ["-shop.country", "CZ"])
+            tap(you.tabBars.buttons["You"], in: you)
+            tap(you.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Where you shop'")).firstMatch, in: you)
+            XCTAssertTrue(you.switches["shop.showPrices"].waitForExistence(timeout: 10))
+            try capture("prices-d", "d-where-you-shop-\(appearance)")
+            you.terminate()
+        }
+    }
 }

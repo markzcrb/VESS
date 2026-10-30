@@ -75,6 +75,9 @@ struct GroceryModel {
 /// Shown as Plan's Grocery segment.
 struct GroceryContent: View {
     @Environment(LocalStore.self) private var store
+    @Environment(PriceStore.self) private var prices
+    @Environment(GenericFoodDatabase.self) private var usda
+    @Environment(RecipeCatalog.self) private var catalog
 
     /// B06: "Plan meals" returns to the week.
     let onPlanMeals: () -> Void
@@ -103,6 +106,22 @@ struct GroceryContent: View {
         .sheet(isPresented: $showAdd) { AddGroceryItemSheet() }
         .vessErrorAlert(isPresented: $showError)
         .vessHaptic(.success, trigger: storedCount)
+        .task(id: usda.isLoaded) {
+            await usda.load()
+            await prices.load(list.lines.map(priceLine))
+        }
+    }
+
+    /// A line's price: the planned recipe's ingredient (or the name's USDA
+    /// food) and its amount.
+    private func priceLine(_ line: GroceryList.Line) -> PriceLine {
+        let ingredients = line.meals.flatMap { meal -> [Recipe.Ingredient] in
+            guard case .recipe(let id) = meal.source else { return [] }
+            return (catalog.recipe(id: id) ?? store.userRecipes.first { $0.id == id })?.ingredients ?? []
+        }
+        return PriceRules.line(name: line.name, quantity: line.quantity, unit: line.unit, ingredients: ingredients) {
+            usda.isLoaded ? usda.search($0, limit: 1).first : nil
+        }
     }
 
     private func content(_ list: GroceryList, model: GroceryModel, now: Date) -> some View {
@@ -116,6 +135,17 @@ struct GroceryContent: View {
                     Text("For ^[\(list.plannedMealCount) planned meal](inflect: true) through Sunday")
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
+                }
+                if let total = prices.total(list.toBuy.map(priceLine)) {
+                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                        Text("\(VESSFormat.approximatePrice(total.amount, currency: total.currency)) for what's left to buy")
+                            .vessTextStyle(.bodyM)
+                            .foregroundStyle(VESSColor.text)
+                        PriceFootnote(unpriced: total.unpriced)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("\(VESSFormat.spokenPrice(total.amount, currency: total.currency)) for what's left to buy. ") + PriceFootnote.text(unpriced: total.unpriced))
+                    .accessibilityIdentifier("price.grocery")
                 }
                 if list.leftOffCount > 0 {
                     note(list.leftOffCount == 1
@@ -216,10 +246,18 @@ struct GroceryContent: View {
                     subtitle: subtitle(line, detail: detail),
                     subtitleLineLimit: 2
                 ) {
-                    if let amount = PlannedMeal.Item(name: line.name, quantity: line.quantity, unit: line.unit).amountText {
-                        Text(amount)
-                            .vessTextStyle(.bodyM)
-                            .foregroundStyle(VESSColor.secondaryText)
+                    VStack(alignment: .trailing, spacing: VESSSpacing.xxs) {
+                        if let amount = PlannedMeal.Item(name: line.name, quantity: line.quantity, unit: line.unit).amountText {
+                            Text(amount)
+                                .vessTextStyle(.bodyM)
+                                .foregroundStyle(VESSColor.secondaryText)
+                        }
+                        if let price = prices.total([priceLine(line)]), price.unpriced == 0 {
+                            Text(VESSFormat.approximatePrice(price.amount, currency: price.currency))
+                                .vessTextStyle(.caption)
+                                .foregroundStyle(VESSColor.tertiaryText)
+                                .accessibilityLabel(VESSFormat.spokenPrice(price.amount, currency: price.currency))
+                        }
                     }
                 }
             }

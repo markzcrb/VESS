@@ -6,6 +6,7 @@ struct FoodDetailView: View {
     @Environment(LocalStore.self) private var store
     @Environment(FoodLookupService.self) private var lookup
     @Environment(FoodLogUndo.self) private var undo
+    @Environment(PriceStore.self) private var prices
 
     let food: Food
     let day: Date
@@ -35,6 +36,7 @@ struct FoodDetailView: View {
                 header
                 macros
                 serving
+                ProductPriceLine(item: priceItem, grams: priceGrams, amountText: amountText)
                 details
                 nutritionFacts
                 if !food.allergens.isEmpty {
@@ -59,6 +61,7 @@ struct FoodDetailView: View {
             ToolbarItem(placement: .topBarTrailing) { favoriteButton }
         }
         .onAppear { lookup.cache(food) }
+        .task(id: priceGrams) { await prices.load([PriceLine(item: priceItem, grams: priceGrams)]) }
         .vessErrorAlert(isPresented: $showError, retry: add)
         .vessKeyboardDoneButton()
     }
@@ -292,6 +295,18 @@ struct FoodDetailView: View {
 
     private var nutrition: NutritionFacts {
         food.nutrition(forQuantity: (portion ?? food.defaultPortion).baseAmount)
+    }
+
+    /// What prices price this food as: its barcode or USDA number.
+    private var priceItem: PriceItem? { PriceRules.item(for: food) }
+
+    /// The amount in grams (ml count as grams), for its price.
+    private var priceGrams: Double? {
+        switch food.servingUnit {
+        case .gram, .milliliter: (portion ?? food.defaultPortion).baseAmount
+        case .kilogram, .liter: (portion ?? food.defaultPortion).baseAmount * 1000
+        default: nil
+        }
     }
 
     /// "150 g" or "1 cup (198 g)": the amount the kcal refers to.

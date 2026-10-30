@@ -61,6 +61,15 @@ nonisolated struct AIMockTransport: HTTPTransport {
                 return reply(200, ["plan": "tester", "limits": ["coach": 50, "photo": 30, "chef": 30], "rejected": [[String: String]]()])
             }
             return reply(200, ["plan": "free", "limits": ["coach": 20, "photo": 10, "chef": 10], "rejected": [[String: String]]()])
+        // Prices (PRICES-API.md): not an AI use, so `limit` is its own 429.
+        case path.hasSuffix("/functions/v1/prices"):
+            switch scenario {
+            case .limit: return reply(429, ["error": "rate_limited"])
+            case .notConfigured: return reply(503, ["error": "not_configured"])
+            default:
+                let answer = PricesMock.respond(to: request.httpBody)
+                return reply(answer.status, answer.body)
+            }
         case path.contains("/functions/v1/"):
             // Coach answers after 1.5 s, so the typing dots can be seen.
             if path.hasSuffix("/coach") { try? await Task.sleep(for: .seconds(1.5)) }
@@ -188,5 +197,83 @@ nonisolated struct AIMockTransport: HTTPTransport {
         let response = HTTPURLResponse(url: URL(string: "https://mock.vess.invalid")!, statusCode: status, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
         return (data, response)
     }
+}
+#endif
+
+#if DEBUG
+/// The `prices` function as Redesign/docs/PRICES-API.md describes it:
+/// requests are checked the same way (400 `bad_country`, `bad_items`), and
+/// answers have the same shape. Barcodes come from Open Prices (14
+/// reports), a few staples from the typical table, other USDA foods from an
+/// AI estimate; salt and barcodes starting 400000 have no price. Amounts
+/// are made-up euro prices per kg in the country's currency at a fixed rate.
+nonisolated enum PricesMock {
+    static func respond(to body: Data?) -> (status: Int, body: [String: Any]) {
+        guard let json = body.flatMap({ try? JSONSerialization.jsonObject(with: $0) }) as? [String: Any],
+              let country = json["country"] as? String, country.count == 2, country == country.uppercased(),
+              ShoppingLocation.isCountry(country) else {
+            return (400, ["error": "bad_country"])
+        }
+        guard let items = json["items"] as? [[String: Any]], (1...PricesRequest.maxItems).contains(items.count) else {
+            return (400, ["error": "bad_items"])
+        }
+        var ids = Set<String>()
+        for item in items {
+            guard let id = item["id"] as? String, !id.isEmpty, id.count <= 64, ids.insert(id).inserted,
+                  let grams = item["grams"] as? Double, grams > 0, grams <= PricesRequest.maxGrams else {
+                return (400, ["error": "bad_items"])
+            }
+            let barcode = item["barcode"] as? String
+            let ndb = item["usda_ndb"] as? String
+            switch (barcode, ndb) {
+            case (let code?, nil):
+                guard [8, 12, 13].contains(code.count), code.allSatisfy(\.isNumber) else { return (400, ["error": "bad_items"]) }
+            case (nil, _?):
+                guard let description = item["usda_description"] as? String, !description.isEmpty, description.count <= 200 else {
+                    return (400, ["error": "bad_items"])
+                }
+            default:
+                return (400, ["error": "bad_items"])
+            }
+        }
+        let currency = Locale(identifier: "en_\(country)").currency?.identifier ?? "EUR"
+        let rate = rates[currency] ?? 1
+        let answers: [[String: Any]] = items.map { item in
+            let id = item["id"] as? String ?? ""
+            if let code = item["barcode"] as? String {
+                if code.hasPrefix("400000") { return ["id": id, "status": "unknown"] }
+                return quote(id, euros: 4 + Double(seed(code) % 80) / 10, rate: rate, source: "open_prices", reports: 14, confidence: "high")
+            }
+            let ndb = item["usda_ndb"] as? String ?? ""
+            if ndb == saltNDB { return ["id": id, "status": "unknown"] }
+            if let typical = typical[ndb] {
+                return quote(id, euros: typical.euros, rate: rate, source: "typical", confidence: "medium", unitGrams: typical.unitGrams)
+            }
+            return quote(id, euros: 2 + Double(seed(ndb) % 120) / 10, rate: rate, source: "ai_estimate", confidence: "low")
+        }
+        return (200, ["currency": currency, "cache_seconds": 604_800, "items": answers])
+    }
+
+    private static func quote(_ id: String, euros: Double, rate: Double, source: String, reports: Int? = nil,
+                              confidence: String, unitGrams: Double? = nil) -> [String: Any] {
+        var answer: [String: Any] = [
+            "id": id, "status": "ok", "amount": (euros * rate * 100).rounded() / 100,
+            "basis": unitGrams == nil ? "kg" : "unit", "source": source, "reports": reports ?? NSNull(),
+            "confidence": confidence, "as_of": "2026-10-12",
+        ]
+        if let unitGrams { answer["unit_grams"] = unitGrams }
+        return answer
+    }
+
+    private static func seed(_ text: String) -> Int {
+        text.unicodeScalars.reduce(0) { ($0 * 31 + Int($1.value)) % 9973 }
+    }
+
+    private static let saltNDB = "02047"
+    /// Euros per kg, or per piece with `unitGrams` (an egg).
+    private static let typical: [String: (euros: Double, unitGrams: Double?)] = [
+        "01123": (0.30, 50), "20044": (2.40, nil), "11457": (9.50, nil), "15015": (14.90, nil), "15076": (24.00, nil),
+    ]
+    private static let rates: [String: Double] = ["CZK": 25, "PLN": 4.3, "GBP": 0.85, "USD": 1.1, "CHF": 0.95, "SEK": 11.5]
 }
 #endif

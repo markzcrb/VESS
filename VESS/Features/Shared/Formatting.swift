@@ -52,6 +52,23 @@ enum VESSFormat {
         return String(text[..<start]) + grouped + String(text[end...])
     }
 
+    /// A price in `currency` (ISO 4217): "6,80 €", "1 240 Kč". Whole units
+    /// from 100 up; cents below.
+    static func price(_ amount: Double, currency: String, locale: Locale = .current) -> String {
+        let digits: ClosedRange<Int> = amount >= 100 ? 0...0 : 2...2
+        return groupThousands(amount.formatted(.currency(code: currency).precision(.fractionLength(digits)).grouping(.never).locale(locale)))
+    }
+
+    /// An estimated price: "≈ 6,80 €". Prices are never shown without "≈".
+    static func approximatePrice(_ amount: Double, currency: String, locale: Locale = .current) -> String {
+        "≈" + unitSpace + price(amount, currency: currency, locale: locale)
+    }
+
+    /// For VoiceOver: "about 6,80 €".
+    static func spokenPrice(_ amount: Double, currency: String) -> String {
+        String(localized: "about \(price(amount, currency: currency))")
+    }
+
     /// Whole kilocalories: "1 840".
     static func calories(_ value: Double) -> String {
         number(value, fractionLength: 0...0)

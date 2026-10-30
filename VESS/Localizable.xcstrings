@@ -409,6 +409,12 @@
     "%@ drinks" : {
 
     },
+    "%@ for what's left to buy" : {
+
+    },
+    "%@ for what's left to buy. " : {
+
+    },
     "%@ g" : {
 
     },
@@ -785,6 +791,46 @@
         }
       }
     },
+    "%@ per %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ per %2$@"
+          }
+        }
+      }
+    },
+    "%@ per %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ per %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "%@ per serving · %@ total" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ per serving · %2$@ total"
+          }
+        }
+      }
+    },
+    "%@ per serving, %@ total. " : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ per serving, %2$@ total. "
+          }
+        }
+      }
+    },
     "%@ pieces" : {
       "comment" : "A fractional count of pieces, such as 1.5 pieces.",
       "localizations" : {
@@ -844,6 +890,12 @@
           }
         }
       }
+    },
+    "%@ to buy" : {
+
+    },
+    "%@ to buy. " : {
+
     },
     "%@ to go" : {
 
@@ -2402,6 +2454,9 @@
     "Apple Watch" : {
 
     },
+    "Approximate prices on foods, recipes and the grocery list, with an account. Always estimates." : {
+
+    },
     "Arrows compare today with the median of your last four same weekdays, up to the same time. Within 10 % counts as about usual." : {
 
     },
@@ -3460,6 +3515,12 @@
       }
     },
     "Estimated per portion from the menu. You've reached today's energy target." : {
+
+    },
+    "Estimated prices" : {
+
+    },
+    "Estimated prices · + ^[%lld item](inflect: true) without a price" : {
 
     },
     "Estimates can be off. This is not medical advice and not contraception. Cycle data stays on this iPhone unless you share it with Coach." : {
@@ -5521,6 +5582,12 @@
     "Open Pantry" : {
 
     },
+    "Open Prices" : {
+
+    },
+    "Open Prices · ^[%lld report](inflect: true)" : {
+
+    },
     "Open Settings" : {
 
     },
@@ -6304,6 +6371,9 @@
 
     },
     "Show more products" : {
+
+    },
+    "Show prices" : {
 
     },
     "Show recipes that don't fit" : {
@@ -7144,6 +7214,9 @@
 
     },
     "Type barcode number" : {
+
+    },
+    "Typical price" : {
 
     },
     "Typical values for a standard serving." : {

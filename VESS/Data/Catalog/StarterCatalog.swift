@@ -25,6 +25,15 @@ nonisolated enum StarterCatalog {
     /// The USDA numbers of the common foods, so USDA results don't repeat them.
     static let usdaNumbers: Set<String> = Set(file?.foods.values.map(\.ndb) ?? [])
 
+    /// A common food's USDA number, by its stable ID (for prices).
+    static func usdaNumber(forFoodID id: UUID) -> String? {
+        usdaNumberByID[id]
+    }
+
+    private static let usdaNumberByID: [UUID: String] = Dictionary(
+        (file?.foods ?? [:]).map { (stableID(for: $0.key), $0.value.ndb) }, uniquingKeysWith: { first, _ in first }
+    )
+
     private struct File: Decodable {
         struct Food: Decodable { let ndb: String; let m: [Double?] }
         let micros: [String]

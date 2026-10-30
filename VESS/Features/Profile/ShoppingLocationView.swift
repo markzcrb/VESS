@@ -3,6 +3,7 @@ import SwiftUI
 /// You › Where you shop: the country (suggested from the iPhone's region).
 /// Saved as soon as it changes.
 struct ShoppingLocationView: View {
+    @Environment(PriceStore.self) private var prices
     @State private var countryCode = ShoppingLocation.current()?.countryCode
 
     var body: some View {
@@ -10,6 +11,15 @@ struct ShoppingLocationView: View {
             ProfileIntro(title: "Where you buy your food.",
                          text: "Food search shows products sold there first, and prices use its currency.")
             ShoppingLocationFields(countryCode: $countryCode)
+            VESSRowGroup {
+                ProfileToggleRow(
+                    title: Text("Show prices"),
+                    subtitle: Text("Approximate prices on foods, recipes and the grocery list, with an account. Always estimates."),
+                    isOn: Binding { !prices.isHidden } set: { prices.isHidden = !$0 }
+                )
+                .accessibilityIdentifier("shop.showPrices")
+            }
+            .vessHairlineBottom()
         }
         .vessHidesTabBar()
         .onChange(of: countryCode) {

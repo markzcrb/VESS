@@ -363,6 +363,7 @@ struct AIRecipeReviewView: View {
     @State private var draftPhoto: Data?
     @State private var choosingIndex: Int?
     @Environment(GenericFoodDatabase.self) private var foods
+    @Environment(PriceStore.self) private var prices
     @State private var scrolledUnderBar = false
     @State private var edits = false
     @State private var showError = false
@@ -408,6 +409,8 @@ struct AIRecipeReviewView: View {
                     VStack(alignment: .leading, spacing: VESSSpacing.lg) {
                         RecipeStats(minutes: draft.minutes, extraTime: draft.extraTime, nutrition: draft.nutrition)
                         RecipeMacroKey(nutrition: draft.nutrition, includesProtein: false)
+                        // Prices are shown on the draft, never sent to the AI.
+                        RecipePriceSummary(ingredients: draft.ingredients, missing: use.missing, baseServings: draft.servings, servings: servings)
                         if draft.ingredients.contains(where: { $0.per100 == nil }) {
                             Text("Partial: some ingredients have no nutrition data.")
                                 .vessTextStyle(.caption)
@@ -454,6 +457,7 @@ struct AIRecipeReviewView: View {
                 .padding(.bottom, VESSSpacing.huge)
             }
             .onPhotoScrolled { scrolledUnderBar = $0 }
+            .task(id: draft) { await prices.load(draft.ingredients.compactMap { PriceRules.line(for: $0, scale: 1) }) }
             .ignoresSafeArea(edges: draftPhoto == nil ? [] : .top)
             .modifier(RecipeTopFadeIfPhoto(hasPhoto: draftPhoto != nil, isScrolled: scrolledUnderBar))
             // Only a photo runs under the bar. Without one the content fades
