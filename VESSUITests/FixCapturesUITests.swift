@@ -55,7 +55,10 @@ final class FixCapturesUITests: XCTestCase {
             tap(app.buttons["today.hydration.open"].firstMatch, in: app)
             XCTAssertTrue(app.navigationBars["Hydration"].waitForExistence(timeout: 10))
             try capture("fixes-a", "a1-w01-\(appearance)")
+            // Back to Today, then You › Health › Sleep.
             app.navigationBars.buttons.firstMatch.tap()
+            tap(app.tabBars.buttons["You"], in: app)
+            tap(app.buttons["you.health"].firstMatch, in: app)
             tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sleep'")).firstMatch, in: app)
             try capture("fixes-a", "a1-sleep-\(appearance)")
             app.terminate()
@@ -95,6 +98,9 @@ final class FixCapturesUITests: XCTestCase {
             tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Baby spinach'")).firstMatch, in: app)
             tap(app.buttons["pantry.pickDate"], in: app)
             XCTAssertTrue(app.buttons["dateSheet.save"].waitForExistence(timeout: 10))
+            // A day no chip covers: 20 October (the demo day is 6 October).
+            let day = app.buttons.matching(NSPredicate(format: "label CONTAINS '20 October'")).firstMatch
+            if day.waitForExistence(timeout: 3) { day.tap() }
             try capture("fixes-a", "a4-date-sheet-\(appearance)")
             app.buttons["dateSheet.save"].tap()
             try capture("fixes-a", "a4-pantry-picked-\(appearance)")
