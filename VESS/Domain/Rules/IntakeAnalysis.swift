@@ -8,6 +8,10 @@ nonisolated enum IntakeAnalysis {
     struct EnergyItem: Equatable, Sendable {
         let date: Date
         let calories: Double
+        /// Macros a drink adds to the day's totals (milk, juice…).
+        var proteinGrams: Double = 0
+        var carbohydrateGrams: Double = 0
+        var fatGrams: Double = 0
     }
 
     /// Share of the day's energy logged before 12:00, 0...1. `nil` when
@@ -68,6 +72,9 @@ nonisolated enum IntakeAnalysis {
             let dayExtra = extra.filter { calendar.isDate($0.date, inSameDayAs: date) }
             var nutrition = dayEntries.totalNutrition
             nutrition.calories += dayExtra.reduce(0) { $0 + $1.calories }
+            nutrition.proteinGrams += dayExtra.reduce(0) { $0 + $1.proteinGrams }
+            nutrition.carbohydrateGrams += dayExtra.reduce(0) { $0 + $1.carbohydrateGrams }
+            nutrition.fatGrams += dayExtra.reduce(0) { $0 + $1.fatGrams }
             return DayTotal(day: date, nutrition: nutrition, hasEntries: !dayEntries.isEmpty || !dayExtra.isEmpty, hasMeals: !dayEntries.isEmpty)
         }
     }

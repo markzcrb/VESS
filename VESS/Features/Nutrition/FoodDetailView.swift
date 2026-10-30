@@ -104,7 +104,12 @@ struct FoodDetailView: View {
 
     /// Grey is what's logged on this day; the hue is what this portion adds.
     private var macros: some View {
-        let logged = store.foodEntries(on: day, calendar: calendar).totalNutrition
+        var logged = store.foodEntries(on: day, calendar: calendar).totalNutrition
+        // Drinks linked to a USDA food (milk, juice…) count, as on Macros.
+        let drinkMacros = store.hydrationLogs(on: day, calendar: calendar).macroTotals
+        logged.proteinGrams += drinkMacros.protein
+        logged.carbohydrateGrams += drinkMacros.carbs
+        logged.fatGrams += drinkMacros.fat
         let targets = store.profile?.nutritionTargets
         return VStack(alignment: .leading, spacing: VESSSpacing.lg) {
             macroBar("Protein", .protein, adding: nutrition.proteinGrams, logged: logged.proteinGrams, target: targets?.proteinGrams ?? 0, metric: .protein)

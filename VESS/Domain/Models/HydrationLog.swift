@@ -24,6 +24,12 @@ nonisolated struct HydrationLog: Identifiable, Codable, Hashable, Sendable {
     /// Which drink it was (milk, juice…). `nil` for logs saved before it was
     /// kept: they decode without it, values unchanged, type unknown.
     var drinkPreset: DrinkPreset? = nil
+    /// Protein, carbs and fat in grams, for drinks linked to a USDA food
+    /// (milk, juice…). `nil` for other drinks and for older logs, which
+    /// decode without them and add none.
+    var proteinGrams: Double? = nil
+    var carbohydrateGrams: Double? = nil
+    var fatGrams: Double? = nil
 
     /// The estimated amount counted toward the daily water target.
     var hydrationMilliliters: Double {
@@ -45,8 +51,8 @@ nonisolated struct HydrationLog: Identifiable, Codable, Hashable, Sendable {
     }
 
     /// The same drink at another volume and time (editing a logged drink):
-    /// kcal, sugar, caffeine and alcohol scale with the volume; the share
-    /// toward water stays as it was logged.
+    /// kcal, sugar, caffeine, alcohol and macros scale with the volume; the
+    /// share toward water stays as it was logged.
     func edited(volumeMilliliters newVolume: Double, loggedAt newDate: Date) -> HydrationLog {
         let volume = max(newVolume, 0)
         let factor = volumeMilliliters > 0 ? volume / volumeMilliliters : 0
@@ -56,6 +62,9 @@ nonisolated struct HydrationLog: Identifiable, Codable, Hashable, Sendable {
         copy.sugarGrams = sugarGrams * factor
         copy.caffeineMilligrams = caffeineMilligrams * factor
         copy.alcoholGrams = alcoholGrams.map { $0 * factor }
+        copy.proteinGrams = proteinGrams.map { $0 * factor }
+        copy.carbohydrateGrams = carbohydrateGrams.map { $0 * factor }
+        copy.fatGrams = fatGrams.map { $0 * factor }
         copy.loggedAt = newDate
         return copy
     }
@@ -63,11 +72,21 @@ nonisolated struct HydrationLog: Identifiable, Codable, Hashable, Sendable {
 
 nonisolated extension Sequence where Element == HydrationLog {
     /// Drinks with kcal as energy items for the Energy screen's chart,
-    /// before-noon share and daily totals.
+    /// before-noon share and daily totals, with their macros.
     var drinkEnergy: [IntakeAnalysis.EnergyItem] {
         compactMap { log in
-            log.energyCalories > 0 ? IntakeAnalysis.EnergyItem(date: log.loggedAt, calories: log.energyCalories) : nil
+            log.energyCalories > 0
+                ? IntakeAnalysis.EnergyItem(
+                    date: log.loggedAt, calories: log.energyCalories,
+                    proteinGrams: log.proteinGrams ?? 0, carbohydrateGrams: log.carbohydrateGrams ?? 0, fatGrams: log.fatGrams ?? 0
+                )
+                : nil
         }
+    }
+
+    /// Protein, carbs and fat from these drinks, as they count in the day's totals.
+    var macroTotals: (protein: Double, carbs: Double, fat: Double) {
+        reduce((0, 0, 0)) { ($0.0 + ($1.proteinGrams ?? 0), $0.1 + ($1.carbohydrateGrams ?? 0), $0.2 + ($1.fatGrams ?? 0)) }
     }
 }
 

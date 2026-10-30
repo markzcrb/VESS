@@ -266,7 +266,9 @@ nonisolated enum CoachContextBuilder {
         let dayKcal = byDay.map { day, entries in
             entries.map(\.nutrition).total.calories + (drinksByDay[day] ?? []).reduce(0) { $0 + $1.energyCalories }
         }
-        let dayProtein = byDay.values.map { $0.map(\.nutrition).total.proteinGrams }
+        let dayProtein = byDay.map { day, entries in
+            entries.map(\.nutrition).total.proteinGrams + (drinksByDay[day] ?? []).macroTotals.protein
+        }
         let dayWater = drinksByDay.values.map { $0.reduce(0) { $0 + $1.hydrationMilliliters } }
 
         let steps = input.hourlySteps.flatMap { ActivityTrends.total($0, on: input.now, upTo: input.now, calendar: calendar) }
@@ -304,7 +306,9 @@ nonisolated enum CoachContextBuilder {
             ),
             today: .init(
                 kcal: round(food.calories + todayDrinks.reduce(0) { $0 + $1.energyCalories }),
-                proteinG: round(food.proteinGrams), carbsG: round(food.carbohydrateGrams), fatG: round(food.fatGrams),
+                proteinG: round(food.proteinGrams + todayDrinks.macroTotals.protein),
+                carbsG: round(food.carbohydrateGrams + todayDrinks.macroTotals.carbs),
+                fatG: round(food.fatGrams + todayDrinks.macroTotals.fat),
                 waterMl: round(todayDrinks.reduce(0) { $0 + $1.hydrationMilliliters }),
                 steps: steps.map(round)
             ),
@@ -359,7 +363,9 @@ nonisolated enum CoachContextBuilder {
             return entries.map(\.nutrition).total.calories + (drinksByDay[day] ?? []).reduce(0) { $0 + $1.energyCalories }
         }
         (result.energyByDay, result.energy7dTotal, result.energy7dAvgKnownDays) = (energy.days, energy.total, energy.average)
-        let protein = series { byDay[$0].map { $0.map(\.nutrition).total.proteinGrams } }
+        let protein = series { day in
+            byDay[day].map { $0.map(\.nutrition).total.proteinGrams + (drinksByDay[day] ?? []).macroTotals.protein }
+        }
         (result.proteinByDay, result.protein7dTotal, result.protein7dAvgKnownDays) = (protein.days, protein.total, protein.average)
         let water = series { drinksByDay[$0].map { $0.reduce(0) { $0 + $1.hydrationMilliliters } } }
         (result.waterByDay, result.water7dTotal, result.water7dAvgKnownDays) = (water.days, water.total, water.average)

@@ -27,6 +27,48 @@ struct DaySummaryTests {
         )
     }
 
+    @Test("A 250 ml milk log adds its protein, carbs and fat to the day's totals, as on Macros")
+    func milkAddsMacros() throws {
+        let now = try TestClock.date(2026, 3, 10, 14)
+        let milk = DrinkPreset.milk.drink(name: "Milk").log(userID: userID, volumeMilliliters: 250, at: now)
+        let result = summary([entry(kcal: 300, protein: 20, at: now)], water: [milk], now: now)
+        // USDA 01174, 3.3 g protein per 100 g at 1.03 g/ml: 8.5 g in 250 ml.
+        #expect(abs(result.consumed.proteinGrams - 28.5) < 0.001)
+        #expect(abs(result.consumed.carbohydrateGrams - 12.35) < 0.001)
+        #expect(abs(result.consumed.fatGrams - 5.1) < 0.001)
+        #expect(result.consumed.calories == 300 + milk.calories)
+        let macros = MacrosDetailView.dailyTotals([entry(kcal: 300, protein: 20, at: now)], drinks: [milk], endingOn: now, days: 1, calendar: TestClock.utc)
+        #expect(macros.first?.nutrition.proteinGrams == result.consumed.proteinGrams)
+        #expect(milk.nutrients(usda: { _ in nil })?.proteinGrams == milk.proteinGrams)
+    }
+
+    @Test("Water, coffee, kombucha and old drink logs add no macros; an edit scales them")
+    func drinksWithoutMacros() throws {
+        let now = try TestClock.date(2026, 3, 10, 14)
+        let others = [DrinkPreset.water, .latte, .kombucha, .beer].map { $0.drink(name: "").log(userID: userID, volumeMilliliters: 300, at: now) }
+        #expect(others.allSatisfy { $0.proteinGrams == nil })
+        // A log saved before macros were kept decodes without them.
+        let milk = DrinkPreset.milk.drink(name: "Milk").log(userID: userID, volumeMilliliters: 250, at: now)
+        var json = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(milk)) as? [String: Any])
+        for key in ["proteinGrams", "carbohydrateGrams", "fatGrams"] { json.removeValue(forKey: key) }
+        let old = try JSONDecoder().decode(HydrationLog.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(summary([], water: [old], now: now).consumed.proteinGrams == 0)
+        #expect(abs((milk.edited(volumeMilliliters: 500, loggedAt: now).proteinGrams ?? 0) - 17) < 0.001)
+    }
+
+    @Test("Drinks' macros per 100 ml are the linked USDA food's at its density")
+    func drinkMacrosMatchUSDA() throws {
+        let foods = Dictionary(try GenericFoodDatabase.bundled().map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for preset in DrinkPreset.allCases {
+            #expect((preset.usdaLink == nil) == (preset.macrosPer100Milliliters == nil), "\(preset)")
+            guard let link = preset.usdaLink, let macros = preset.macrosPer100Milliliters else { continue }
+            let usda = try #require(foods[link.ndb]).nutrition(grams: 100 * link.gramsPerMilliliter)
+            #expect(abs(macros.protein - usda.proteinGrams) <= 0.006, "\(preset)")
+            #expect(abs(macros.carbs - usda.carbohydrateGrams) <= 0.006, "\(preset)")
+            #expect(abs(macros.fat - usda.fatGrams) <= 0.006, "\(preset)")
+        }
+    }
+
     @Test("Nothing logged is a fresh start")
     func freshStart() throws {
         let now = try TestClock.date(2026, 3, 10, 14)

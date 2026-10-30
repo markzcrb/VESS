@@ -185,7 +185,7 @@ struct NutrientsTests {
         #expect(abs((facts.additional[Micronutrient.vitaminB12.id] ?? 0) - 1.3648) < 0.001)
         #expect(facts.calories == log.calories)
         #expect(facts.sugarGrams == log.sugarGrams)
-        #expect(facts.proteinGrams == 0, "Drinks' macros as in the day's totals")
+        #expect(facts.proteinGrams == log.proteinGrams, "Drinks' macros as in the day's totals")
         // Water, tea, coffee and alcohol keep their handling.
         #expect(DrinkPreset.water.usdaLink == nil && DrinkPreset.latte.usdaLink == nil && DrinkPreset.beer.usdaLink == nil)
         let water = DrinkPreset.water.drink(name: "Water").log(userID: UUID(), volumeMilliliters: 500, at: .now)

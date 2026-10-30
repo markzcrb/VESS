@@ -32,6 +32,7 @@ nonisolated struct Drink: Identifiable, Codable, Hashable, Sendable {
         at date: Date
     ) -> HydrationLog {
         let factor = volumeMilliliters / 100
+        let macros = preset?.macrosPer100Milliliters
         return HydrationLog(
             id: id,
             userID: userID,
@@ -45,7 +46,10 @@ nonisolated struct Drink: Identifiable, Codable, Hashable, Sendable {
             caffeineMilligrams: caffeineMilligramsPer100Milliliters * factor,
             loggedAt: date,
             alcoholGrams: alcoholGramsPer100Milliliters > 0 ? alcoholGramsPer100Milliliters * factor : nil,
-            drinkPreset: preset
+            drinkPreset: preset,
+            proteinGrams: macros.map { $0.protein * factor },
+            carbohydrateGrams: macros.map { $0.carbs * factor },
+            fatGrams: macros.map { $0.fat * factor }
         )
     }
 }

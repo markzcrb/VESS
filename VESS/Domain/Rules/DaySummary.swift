@@ -16,7 +16,8 @@ nonisolated enum DayWord: Hashable, Sendable {
 /// Everything Today and Nutrition need to describe a day, derived from logs.
 /// Pure and deterministic: the same inputs always produce the same summary.
 nonisolated struct DaySummary: Sendable {
-    /// The day's food, plus the kcal of every drink in `calories`.
+    /// The day's food, plus the kcal of every drink in `calories` and the
+    /// macros of drinks linked to a USDA food.
     let consumed: NutritionFacts
     /// kcal from drinks, included in `consumed.calories`.
     let drinkCalories: Double
@@ -54,6 +55,11 @@ nonisolated struct DaySummary: Sendable {
         let alcoholCalories = dayDrinks.reduce(0) { $0 + $1.alcoholCalories }
         var consumed = dayEntries.totalNutrition
         consumed.calories += drinkCalories
+        // Drinks linked to a USDA food (milk, juice…) add their macros too.
+        let drinkMacros = dayDrinks.macroTotals
+        consumed.proteinGrams += drinkMacros.protein
+        consumed.carbohydrateGrams += drinkMacros.carbs
+        consumed.fatGrams += drinkMacros.fat
         let hydration = HydrationProgress(
             logs: hydrationLogs,
             targetMilliliters: waterTargetMilliliters,

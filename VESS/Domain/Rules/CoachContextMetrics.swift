@@ -240,7 +240,10 @@ nonisolated extension CoachContextBuilder {
                 guard entries[day] != nil || drinks[day] != nil else { return nil }
                 return (food(day)?.calories ?? 0) + (drinks[day] ?? []).reduce(0) { $0 + $1.energyCalories }
             },
-            protein: values(month) { food($0)?.proteinGrams },
+            protein: values(month) { day in
+                guard entries[day] != nil || drinks[day] != nil else { return nil }
+                return (food(day)?.proteinGrams ?? 0) + (drinks[day] ?? []).macroTotals.protein
+            },
             water: values(month) { day in drinks[day].map { $0.reduce(0) { $0 + $1.hydrationMilliliters } } },
             weightKg: month.map { day in
                 .init(date: dayString(day, calendar),
