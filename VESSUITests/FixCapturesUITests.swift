@@ -151,4 +151,19 @@ final class FixCapturesUITests: XCTestCase {
             recipe.terminate()
         }
     }
+
+    // MARK: Ring captions at AX5
+
+    @MainActor
+    func testRingsAX5() throws {
+        let app = launch("dark", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        tap(app.buttons["today.hydration.open"].firstMatch, in: app)
+        XCTAssertTrue(app.navigationBars["Hydration"].waitForExistence(timeout: 10))
+        try capture("nutrients-b", "ax5-w01-ring")
+        app.navigationBars.buttons.firstMatch.tap()
+        tap(app.tabBars.buttons["You"], in: app)
+        tap(app.buttons["you.health"].firstMatch, in: app)
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sleep'")).firstMatch, in: app)
+        try capture("nutrients-b", "ax5-sleep-ring")
+    }
 }

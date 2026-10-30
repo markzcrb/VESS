@@ -2442,7 +2442,7 @@
         }
       }
     },
-    "Average per day, of ^[%lld day](inflect: true) with meals logged" : {
+    "Average per day, of ^[%lld day](inflect: true) with food or drinks logged" : {
 
     },
     "Average while walking" : {
@@ -3777,7 +3777,7 @@
     "From the drinks you log" : {
 
     },
-    "From the foods you logged. Drinks and supplements aren't included. Estimates, not medical advice." : {
+    "From the foods and drinks you logged. Supplements not included. Estimates, not medical advice." : {
 
     },
     "from the menu" : {
@@ -3870,6 +3870,9 @@
 
     },
     "Generic · USDA · per 100 g" : {
+
+    },
+    "Generic foods · USDA" : {
 
     },
     "Generic foods: USDA FoodData Central (public domain). Products: Open Food Facts, ODbL." : {

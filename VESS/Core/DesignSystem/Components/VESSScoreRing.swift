@@ -60,7 +60,11 @@ struct VESSScoreRing: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityHidden(true)
             } else if dynamicTypeSize.isAccessibilitySize, let sublabel {
-                joined(sublabel)
+                // The two parts on their own lines: "of 2,2 L" / "last drink 5:20 PM".
+                VStack(spacing: 0) {
+                    sublabel
+                    sublabelDetail
+                }
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.secondaryText)
                     .multilineTextAlignment(.center)
