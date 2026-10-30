@@ -41,7 +41,7 @@ struct NutrientsView: View {
                 } else {
                     NutritionFactsBasis(text: basis(days))
                     NutritionFactsList(facts: facts, showsBars: true)
-                    Text("From the foods you logged. Drinks and supplements aren't included. Estimates, not medical advice.")
+                    Text("From the foods and drinks you logged. Supplements not included. Estimates, not medical advice.")
                         .vessTextStyle(.caption)
                         .foregroundStyle(VESSColor.tertiaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -61,7 +61,7 @@ struct NutrientsView: View {
     private func basis(_ days: Int) -> Text {
         switch range {
         case .day: calendar.isDate(day, inSameDayAs: AppClock.now) ? Text("Today") : Text(day, format: .dateTime.weekday(.wide).day().month(.wide))
-        default: Text("Average per day, of ^[\(days) day](inflect: true) with meals logged")
+        default: Text("Average per day, of ^[\(days) day](inflect: true) with food or drinks logged")
         }
     }
 
@@ -86,9 +86,16 @@ struct NutrientsView: View {
         for offset in 0..<range.days {
             guard let date = calendar.date(byAdding: .day, value: -offset, to: end) else { continue }
             let entries = store.foodEntries(on: date, calendar: calendar)
-            guard !entries.isEmpty else { continue }
+            // Drinks with nutrition data (milk, juice, smoothies…) count with
+            // what their log carries: energy and sugars.
+            let drinks = store.hydrationLogs(on: date, calendar: calendar).filter { $0.calories > 0 || $0.sugarGrams > 0 }
+            guard !entries.isEmpty || !drinks.isEmpty else { continue }
             days += 1
             items += entries.map(\.nutrition)
+            items += drinks.map {
+                NutritionFacts(calories: $0.calories, proteinGrams: 0, carbohydrateGrams: 0, fatGrams: 0,
+                               fiberGrams: nil, sugarGrams: $0.sugarGrams, sodiumMilligrams: nil)
+            }
         }
         let total = NutrientTotals.total(items)
         return (range == .day ? total : NutrientTotals.average(total, days: days), days)
