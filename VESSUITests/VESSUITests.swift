@@ -352,6 +352,10 @@ final class VESSUITests: XCTestCase {
     @MainActor
     private func signInWithEmailCode(_ app: XCUIApplication) {
         type("mark@example.com", into: app.textFields["account.email"])
+        // Done first, as a person would: on the iPhone a synthesized tap on
+        // Send code with the keyboard up doesn't reach the button (by hand
+        // it does).
+        dismissKeyboard(in: app)
         tapWhenReady(app.buttons["account.sendCode"])
         type("123456", into: app.textFields["account.code"])
         tapWhenReady(app.buttons["account.verify"])
