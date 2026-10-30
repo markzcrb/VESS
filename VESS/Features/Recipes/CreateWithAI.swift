@@ -465,8 +465,15 @@ struct AIRecipeReviewView: View {
             .navigationTitle(Text(draft.name))
             .toolbar {
                 ToolbarItem(placement: .principal) { RecipeBarTitle(title: draft.name, isShown: scrolledUnderBar) }
+                // A plain bar button: the bar draws the same glass circle as
+                // the system back button on pushed screens (an icon button
+                // here drew its own circle inside the bar's, doubled).
                 ToolbarItem(placement: .topBarLeading) {
-                    VESSIconButton(systemImage: "chevron.left", label: "Back") { dismiss() }
+                    Button { dismiss() } label: {
+                        Image(systemName: "chevron.left")
+                    }
+                    .accessibilityLabel("Back")
+                    .accessibilityIdentifier("draft.back")
                 }
                 // Balances the back button, so the title is centred on the bar;
                 // no glass circle of its own. 8 pt wider: the bar leaves 16 pt
