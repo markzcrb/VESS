@@ -237,6 +237,12 @@ extension DrinkPreset {
         }
     }
 
+    /// A custom outline icon (Redesign/Brand/icons) drawn instead of
+    /// `symbol` where the view takes an image: Milk's carton (no SF Symbol).
+    var icon: Image? {
+        self == .milk ? Image("milk-carton") : nil
+    }
+
     /// Outline SF Symbols only (ICONS.md). No row has its neighbour's icon
     /// (DrinkIconTests); where nothing fits, the neutral drop.
     var symbol: String {

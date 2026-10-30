@@ -151,7 +151,7 @@ struct AddDrinkSheet: View {
         LazyVGrid(columns: VESSPickTile.columns(for: dynamicTypeSize), spacing: VESSSpacing.xs) {
             ForEach(DrinkFacts.sheetPresets, id: \.self) { option in
                 VESSPickTile(title: Text(DrinkFacts.chipTitle(option)), systemImage: option.symbol,
-                             isSelected: saved == nil && preset == option) { select(option) }
+                             isSelected: saved == nil && preset == option, action: { select(option) }, image: option.icon)
                     .accessibilityIdentifier("addDrink.type.\(option.rawValue)")
             }
             moreTile
@@ -162,7 +162,7 @@ struct AddDrinkSheet: View {
         let fromList = saved != nil || !DrinkFacts.sheetPresets.contains(preset)
         let title: Text = if let saved { Text(verbatim: saved.name) } else if fromList { Text(DrinkFacts.chipTitle(preset)) } else { Text("More") }
         return VESSPickTile(title: title, systemImage: fromList ? (saved?.basedOn ?? preset).symbol : "ellipsis",
-                            isSelected: fromList) { showMore = true }
+                            isSelected: fromList, action: { showMore = true }, image: fromList ? (saved?.basedOn ?? preset).icon : nil)
             .accessibilityHint("Shows every drink")
             .accessibilityIdentifier("addDrink.more")
     }
