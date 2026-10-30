@@ -1438,15 +1438,22 @@
         }
       }
     },
-    "^[%lld day](inflect: true), next" : {
-
-    },
-    "^[%lld day](inflect: true), reached %@" : {
+    "^[%lld day](inflect: true), next milestone, in ^[%lld day](inflect: true)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "^[%1$lld day](inflect: true), reached %2$@"
+            "value" : "^[%1$lld day](inflect: true), next milestone, in ^[%2$lld day](inflect: true)"
+          }
+        }
+      }
+    },
+    "^[%lld day](inflect: true), reached on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld day](inflect: true), reached on %2$@"
           }
         }
       }
@@ -3978,9 +3985,6 @@
     "Hides BMI and anything about losing weight. Stored on this iPhone; Coach is told, so it never suggests losing weight." : {
 
     },
-    "Hides the calendar" : {
-
-    },
     "Hides the time picker" : {
 
     },
@@ -5808,6 +5812,12 @@
     "Quiet hours" : {
 
     },
+    "Quiet hours from" : {
+
+    },
+    "Quiet hours to" : {
+
+    },
     "Range today" : {
 
     },
@@ -5887,6 +5897,9 @@
 
     },
     "Reminder for %@" : {
+
+    },
+    "Reminder time" : {
 
     },
     "Reminders" : {
