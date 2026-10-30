@@ -66,4 +66,33 @@ struct PantryTests {
         try store.deleteInventoryItem(id: rice.id)
         #expect(store.inventory.isEmpty)
     }
+
+    @MainActor
+    @Test("A picked date (no preset) survives save and reload, and puts the item in Use soon when it's near")
+    func customDate() throws {
+        let url = URL.temporaryDirectory.appending(path: "pantry-\(UUID().uuidString).store")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let calendar = TestClock.utc
+        let now = try TestClock.date(2026, 10, 6, 18, 40)
+        // 2 days ahead: no preset ("In 3 days" is the nearest), inside Use soon.
+        let picked = try TestClock.date(2026, 10, 8)
+        #expect(ExpiryPreset.matching(picked, now: now, calendar: calendar) == nil)
+        var milk = item("Oat milk", expiresIn: nil, .fridge, now: now)
+        milk.expirationDate = picked
+        do {
+            let store = try LocalStore.onDisk(at: url)
+            try store.save(milk)
+        }
+
+        let reopened = try LocalStore.onDisk(at: url)
+        let saved = try #require(reopened.inventoryItem(id: milk.id))
+        #expect(saved.expirationDate == picked)
+        let overview = PantryOverview(items: reopened.inventory, now: now, calendar: calendar)
+        #expect(overview.useSoon.map(\.name) == ["Oat milk"])
+
+        // 12 days ahead: kept, but not Use soon.
+        milk.expirationDate = try TestClock.date(2026, 10, 18)
+        try reopened.save(milk)
+        #expect(PantryOverview(items: reopened.inventory, now: now, calendar: calendar).useSoon.isEmpty)
+    }
 }

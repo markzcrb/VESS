@@ -79,14 +79,29 @@ struct ExpiryChips: View {
     let now: Date
     let calendar: Calendar
 
+    @State private var picksDate = false
+
     var body: some View {
         let selected = ExpiryPreset.matching(date, now: now, calendar: calendar)
+        let today = calendar.startOfDay(for: now)
         VESSChipFlow {
             ForEach(presets) { preset in
                 VESSChip(title: preset.title, isSelected: selected == preset) {
                     date = preset.date(from: now, calendar: calendar)
                 }
             }
+            // Any other day: "Pick a date…", then that day ("12 Nov"), selected.
+            let custom = selected == nil ? date : nil
+            VESSChip(title: custom.map { "\($0.formatted(.dateTime.day().month(.abbreviated)))" } ?? "Pick a date…",
+                     isSelected: custom != nil) {
+                picksDate = true
+            }
+            .accessibilityIdentifier("pantry.pickDate")
+        }
+        .sheet(isPresented: $picksDate) {
+            // Today or later; the start of the chosen day, like the presets.
+            VESSDateSheet(title: "Use by", value: date.map { max($0, today) } ?? today, components: .date,
+                          range: today ... .distantFuture) { date = calendar.startOfDay(for: $0) }
         }
     }
 }

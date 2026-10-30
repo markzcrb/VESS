@@ -63,21 +63,8 @@ struct PantryItemView: View {
 
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
                     VESSSectionHeader(title: "Expires", detail: expiresDetail(value))
+                    // Any other day comes from the chips' "Pick a date…".
                     ExpiryChips(date: item.expirationDate, now: AppClock.now, calendar: calendar)
-                    // A date that matches no chip gets its own picker.
-                    if let date = value.expirationDate,
-                       ExpiryPreset.matching(date, now: AppClock.now, calendar: calendar) == nil {
-                        VESSDateRow(
-                            title: Text("Use by"),
-                            date: Binding(
-                                get: { date },
-                                set: { item.wrappedValue.expirationDate = calendar.startOfDay(for: $0) }
-                            ),
-                            components: .date,
-                            sheetTitle: "Use by"
-                        )
-                        .vessHairlineBottom()
-                    }
                 }
 
                 VStack(spacing: VESSSpacing.sm) {
@@ -108,7 +95,7 @@ struct PantryItemView: View {
         guard let date = item.expirationDate else {
             return Text("\(Text(item.location.title)) · no date")
         }
-        return Text("\(Text(item.location.title)) · use by \(date, format: .dateTime.day().month(.abbreviated))")
+        return Text("\(Text(item.location.title)) · expires \(date, format: .dateTime.day().month(.abbreviated))")
     }
 
     /// "TOMORROW, 7 OCT" beside the header.
