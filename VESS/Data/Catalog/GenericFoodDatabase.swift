@@ -4,6 +4,32 @@ import OSLog
 
 /// A generic food from USDA FoodData Central, SR Legacy (public domain).
 /// Values are per 100 g.
+nonisolated extension GenericFood {
+    /// "Spinach, raw" from "Spinach, raw": the first two parts of USDA's
+    /// name ("Cereals, oats, regular and quick, …" › "Cereals, oats").
+    var shortName: String {
+        let parts = name.split(separator: ",", omittingEmptySubsequences: true).map { $0.trimmingCharacters(in: .whitespaces) }
+        return parts.prefix(2).joined(separator: ", ")
+    }
+
+    /// A food to log, per 100 g with USDA's household portions. The ID is
+    /// stable per USDA number, so recent and favourite foods keep working.
+    var loggableFood: Food {
+        let reference = Date(timeIntervalSince1970: 1_790_000_000)
+        return Food(
+            id: UUID(stableKey: "vess.usda.\(id)"),
+            name: shortName, brand: nil, barcode: nil,
+            servingSize: 100, servingUnit: .gram, nutrition: per100g,
+            ingredients: [], allergens: [], quality: nil, source: .foodDatabase,
+            createdAt: reference, updatedAt: reference,
+            servingOptions: portions,
+            sourceInfo: FoodSourceInfo(provider: "USDA FoodData Central (SR Legacy)", externalID: id, retrievedAt: nil,
+                                       url: nil, license: "Public domain", isCommunityContributed: false),
+            detail: shortName == name ? nil : name
+        )
+    }
+}
+
 nonisolated struct GenericFood: Identifiable, Hashable, Sendable {
     /// USDA NDB number, such as "16358".
     let id: String

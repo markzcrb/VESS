@@ -15,18 +15,25 @@ nonisolated enum StarterCatalog {
 
     /// Each entry's vitamins, minerals and other fats per 100 g, from its
     /// USDA food (Resources/starter-micros.json, scripts/usda-convert.py).
-    private static let micros: [String: [NutrientID: Double]] = {
-        struct File: Decodable {
-            struct Food: Decodable { let m: [Double?] }
-            let micros: [String]
-            let foods: [String: Food]
-        }
-        guard let url = Bundle.main.url(forResource: "starter-micros", withExtension: "json"),
-              let file = try? JSONDecoder().decode(File.self, from: Data(contentsOf: url)) else { return [:] }
+    private static let micros: [String: [NutrientID: Double]] = file.map { file in
         let ids = file.micros.map(NutrientID.init(rawValue:))
         return file.foods.mapValues { food in
             Dictionary(zip(ids, food.m).compactMap { id, value in value.map { (id, $0) } }, uniquingKeysWith: { first, _ in first })
         }
+    } ?? [:]
+
+    /// The USDA numbers of the common foods, so USDA results don't repeat them.
+    static let usdaNumbers: Set<String> = Set(file?.foods.values.map(\.ndb) ?? [])
+
+    private struct File: Decodable {
+        struct Food: Decodable { let ndb: String; let m: [Double?] }
+        let micros: [String]
+        let foods: [String: Food]
+    }
+
+    private static let file: File? = {
+        guard let url = Bundle.main.url(forResource: "starter-micros", withExtension: "json") else { return nil }
+        return try? JSONDecoder().decode(File.self, from: Data(contentsOf: url))
     }()
 
     static func food(id: UUID) -> Food? {

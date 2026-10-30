@@ -19,6 +19,7 @@ struct FoodSearchHome: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(LocalStore.self) private var store
     @Environment(FoodLookupService.self) private var lookup
+    @Environment(GenericFoodDatabase.self) private var generic
     @Environment(FoodLogUndo.self) private var undo
     @Environment(\.dismiss) private var dismiss
 
@@ -74,6 +75,8 @@ struct FoodSearchHome: View {
         }
         .animation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.selection, value: selected.count)
         .task(id: trimmedQuery) { await searchOnline() }
+        // The USDA table, read once in the background for the search.
+        .task { await generic.load() }
         .vessErrorAlert(isPresented: $showError, retry: addSelected)
         .fullScreenCover(isPresented: $showScanner, onDismiss: continueAfterScanner) {
             BarcodeScannerView(
@@ -255,7 +258,28 @@ struct FoodSearchHome: View {
                 foodList(local)
             }
         }
-        onlineSection(excluding: Set(local.map(\.id)))
+        // USDA's generic foods after your own and the common ones, before
+        // Open Food Facts; none that repeat a common food.
+        let usda = Self.usdaResults(trimmedQuery, in: generic, excluding: Set(local.map(\.id)))
+        if !usda.isEmpty {
+            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                VESSSectionHeader(title: "Generic foods · USDA")
+                foodList(usda)
+            }
+            .accessibilityIdentifier("foodSearch.usda")
+        }
+        onlineSection(excluding: Set((local + usda).map(\.id)))
+    }
+
+    /// At most 20 USDA foods for `query`, without the common foods' own
+    /// USDA entries or anything already shown.
+    static func usdaResults(_ query: String, in database: GenericFoodDatabase, excluding shown: Set<UUID>) -> [Food] {
+        database.search(query, limit: 40)
+            .filter { !StarterCatalog.usdaNumbers.contains($0.id) }
+            .map(\.loggableFood)
+            .filter { !shown.contains($0.id) }
+            .prefix(20)
+            .map(\.self)
     }
 
     @ViewBuilder
@@ -374,6 +398,9 @@ struct FoodSearchHome: View {
     }
 
     private func subtitle(for food: Food) -> Text {
+        if let detail = food.detail {
+            return Text(verbatim: detail)
+        }
         if let brand = food.brand {
             return Text("\(food.defaultPortionText) · \(brand)")
         }

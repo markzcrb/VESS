@@ -48,6 +48,28 @@ struct NutrientsTests {
         #expect(StarterCatalog.foods.allSatisfy { !$0.nutrition.additional.isEmpty }, "Every common food has some")
     }
 
+    @MainActor
+    @Test("USDA in logging search: at most 20, none repeating a common food, short names with the full one under them, under 100 ms")
+    func usdaSearch() throws {
+        let database = GenericFoodDatabase(foods: try GenericFoodDatabase.bundled())
+        let results = FoodSearchHome.usdaResults("spinach", in: database, excluding: [])
+        #expect(!results.isEmpty && results.count <= 20)
+        #expect(!results.contains { $0.sourceInfo?.externalID == "11457" }, "Raw spinach is a common food")
+        let oats = try #require(database.food(ndb: "08120"))
+        #expect(oats.shortName == "Cereals, oats")
+        #expect(oats.loggableFood.detail == oats.name)
+        #expect(oats.loggableFood.id == oats.loggableFood.id, "Stable ID")
+        // Search speed with the table loaded: the slowest of 10 common queries.
+        let queries = ["spinach", "chicken breast", "rice", "yogurt", "apple", "salmon", "bread", "cheese", "egg", "oat"]
+        var slowest = 0.0
+        for query in queries {
+            let start = Date()
+            _ = FoodSearchHome.usdaResults(query, in: database, excluding: [])
+            slowest = max(slowest, Date().timeIntervalSince(start))
+        }
+        #expect(slowest < 0.1, "Slowest search \(Int(slowest * 1000)) ms")
+    }
+
     @Test("The EU NRVs (Regulation 1169/2011, Annex XIII) and % NRV")
     func nrv() {
         let expected: [Micronutrient: Double] = [

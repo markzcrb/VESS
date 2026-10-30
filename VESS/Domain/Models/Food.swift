@@ -26,6 +26,9 @@ nonisolated struct Food: Identifiable, Codable, Hashable, Sendable {
     var servingOptions: [ServingOption]? = nil
     /// Where the data came from and when, for remote and catalog foods.
     var sourceInfo: FoodSourceInfo? = nil
+    /// A longer description under the name in search, such as USDA's full
+    /// name ("Spinach, raw" › "Spinach, raw, baby leaves"). `nil`: none.
+    var detail: String? = nil
 
     /// Nutrition for `quantity`, expressed in this food's `servingUnit`.
     func nutrition(forQuantity quantity: Double) -> NutritionFacts {
