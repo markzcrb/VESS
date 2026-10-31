@@ -4,7 +4,9 @@ import Foundation
 /// suggestions. Pure and deterministic.
 ///
 /// 1. Allergens: a hard filter everywhere, even with "Show recipes that
-///    don't fit" on. Such a recipe is never shown.
+///    don't fit" on. Such a recipe is never shown. An allergen typed into
+///    "Ingredients you don't eat" ("peanuts", "dairy") counts the same
+///    (`NutritionPreferences.hardAllergens`).
 /// 2. Diet: vegan needs the VG tag; vegetarian V or VG; pescatarian no meat,
 ///    poultry or pork; flexitarian and no restrictions don't filter. Halal:
 ///    no pork or alcohol. Kosher: no pork, shellfish or molluscs, and no meat
@@ -91,7 +93,7 @@ nonisolated struct RecipeFit: Equatable, Sendable {
 
         var seen = Set<Reason>()
         return RecipeFit(
-            allergens: recipe.allergens.intersection(allergies),
+            allergens: recipe.allergens.intersection(preferences.hardAllergens(adding: allergies)),
             reasons: reasons.filter { seen.insert($0).inserted },
             skipped: skipped
         )
@@ -149,6 +151,44 @@ nonisolated extension Recipe {
         }
         copy.highProtein = RecipeNutritionCalculator.isHighProtein(copy.nutrition)
         return copy
+    }
+}
+
+nonisolated extension Allergen {
+    /// The allergen a "don't eat" entry names, by the allergen's own names
+    /// ("peanuts", "dairy", "sulfites"); `nil` for an ingredient such as
+    /// "walnuts", which is matched by name instead.
+    static func named(_ text: String) -> Allergen? {
+        let normalized = FoodSearch.normalized(text)
+        return names.first { $0.value.contains(normalized) }?.key
+    }
+
+    private static let names: [Allergen: Set<String>] = [
+        .gluten: ["gluten", "wheat"],
+        .crustaceans: ["crustaceans", "crustacean", "shellfish"],
+        .eggs: ["egg", "eggs"],
+        .fish: ["fish"],
+        .peanuts: ["peanut", "peanuts"],
+        .soy: ["soy", "soya", "soybean", "soybeans"],
+        .milk: ["milk", "dairy", "lactose"],
+        .nuts: ["nut", "nuts", "tree nut", "tree nuts"],
+        .celery: ["celery"],
+        .mustard: ["mustard"],
+        .sesame: ["sesame"],
+        .sulphites: ["sulphite", "sulphites", "sulfite", "sulfites"],
+        .lupin: ["lupin", "lupine"],
+        .molluscs: ["mollusc", "molluscs", "mollusk", "mollusks"],
+    ]
+}
+
+nonisolated extension NutritionPreferences {
+    /// Allergens named in "Ingredients you don't eat".
+    var avoidedAllergens: Set<Allergen> { Set(avoidIngredients.compactMap(Allergen.named)) }
+
+    /// The allergens that are never shown anywhere: the user's allergies and
+    /// any allergen in the don't-eat list.
+    func hardAllergens(adding allergies: Set<Allergen>) -> Set<Allergen> {
+        allergies.union(avoidedAllergens)
     }
 }
 

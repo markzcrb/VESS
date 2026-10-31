@@ -66,7 +66,7 @@ nonisolated struct ChefRequest: Encodable, Equatable, Sendable {
             onlyWhatIHave: onlyWhatIHave,
             diet: dietDescription(preferences),
             avoid: preferences.avoidIngredients,
-            allergens: Allergen.allCases.filter { allergies.contains($0) }.map(\.rawValue),
+            allergens: Allergen.allCases.filter { preferences.hardAllergens(adding: allergies).contains($0) }.map(\.rawValue),
             proteinGapGrams: proteinGapGrams.flatMap { $0 > 0 ? ($0 * 10).rounded() / 10 : nil },
             locale: locale
         )

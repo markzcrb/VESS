@@ -167,9 +167,10 @@ nonisolated enum MenuRules {
 
     static func fit(_ dish: MenuDish, preferences: NutritionPreferences, allergies: Set<Allergen>) -> MenuFit {
         let recipeFit = RecipeFit.check(recipe(for: dish), preferences: preferences, allergies: allergies)
-        let confirmed = dish.allergens.intersection(allergies)
+        let hard = preferences.hardAllergens(adding: allergies)
+        let confirmed = dish.allergens.intersection(hard)
         return MenuFit(allergens: confirmed, reasons: recipeFit.reasons,
-                       hints: hints(for: dish, allergies: allergies.subtracting(confirmed)))
+                       hints: hints(for: dish, allergies: hard.subtracting(confirmed)))
     }
 
     /// Keyword hints for the user's allergens the estimate didn't list.

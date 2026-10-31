@@ -179,7 +179,7 @@ nonisolated enum MealSuggestions {
         let proteinPerMeal = profile.nutritionTargets.proteinGrams / Double(WeekPlan.slotsPerDay.count)
         let suitable = candidates.filter { candidate in
             let slotFits = candidate.mealType == nil || candidate.mealType == meal
-            return slotFits && fits(diets: candidate.diets, profile: profile) && candidate.allergens.isDisjoint(with: profile.allergies)
+            return slotFits && suits(candidate, profile: profile)
         }
         let scored: [(candidate: Candidate, score: Double)] = suitable.map { candidate in
             (candidate, score(candidate, day: day, pantry: pantry, proteinPerMeal: proteinPerMeal, now: now, calendar: calendar))
@@ -192,8 +192,44 @@ nonisolated enum MealSuggestions {
             .map(\.candidate)
     }
 
-    /// Whether a recipe's diets suit the user. The user's own logged meals
-    /// (`nil`) always do.
+    /// Whether a candidate suits the user: never one of their allergens (or
+    /// an allergen in their don't-eat list); recipes by their diet tags (they
+    /// already passed `RecipeFit`); the user's own logged meals and saved
+    /// foods by the same rule as recipes, with what they contain worked out
+    /// from the food names and allergens (chicken is meat for a pescatarian).
+    static func suits(_ candidate: Candidate, profile: UserProfile) -> Bool {
+        let allergies = profile.preferences.hardAllergens(adding: profile.allergies)
+        guard candidate.allergens.isDisjoint(with: allergies) else { return false }
+        guard candidate.diets == nil else { return fits(diets: candidate.diets, profile: profile) }
+        return RecipeFit.check(recipe(for: candidate), preferences: profile.preferences, allergies: allergies).fits
+    }
+
+    /// A logged meal or saved food as a recipe, for `RecipeFit`.
+    static func recipe(for candidate: Candidate) -> Recipe {
+        let ingredients = candidate.items.map { item in
+            Recipe.Ingredient(name: item.name, key: item.name.lowercased(), allergens: RecipeDerivation.allergens(forName: item.name))
+        }
+        let allergens = RecipeDerivation.allergens(of: ingredients, extra: candidate.allergens)
+        var contents = RecipeDerivation.contents(of: ingredients)
+        for allergen in allergens {
+            switch allergen {
+            case .fish: contents.insert(.fish)
+            case .crustaceans: contents.insert(.shellfish)
+            case .molluscs: contents.insert(.molluscs)
+            case .milk: contents.insert(.dairy)
+            case .eggs: contents.insert(.egg)
+            default: break
+            }
+        }
+        return Recipe(
+            id: "candidate-\(candidate.name)", name: candidate.name, category: .dinner, minutes: 0, extraTime: nil, servings: 1,
+            nutrition: candidate.nutrition, ingredients: ingredients, steps: [], tip: nil,
+            dietTags: RecipeDerivation.dietTags(contents: contents, allergens: allergens, ingredients: ingredients),
+            tags: [], highProtein: false, contains: contents, allergens: allergens, photo: nil, origin: .user, createdAt: nil
+        )
+    }
+
+    /// Whether a recipe's diets suit the user (`nil`: not a recipe).
     static func fits(diets: Set<Recipe.Diet>?, profile: UserProfile) -> Bool {
         guard let diets else { return true }
         switch profile.preferences.diet {
