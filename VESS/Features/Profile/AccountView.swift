@@ -82,7 +82,7 @@ struct AccountView: View {
         Task {
             do {
                 try await account.deleteAccount()
-                if alsoLocalData { try LocalDataWipe.run(store: store, consent: consent, reminders: reminders, mirror: mirror, prices: prices) }
+                if alsoLocalData { try LocalDataWipe.run(store: store, consent: consent, reminders: reminders, mirror: mirror, prices: prices, account: account) }
                 haptics.play(.warning)
             } catch {
                 self.error = BackendError.from(error)

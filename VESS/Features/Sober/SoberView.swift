@@ -74,6 +74,7 @@ struct SoberView: View {
     @Environment(\.vessHaptics) private var haptics
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage(SoberSettings.lockKey) private var locks = false
+    @Environment(\.scenePhase) private var scenePhase
     @State private var unlocked = false
     @State private var selectedID: UUID?
     @State private var newTracker: SoberKind??
@@ -93,6 +94,11 @@ struct SoberView: View {
             } else {
                 content
             }
+        }
+        // Locked again as soon as the app leaves the foreground, so the app
+        // switcher's snapshot and the return from background show the lock.
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { unlocked = false }
         }
         .vessScreenBackground(.sober)
         .vessDetailTitle("Sober")
@@ -541,6 +547,10 @@ struct SoberSupportSheet: View {
 /// device passcode as the fallback.
 private struct SoberLockView: View {
     let onUnlock: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
+    /// Face ID is asked once per lock, and only while the app is in front
+    /// (cancelling it must not ask again).
+    @State private var asked = false
 
     var body: some View {
         VStack(spacing: VESSSpacing.lg) {
@@ -557,7 +567,11 @@ private struct SoberLockView: View {
         }
         .padding(.horizontal, VESSSpacing.screenInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task { unlock() }
+        .task(id: scenePhase) {
+            guard scenePhase == .active, !asked else { return }
+            asked = true
+            unlock()
+        }
     }
 
     private func unlock() {

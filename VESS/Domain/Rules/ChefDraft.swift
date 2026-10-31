@@ -58,14 +58,16 @@ nonisolated struct ChefRequest: Encodable, Equatable, Sendable {
             return true
         }
         return ChefRequest(
-            pantry: usable.prefix(maxPantry).map { PantryItem(name: $0.name, useSoon: $0.expirationStatus(now: now, calendar: calendar).needsAttention) },
-            mustUse: mustUse.prefix(10).map(\.name),
+            pantry: usable.prefix(maxPantry).map {
+                PantryItem(name: InputLimits.clamp($0.name, to: InputLimits.itemName), useSoon: $0.expirationStatus(now: now, calendar: calendar).needsAttention)
+            },
+            mustUse: mustUse.prefix(10).map { InputLimits.clamp($0.name, to: InputLimits.itemName) },
             meal: meal.rawValue,
             goal: goal?.rawValue ?? "none",
             servings: min(max(servings, 1), 8),
             onlyWhatIHave: onlyWhatIHave,
             diet: dietDescription(preferences),
-            avoid: preferences.avoidIngredients,
+            avoid: preferences.avoidIngredients.prefix(InputLimits.avoidCount).map { InputLimits.clamp($0, to: InputLimits.itemName) },
             allergens: Allergen.allCases.filter { preferences.hardAllergens(adding: allergies).contains($0) }.map(\.rawValue),
             proteinGapGrams: proteinGapGrams.flatMap { $0 > 0 ? ($0 * 10).rounded() / 10 : nil },
             locale: locale

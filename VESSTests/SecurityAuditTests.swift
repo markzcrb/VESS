@@ -1,0 +1,51 @@
+import Foundation
+import Testing
+@testable import VESS
+
+/// Release audit 3.9 and 3.12.
+@MainActor
+@Suite("Security audit")
+struct SecurityAuditTests {
+    private func suite() -> UserDefaults {
+        let name = "SecurityAuditTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    @Test("Delete all data signs out on this iPhone and clears the store, prices, where you shop and the cached plan")
+    func wipe() throws {
+        let defaults = suite()
+        let config = SupabaseConfig(url: URL(string: "https://example.supabase.co")!, publishableKey: "pk", appleSignInEnabled: false)
+        let sessions = MemorySessionStore(AIMockTransport.session)
+        let account = AccountStore(config: config, transport: ScriptedTransport([]), store: sessions)
+        let store = try LocalStore.inMemory()
+        try store.saveProfile(MockData(now: .now, calendar: .current).profile)
+        let prices = PriceStore(account: account, usda: GenericFoodDatabase(), defaults: defaults, country: { "SK" })
+        UserDefaults.standard.set("SK", forKey: ShoppingLocation.countryKey)
+        UserDefaults.standard.set(Data("{}".utf8), forKey: PlanStore.cacheKey)
+        #expect(account.isSignedIn)
+
+        try LocalDataWipe.run(store: store, consent: AIConsentStore(defaults: defaults), reminders: ReminderService(center: nil, defaults: defaults),
+                              mirror: ProfileMirror(storage: nil), prices: prices, account: account)
+
+        #expect(!account.isSignedIn && sessions.load() == nil, "The Keychain session is gone")
+        #expect(store.profile == nil, "Next launch starts at onboarding")
+        #expect(UserDefaults.standard.string(forKey: ShoppingLocation.countryKey) == nil)
+        #expect(UserDefaults.standard.data(forKey: PlanStore.cacheKey) == nil)
+        #expect(prices.cache.isEmpty)
+    }
+
+    @Test("AI Chef's request limits what was typed: names to 80 characters, at most 50 don't-eat entries")
+    func chefLimits() {
+        let long = String(repeating: "a", count: 500)
+        let item = InventoryItem(id: UUID(), name: long, quantity: 1, unit: .piece, purchaseDate: nil, expirationDate: nil,
+                                 category: .other, location: .pantry, notes: nil, status: .available, reminderSnoozedUntil: nil)
+        let preferences = NutritionPreferences(avoidIngredients: (0..<200).map { "\($0)" + long })
+        let request = ChefRequest.make(pantry: [item], mustUse: [item], meal: .dinner, goal: nil, servings: 2, onlyWhatIHave: false,
+                                       preferences: preferences, allergies: [], proteinGapGrams: nil, locale: "en", now: .now, calendar: .current)
+        #expect(request.pantry.allSatisfy { $0.name.count == InputLimits.itemName })
+        #expect(request.mustUse.allSatisfy { $0.count == InputLimits.itemName })
+        #expect(request.avoid.count == InputLimits.avoidCount && request.avoid.allSatisfy { $0.count <= InputLimits.itemName })
+    }
+}

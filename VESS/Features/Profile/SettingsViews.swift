@@ -183,6 +183,7 @@ struct PrivacyView: View {
     @Environment(ReminderService.self) private var reminders
     @Environment(PriceStore.self) private var prices
     @Environment(ProfileMirror.self) private var mirror
+    @Environment(AccountStore.self) private var account
 
     @State private var confirmDelete = false
     @State private var asking: AIFeature?
@@ -300,7 +301,7 @@ struct PrivacyView: View {
 
     private func deleteAll() {
         do {
-            try LocalDataWipe.run(store: store, consent: consent, reminders: reminders, mirror: mirror, prices: prices)
+            try LocalDataWipe.run(store: store, consent: consent, reminders: reminders, mirror: mirror, prices: prices, account: account)
             haptics.play(.warning)
         } catch {
             showError = true
@@ -316,7 +317,7 @@ nonisolated struct VESSExportFile: Transferable {
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .json) { file in
             let url = URL.temporaryDirectory.appending(path: file.name)
-            try file.data.write(to: url, options: .atomic)
+            try file.data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             return SentTransferredFile(url)
         }
     }

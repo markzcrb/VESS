@@ -45,6 +45,12 @@ final class AccountStore {
         adopt(try await auth.verifyEmailCode(code, email: email))
     }
 
+    /// Delete all data: the session leaves this iPhone's Keychain at once,
+    /// without a network call (the account itself stays on the server).
+    func signOutOnThisDevice() {
+        forget()
+    }
+
     /// Clears the session here at once; tells the server when it can.
     func signOut() async {
         let token = session?.accessToken

@@ -6,6 +6,10 @@ import Foundation
 nonisolated enum InputLimits {
     static let coachQuestion = 2_000
     static let foodSearch = 100
+    /// A pantry item, must-use item or don't-eat entry sent to AI Chef.
+    static let itemName = 80
+    /// Don't-eat entries sent to AI Chef.
+    static let avoidCount = 50
     /// RFC 5321's limit for an address.
     static let email = 254
 
