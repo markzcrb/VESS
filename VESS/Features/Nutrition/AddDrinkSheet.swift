@@ -803,89 +803,51 @@ struct DrinkLogRow: View {
     /// What the right-hand side shows: the volume (and share), or caffeine.
     var value: Value = .volume
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                    name
-                    Text("\(VESSFormat.time(log.loggedAt)) · \(amount)")
-                        .vessTextStyle(.bodyS)
-                        .foregroundStyle(VESSColor.secondaryText)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                HStack(spacing: VESSSpacing.md) {
-                    // As wide as the widest time, so names line up.
-                    ZStack(alignment: .leading) {
-                        Text(VESSFormat.time(Self.widestTime)).hidden()
-                        Text(VESSFormat.time(log.loggedAt))
-                            .foregroundStyle(VESSColor.tertiaryText)
-                    }
-                    .vessTextStyle(.caption)
-                    .monospacedDigit()
-                    .fixedSize()
-                    // The screen's one data hue: water here, caffeine on Caffeine.
-                    Image(systemName: log.drinkType.symbol)
-                        .foregroundStyle(value == .caffeine ? VESSColor.carbs : VESSColor.water)
-                        .frame(width: VESSSize.rowIcon)
-                    // The name takes the flexible width; the amount keeps its
-                    // natural width beside it, or moves under the name when
-                    // both don't fit, so no word is ever broken.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: VESSSpacing.sm) {
-                            name.fixedSize()
-                            Spacer(minLength: VESSSpacing.sm)
-                            amountText.fixedSize()
-                        }
-                        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                            name.fixedSize(horizontal: false, vertical: true)
-                            amountText.fixedSize(horizontal: false, vertical: true)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-            }
+        // The standard row: the drink's icon, its name, the time (and what
+        // it counts as, when that differs) under it, the amount on the right.
+        VESSRow(title: Text(verbatim: log.drinkName), subtitle: subtitle) {
+            // The screen's one data hue: water here, caffeine on Caffeine.
+            Image(systemName: log.drinkType.symbol)
+                .foregroundStyle(value == .caffeine ? VESSColor.carbs : VESSColor.water)
+                .frame(width: VESSSize.rowIcon)
+        } trailing: {
+            Text(trailing)
+                .vessTextStyle(.bodyM)
+                .foregroundStyle(VESSColor.secondaryText)
+                .monospacedDigit()
+                .fixedSize()
         }
-        .padding(.vertical, VESSSpacing.sm)
-        .frame(minHeight: VESSSize.rowHeight)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(VESSFormat.time(log.loggedAt)), \(log.drinkName), \(amount)"))
+        .accessibilityLabel(Text("\(VESSFormat.time(log.loggedAt)), \(log.drinkName), \(trailing)\(detail.map { ", \($0)" } ?? "")"))
     }
 
-    private var name: some View {
-        Text(verbatim: log.drinkName)
-            .vessTextStyle(.bodyM)
-            .foregroundStyle(VESSColor.text)
+    /// "5:23 PM", or "5:23 PM · counts as 24 ml".
+    private var subtitle: Text {
+        let time = VESSFormat.time(log.loggedAt)
+        guard let detail else { return Text(verbatim: time) }
+        return Text(verbatim: "\(time) · \(detail)")
     }
 
-    private var amountText: some View {
-        Text(amount)
-            .vessTextStyle(.bodyS)
-            .foregroundStyle(VESSColor.secondaryText)
+    /// Right-aligned on every row: "250 ml", or "95 mg" on Caffeine.
+    private var trailing: String {
+        value == .caffeine
+            ? String(localized: "\(VESSFormat.grams(log.caffeineMilligrams))\u{00A0}mg")
+            : String(localized: "\(VESSFormat.milliliters(log.volumeMilliliters))\u{00A0}ml")
     }
 
-    /// "500 ml", "300 ml · counts as 270 ml" for a partial share, or
-    /// "330 ml · 1.3 drinks" for alcohol.
-    private var amount: String {
-        let volume = VESSFormat.milliliters(log.volumeMilliliters)
-        if value == .caffeine {
-            return String(localized: "\(volume)\u{00A0}ml · \(VESSFormat.grams(log.caffeineMilligrams))\u{00A0}mg")
-        }
+    /// Only when it says something the amount doesn't: "counts as 24 ml"
+    /// for a partial share, "1.3 drinks" for alcohol, "30 ml" on Caffeine.
+    private var detail: String? {
+        if value == .caffeine { return String(localized: "\(VESSFormat.milliliters(log.volumeMilliliters))\u{00A0}ml") }
         if log.isAlcoholic, let drinks = log.standardDrinks {
             let number = VESSFormat.quantity(drinks)
-            return number == VESSFormat.quantity(1)
-                ? String(localized: "\(volume)\u{00A0}ml · 1 drink")
-                : String(localized: "\(volume)\u{00A0}ml · \(number) drinks")
+            return number == VESSFormat.quantity(1) ? String(localized: "1 drink") : String(localized: "\(number) drinks")
         }
-        guard log.hydrationContributionPercent < 100 else { return String(localized: "\(volume)\u{00A0}ml") }
-        return String(localized: "\(volume)\u{00A0}ml · counts as \(VESSFormat.milliliters(log.hydrationMilliliters))\u{00A0}ml")
+        guard log.hydrationMilliliters.rounded() != log.volumeMilliliters.rounded() else { return nil }
+        return String(localized: "counts as \(VESSFormat.milliliters(log.hydrationMilliliters))\u{00A0}ml")
     }
 
-    private static let widestTime: Date = {
-        Calendar.current.date(bySettingHour: 12, minute: 58, second: 0, of: Date(timeIntervalSinceReferenceDate: 0)) ?? .now
-    }()
 }
 
 /// TODAY: one dot per drink from 06 to 24 (larger for big drinks), and a
@@ -904,9 +866,34 @@ struct HydrationTimeline: View {
         let times = logs.map(\.loggedAt) + (now.map { [$0] } ?? [])
         return times.contains { calendar.component(.hour, from: $0) < 6 } ? 0 : 6
     }
-    /// Dot diameters: a drink of 400 ml or more is drawn larger.
+    /// Dot diameters: a drink of 400 ml or more is drawn larger; a dot for
+    /// several drinks is larger still, with their count.
     private static let smallDot: CGFloat = 9
     private static let largeDot: CGFloat = 13
+    private static let groupDot: CGFloat = 16
+    /// Drinks within this many minutes of a group's first drink share its dot.
+    static let clusterMinutes: Double = 15
+
+    struct Cluster: Equatable {
+        let first: Date
+        var count: Int
+        var volumeMilliliters: Double
+    }
+
+    /// The day's drinks in time order, grouped when within 15 minutes of
+    /// the group's first drink.
+    static func clusters(_ logs: [HydrationLog]) -> [Cluster] {
+        var result: [Cluster] = []
+        for log in logs.sorted(by: { $0.loggedAt < $1.loggedAt }) {
+            if let last = result.last, log.loggedAt.timeIntervalSince(last.first) <= clusterMinutes * 60 {
+                result[result.count - 1].count += 1
+                result[result.count - 1].volumeMilliliters += log.volumeMilliliters
+            } else {
+                result.append(Cluster(first: log.loggedAt, count: 1, volumeMilliliters: log.volumeMilliliters))
+            }
+        }
+        return result
+    }
 
     var body: some View {
         let start = Self.startHour(logs: logs, now: now, calendar: calendar)
@@ -919,12 +906,21 @@ struct HydrationTimeline: View {
                         .fill(VESSColor.chartTrack)
                         .frame(width: width, height: 1)
                         .position(x: width / 2, y: middle)
-                    ForEach(logs) { log in
-                        let diameter = log.volumeMilliliters >= 400 ? Self.largeDot : Self.smallDot
-                        Circle()
-                            .fill(VESSColor.water)
-                            .frame(width: diameter, height: diameter)
-                            .position(x: x(for: log.loggedAt, start: start, width: width, inset: diameter / 2), y: middle)
+                    // Drinks close together share one dot with their count, so
+                    // every drink in the header can be seen.
+                    ForEach(Self.clusters(logs), id: \.first) { cluster in
+                        let diameter = cluster.count > 1 ? Self.groupDot
+                            : (cluster.volumeMilliliters >= 400 ? Self.largeDot : Self.smallDot)
+                        ZStack {
+                            Circle().fill(VESSColor.water)
+                            if cluster.count > 1 {
+                                Text(verbatim: "\(cluster.count)")
+                                    .font(.system(size: 10, weight: .bold).monospacedDigit())
+                                    .foregroundStyle(VESSColor.background)
+                            }
+                        }
+                        .frame(width: diameter, height: diameter)
+                        .position(x: x(for: cluster.first, start: start, width: width, inset: diameter / 2), y: middle)
                     }
                     if let now {
                         Rectangle()

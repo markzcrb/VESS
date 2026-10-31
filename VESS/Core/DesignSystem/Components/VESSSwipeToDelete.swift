@@ -9,7 +9,8 @@ import SwiftUI
 /// gesture fails as soon as the finger moves, and the drag runs alongside
 /// the scroll view's own pan.
 struct VESSSwipeToDelete<Content: View>: View {
-    /// The row's own background, so the revealed button stays behind it.
+    /// Painted only while the row is swiped open, so the revealed button
+    /// stays behind it; at rest the row sits on the page's own background.
     var background: Color = VESSColor.background
     var onTap: (() -> Void)?
     let onDelete: () -> Void
@@ -38,7 +39,7 @@ struct VESSSwipeToDelete<Content: View>: View {
                 .accessibilityHidden(true)
             }
             content
-                .background(background)
+                .background(offset < 0 ? background : .clear)
                 .contentShape(Rectangle())
                 .offset(x: offset)
                 .onTapGesture {
