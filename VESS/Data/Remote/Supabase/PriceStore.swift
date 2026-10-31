@@ -10,10 +10,12 @@ nonisolated struct PricesRequest: Encodable, Equatable, Sendable {
         var barcode: String?
         var usdaNDB: String?
         var usdaDescription: String?
+        /// Normalised, for foods with no barcode or USDA number.
+        var name: String?
         let grams: Double
 
         enum CodingKeys: String, CodingKey {
-            case id, barcode, grams
+            case id, barcode, name, grams
             case usdaNDB = "usda_ndb"
             case usdaDescription = "usda_description"
         }
@@ -152,6 +154,8 @@ final class PriceStore {
             case .usda(let ndb):
                 guard let food = usda.food(ndb: ndb) else { return nil }
                 return PricesRequest.Item(id: entry.item.id, usdaNDB: ndb, usdaDescription: String(food.name.prefix(200)), grams: entry.grams)
+            case .name(let name):
+                return PricesRequest.Item(id: entry.item.id, name: name, grams: entry.grams)
             }
         }
         let keys = items.map { "\(country)|\($0.id)" }

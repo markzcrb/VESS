@@ -40,7 +40,7 @@ struct PricesTests {
         #expect(mixed?.currency == "EUR" && mixed?.unpriced == 1)
     }
 
-    @Test("Recipe lines: optional and to-taste ingredients aren't counted; label ingredients have no price")
+    @Test("Recipe lines: optional and to-taste ingredients aren't counted; label-only and typed ingredients go by name")
     func recipeLines() {
         let cod = Recipe.Ingredient(name: "Cod", quantity: 400, unit: .gram, grams: 400, source: .usda(ndb: "15015"))
         let salt = Recipe.Ingredient(name: "Salt", source: .usda(ndb: "02047"))
@@ -49,7 +49,19 @@ struct PricesTests {
         #expect(PriceRules.line(for: cod, scale: 0.5) == PriceLine(item: .usda(ndb: "15015"), grams: 200))
         #expect(PriceRules.line(for: salt, scale: 1) == nil)
         #expect(PriceRules.line(for: onions, scale: 1) == nil)
-        #expect(PriceRules.line(for: skyr, scale: 1) == PriceLine(item: nil, grams: 195))
+        #expect(PriceRules.line(for: skyr, scale: 1) == PriceLine(item: .name("skyr"), grams: 195))
+    }
+
+    @Test("Names are normalised as the server does, and kept to 62 characters so the id fits in 64")
+    func names() {
+        #expect(PriceRules.nameItem("Skyr (Icelandic), 0 %!") == .name("skyr icelandic 0"))
+        #expect(PriceRules.normalisedName("  Crème\tFRAÎCHE ") == "crème fraîche")
+        #expect(PriceRules.normalisedName("ﬁsh-sauce") == "fish sauce", "NFKC: the ligature is two letters")
+        #expect(PriceRules.nameItem("!!!") == nil)
+        let long = PriceRules.normalisedName(String(repeating: "smoked mackerel ", count: 10))
+        #expect(long.utf16.count <= 62 && !long.hasSuffix(" "))
+        #expect(PriceItem.name(long).id.utf16.count <= 64)
+        #expect(PriceRules.line(name: "Rye crackers", quantity: 200, unit: .gram, match: { _ in nil }) == PriceLine(item: .name("rye crackers"), grams: 200))
     }
 
     @Test("A grocery line from a planned recipe is priced as the recipe's ingredient, pieces by its grams per piece")
@@ -57,7 +69,7 @@ struct PricesTests {
         let eggs = Recipe.Ingredient(name: "Eggs", quantity: 2, unit: .piece, grams: 100, source: .usda(ndb: "01123"))
         #expect(PriceRules.line(name: "eggs", quantity: 6, unit: .piece, ingredients: [eggs]) { _ in nil } == PriceLine(item: .usda(ndb: "01123"), grams: 300))
         #expect(PriceRules.line(name: "Eggs", quantity: 0.5, unit: .kilogram, ingredients: [eggs]) { _ in nil }.grams == 500)
-        #expect(PriceRules.line(name: "Bread", quantity: 1, unit: .piece, ingredients: [eggs]) { _ in nil } == PriceLine(item: nil, grams: nil))
+        #expect(PriceRules.line(name: "Bread", quantity: 1, unit: .piece, ingredients: [eggs]) { _ in nil } == PriceLine(item: .name("bread"), grams: nil), "By name; a piece count alone has no grams")
     }
 
     @Test("Prices read with ≈ in the country's currency: cents below 100, whole units above, thousands grouped")
@@ -77,22 +89,25 @@ struct PricesTests {
             .init(id: "u:11457", usdaNDB: "11457", usdaDescription: "Spinach, raw", grams: 100),
             .init(id: "u:09040", usdaNDB: "09040", usdaDescription: "Bananas, raw", grams: 120),
             .init(id: "u:02047", usdaNDB: "02047", usdaDescription: "Salt, table", grams: 5),
+            .init(id: "n:skyr", name: "skyr", grams: 150),
         ]))
         let answer = PricesMock.respond(to: body)
         #expect(answer.status == 200)
         let response = try JSONDecoder().decode(PricesResponse.self, from: JSONSerialization.data(withJSONObject: answer.body))
         #expect(response.currency == "CZK")
         #expect(response.cacheSeconds == 604_800)
-        #expect(response.items.count == 5, "One answer per id")
+        #expect(response.items.map(\.id) == ["b:8594001021000", "u:01123", "u:11457", "u:09040", "u:02047", "n:skyr"], "In request order")
         let quotes = response.quotes
         #expect(quotes["b:8594001021000"]?.source == .openPrices && quotes["b:8594001021000"]?.reports == 14)
         #expect(quotes["u:01123"]?.basis == .unit && quotes["u:01123"]?.unitGrams == 50 && quotes["u:01123"]?.amount == 7.5)
         #expect(quotes["u:11457"]?.source == .typical && quotes["u:11457"]?.confidence == .medium)
         #expect(quotes["u:09040"]?.source == .aiEstimate && quotes["u:09040"]?.confidence == .low)
         #expect(quotes["u:02047"] == nil, "Unknown")
+        #expect(quotes["n:skyr"]?.source == .aiEstimate, "Names: typical table or AI estimate only")
+        #expect(response.items.first { $0.id == "u:11457" }?.unitGrams == nil, "unit_grams only with the unit basis")
     }
 
-    @Test("The mock refuses what the spec refuses: bad_country and bad_items")
+    @Test("The mock refuses what the server refuses: bad_country, bad_items, too_many_items")
     func mockValidation() throws {
         func status(_ json: [String: Any]) throws -> (Int, String?) {
             let answer = PricesMock.respond(to: try JSONSerialization.data(withJSONObject: json))
@@ -106,7 +121,19 @@ struct PricesTests {
         #expect(try status(["country": "CZ", "items": [item.merging(["barcode": "8594001021000"]) { $1 }]]) == (400, "bad_items"), "Both")
         #expect(try status(["country": "CZ", "items": [item.merging(["grams": 0]) { $1 }]]) == (400, "bad_items"))
         #expect(try status(["country": "CZ", "items": [item.filter { $0.key != "usda_description" }]]) == (400, "bad_items"))
-        #expect(try status(["country": "CZ", "items": (0...100).map { item.merging(["id": "u:\($0)"]) { $1 } }]) == (400, "bad_items"), "101 items")
+        #expect(try status(["country": "CZ", "items": (0...100).map { item.merging(["id": "u:\($0)"]) { $1 } }]) == (400, "too_many_items"))
+        #expect(try status(["country": "CZ", "items": (1...100).map { item.merging(["id": "u:\($0)"]) { $1 } }]).0 == 200, "100 is fine")
+        #expect(try status(["country": "AQ", "items": [item]]) == (400, "bad_country"), "No currency for it")
+        #expect(PricesMock.respond(to: Data("not json".utf8)).body["error"] as? String == "bad_items")
+        let skyr: [String: Any] = ["id": "n:skyr", "name": "Skyr!", "grams": 150]
+        #expect(try status(["country": "CZ", "items": [skyr]]).0 == 200)
+        #expect(try status(["country": "CZ", "items": [skyr.merging(["name": "!!!"]) { $1 }]]) == (400, "bad_items"), "Empty once normalised")
+        #expect(try status(["country": "CZ", "items": [skyr.merging(["name": String(repeating: "a", count: 81)]) { $1 }]]) == (400, "bad_items"))
+        #expect(try status(["country": "CZ", "items": [skyr.merging(["usda_ndb": "11457", "usda_description": "Spinach, raw"]) { $1 }]]) == (400, "bad_items"), "Name and NDB")
+        #expect(try status(["country": "CZ", "items": [["id": "b:1", "barcode": "123456", "grams": 1]]]).0 == 200, "6 digits, 1 gram")
+        #expect(try status(["country": "CZ", "items": [["id": "b:1", "barcode": "12345", "grams": 1]]]) == (400, "bad_items"))
+        #expect(try status(["country": "CZ", "items": [item.merging(["usda_ndb": "11a57"]) { $1 }]]) == (400, "bad_items"))
+        #expect(try status(["country": "CZ", "items": [item.merging(["grams": true]) { $1 }]]) == (400, "bad_items"))
         #expect(try status(["country": "CZ", "items": [item]]).0 == 200)
     }
 
@@ -119,7 +146,8 @@ struct PricesTests {
         let account = AccountStore(config: config, transport: transport, store: MemorySessionStore(session))
         var country = "CZ"
         let prices = PriceStore(account: account, usda: GenericFoodDatabase(), defaults: defaults(), country: { country })
-        let lines = [PriceLine(item: .usda(ndb: "15015"), grams: 400), PriceLine(item: .barcode("8594001021000"), grams: 500), PriceLine(item: nil, grams: 100)]
+        let lines = [PriceLine(item: .usda(ndb: "15015"), grams: 400), PriceLine(item: .barcode("8594001021000"), grams: 500),
+                     PriceLine(item: .name("skyr"), grams: 150), PriceLine(item: nil, grams: 100)]
 
         await prices.load(lines)
         let request = try #require(transport.requests.first)
@@ -132,9 +160,10 @@ struct PricesTests {
         #expect(Set(items[0].keys) == ["id", "usda_ndb", "usda_description", "grams"])
         #expect(items[0]["usda_description"] as? String == "Fish, cod, Atlantic, raw")
         #expect(Set(items[1].keys) == ["id", "barcode", "grams"])
+        #expect(items[2]["id"] as? String == "n:skyr" && Set(items[2].keys) == ["id", "name", "grams"])
 
         let total = try #require(prices.total(lines))
-        #expect(abs(total.amount - 149) < 0.001 && total.currency == "CZK" && total.unpriced == 2)
+        #expect(abs(total.amount - 149) < 0.001 && total.currency == "CZK" && total.unpriced == 3, "the unknown barcode, skyr unanswered, the line without an item")
 
         await prices.load(lines)
         #expect(transport.requests.count == 1, "Cached for 7 days; the unknown for a day")

@@ -1,16 +1,19 @@
 import Foundation
 
 /// A food the prices function can price (Redesign/docs/PRICES-API.md): a
-/// product by barcode or a generic food by USDA NDB number.
+/// product by barcode, a generic food by USDA NDB number, or anything else
+/// by its normalised name (`PriceRules.nameItem`).
 nonisolated enum PriceItem: Hashable, Sendable {
     case barcode(String)
     case usda(ndb: String)
+    case name(String)
 
-    /// The request's `id`, echoed back: "b:<barcode>", "u:<ndb>".
+    /// The request's `id`, echoed back: "b:<barcode>", "u:<ndb>", "n:<name>".
     var id: String {
         switch self {
         case .barcode(let code): "b:\(code)"
         case .usda(let ndb): "u:\(ndb)"
+        case .name(let name): "n:\(name)"
         }
     }
 }
@@ -83,10 +86,11 @@ nonisolated enum PriceRules {
     /// ingredients (salt, pepper) aren't priced or counted: `nil`.
     static func line(for ingredient: Recipe.Ingredient, scale: Double) -> PriceLine? {
         guard !ingredient.isOptional, ingredient.quantity != nil else { return nil }
+        // Typed and label-only ingredients (skyr) go by name.
         let item: PriceItem? = switch ingredient.source {
         case .usda(let ndb): .usda(ndb: ndb)
         case .openFoodFacts(let barcode): .barcode(barcode)
-        case .label, .user, nil: nil
+        case .label, .user, nil: nameItem(ingredient.name)
         }
         return PriceLine(item: item, grams: ingredient.grams.map { $0 * scale })
     }
@@ -117,7 +121,17 @@ nonisolated enum PriceRules {
     /// in grams (ml count as grams; pieces use the food's first household
     /// portion). No amount: unpriced.
     static func line(name: String, quantity: Double?, unit: QuantityUnit?, match: (String) -> GenericFood?) -> PriceLine {
-        guard let food = match(name) else { return PriceLine(item: nil, grams: nil) }
+        guard let food = match(name) else {
+            // No USDA food: priced by name, for an amount in grams or ml.
+            let grams: Double? = quantity.flatMap { quantity in
+                switch unit {
+                case .gram, .milliliter: quantity
+                case .kilogram, .liter: quantity * 1000
+                default: nil
+                }
+            }
+            return PriceLine(item: nameItem(name), grams: grams)
+        }
         let grams: Double? = quantity.flatMap { quantity in
             switch unit {
             case .gram, .milliliter: quantity
@@ -135,7 +149,51 @@ nonisolated enum PriceRules {
     static func item(for food: Food) -> PriceItem? {
         if let barcode = food.barcode, !barcode.isEmpty { return .barcode(barcode) }
         if food.sourceInfo?.provider.hasPrefix("USDA") == true, let ndb = food.sourceInfo?.externalID { return .usda(ndb: ndb) }
-        return StarterCatalog.usdaNumber(forFoodID: food.id).map { .usda(ndb: $0) }
+        if let ndb = StarterCatalog.usdaNumber(forFoodID: food.id) { return .usda(ndb: ndb) }
+        return nameItem(food.name)
+    }
+
+    /// The server's longest name is 80 characters; the app keeps names to
+    /// 62 so "n:" + name stays within the 64 of an `id`.
+    static let maxNameLength = 62
+
+    /// A name item, normalised as the server does (NFKC, lower case,
+    /// anything but letters, digits and spaces becomes a space, spaces
+    /// collapsed, trimmed). `nil` when nothing is left.
+    static func nameItem(_ raw: String) -> PriceItem? {
+        let name = normalisedName(raw)
+        return name.isEmpty ? nil : .name(name)
+    }
+
+    static func normalisedName(_ raw: String) -> String {
+        let folded = raw.lowercased().precomposedStringWithCompatibilityMapping
+        var spaced = ""
+        var lastWasSpace = true
+        for scalar in folded.unicodeScalars {
+            let kept = scalar == " " || Self.isLetterOrNumber(scalar)
+            if kept && scalar != " " {
+                spaced.unicodeScalars.append(scalar)
+                lastWasSpace = false
+            } else if !lastWasSpace {
+                spaced.append(" ")
+                lastWasSpace = true
+            }
+        }
+        // At most 62 UTF-16 units, as the server counts length.
+        var capped = ""
+        for character in spaced.trimmingCharacters(in: .whitespaces) {
+            guard capped.utf16.count + String(character).utf16.count <= maxNameLength else { break }
+            capped.append(character)
+        }
+        return capped.trimmingCharacters(in: .whitespaces)
+    }
+
+    private static func isLetterOrNumber(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+             .decimalNumber, .letterNumber, .otherNumber: true
+        default: false
+        }
     }
 }
 
