@@ -70,6 +70,7 @@ struct HydrationView: View {
                     if !logs.isEmpty {
                         ActivityFootnote(text: Text(Self.footnote(HydrationBreakdown(logs: logs))))
                     }
+                    HowItsCalculatedLink(anchor: .hydration)
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.bottom, VESSSpacing.huge)

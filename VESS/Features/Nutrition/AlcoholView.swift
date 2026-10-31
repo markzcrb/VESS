@@ -48,6 +48,7 @@ struct AlcoholView: View {
                 ActivityFootnote(text: Text(pregnant
                     ? "Alcohol counts in your energy, not in Fuel or water. UMEVA shows what you log and doesn't judge it."
                     : "Alcohol counts in your energy, not in Fuel or water. UMEVA shows what you log and doesn't judge it. If you'd like support with drinking, your doctor can help."))
+                HowItsCalculatedLink(anchor: .alcohol)
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.bottom, VESSSpacing.huge)

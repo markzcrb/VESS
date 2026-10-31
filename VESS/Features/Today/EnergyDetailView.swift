@@ -138,6 +138,7 @@ struct EnergyDetailView: View {
                 }
 
                 lastSevenDays(week: week, target: target, isToday: isToday)
+                HowItsCalculatedLink(anchor: .energy)
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.bottom, VESSSpacing.huge)

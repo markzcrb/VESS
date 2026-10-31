@@ -47,6 +47,7 @@ struct NutrientsView: View {
                         .foregroundStyle(VESSColor.tertiaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                HowItsCalculatedLink(anchor: .nutrients)
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .vessContentTop(VESSSpacing.md)

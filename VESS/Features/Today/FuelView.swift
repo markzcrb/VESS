@@ -63,6 +63,7 @@ struct FuelView: View {
                     VESSInsightCard(kicker: Text("How Fuel works"), text: Text(Self.howItWorks(fuel)), linkTitle: nil)
                     lastSevenDays(week, now: now)
                     ActivityFootnote(text: Text("Fuel is a daily summary of how today's logging lines up with your targets. It isn't a medical score."))
+                    HowItsCalculatedLink(anchor: .energy)
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.bottom, VESSSpacing.huge)
