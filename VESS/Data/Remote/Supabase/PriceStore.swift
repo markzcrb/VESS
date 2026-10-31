@@ -85,6 +85,9 @@ final class PriceStore {
 
     /// "CZ|u:11457" → its price.
     private(set) var cache: [String: Cached]
+    /// Items whose last request failed (offline, server error): no longer
+    /// "loading", so their line goes away instead of waiting forever.
+    private(set) var failed: Set<String> = []
     /// You › Where you shop › Show prices, off. Stops every request.
     var isHidden: Bool {
         didSet { defaults.set(isHidden, forKey: Self.hiddenKey) }
@@ -128,7 +131,8 @@ final class PriceStore {
     /// reserved (a placeholder), so nothing jumps when the price arrives.
     func isPending(_ item: PriceItem) -> Bool {
         guard isAvailable, let country = country() else { return false }
-        return cache[Self.key(country, item)] == nil
+        let key = Self.key(country, item)
+        return cache[key] == nil && !failed.contains(key)
     }
 
     /// The cached price for the current country, up to 30 days old.
@@ -146,7 +150,11 @@ final class PriceStore {
     /// a request. Screens call it when they appear.
     func load(_ lines: [PriceLine]) async {
         guard isAvailable, let country = country() else { return }
-        if let retryAfter, now() < retryAfter { return }
+        if let retryAfter, now() < retryAfter {
+            // Still backing off: what isn't answered yet isn't loading either.
+            failed.formUnion(lines.compactMap(\.item).map { Self.key(country, $0) })
+            return
+        }
         var due: [(item: PriceItem, grams: Double)] = []
         for line in lines {
             guard let item = line.item, let grams = line.grams, grams > 0 else { continue }
@@ -179,12 +187,14 @@ final class PriceStore {
                 let fetchedAt = now()
                 let maxAge = response.cacheSeconds.map(TimeInterval.init) ?? Self.defaultMaxAge
                 for item in batch {
+                    failed.remove("\(country)|\(item.id)")
                     let quote = quotes[item.id]
                     cache["\(country)|\(item.id)"] = Cached(quote: quote, fetchedAt: fetchedAt, maxAge: quote == nil ? min(Self.unknownMaxAge, maxAge) : maxAge)
                 }
             } catch {
                 logger.error("prices failed: \(String(describing: error), privacy: .public)")
                 retryAfter = now().addingTimeInterval(Self.errorBackoff)
+                failed.formUnion(items[start...].map { "\(country)|\($0.id)" })
                 break
             }
         }

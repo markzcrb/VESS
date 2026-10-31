@@ -194,8 +194,10 @@ struct PricesTests {
         let account = AccountStore(config: config, transport: transport, store: MemorySessionStore(AIMockTransport.session))
         let prices = PriceStore(account: account, usda: GenericFoodDatabase(), defaults: defaults(), country: { "CZ" })
         let lines = [PriceLine(item: .barcode("8594001021000"), grams: 500)]
+        #expect(prices.isPending(.barcode("8594001021000")))
         await prices.load(lines)
         #expect(prices.total(lines) == nil)
+        #expect(!prices.isPending(.barcode("8594001021000")), "Offline or an error: the line goes away, it doesn't load forever")
         await prices.load(lines)
         #expect(transport.requests.count == 1, "Waits a minute before asking again")
     }

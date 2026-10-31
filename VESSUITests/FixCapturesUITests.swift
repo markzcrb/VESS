@@ -308,4 +308,53 @@ final class FixCapturesUITests: XCTestCase {
         tap(large.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sleep'")).firstMatch, in: large)
         try capture("audit", "0-after-sleep-ax5")
     }
+
+    // MARK: Audit section 5: offline run
+
+    /// Offline on the simulator: the server answers "not connected" for
+    /// every function (`-aiMockScenario offline`). Prices cached online
+    /// first must still show; logging works; Coach shows the offline line.
+    @MainActor
+    func testOfflineRun() throws {
+        let online = launch("dark", ["-shop.country", "CZ"])
+        tap(online.tabBars.buttons["Plan"], in: online)
+        tap(online.buttons["Recipes"].firstMatch, in: online)
+        tap(online.buttons["discover.featured"].firstMatch, in: online)
+        XCTAssertTrue(online.descendants(matching: .any)["price.recipe"].waitForExistence(timeout: 15), "Prices cached while online")
+        online.terminate()
+
+        let app = launch("dark", ["-shop.country", "CZ", "-aiMockScenario", "offline"])
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 15))
+        try capture("audit", "5-offline-launch")
+        // Log a meal: a common food, saved on the iPhone.
+        tap(app.tabBars.buttons["Add"], in: app)
+        let search = app.textFields["foodSearch.query"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("spinach")
+        tap(app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'foodRow.Spinach'")).firstMatch, in: app)
+        if app.buttons["keyboard.done"].exists { app.buttons["keyboard.done"].tap() }
+        tap(app.buttons["foodDetail.add"], in: app)
+        try capture("audit", "5-offline-logged")
+        // Cached prices on the recipe.
+        tap(app.tabBars.buttons["Plan"], in: app)
+        tap(app.buttons["Recipes"].firstMatch, in: app)
+        tap(app.buttons["discover.featured"].firstMatch, in: app)
+        let price = app.descendants(matching: .any)["price.recipe"]
+        XCTAssertTrue(price.waitForExistence(timeout: 10), "Cached prices offline")
+        for _ in 0..<4 where !price.isHittable { app.swipeUp() }
+        try capture("audit", "5-offline-recipe-cached-price")
+        app.navigationBars.buttons.firstMatch.tap()
+        // Coach (from Today): the offline message, with Try again.
+        tap(app.tabBars.buttons["Today"], in: app)
+        tap(app.buttons["Coach"].firstMatch, in: app)
+        let input = app.textFields["coach.input"].exists ? app.textFields["coach.input"] : app.textViews["coach.input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 10))
+        input.tap()
+        input.typeText("How is my protein today?")
+        tap(app.buttons["coach.send"], in: app)
+        XCTAssertTrue(app.descendants(matching: .any)["coach.failure"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["coach.retry"].exists)
+        try capture("audit", "5-offline-coach")
+    }
 }
