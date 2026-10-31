@@ -54,7 +54,7 @@ struct AIChefContent: View {
                 }
                 .sorted { ($0.expirationDate ?? .distantFuture) < ($1.expirationDate ?? .distantFuture) }
             let meal = nextMeal(profile: profile, now: now)
-            let remaining = Self.remaining(profile: profile, entries: store.foodEntries(on: now, calendar: calendar))
+            let remaining = Self.remaining(profile: profile, entries: store.foodEntries(on: now, calendar: calendar), drinks: store.hydrationLogs(on: now, calendar: calendar))
             let matches = sorted(AIChef.rank(
                 Self.withoutCopies(catalog.recipes, own: store.userRecipes),
                 preferences: profile.preferences, allergies: profile.allergies,
@@ -98,7 +98,7 @@ struct AIChefContent: View {
                 createCard(profile: profile, remaining: remaining)
             }
             .sheet(isPresented: $createsWithAI) {
-                CreateWithAISheet(meal: meal, useSoon: useSoon, proteinGap: Self.remaining(profile: profile, entries: store.foodEntries(on: AppClock.now, calendar: calendar)).proteinGrams, onSaved: onSaved)
+                CreateWithAISheet(meal: meal, useSoon: useSoon, proteinGap: Self.remaining(profile: profile, entries: store.foodEntries(on: AppClock.now, calendar: calendar), drinks: store.hydrationLogs(on: AppClock.now, calendar: calendar)).proteinGrams, onSaved: onSaved)
             }
             .navigationDestination(item: $swapped) { RecipeView(recipe: $0) }
         }
@@ -351,9 +351,13 @@ struct AIChefContent: View {
         return own + discover.filter { !names.contains(FoodSearch.normalized($0.name)) }
     }
 
-    /// What's left of today's protein and energy targets.
-    static func remaining(profile: UserProfile, entries: [FoodLogEntry]) -> AIChef.Remaining {
-        let eaten = entries.totalNutrition
+    /// What's left of today's protein and energy targets, counting drinks
+    /// as the day's totals do: every drink's kcal, and the protein of those
+    /// linked to a USDA food (milk, juice…).
+    static func remaining(profile: UserProfile, entries: [FoodLogEntry], drinks: [HydrationLog]) -> AIChef.Remaining {
+        var eaten = entries.totalNutrition
+        eaten.calories += drinks.reduce(0) { $0 + $1.energyCalories }
+        eaten.proteinGrams += drinks.macroTotals.protein
         return AIChef.Remaining(
             proteinGrams: max(profile.nutritionTargets.proteinGrams - eaten.proteinGrams, 0),
             calories: max(profile.nutritionTargets.calories - eaten.calories, 0)

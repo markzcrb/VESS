@@ -42,6 +42,23 @@ struct DaySummaryTests {
         #expect(milk.nutrients(usda: { _ in nil })?.proteinGrams == milk.proteinGrams)
     }
 
+    @Test("AI Chef's remaining protein and kcal count drinks, as the day's totals do")
+    @MainActor
+    func chefRemainingCountsDrinks() throws {
+        let now = try TestClock.date(2026, 3, 10, 14)
+        let profile = MockData(now: now, calendar: TestClock.utc).profile
+        let food = [entry(kcal: 600, protein: 40, at: now)]
+        let milk = DrinkPreset.milk.drink(name: "Milk").log(userID: userID, volumeMilliliters: 250, at: now)
+        let without = AIChefContent.remaining(profile: profile, entries: food, drinks: [])
+        let with = AIChefContent.remaining(profile: profile, entries: food, drinks: [milk])
+        #expect(abs((without.proteinGrams - with.proteinGrams) - 8.5) < 0.001, "250 ml milk: 8.5 g protein")
+        #expect(abs((without.calories - with.calories) - milk.calories) < 0.001)
+        let day = DaySummary(entries: food, hydrationLogs: [milk], targets: profile.nutritionTargets, waterTargetMilliliters: 2000,
+                             day: now, now: now, calendar: TestClock.utc)
+        #expect(abs(with.proteinGrams - max(profile.nutritionTargets.proteinGrams - day.consumed.proteinGrams, 0)) < 0.001)
+        #expect(abs(with.calories - max(profile.nutritionTargets.calories - day.consumed.calories, 0)) < 0.001)
+    }
+
     @Test("Water, coffee, kombucha and old drink logs add no macros; an edit scales them")
     func drinksWithoutMacros() throws {
         let now = try TestClock.date(2026, 3, 10, 14)
