@@ -1868,6 +1868,9 @@
     "A quiet reminder that never names the habit" : {
 
     },
+    "A recipe's nutrition is the sum of its ingredients for their weight, divided by its servings. When an ingredient doesn't report a value, the total is marked partial." : {
+
+    },
     "A record of your movement." : {
 
     },
@@ -1881,6 +1884,9 @@
 
     },
     "A steady day." : {
+
+    },
+    "A table of typical prices per country, kept by UMEVA." : {
 
     },
     "a time" : {
@@ -1992,6 +1998,9 @@
 
     },
     "Activity" : {
+
+    },
+    "Activity factors" : {
 
     },
     "Activity level" : {
@@ -2412,6 +2421,18 @@
     "Annual" : {
 
     },
+    "Answers Coach questions, estimates food in photos and menus, and writes AI Chef recipes. AI Chef's nutrition is worked out from USDA, not taken from the AI." : {
+
+    },
+    "Anthropic Claude" : {
+
+    },
+    "Anthropic's Claude estimates a typical supermarket price in your country. Shown as \"Estimate\"." : {
+
+    },
+    "Anthropic's privacy policy" : {
+
+    },
     "Any day is a good day to pick it up." : {
 
     },
@@ -2457,7 +2478,13 @@
     "Approximate prices on foods, recipes and the grocery list, with an account. Always estimates." : {
 
     },
+    "Approximate prices, always estimates, never quotes." : {
+
+    },
     "Arrows compare today with the median of your last four same weekdays, up to the same time. Within 10 % counts as about usual." : {
+
+    },
+    "As in WHO's AUDIT guidelines. Grams = ml × % alcohol × 0.789 (the density of ethanol); 7 kcal per gram." : {
 
     },
     "As needed" : {
@@ -2593,6 +2620,9 @@
     "BMI over 12 weeks" : {
 
     },
+    "BMI ranges" : {
+
+    },
     "Body" : {
 
     },
@@ -2654,7 +2684,13 @@
     "Caffeine" : {
 
     },
+    "Caffeine in your body" : {
+
+    },
     "Caffeine today" : {
+
+    },
+    "Caffeine: 400 mg a day" : {
 
     },
     "Calcium" : {
@@ -2853,6 +2889,9 @@
 
     },
     "Coach, Chef and photo estimates, every day." : {
+
+    },
+    "Coach, photo and menu estimates and AI Chef use Anthropic's Claude. Estimates can be wrong; you can edit everything before it's saved." : {
 
     },
     "Coach, photo estimates and AI Chef stop until you sign in again. Your log stays on this iPhone unless you also delete all data." : {
@@ -3378,6 +3417,12 @@
     "Effort" : {
 
     },
+    "EFSA's adequate intake for adults (2010). Your fibre target starts here; you can change it." : {
+
+    },
+    "EFSA's amount that raises no safety concerns for healthy adults (2015)." : {
+
+    },
     "egg" : {
 
     },
@@ -3438,6 +3483,9 @@
 
     },
     "Energy is the one to watch so far." : {
+
+    },
+    "Energy needs" : {
 
     },
     "Energy through the day" : {
@@ -3521,6 +3569,9 @@
 
     },
     "Estimated prices · + ^[%lld item](inflect: true) without a price" : {
+
+    },
+    "Estimates by AI when there's no data" : {
 
     },
     "Estimates can be off. This is not medical advice and not contraception. Cycle data stays on this iPhone unless you share it with Coach." : {
@@ -3644,6 +3695,12 @@
     "Fibre 25 g" : {
 
     },
+    "Fibre ring: 30 g" : {
+
+    },
+    "Fibre target: 25 g" : {
+
+    },
     "Filled days are logged, dashed days are estimated, and the outlined day is today" : {
 
     },
@@ -3731,6 +3788,9 @@
     "Food" : {
 
     },
+    "Food data" : {
+
+    },
     "Food database" : {
 
     },
@@ -3777,6 +3837,9 @@
 
     },
     "For information only, not a medical device. If you feel unwell or notice unusual readings, talk to a doctor." : {
+
+    },
+    "For products: the median price in your country over the last 12 months, from at least 3 reports." : {
 
     },
     "Free" : {
@@ -3909,6 +3972,9 @@
     "Fuel is a summary of what you've logged today, from 0 to 100. It only rises as you log, and it isn't a health measurement." : {
 
     },
+    "Fuel score" : {
+
+    },
     "Fuel shows — until you log something to eat." : {
 
     },
@@ -3946,6 +4012,9 @@
 
     },
     "Generic foods · USDA" : {
+
+    },
+    "Generic foods, the common foods and recipe ingredients, with their vitamins and minerals. U.S. Department of Agriculture; public domain." : {
 
     },
     "Generic foods: USDA FoodData Central (public domain). Products: Open Food Facts, ODbL." : {
@@ -4159,6 +4228,9 @@
     "How active was I this week?" : {
 
     },
+    "How Anthropic handles the requests UMEVA sends with your consent." : {
+
+    },
     "How are my carbs today?" : {
 
     },
@@ -4177,6 +4249,9 @@
     "How do you like to eat?" : {
 
     },
+    "How drinks count toward water" : {
+
+    },
     "How energy is measured" : {
 
     },
@@ -4190,6 +4265,9 @@
 
     },
     "How Heart is read" : {
+
+    },
+    "How it's calculated" : {
 
     },
     "How macros are measured" : {
@@ -4266,6 +4344,9 @@
 
     },
     "Hydration is the one to watch so far." : {
+
+    },
+    "Hydration, alcohol, sleep, heart" : {
 
     },
     "I already have it" : {
@@ -4869,10 +4950,16 @@
     "Menu" : {
 
     },
+    "MET × weight (kg) × hours, with MET values from the Compendium of Physical Activities. Recorded workouts use Apple Health's measurement." : {
+
+    },
     "Method" : {
 
     },
     "mg" : {
+
+    },
+    "Mifflin-St Jeor equation" : {
 
     },
     "Milestones" : {
@@ -5422,10 +5509,16 @@
     "nut-free" : {
 
     },
+    "Nutrient Reference Values (NRVs) for adults, Part A." : {
+
+    },
     "Nutrients" : {
 
     },
     "Nutrition" : {
+
+    },
+    "Nutrition comes from public databases and is worked out on your iPhone." : {
 
     },
     "Nutrition facts" : {
@@ -5546,6 +5639,9 @@
     "Only what I have" : {
 
     },
+    "Only what UMEVA uses. Rows with a source open its official page." : {
+
+    },
     "Only when you ask: your question, the conversation so far and a summary of recent logs go to the AI processor through UMEVA's server, once. UMEVA doesn't store them." : {
 
     },
@@ -5559,6 +5655,9 @@
 
     },
     "Only you see this. It stays on this iPhone and is never sent to Coach." : {
+
+    },
+    "Open Database License (ODbL)" : {
 
     },
     "Open details" : {
@@ -5577,6 +5676,9 @@
 
     },
     "Open Food Facts didn't respond. Try again later." : {
+
+    },
+    "Open Food Facts Open Prices" : {
 
     },
     "Open Pantry" : {
@@ -5668,6 +5770,9 @@
 
     },
     "pack" : {
+
+    },
+    "Packaged products, by name or barcode. © Open Food Facts contributors." : {
 
     },
     "Pantothenic acid (B5)" : {
@@ -5865,6 +5970,9 @@
     "Previous week" : {
 
     },
+    "Prices" : {
+
+    },
     "Privacy" : {
 
     },
@@ -5950,6 +6058,9 @@
 
     },
     "Protein this week" : {
+
+    },
+    "Protein, fat and carbs" : {
 
     },
     "Quantity" : {
@@ -6061,6 +6172,9 @@
     "Regular" : {
 
     },
+    "Regulation (EU) No 1169/2011, Annex XIII" : {
+
+    },
     "REM" : {
 
     },
@@ -6116,6 +6230,12 @@
 
     },
     "Resting · last 7 days" : {
+
+    },
+    "Resting energy × 1.2 (sedentary), 1.375 (light), 1.55 (moderate), 1.725 (active) or 1.9 (very active): the multipliers commonly used with this equation." : {
+
+    },
+    "Resting energy = 10 × weight (kg) + 6.25 × height (cm) − 5 × age, + 5 for men, − 161 for women, − 78 (the midpoint) when sex isn't given. Mifflin MD, St Jeor ST et al., Am J Clin Nutr 1990;51:241–7." : {
 
     },
     "Resting heart rate" : {
@@ -6605,6 +6725,9 @@
     "Source · %@. Energy is a recorded measurement, not an estimate entered in UMEVA." : {
 
     },
+    "Sources and methods" : {
+
+    },
     "soy" : {
 
     },
@@ -6639,6 +6762,9 @@
 
     },
     "Stages need Apple Watch. This night shows the time in bed or asleep that Health has." : {
+
+    },
+    "Standard drink: 10 g of alcohol" : {
 
     },
     "Start 7-day free trial" : {
@@ -6732,6 +6858,9 @@
     "Stress" : {
 
     },
+    "Stress estimate" : {
+
+    },
     "Subscribe · %@ a month" : {
 
     },
@@ -6742,6 +6871,9 @@
 
     },
     "Sugar" : {
+
+    },
+    "Sugar: 50 g" : {
 
     },
     "Sugars" : {
@@ -6931,6 +7063,9 @@
     "That's today's free uses. Back tomorrow." : {
 
     },
+    "The % of daily value uses the EU's reference values for adults." : {
+
+    },
     "The %@ was more strained than the %@." : {
       "localizations" : {
         "en" : {
@@ -6968,6 +7103,9 @@
     "the day's" : {
 
     },
+    "The German Nutrition Society (DGE) guideline, used by the Fibre ring and Coach's fibre chart." : {
+
+    },
     "The grocery list is built from the meals you've planned, minus what you already have. Checking an item doesn't store it; Done shopping moves checked items into your pantry." : {
 
     },
@@ -6975,6 +7113,9 @@
 
     },
     "The last seven days." : {
+
+    },
+    "The licence Open Food Facts data is shared under." : {
 
     },
     "the menu" : {
@@ -7002,6 +7143,9 @@
 
     },
     "The window runs from your shortest to your longest of those cycles. It says when they vary by more than a week." : {
+
+    },
+    "The World Health Organization's ranges for adults." : {
 
     },
     "These use what's in your pantry first. Check use-by dates before cooking." : {
@@ -7222,6 +7366,9 @@
     "Typical price" : {
 
     },
+    "Typical prices" : {
+
+    },
     "Typical values for a standard serving." : {
 
     },
@@ -7285,6 +7432,9 @@
     "UMEVA doesn't store it. %@ processes it under its API terms." : {
 
     },
+    "UMEVA is not a medical device and doesn't diagnose or treat. Talk to a doctor." : {
+
+    },
     "UMEVA never estimates steps." : {
 
     },
@@ -7304,6 +7454,42 @@
 
     },
     "UMEVA will bring these forward. Choose any." : {
+
+    },
+    "UMEVA's own estimate: the amount halves every 5 hours. Real half-lives vary from person to person." : {
+
+    },
+    "UMEVA's own estimates: water 100 %, tea and black coffee 90 %, juice 85 %, coffee with milk about 80 %, soft drinks 70 %, energy drinks 60 %, alcohol 0 %. You can change it for each drink." : {
+
+    },
+    "UMEVA's own reference line for Coach's sugar chart, shown as information, never as a warning." : {
+
+    },
+    "UMEVA's own rule, from heart rate variability and resting heart rate against your own 28-day baseline. An estimate, not a medical measurement." : {
+
+    },
+    "UMEVA's own rule: 15 % less to lose weight, 10 % more to gain weight or build muscle, otherwise unchanged. Rounded to 50 kcal and never below 1,200 kcal." : {
+
+    },
+    "UMEVA's own rule: 33 ml per kg of body weight, rounded to 100 ml, between 1.5 and 4 litres. You can change it." : {
+
+    },
+    "UMEVA's own rule: protein 1.2 g per kg (1.6 to lose or gain weight, 1.8 to build muscle or on a high-protein diet); fat 28 % of energy (35 % on lower carb); carbs the rest. 4 kcal per gram of protein and carbs, 9 of fat." : {
+
+    },
+    "UMEVA's own rule: your usual range is the middle 80 % of the 30 days before today." : {
+
+    },
+    "UMEVA's own rules: last night is the main sleep ending between 03:00 and 14:00; usual is the median of the 28 nights before. The target starts at 8 hours; you can change it." : {
+
+    },
+    "UMEVA's own summary of today's logging, not a health measurement: 40 % energy, 30 % protein, 20 % water and 10 % eating at your usual times." : {
+
+    },
+    "UMEVA's recipe calculations" : {
+
+    },
+    "UMEVA's table of typical values per 100 ml. Milk, juice, smoothies, soft, energy and sports drinks add the nutrients of a matching USDA food." : {
 
     },
     "UMEVA+" : {
@@ -7382,6 +7568,9 @@
 
     },
     "USDA · generic" : {
+
+    },
+    "USDA FoodData Central, SR Legacy" : {
 
     },
     "Use another email" : {
@@ -7527,6 +7716,9 @@
     "Vitamins" : {
 
     },
+    "Vitamins and minerals" : {
+
+    },
     "Vitamins, minerals and more" : {
 
     },
@@ -7586,6 +7778,9 @@
       }
     },
     "Water is the one to watch." : {
+
+    },
+    "Water target" : {
 
     },
     "Water target reached for today." : {
@@ -7717,7 +7912,13 @@
     "When your Apple Watch and another app both recorded the same time, the Watch is used." : {
 
     },
+    "Where a published rule exists it's named; otherwise it's UMEVA's own rule, explained here." : {
+
+    },
     "Where do you shop?" : {
+
+    },
+    "Where the numbers come from." : {
 
     },
     "Where these numbers come from" : {
@@ -7757,6 +7958,9 @@
 
     },
     "Workouts" : {
+
+    },
+    "Workouts you enter" : {
 
     },
     "Workouts you enter are kept in UMEVA. Their energy is an estimate from type, duration and effort, so it's shown with ≈." : {
@@ -7983,6 +8187,9 @@
 
     },
     "your Sober trackers' kind, streak, goal and this week's check-ins, only if you turn on sharing" : {
+
+    },
+    "Your starting targets come from a published formula; you can change every one." : {
 
     },
     "Your trackers stay on this iPhone. Coach sees them only if you allow it in You › Privacy. UMEVA isn't a treatment programme." : {

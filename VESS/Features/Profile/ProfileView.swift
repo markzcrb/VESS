@@ -28,6 +28,7 @@ struct ProfileView: View {
                         goals(profile)
                         preferences(profile)
                         more
+                        about
                     }
                     .padding(.horizontal, VESSSpacing.screenInset)
                     .padding(.top, VESSSpacing.md)
@@ -179,6 +180,17 @@ struct ProfileView: View {
         }
     }
 
+    /// About: where the numbers come from.
+    private var about: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VESSSectionHeader(title: "About")
+            VESSRowGroup {
+                link(.sources, title: "Sources and methods")
+            }
+            .vessHairlineBottom()
+        }
+    }
+
     /// The UMEVA+ badge, from the server's answer.
     private var plusStatus: Text {
         switch planStore.status {
@@ -209,7 +221,7 @@ struct ProfileView: View {
 
 /// The You screens, pushed by value on the You stack.
 enum ProfileRoute: Hashable {
-    case goals, body, nutrition, supplements, appleHealth, notifications, privacy, settings, help, habits, account, sober, shopping
+    case goals, body, nutrition, supplements, appleHealth, notifications, privacy, settings, help, habits, account, sober, shopping, sources
     case helpArticle(HelpArticle)
 }
 
@@ -227,6 +239,7 @@ extension View {
             case .settings: SettingsView()
             case .shopping: ShoppingLocationView()
             case .help: HelpView()
+            case .sources: SourcesView()
             case .habits: HabitsView()
             case .sober: SoberView()
             case .account: AccountView()
