@@ -43,7 +43,7 @@ struct CoachChartSeries {
         case .protein: return .init(request: request, points: food { $0.proteinGrams }, target: targets?.proteinGrams, style: .bars)
         case .carbs: return .init(request: request, points: food { $0.carbohydrateGrams }, target: targets?.carbohydrateGrams, style: .bars)
         case .fat: return .init(request: request, points: food { $0.fatGrams }, target: targets?.fatGrams, style: .bars)
-        case .fiber: return .init(request: request, points: food { $0.fiberGrams }, target: TodayRingRules.fiberTargetGrams, style: .bars)
+        case .fiber: return .init(request: request, points: food { $0.fiberGrams }, target: profile?.dailyFiberTargetGrams, style: .bars)
         case .water:
             return .init(request: request, points: days.map { day in (day, drinks[day].map { $0.reduce(0) { $0 + $1.hydrationMilliliters } }) },
                          target: profile?.waterTargetMilliliters, style: .bars)

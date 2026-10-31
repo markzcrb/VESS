@@ -54,9 +54,10 @@ struct SourcesTests {
         #expect(CaffeineModel.dailyLimitMilligrams == 400 && CaffeineModel.halfLifeHours == 5)
         #expect(StandardDrink.grams == 10 && StandardDrink.ethanolDensity == 0.789)
         #expect(try detail("Standard drink: 10 g of alcohol").contains("0.789"))
-        #expect(UserProfile.defaultFiberTargetGrams == 25 && TodayRingRules.fiberTargetGrams == 30 && TodayRingRules.sugarLimitGrams == 50)
-        #expect(try detail("Fibre target: 25 g").contains("Fibre ring"), "The ring reads the user's target")
-        #expect(try detail("Coach's fibre chart: 30 g").contains("Coach's fibre chart"))
+        #expect(UserProfile.defaultFiberTargetGrams == 25 && TodayRingRules.sugarLimitGrams == 50)
+        #expect(try detail("Fibre target: 25 g").contains("Fibre ring") && (try detail("Fibre target: 25 g")).contains("Coach's fibre chart"),
+                "The ring and Coach's chart read the user's target")
+        #expect(!SourcesCatalog.allItems.contains { $0.url?.host()?.contains("dge.de") == true }, "No fixed 30 g line left, so no DGE source")
         #expect(UserProfile.defaultSleepTargetMinutes == 8 * 60)
         #expect(FuelScore.energyWeight == 0.40 && FuelScore.proteinWeight == 0.30)
         #expect(DrinkType.water.defaultHydrationContributionPercent == 100 && DrinkType.alcohol.defaultHydrationContributionPercent == 0
