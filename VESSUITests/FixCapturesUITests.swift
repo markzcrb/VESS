@@ -241,6 +241,17 @@ final class FixCapturesUITests: XCTestCase {
             try capture("prices-d", "d-chef-draft-\(appearance)")
             plan.terminate()
 
+            // Signed out: "Sign in to see prices" on the recipe.
+            let out = launch(appearance, ["-shop.country", "CZ", "-aiMockSignedOut"])
+            tap(out.tabBars.buttons["Plan"], in: out)
+            tap(out.buttons["Recipes"].firstMatch, in: out)
+            tap(out.buttons["discover.featured"].firstMatch, in: out)
+            let signIn = out.descendants(matching: .any)["price.signIn"]
+            XCTAssertTrue(signIn.waitForExistence(timeout: 15))
+            for _ in 0..<4 where !signIn.isHittable { out.swipeUp() }
+            try capture("prices-d", "d-recipe-signed-out-\(appearance)")
+            out.terminate()
+
             // You › Where you shop: Show prices.
             let you = launch(appearance, ["-shop.country", "CZ"])
             tap(you.tabBars.buttons["You"], in: you)

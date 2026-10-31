@@ -136,7 +136,9 @@ struct GroceryContent: View {
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
                 }
-                if let total = prices.total(list.toBuy.map(priceLine)) {
+                if prices.needsSignIn, !list.toBuy.isEmpty {
+                    PriceSignInLine()
+                } else if let total = prices.total(list.toBuy.map(priceLine)) {
                     VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                         Text("\(VESSFormat.approximatePrice(total.amount, currency: total.currency)) for what's left to buy")
                             .vessTextStyle(.bodyM)

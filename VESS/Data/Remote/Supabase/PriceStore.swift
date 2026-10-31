@@ -121,6 +121,9 @@ final class PriceStore {
     /// Prices can be shown: signed in, and not hidden.
     var isAvailable: Bool { !isHidden && account.isSignedIn }
 
+    /// Signed out with prices on: "Sign in to see prices" in their place.
+    var needsSignIn: Bool { !isHidden && !account.isSignedIn }
+
     /// The cached price for the current country, up to 30 days old.
     func quote(for item: PriceItem) -> PriceQuote? {
         guard isAvailable, let country = country(), let cached = cache[Self.key(country, item)],

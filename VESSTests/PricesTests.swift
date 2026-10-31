@@ -180,6 +180,10 @@ struct PricesTests {
                                    usda: GenericFoodDatabase(), defaults: defaults(), country: { "CZ" })
         await signedOut.load(lines)
         #expect(transport.requests.count == 1, "Signed out: no request")
+        #expect(signedOut.needsSignIn && signedOut.total(lines) == nil, "Signed out: 'Sign in to see prices', no price, no error")
+        #expect(!prices.needsSignIn, "Signed in")
+        signedOut.isHidden = true
+        #expect(!signedOut.needsSignIn, "Hidden: nothing at all")
     }
 
     @Test("On an error the store keeps what it had and shows no new prices")

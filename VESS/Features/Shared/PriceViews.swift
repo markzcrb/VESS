@@ -23,7 +23,9 @@ struct ProductPriceLine: View {
     let amountText: String
 
     var body: some View {
-        if let item, let grams, let quote = prices.quote(for: item), let price = quote.price(grams: grams) {
+        if prices.needsSignIn, item != nil, grams != nil {
+            PriceSignInLine()
+        } else if let item, let grams, let quote = prices.quote(for: item), let price = quote.price(grams: grams) {
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                 Text("\(VESSFormat.approximatePrice(price, currency: quote.currency)) per \(amountText)")
                     .vessTextStyle(.bodyM)
@@ -54,7 +56,9 @@ struct RecipePriceSummary: View {
         let scale = Double(servings) / Double(max(baseServings, 1))
         let lines = ingredients.compactMap { PriceRules.line(for: $0, scale: scale) }
         let missingLines = missing.compactMap { PriceRules.line(for: $0, scale: scale) }
-        if let total = prices.total(lines) {
+        if prices.needsSignIn, !lines.isEmpty {
+            PriceSignInLine()
+        } else if let total = prices.total(lines) {
             let perServing = total.amount / Double(max(servings, 1))
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                 Text("\(VESSFormat.approximatePrice(perServing, currency: total.currency)) per serving · \(VESSFormat.approximatePrice(total.amount, currency: total.currency)) total")
@@ -79,6 +83,17 @@ struct RecipePriceSummary: View {
             )
             .accessibilityIdentifier("price.recipe")
         }
+    }
+}
+
+/// Signed out: a quiet line where the price would be. Prices are for
+/// signed-in users only; this isn't an error.
+struct PriceSignInLine: View {
+    var body: some View {
+        Text("Sign in to see prices")
+            .vessTextStyle(.caption)
+            .foregroundStyle(VESSColor.tertiaryText)
+            .accessibilityIdentifier("price.signIn")
     }
 }
 
