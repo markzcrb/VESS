@@ -95,7 +95,8 @@ struct FuelView: View {
                 value: fuel.map { "\($0.value)" } ?? "—",
                 label: "Fuel",
                 sublabel: Text("\(logged) of \(MealType.dayOrder.count) meals logged"),
-                progress: Double(fuel?.value ?? 0) / 100
+                progress: Double(fuel?.value ?? 0) / 100,
+                layout: .centered
             )
             .accessibilityIdentifier("fuel.ring")
             Text(Self.headline(fuel))

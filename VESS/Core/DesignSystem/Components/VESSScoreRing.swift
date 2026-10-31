@@ -41,11 +41,21 @@ struct VESSScoreRing: View {
     /// A second part of the caption ("last drink 3:49 AM"): beside the
     /// sublabel after " · " when both fit inside the ring, else under it.
     var sublabelDetail: Text?
+    var layout: Layout = .standard
+
+    /// `.standard`: value, caps label and caption (Today's hero ring keeps
+    /// it). `.centered`, for screens whose title already names the ring
+    /// (W01, F01, S01, Energy, Sleep): no label inside; the value and a
+    /// caption of short lines (sublabel / detail) centred together, the
+    /// caption no wider than the circle's chord at its lower edge, less 16 pt.
+    enum Layout { case standard, centered }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var shown: Double = 0
     @State private var hasCounted = false
+    /// Height of the value and caption group (`.centered`), for the chord.
+    @State private var groupHeight: CGFloat = 0
 
     var body: some View {
         // The ring keeps its size; at accessibility sizes the caption is
@@ -96,7 +106,31 @@ struct VESSScoreRing: View {
 
     /// Inside the ring: as wide as the inner circle less 16 pt, never
     /// touching the track; the detail moves to a second line when needed.
+    @ViewBuilder
     private func caption(_ sublabel: Text) -> some View {
+        if layout == .centered {
+            VStack(spacing: 0) {
+                sublabel.lineLimit(1)
+                sublabelDetail?.lineLimit(1)
+            }
+            .minimumScaleFactor(0.85)
+            .vessTextStyle(.caption)
+            .foregroundStyle(VESSColor.secondaryText)
+            .frame(maxWidth: chordWidth)
+        } else {
+            standardCaption(sublabel)
+        }
+    }
+
+    /// The inner circle's chord at the caption's lower edge, less 16 pt:
+    /// 2·√(r² − d²) − 16, with d half the centred group's height.
+    private var chordWidth: CGFloat {
+        let radius = diameter / 2 - VESSRing.lineWidth(diameter: diameter)
+        let distance = min(groupHeight / 2, radius)
+        return max(2 * (radius * radius - distance * distance).squareRoot() - VESSSpacing.md, 0)
+    }
+
+    private func standardCaption(_ sublabel: Text) -> some View {
         let inner = diameter - 2 * VESSRing.lineWidth(diameter: diameter) - VESSSpacing.md
         return ViewThatFits(in: .horizontal) {
             joined(sublabel).lineLimit(1)
@@ -137,7 +171,7 @@ struct VESSScoreRing: View {
                     }
                 }
                 .foregroundStyle(VESSColor.text)
-                if !isEmptyWithCaption {
+                if !isEmptyWithCaption, layout == .standard {
                     Text(label)
                         .vessTextStyle(.labelCaps)
                         .foregroundStyle(VESSColor.text)
@@ -148,6 +182,7 @@ struct VESSScoreRing: View {
                 }
             }
             .multilineTextAlignment(.center)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { groupHeight = $0 }
             .padding(.horizontal, VESSSpacing.xl)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }

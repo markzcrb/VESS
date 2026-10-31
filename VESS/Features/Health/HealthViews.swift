@@ -190,7 +190,8 @@ struct SleepView: View {
                 progress: (night?.asleepMinutes ?? 0) / Double(target),
                 metric: .sleep,
                 emptyCaption: Text("No sleep recorded last night"),
-                sublabelDetail: Text("Apple Health")
+                sublabelDetail: Text("Apple Health"),
+                layout: .centered
             )
             .frame(maxWidth: .infinity)
 

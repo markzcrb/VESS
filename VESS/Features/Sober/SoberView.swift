@@ -194,7 +194,8 @@ struct SoberView: View {
         let days = SoberRules.streakDays(tracker, events: events, now: now, calendar: calendar)
         let start = SoberRules.streakStart(tracker, events: events, calendar: calendar)
         let since = start.formatted(.dateTime.day().month(.wide))
-        let sublabel = tracker.goalDays.map { Text("since \(since) · goal ^[\($0) day](inflect: true)") } ?? Text("since \(since)")
+        let sublabel = Text("since \(since)")
+        let goal = tracker.goalDays.map { Text("goal ^[\($0) day](inflect: true)") }
         return VStack(spacing: VESSSpacing.xl) {
             VESSScoreRing(
                 value: "\(days)",
@@ -202,7 +203,9 @@ struct SoberView: View {
                 label: "Sober · \(tracker.name)",
                 sublabel: sublabel,
                 progress: tracker.goalDays.map { min(Double(days) / Double($0), 1) } ?? 1,
-                metric: .sober
+                metric: .sober,
+                sublabelDetail: goal,
+                layout: .centered
             )
             .accessibilityIdentifier("sober.ring")
             Text(Self.headline(tracker, days: days, next: SoberRules.nextMilestone(tracker, events: events, now: now, calendar: calendar)))
