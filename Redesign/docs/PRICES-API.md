@@ -1,6 +1,6 @@
 # Prices API (`prices` edge function)
 
-Approximate food prices for the product detail, recipe detail, grocery list and the AI Chef draft (brief: `UMEVA-nutrition-prices-prompt.md`, section D). The server builds this; the app only calls it, and builds against a mock (`-aiMock`) until it is live. **Country only**: the request carries an ISO country code, never a city, coordinates or the iPhone's location.
+Approximate food prices for the product detail, recipe detail, grocery list and the AI Chef draft (brief: `UMEVA-nutrition-prices-prompt.md`, section D). The server side is `supabase/functions/prices/index.ts` with `supabase/migrations/20261031000000_prices.sql`; this document describes it exactly, and the app's mock (`-aiMock`, `PricesMock`) follows it. **Country only**: the request carries an ISO country code, never a city, coordinates or the iPhone's location.
 
 Every price is an **estimate, never a quote**. The app always shows "≈" (VoiceOver: "about") and the source.
 
@@ -10,33 +10,39 @@ Every price is an **estimate, never a quote**. The app always shows "≈" (Voice
 
 | Header | Value |
 |---|---|
-| `Authorization` | `Bearer <access token>`: the signed-in user's Supabase JWT (GoTrue). The publishable key alone is refused. |
+| `Authorization` | `Bearer <access token>`: the signed-in user's Supabase JWT (GoTrue). Anonymous users and the publishable key alone are refused (401). |
 | `apikey` | the project's publishable key |
 | `Content-Type` | `application/json` |
 
-The app refreshes the token once on a 401 and tries again (`AccountStore.callFunction`, as for Coach). Without an account the app doesn't call the function and shows no prices.
+The app refreshes the token once on a 401 and tries again (`AccountStore.callFunction`, as for Coach). **Prices are for signed-in users only.** Signed out, the app doesn't call the function and shows a quiet "Sign in to see prices" line where a price would be (no error state).
 
 ```json
 {
   "country": "CZ",
   "items": [
     { "id": "b:8594001021000", "barcode": "8594001021000", "grams": 500 },
-    { "id": "u:11457", "usda_ndb": "11457", "usda_description": "Spinach, raw", "grams": 100 }
+    { "id": "u:11457", "usda_ndb": "11457", "usda_description": "Spinach, raw", "grams": 100 },
+    { "id": "n:skyr", "name": "skyr", "grams": 150 }
   ]
 }
 ```
 
 | Field | Type | Rules |
 |---|---|---|
-| `country` | string | ISO 3166-1 alpha-2, upper case. The user's shopping country (You › Where you shop), else the iPhone's region. |
-| `items` | array | 1–100 items. |
-| `items[].id` | string | The app's key for the item, echoed back. Unique in the request, at most 64 characters. The app uses `b:<barcode>` and `u:<ndb>`. |
-| `items[].barcode` | string | EAN-8, EAN-13, UPC-A or UPC-E digits. |
-| `items[].usda_ndb` | string | A USDA SR Legacy NDB number ("11457"). |
-| `items[].usda_description` | string | USDA's full description, at most 200 characters, for the cache and the AI estimate. Required with `usda_ndb`. |
-| `items[].grams` | number | The amount the app will price, > 0 and ≤ 100 000. The response is per kg or per unit; `grams` lets the server choose the right pack or unit. |
+| `country` | string | Two upper-case letters (ISO 3166-1 alpha-2), and one of the countries the server has a currency for (below). The user's shopping country (You › Where you shop), else the iPhone's region. |
+| `items` | array | 1–100 items. More than 100: `too_many_items`. |
+| `items[].id` | string | The app's key for the item, echoed back. Unique in the request, 1–64 characters. The app uses `b:<barcode>`, `u:<ndb>` and `n:<normalised name>`. |
+| `items[].barcode` | string | 6–14 digits. |
+| `items[].usda_ndb` | string | A USDA SR Legacy NDB number, 1–8 digits ("11457"). |
+| `items[].usda_description` | string | USDA's full description, 1–200 characters. Required with `usda_ndb`. |
+| `items[].name` | string | A food without a barcode or USDA number: an ingredient the user typed or one with label values only (skyr). The server normalises it (NFKC, lower case, anything but letters, digits and spaces becomes a space, spaces collapsed, trimmed); the normalised name must be 1–80 characters. |
+| `items[].grams` | number | The amount the app will price, > 0 and ≤ 100 000. |
 
-Each item has **exactly one** of `barcode` or `usda_ndb`. Nothing else is sent: no user ID in the body, no names, no log, no health data.
+Each item has **exactly one** of `barcode`, `usda_ndb` or `name`. Nothing else is sent: no user ID in the body, no log, no health data.
+
+The app normalises names the same way before sending, so `id` is `n:` + the normalised name; it keeps the normalised name to at most 62 characters so the `id` stays within 64.
+
+Countries with a currency: the euro area and AD, MC, SM, VA, ME, XK (EUR); CZ, PL, HU, RO, BG, DK, SE, NO, IS, CH, LI, GB, UA, RS, BA, MK, AL, MD, GE, AM, TR, IL, US, CA, MX, BR, AR, CL, CO, PE, AU, NZ, JP, KR, CN, HK, TW, SG, MY, TH, ID, PH, VN, IN, AE, SA, QA, ZA, EG, MA, KZ, RU, BY. Any other country is `bad_country`.
 
 ## Response
 
@@ -58,16 +64,6 @@ Each item has **exactly one** of `barcode` or `usda_ndb`. Nothing else is sent: 
       "as_of": "2026-10-12"
     },
     {
-      "id": "u:11457",
-      "status": "ok",
-      "amount": 189.00,
-      "basis": "kg",
-      "source": "ai_estimate",
-      "reports": null,
-      "confidence": "low",
-      "as_of": "2026-10-31"
-    },
-    {
       "id": "u:01123",
       "status": "ok",
       "amount": 6.50,
@@ -78,7 +74,17 @@ Each item has **exactly one** of `barcode` or `usda_ndb`. Nothing else is sent: 
       "confidence": "medium",
       "as_of": "2026-09-01"
     },
-    { "id": "b:4000000000000", "status": "unknown" }
+    {
+      "id": "n:skyr",
+      "status": "ok",
+      "amount": 189.00,
+      "basis": "kg",
+      "source": "ai_estimate",
+      "reports": null,
+      "confidence": "low",
+      "as_of": "2026-10-31"
+    },
+    { "id": "u:11457", "status": "unknown" }
   ]
 }
 ```
@@ -86,12 +92,12 @@ Each item has **exactly one** of `barcode` or `usda_ndb`. Nothing else is sent: 
 | Field | Type | Meaning |
 |---|---|---|
 | `currency` | string | ISO 4217 code of the country's currency. Every `amount` is in it, in major units (koruna, euro). |
-| `cache_seconds` | integer | How long the app may keep these prices (default 7 days; the server may shorten it). |
-| `items[]` | array | One entry per requested `id`, in any order. Nothing is left out: an item that can't be priced is `"status": "unknown"`. |
+| `cache_seconds` | integer | How long the app may keep these prices: always 604 800 (7 days). |
+| `items[]` | array | One entry per requested `id`, in request order. An item that can't be priced is `"status": "unknown"`. |
 | `status` | string | `"ok"` or `"unknown"`. An unknown item has only `id` and `status`. |
 | `amount` | number | Price per `basis`, two decimals. |
-| `basis` | string | `"kg"` (price per kilogram; also used for drinks, at 1 kg = 1 l) or `"unit"` (price per piece: eggs, avocados). |
-| `unit_grams` | number | With `"basis": "unit"`: the typical weight of one piece, so the app can turn grams into pieces. |
+| `basis` | string | `"kg"` (price per kilogram; drinks per litre, as `kg`) or `"unit"` (price per piece: eggs, avocados, lemons). |
+| `unit_grams` | number | Only with `"basis": "unit"`: the typical weight of one piece, so the app can turn grams into pieces. |
 | `source` | string | `"open_prices"`, `"typical"` or `"ai_estimate"` (below). |
 | `reports` | integer or null | With `open_prices`: how many price reports the median is from. Otherwise null. |
 | `confidence` | string | `"high"`, `"medium"` or `"low"`. |
@@ -101,13 +107,14 @@ The app's price for an item: `amount × grams / 1000` for `kg`; `amount × grams
 
 ### Sources, in order
 
-The server tries these in order and returns the first that answers:
+For each item the server takes the first of these that has a price:
 
-1. **Open Food Facts Open Prices** (prices.openfoodfacts.org). The median price for the barcode in that country over the last 12 months. For a USDA food, the median of its Open Prices category in that country. Use this only with at least 3 reports. `confidence`: `high` from 10 reports, else `medium`. Prices per pack are turned into per kg with the product's quantity.
-2. **Shared typical-price table** (`price_typical`: country, generic food key, amount, basis, unit_grams, updated_at), filled by the team and by earlier AI estimates that were checked. `confidence`: `medium`.
-3. **AI estimate.** Claude Haiku, asked for a typical supermarket price in that country for the USDA description or the product. Cached per country and food for 30 days. `confidence`: `low`. The prompt has the country, the food and the currency, nothing about the user.
+1. **Shared cache** (`price_cache`, per country and item key `b:`, `u:` or `n:<normalised name>`): earlier Open Prices medians and AI estimates that haven't expired, in the country's currency.
+2. **Open Food Facts Open Prices** (prices.openfoodfacts.org), **barcodes only**. The median price per kg for the barcode in that country over the last 12 months, from at least 3 reports (duplicates left out; regular prices, not discounts; prices per pack turned into per kg with the product's quantity in g, ml, kg or l). `confidence`: `high` from 10 reports, else `medium`. Cached 7 days.
+3. **Shared typical-price table** (`price_typical`, per country and the same item keys), filled by hand. `confidence`: `medium`, `as_of` its update date.
+4. **AI estimate.** Claude Haiku, asked for a typical regular supermarket price in that country, for up to 40 foods a call (the server batches them). The prompt has only the country, the currency and each food's description: the USDA description, the normalised name, or for a barcode the product's name, brand and quantity from Open Food Facts (a barcode Open Food Facts doesn't name gets no estimate). Foods it isn't sure of come back unknown. `confidence`: `low`. Cached 30 days. A project-wide cap of 3 000 calls a day protects the bill; past it, the rest is `unknown`.
 
-If a source fails (timeout, error), the server goes on to the next. If every source fails, the item is `unknown`. A failing source never fails the whole request.
+USDA and name items therefore come from the cache, the typical table or an AI estimate; barcodes also from Open Prices. A failing source (timeout, error) never fails the request: the item goes on to the next source, and ends `unknown` if none has a price.
 
 ## Errors
 
@@ -115,28 +122,29 @@ The body is `{ "error": "<code>" }`, as for the other functions (`BackendError`)
 
 | Status | `error` | When | App |
 |---|---|---|---|
-| 400 | `bad_country` | `country` isn't an ISO alpha-2 code | shows no prices |
-| 400 | `bad_items` | no items, more than 100, duplicate `id`, both or neither of `barcode` / `usda_ndb`, `grams` out of range | shows no prices |
-| 401 | (any) | no JWT, expired or not a user's | refreshes once; then signed out, no prices |
-| 429 | `rate_limited` | more than 60 requests a minute for the user; `Retry-After` header in seconds | keeps cached prices, retries after `Retry-After` |
-| 503 | `not_configured` | the function's sources aren't set up | shows no prices |
-| 5xx | (any) | anything else | keeps cached prices, retries on the next screen visit |
+| 400 | `bad_country` | `country` isn't two upper-case letters, or the server has no currency for it | shows no prices |
+| 400 | `bad_items` | the body isn't JSON; no items; an `id` missing, empty, over 64 characters or repeated; `grams` not a number in (0, 100 000]; not exactly one of `barcode` / `usda_ndb` / `name`; a barcode that isn't 6–14 digits; an NDB that isn't 1–8 digits; `usda_description` missing, blank or over 200; a name empty or over 80 once normalised | shows no prices |
+| 400 | `too_many_items` | more than 100 items | (the app sends at most 100) |
+| 401 | `not_authenticated` | no JWT, expired, or an anonymous user | refreshes once; then signed out, "Sign in to see prices" |
+| 405 | `method_not_allowed` | not `POST` (`OPTIONS` answers the CORS preflight) | — |
+| 429 | `rate_limited` | more than 60 requests in the current minute for the account; `Retry-After` header: seconds to the next minute | keeps cached prices, asks again after a minute |
+| 503 | `not_configured` | the server's rate counter isn't set up | shows no prices |
+| 5xx | (any) | anything else | keeps cached prices, asks again after a minute |
 
 Prices don't use the daily AI limits (`ai_usage`): an AI estimate is the server's cost, cached and shared by everyone in the country.
 
 ## Caching
 
 **Server**
-- Open Prices medians: per country and barcode (or category), 7 days.
-- AI estimates: per country and food (barcode or NDB), 30 days. Shared by all users.
+- `price_cache`: Open Prices medians 7 days, AI estimates 30 days, per country and item key, shared by all users.
 - `price_typical`: no expiry, updated by hand.
-- The server stores prices per country and food, **never who asked**. It logs no user ID with items or countries. The JWT is used only to check that the caller has an account and for the rate limit.
+- The server stores prices per country and food, **never who asked**, and logs no user ID with items or countries. The JWT is only checked for an account and for the 60-a-minute limit, which is counted under a one-way hash of the account and kept 2 minutes.
 
 **App**
 - Each item's price is kept on the iPhone per country and `id` for `cache_seconds` (7 days). An `unknown` is kept for 1 day, so it's asked again later.
 - Only items that are missing or expired are requested, at most 100 per request. A screen asks once when it appears.
 - When the country changes, prices for the old country are no longer used.
-- Offline, or on an error, the app shows cached prices up to 30 days old. Anything older isn't shown.
+- Offline, or on an error, the app shows cached prices up to 30 days old. Anything older isn't shown. After an error it waits a minute before asking again.
 - Delete all data removes the cache. Hiding prices (You › Where you shop) stops all requests.
 
 ## How the app shows it
@@ -145,5 +153,6 @@ Prices don't use the daily AI limits (`ai_usage`): an AI estimate is the server'
 - Recipe detail: "≈ 34 Kč per serving · ≈ 68 Kč total". With pantry items deducted: "≈ 21 Kč to buy".
 - Grocery list: an estimated total at the top, per-item estimates on the rows.
 - AI Chef draft: the same line as the recipe detail. Prices are never put in the AI prompt.
-- Items without a price: "≈ 68 Kč + 2 items without a price". With no prices at all: nothing is shown.
+- Every ingredient with an amount is sent: by barcode, USDA number, or name (typed or label-only ingredients such as skyr). "≈ 68 Kč + 2 items without a price" counts what the server answered `unknown` (and grocery lines without an amount). With no prices at all: nothing is shown.
+- Signed out: "Sign in to see prices", quietly, in place of the price.
 - Currency comes from the response's `currency`, formatted for the user's locale.
