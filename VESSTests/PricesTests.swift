@@ -149,7 +149,9 @@ struct PricesTests {
         let lines = [PriceLine(item: .usda(ndb: "15015"), grams: 400), PriceLine(item: .barcode("8594001021000"), grams: 500),
                      PriceLine(item: .name("skyr"), grams: 150), PriceLine(item: nil, grams: 100)]
 
+        #expect(prices.isPending(.usda(ndb: "15015")), "Before the answer: the line is reserved")
         await prices.load(lines)
+        #expect(!prices.isPending(.usda(ndb: "15015")) && !prices.isPending(.barcode("8594001021000")), "Answered, priced or unknown")
         let request = try #require(transport.requests.first)
         #expect(request.url?.path() == "/functions/v1/prices")
         #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer user-jwt")

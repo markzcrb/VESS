@@ -124,6 +124,13 @@ final class PriceStore {
     /// Signed out with prices on: "Sign in to see prices" in their place.
     var needsSignIn: Bool { !isHidden && !account.isSignedIn }
 
+    /// No answer yet for this item in the current country: its line is
+    /// reserved (a placeholder), so nothing jumps when the price arrives.
+    func isPending(_ item: PriceItem) -> Bool {
+        guard isAvailable, let country = country() else { return false }
+        return cache[Self.key(country, item)] == nil
+    }
+
     /// The cached price for the current country, up to 30 days old.
     func quote(for item: PriceItem) -> PriceQuote? {
         guard isAvailable, let country = country(), let cached = cache[Self.key(country, item)],

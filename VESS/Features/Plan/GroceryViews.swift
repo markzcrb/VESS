@@ -138,6 +138,9 @@ struct GroceryContent: View {
                 }
                 if prices.needsSignIn, !list.toBuy.isEmpty {
                     PriceSignInLine()
+                } else if prices.total(list.toBuy.map(priceLine)) == nil,
+                          list.toBuy.contains(where: { priceLine($0).item.map(prices.isPending) ?? false }) {
+                    PricePlaceholder()
                 } else if let total = prices.total(list.toBuy.map(priceLine)) {
                     VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                         Text("\(VESSFormat.approximatePrice(total.amount, currency: total.currency)) for what's left to buy")

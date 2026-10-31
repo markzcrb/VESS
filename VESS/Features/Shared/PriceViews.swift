@@ -25,6 +25,8 @@ struct ProductPriceLine: View {
     var body: some View {
         if prices.needsSignIn, item != nil, grams != nil {
             PriceSignInLine()
+        } else if let item, grams != nil, prices.isPending(item) {
+            PricePlaceholder()
         } else if let item, let grams, let quote = prices.quote(for: item), let price = quote.price(grams: grams) {
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                 Text("\(VESSFormat.approximatePrice(price, currency: quote.currency)) per \(amountText)")
@@ -58,6 +60,8 @@ struct RecipePriceSummary: View {
         let missingLines = missing.compactMap { PriceRules.line(for: $0, scale: scale) }
         if prices.needsSignIn, !lines.isEmpty {
             PriceSignInLine()
+        } else if prices.total(lines) == nil, lines.contains(where: { $0.item.map(prices.isPending) ?? false }) {
+            PricePlaceholder()
         } else if let total = prices.total(lines) {
             let perServing = total.amount / Double(max(servings, 1))
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
@@ -109,5 +113,23 @@ struct PriceFootnote: View {
 
     static func text(unpriced: Int) -> Text {
         unpriced > 0 ? Text("Estimated prices · + ^[\(unpriced) item](inflect: true) without a price") : Text("Estimated prices")
+    }
+}
+
+/// While a price is on its way: the line's space, redacted, so the page
+/// doesn't jump when it arrives.
+struct PricePlaceholder: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            Text(verbatim: "≈ 00,00 € per 100 g")
+                .vessTextStyle(.bodyM)
+            Text(verbatim: "Estimated prices")
+                .vessTextStyle(.caption)
+        }
+        .foregroundStyle(VESSColor.tertiaryText)
+        .redacted(reason: .placeholder)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Loading price"))
+        .accessibilityIdentifier("price.loading")
     }
 }
