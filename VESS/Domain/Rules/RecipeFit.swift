@@ -203,7 +203,7 @@ nonisolated enum ContentKeywords {
         .shellfish: ["prawn", "shrimp", "crab", "lobster", "langoustine"],
         .molluscs: ["mussel", "squid", "clam", "oyster", "scallop", "octopus"],
         .dairy: ["milk", "cheese", "yogurt", "yoghurt", "cream", "butter", "feta", "halloumi", "ricotta", "mozzarella", "parmesan", "skyr", "quark", "kefir", "tvaroh"],
-        .egg: ["egg"],
+        .egg: ["egg", "mayonnaise", "mayo", "aioli"],
         .alcohol: ["wine", "beer", "mirin", "sake", "rum", "brandy", "cider"],
     ]
 

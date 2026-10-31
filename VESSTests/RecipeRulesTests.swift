@@ -133,6 +133,29 @@ struct RecipeRulesTests {
         }
     }
 
+    @Test("Every recipe's contents and diet tags agree with its ingredient names: pork is meat, nothing animal is vegan, no meat is pescatarian")
+    func dietTagsMatchIngredientNames() {
+        let flesh: Set<Recipe.Content> = [.meat, .poultry, .pork, .fish, .shellfish, .molluscs]
+        let meat: Set<Recipe.Content> = [.meat, .poultry, .pork]
+        for recipe in Self.recipes {
+            // From the names alone, not the stored allergens.
+            let named = recipe.ingredients.reduce(into: Set<Recipe.Content>()) { found, ingredient in
+                for content in Recipe.Content.allCases where ContentKeywords.matches(ingredient.name, content) { found.insert(content) }
+            }
+            #expect(named.isSubset(of: recipe.contains), "\(recipe.id): \(named.subtracting(recipe.contains)) named but not tagged")
+            if recipe.contains.contains(.pork) { #expect(recipe.contains.contains(.meat), "\(recipe.id): pork is meat") }
+            let tags = recipe.dietTags
+            if tags.contains(.vegan) { #expect(recipe.contains.isDisjoint(with: flesh.union([.dairy, .egg])), "\(recipe.id) is VG") }
+            if tags.contains(.vegetarian) { #expect(recipe.contains.isDisjoint(with: flesh), "\(recipe.id) is V") }
+            if tags.contains(.pescatarian) { #expect(recipe.contains.isDisjoint(with: meat), "\(recipe.id) is P") }
+            if !recipe.contains.isDisjoint(with: meat) { #expect(tags.contains(.omnivore), "\(recipe.id) has meat: O") }
+            if tags.contains(.glutenFree) { #expect(!recipe.allergens.contains(.gluten), "\(recipe.id) is GF") }
+            if tags.contains(.dairyFree) { #expect(!recipe.allergens.contains(.milk), "\(recipe.id) is DF") }
+        }
+        let pork = Self.recipes.first { $0.id == "029-pork-tenderloin-with-apple-and-red-cabbage" }
+        #expect(pork?.contains.isSuperset(of: [.meat, .pork]) == true && pork?.dietTags.contains(.omnivore) == true)
+    }
+
     @Test("A recipe the user makes gets its nutrition, allergens and tags worked out; added allergens stay")
     func completeUserRecipe() {
         let beans = NutritionFacts(calories: 114, proteinGrams: 7.3, carbohydrateGrams: 20, fatGrams: 0.3, fiberGrams: 6.3)
