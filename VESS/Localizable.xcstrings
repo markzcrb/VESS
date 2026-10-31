@@ -594,35 +594,12 @@
     "%@ ml" : {
 
     },
-    "%@ ml · %@ drinks" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ ml · %2$@ drinks"
-          }
-        }
-      }
-    },
     "%@ ml · %@ mg" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ ml · %2$@ mg"
-          }
-        }
-      }
-    },
-    "%@ ml · 1 drink" : {
-
-    },
-    "%@ ml · counts as %@ ml" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ ml · counts as %2$@ ml"
           }
         }
       }
@@ -943,22 +920,22 @@
         }
       }
     },
-    "%@, %@, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@, %3$@"
-          }
-        }
-      }
-    },
     "%@, %@, %@ kcal, %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, %2$@, %3$@ kcal, %4$@"
+          }
+        }
+      }
+    },
+    "%@, %@, %@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$@%4$@"
           }
         }
       }
@@ -1035,9 +1012,6 @@
       }
     },
     "%lld a day" : {
-
-    },
-    "%lld a day: your plate or a restaurant menu" : {
 
     },
     "%lld AI Chef recipes a day" : {
@@ -1389,12 +1363,6 @@
           }
         }
       }
-    },
-    "%lld questions a day, with charts from your own data" : {
-
-    },
-    "%lld recipes a day from what's in your pantry" : {
-
     },
     "%lld recipes are hidden because they contain %@." : {
       "localizations" : {
@@ -2248,6 +2216,9 @@
     "AI Chef" : {
 
     },
+    "AI Chef · %lld a day" : {
+
+    },
     "AI Chef couldn't use those choices. Change one and try again." : {
 
     },
@@ -2324,9 +2295,6 @@
 
     },
     "All drinks" : {
-
-    },
-    "All history, plus sleep, stress and heart patterns" : {
 
     },
     "All insights and Health patterns" : {
@@ -2876,6 +2844,9 @@
     "Coach" : {
 
     },
+    "Coach · %lld a day" : {
+
+    },
     "Coach answers with AI." : {
 
     },
@@ -3000,6 +2971,9 @@
 
     },
     "Country" : {
+
+    },
+    "counts as %@ ml" : {
 
     },
     "Counts as %@ ml toward water." : {
@@ -4047,6 +4021,9 @@
     "Goal" : {
 
     },
+    "goal ^[%lld day](inflect: true)" : {
+
+    },
     "Goals" : {
 
     },
@@ -4427,7 +4404,7 @@
     "Ingredients you don't eat" : {
 
     },
-    "Insights and Health patterns" : {
+    "Insights and Health patterns · all history" : {
 
     },
     "Insights history" : {
@@ -4598,6 +4575,9 @@
     "Larger amount" : {
 
     },
+    "last %@" : {
+
+    },
     "Last %lld days" : {
 
     },
@@ -4620,9 +4600,6 @@
 
     },
     "Last at %@" : {
-
-    },
-    "last drink %@" : {
 
     },
     "Last drink %@." : {
@@ -5871,6 +5848,9 @@
     "Photo and menu estimates" : {
 
     },
+    "Photo and menu estimates · %lld a day" : {
+
+    },
     "Photo and menu estimates use AI." : {
 
     },
@@ -6568,16 +6548,6 @@
     "Since %@" : {
 
     },
-    "since %@ · goal ^[%lld day](inflect: true)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "since %1$@ · goal ^[%2$lld day](inflect: true)"
-          }
-        }
-      }
-    },
     "Single" : {
 
     },
@@ -6861,10 +6831,10 @@
     "Stress estimate" : {
 
     },
-    "Subscribe · %@ a month" : {
+    "Subscribe for %@ a month" : {
 
     },
-    "Subscribe · %@ a year" : {
+    "Subscribe for %@ a year" : {
 
     },
     "Sufficient" : {

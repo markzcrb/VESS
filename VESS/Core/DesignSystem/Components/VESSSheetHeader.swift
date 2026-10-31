@@ -128,3 +128,24 @@ private struct VESSStatusBarBackdrop: ViewModifier {
             }
     }
 }
+
+/// A sheet header's trailing text action ("Restore", "Save"): the caps link
+/// style in the link accent, centred on the header row with ✕, 44 pt target.
+struct VESSSheetHeaderAction: View {
+    let title: LocalizedStringResource
+    var isDisabled = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .vessTextStyle(.labelCapsLink)
+                .foregroundStyle(isDisabled ? VESSColor.tertiaryText : VESSColor.accent)
+                .lineLimit(1)
+                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isDisabled)
+    }
+}

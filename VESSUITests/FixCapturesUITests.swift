@@ -261,4 +261,51 @@ final class FixCapturesUITests: XCTestCase {
             you.terminate()
         }
     }
+
+    // MARK: Audit section 0 (after)
+
+    @MainActor
+    func testAuditSection0() throws {
+        for appearance in Self.appearances {
+            let app = launch(appearance)
+            tap(app.buttons["today.hydration.open"].firstMatch, in: app)
+            XCTAssertTrue(app.navigationBars["Hydration"].waitForExistence(timeout: 10))
+            try capture("audit", "0-after-w01-ring-\(appearance)")
+            let log = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today'")).firstMatch
+            for _ in 0..<3 where !(log.exists && log.isHittable) { app.swipeUp() }
+            try capture("audit", "0-after-w01-log-\(appearance)")
+            app.navigationBars.buttons.firstMatch.tap()
+            tap(app.buttons["today.fuel"].firstMatch, in: app)
+            try capture("audit", "0-after-f01-\(appearance)")
+            app.navigationBars.buttons.firstMatch.tap()
+            tap(app.buttons["today.openEnergy"].firstMatch, in: app)
+            try capture("audit", "0-after-energy-\(appearance)")
+            app.navigationBars.buttons.firstMatch.tap()
+            tap(app.tabBars.buttons["You"], in: app)
+            tap(app.buttons["you.health"].firstMatch, in: app)
+            tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sleep'")).firstMatch, in: app)
+            try capture("audit", "0-after-sleep-\(appearance)")
+            app.navigationBars.buttons.firstMatch.tap()
+            app.navigationBars.buttons.firstMatch.tap()
+            tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sober'")).firstMatch, in: app)
+            try capture("audit", "0-after-s01-\(appearance)")
+            app.terminate()
+
+            let paywall = launch(appearance, ["-capturePaywall"])
+            XCTAssertTrue(paywall.buttons["plus.subscribe"].waitForExistence(timeout: 15))
+            try capture("audit", "0-after-paywall-annual-\(appearance)")
+            paywall.buttons["plus.plan.monthly"].tap()
+            try capture("audit", "0-after-paywall-monthly-\(appearance)")
+            XCTAssertTrue(paywall.buttons["plus.subscribe"].label.contains("a month"))
+            paywall.terminate()
+        }
+        let large = launch("dark", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        tap(large.buttons["today.hydration.open"].firstMatch, in: large)
+        try capture("audit", "0-after-w01-ring-ax5")
+        large.navigationBars.buttons.firstMatch.tap()
+        tap(large.tabBars.buttons["You"], in: large)
+        tap(large.buttons["you.health"].firstMatch, in: large)
+        tap(large.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sleep'")).firstMatch, in: large)
+        try capture("audit", "0-after-sleep-ax5")
+    }
 }

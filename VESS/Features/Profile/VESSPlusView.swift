@@ -73,10 +73,13 @@ struct VESSPlusView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                     header
-                    // The plans first, so both cards are in full view above
-                    // the pinned button at the default size.
+                    // What's included, on the paywall itself (3.1.2).
+                    included
                     plans
-                    features
+                    link("Compare Free and UMEVA+", isLink: false) { showCompare = true }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, -VESSSpacing.md)
+                        .accessibilityIdentifier("plus.compare")
                     if hasTrial { timeline }
                     if !pinsButton { action }
                 }
@@ -94,7 +97,7 @@ struct VESSPlusView: View {
                         .padding(.top, VESSSpacing.sm)
                         .padding(.bottom, VESSSpacing.xs)
                         .background(VESSColor.background.ignoresSafeArea(edges: .bottom))
-                        .overlay(alignment: .top) { VESSHairline() }
+                        .overlay(alignment: .top) { VESSHairline().padding(.horizontal, VESSSpacing.md) }
                 }
             }
             // Content scrolls under ✕ and Restore with the bar material.
@@ -125,25 +128,14 @@ struct VESSPlusView: View {
     }
 
     private var restoreButton: some View {
-        Button(action: restore) {
-            Text("Restore")
-                .vessTextStyle(.bodyM)
-                .foregroundStyle(VESSColor.secondaryText)
-                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(isWorking)
-        .accessibilityIdentifier("plus.restore")
+        VESSSheetHeaderAction(title: "Restore", isDisabled: isWorking, action: restore)
+            .accessibilityIdentifier("plus.restore")
     }
 
     // MARK: Sections
 
     private var header: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            Text("UMEVA+")
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.accent)
             Text("Coach, Chef and photo estimates, every day.")
                 .vessTextStyle(.editorialL)
                 .foregroundStyle(VESSColor.text)
@@ -156,18 +148,28 @@ struct VESSPlusView: View {
         }
     }
 
-    private var features: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            let plus = UMEVAPlusLimits.plus
-            VESSFeatureRow(systemImage: "bubble.left", title: Text("AI Coach"),
-                           detail: Text("\(plus.coachQuestions) questions a day, with charts from your own data"))
-            VESSFeatureRow(systemImage: "camera", title: Text("Photo and menu estimates"),
-                           detail: Text("\(plus.photoEstimates) a day: your plate or a restaurant menu"))
-            VESSFeatureRow(systemImage: "fork.knife", title: Text("AI Chef"),
-                           detail: Text("\(plus.chefRecipes) recipes a day from what's in your pantry"))
-            VESSFeatureRow(systemImage: "chart.bar", title: Text("Insights and Health patterns"),
-                           detail: Text("All history, plus sleep, stress and heart patterns"))
+    /// Short rows with the plan's daily limits, from the shared plan table
+    /// (the same values the server's `entitlement` returns for UMEVA+).
+    private var included: some View {
+        let plus = UMEVAPlusLimits.plus
+        return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            includedRow("camera", Text("Photo and menu estimates · \(plus.photoEstimates) a day"))
+            includedRow("bubble.left", Text("Coach · \(plus.coachQuestions) a day"))
+            includedRow("fork.knife", Text("AI Chef · \(plus.chefRecipes) a day"))
+            includedRow("chart.bar", Text("Insights and Health patterns · all history"))
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("plus.included")
+    }
+
+    private func includedRow(_ systemImage: String, _ text: Text) -> some View {
+        Label { text } icon: {
+            Image(systemName: systemImage)
+                .foregroundStyle(VESSColor.secondaryText)
+                .frame(width: VESSSize.rowIcon)
+        }
+        .vessTextStyle(.bodyM)
+        .foregroundStyle(VESSColor.text)
     }
 
     /// Side by side; stacked at accessibility sizes.
@@ -249,21 +251,31 @@ struct VESSPlusView: View {
                 } else if hasTrial {
                     Text("Start 7-day free trial")
                 } else if plan == .annual {
-                    Text("Subscribe · \(price(.annual)) a year")
+                    Text("Subscribe for \(price(.annual)) a year")
                 } else {
-                    Text("Subscribe · \(price(.monthly)) a month")
+                    Text("Subscribe for \(price(.monthly)) a month")
                 }
             }
             .buttonStyle(.vessPrimary)
+            .contentTransition(.opacity)
             .disabled(isWorking || isSubscribed)
             .accessibilityIdentifier("plus.subscribe")
 
+            // Testers only: a small caption under the button, apart from the legal text.
+            if let tester = testerCaption {
+                Text(tester)
+                    .vessTextStyle(.caption)
+                    .foregroundStyle(VESSColor.tertiaryText)
+                    .accessibilityIdentifier("plus.tester")
+            }
             if !isSubscribed {
                 Text(disclosure)
                     .vessTextStyle(.caption)
                     .foregroundStyle(VESSColor.tertiaryText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.opacity)
+                    .accessibilityIdentifier("plus.disclosure")
             }
             if let message = message ?? statusMessage {
                 Text(message)
@@ -273,6 +285,7 @@ struct VESSPlusView: View {
             }
             links
         }
+        .animation(VESSMotion.selection, value: plan)
         .frame(maxWidth: .infinity)
     }
 
@@ -285,29 +298,29 @@ struct VESSPlusView: View {
             : "\(price(.monthly)) a month. Renews automatically unless you cancel at least 24 hours before the month ends. Cancel in Settings › Apple Account › Subscriptions."
     }
 
-    /// "Compare Free and VESS+ · Terms of Use · Privacy", centred; stacked
-    /// when they don't fit on one line.
+    /// "Terms of Use · Privacy Policy" on one small line, 44 pt each;
+    /// Manage subscription under it once subscribed.
     private var links: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: VESSSpacing.md) { linkItems }
-            VStack(spacing: 0) { linkItems }
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                if let url = Self.termsURL {
+                    link("Terms of Use") { openURL(url) }
+                        .accessibilityIdentifier("plus.terms")
+                    Text(verbatim: "·")
+                        .vessTextStyle(.caption)
+                        .foregroundStyle(VESSColor.tertiaryText)
+                        .accessibilityHidden(true)
+                }
+                link("Privacy Policy") {
+                    if let url = LegalLinks.privacyPolicy { openURL(url) } else { showPrivacy = true }
+                }
+                .accessibilityIdentifier("plus.privacy")
+            }
+            if isSubscribed {
+                link("Manage subscription", isLink: false) { showManage = true }
+            }
         }
         .frame(maxWidth: .infinity)
-    }
-
-    @ViewBuilder
-    private var linkItems: some View {
-        link("Compare Free and UMEVA+", isLink: false) { showCompare = true }
-            .accessibilityIdentifier("plus.compare")
-        if let url = Self.termsURL {
-            link("Terms of Use") { openURL(url) }
-        }
-        link("Privacy Policy") {
-            if let url = LegalLinks.privacyPolicy { openURL(url) } else { showPrivacy = true }
-        }
-        if isSubscribed {
-            link("Manage subscription", isLink: false) { showManage = true }
-        }
     }
 
     /// Terms of Use and Privacy Policy open web pages, so VoiceOver calls them links.
@@ -318,6 +331,7 @@ struct VESSPlusView: View {
                 .foregroundStyle(VESSColor.secondaryText)
                 .multilineTextAlignment(.center)
                 .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                .padding(.horizontal, VESSSpacing.xs)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -393,12 +407,14 @@ struct VESSPlusView: View {
         switch planStore.status {
         case .activating: String(localized: "UMEVA+ is active. Updating your limits…")
         case .otherAccount: String(localized: "This UMEVA+ purchase belongs to another UMEVA account. Sign in with that account, or contact support.")
-        case .tester:
-            planStore.response.map {
-                String(localized: "Test account · \($0.limits.coach) / \($0.limits.photo) / \($0.limits.chef) a day")
-            }
-        case .free, .plus: nil
+        case .tester, .free, .plus: nil
         }
+    }
+
+    /// "Test account · 50 / 30 / 30 a day", testers only, from the server.
+    private var testerCaption: String? {
+        guard case .tester = planStore.status, let response = planStore.response else { return nil }
+        return String(localized: "Test account · \(response.limits.coach) / \(response.limits.photo) / \(response.limits.chef) a day")
     }
 
     private func subscribe() {
