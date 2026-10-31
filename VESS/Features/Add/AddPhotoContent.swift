@@ -732,13 +732,20 @@ struct AddPhotoContent: View {
 
     private func save() {
         guard !isSaved, let profile = store.profile else { return }
-        let entries = PhotoEstimateRules.entries(items, userID: profile.id, meal: meal, at: meal.logTime(on: day, calendar: .current))
-        guard !entries.isEmpty else { return }
+        let time = meal.logTime(on: day, calendar: .current)
+        let entries = PhotoEstimateRules.entries(items, userID: profile.id, meal: meal, at: time)
+        // Drinks are logged as drinks: Hydration, Caffeine and Alcohol count them.
+        let drinks = PhotoEstimateRules.drinkLogs(items, userID: profile.id, at: time) { drink in
+            drink.preset.map { DrinkFacts.contributionPercent($0, profile: profile) } ?? drink.defaultContributionPercent
+        }
+        guard !entries.isEmpty || !drinks.isEmpty else { return }
         isSaved = true
         do {
             for entry in entries { try store.add(entry) }
+            for drink in drinks { try store.add(drink) }
             undo.show(Text("Added to \(Text(meal.title)) · Estimated")) { store in
                 for entry in entries { try store.deleteFoodEntry(id: entry.id) }
+                for drink in drinks { try store.deleteHydrationLog(id: drink.id) }
             }
             onLogged()
         } catch {
@@ -919,7 +926,8 @@ struct PhotoReviewView: View {
         .vessBottomAction {
             Button(action: onSave) { Text(meal.addTitle) }
                 .buttonStyle(.vessPrimary)
-                .disabled(PhotoEstimateRules.entries(items, userID: UUID(), meal: meal, at: day).isEmpty)
+                .disabled(PhotoEstimateRules.entries(items, userID: UUID(), meal: meal, at: day).isEmpty
+                          && PhotoEstimateRules.drinkLogs(items, userID: UUID(), at: day).isEmpty)
                 .accessibilityIdentifier("photo.save")
         }
     }
@@ -960,6 +968,8 @@ private struct EstimatedItemRow: View {
             if !isManual {
                 HStack(spacing: VESSSpacing.xs) {
                     VessTagLabel(text: "Estimated", warning: false)
+                    // Saved as a drink: it counts in Hydration (and Caffeine or Alcohol).
+                    if item.drink != nil { VessTagLabel(text: "Drink", warning: false) }
                     if item.needsCheck { VessTagLabel(text: "Check this", warning: true) }
                 }
             }

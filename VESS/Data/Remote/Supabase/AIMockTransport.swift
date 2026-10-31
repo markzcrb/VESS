@@ -164,9 +164,9 @@ nonisolated struct AIMockTransport: HTTPTransport {
             let low = scenario == .lowConfidence
             return reply(200, [
                 "items": [
-                    ["name": "Grilled salmon", "amount": 150, "unit": "g", "kcal": 312, "protein_g": 34, "carbs_g": 0, "fat_g": 19, "confidence": "high"],
-                    ["name": "Brown rice, cooked", "amount": 180, "unit": "g", "kcal": 202, "protein_g": 4.7, "carbs_g": 42, "fat_g": 1.6, "confidence": low ? "medium" : "high"],
-                    ["name": "Sesame dressing", "amount": 15, "unit": "g", "kcal": 68, "protein_g": 0.5, "carbs_g": 2.1, "fat_g": 6.4, "confidence": low ? "low" : "medium"],
+                    ["name": "Grilled salmon", "amount": 150, "unit": "g", "kcal": 312, "protein_g": 34, "carbs_g": 0, "fat_g": 19, "confidence": "high", "drink_kind": "none", "caffeine_mg": 0, "abv_percent": 0],
+                    ["name": "Brown rice, cooked", "amount": 180, "unit": "g", "kcal": 202, "protein_g": 4.7, "carbs_g": 42, "fat_g": 1.6, "confidence": low ? "medium" : "high", "drink_kind": "none", "caffeine_mg": 0, "abv_percent": 0],
+                    ["name": "Sesame dressing", "amount": 15, "unit": "g", "kcal": 68, "protein_g": 0.5, "carbs_g": 2.1, "fat_g": 6.4, "confidence": low ? "low" : "medium", "drink_kind": "none", "caffeine_mg": 0, "abv_percent": 0],
                 ],
                 "note": low ? "The dressing is hard to see; check its amount." : "",
                 "remaining": 9,
