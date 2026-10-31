@@ -394,6 +394,19 @@ struct FoodDetailView: View {
 
     private func add() {
         guard let profile = store.profile, let portion, food.nutrition.canBeLogged else { return }
+        // A drink product (coffee, beer, soda…) is logged as a drink.
+        if let drink = food.drink, let milliliters = priceGrams {
+            let log = drink.log(of: food, milliliters: milliliters, userID: profile.id, at: logTime)
+            do {
+                try store.add(log)
+                lookup.cache(food)
+                undo.show(Text("Added to drinks")) { store in try store.deleteHydrationLog(id: log.id) }
+                onLogged()
+            } catch {
+                showError = true
+            }
+            return
+        }
         let entry = FoodLogEntry(userID: profile.id, food: food, portion: portion, mealType: meal, loggedAt: logTime)
         do {
             try store.add(entry)

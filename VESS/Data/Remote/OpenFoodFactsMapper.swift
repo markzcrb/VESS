@@ -85,6 +85,11 @@ nonisolated enum OpenFoodFactsMapper {
                 url: URL(string: productPageBase + code),
                 license: OpenFoodFactsClient.licenseName,
                 isCommunityContributed: true
+            ),
+            drink: FoodDrink.fromOpenFoodFacts(
+                categories: (product["categories_tags"] as? [String]) ?? [],
+                alcoholPercent: number((product["nutriments"] as? [String: Any])?["alcohol_100g"] ?? (product["nutriments"] as? [String: Any])?["alcohol"]),
+                caffeineGramsPer100: number((product["nutriments"] as? [String: Any])?["caffeine_100g"])
             )
         )
     }

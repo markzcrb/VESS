@@ -29,6 +29,10 @@ nonisolated struct Food: Identifiable, Codable, Hashable, Sendable {
     /// A longer description under the name in search, such as USDA's full
     /// name ("Spinach, raw" › "Spinach, raw, baby leaves"). `nil`: none.
     var detail: String? = nil
+    /// A drink product (coffee, tea, beer, wine, soda, energy drink) from
+    /// Open Food Facts: logged as a drink, so Hydration, Caffeine and Alcohol
+    /// count it. `nil` for food and for foods saved before it was kept.
+    var drink: FoodDrink? = nil
 
     /// Nutrition for `quantity`, expressed in this food's `servingUnit`.
     func nutrition(forQuantity quantity: Double) -> NutritionFacts {
@@ -146,4 +150,47 @@ nonisolated enum ProcessingLevel: String, Codable, CaseIterable, Sendable {
     case processedIngredient
     case processed
     case ultraProcessed
+}
+
+/// What makes a product a drink, per 100 ml.
+nonisolated struct FoodDrink: Codable, Hashable, Sendable {
+    var type: DrinkType
+    var caffeineMilligramsPer100Milliliters: Double
+    /// % by volume; 0 without alcohol.
+    var abvPercent: Double
+
+    /// From Open Food Facts' categories (most specific first) and its
+    /// alcohol (% vol) and caffeine (g per 100 g) values. `nil`: not a drink.
+    static func fromOpenFoodFacts(categories: [String], alcoholPercent: Double?, caffeineGramsPer100: Double?) -> FoodDrink? {
+        let tags = Set(categories.map { $0.lowercased() })
+        func has(_ names: String...) -> Bool { names.contains { tags.contains("en:\($0)") } }
+        let type: DrinkType? =
+            if has("beers", "wines", "ciders", "spirits", "alcoholic-beverages") || (alcoholPercent ?? 0) >= 0.5 { .alcohol }
+            else if has("energy-drinks") { .energyDrink }
+            else if has("coffees", "coffee-drinks", "iced-coffees", "instant-coffees", "ground-coffees") { .coffee }
+            else if has("teas", "tea-based-beverages", "iced-teas", "tea-bags") { .tea }
+            else if has("sodas", "colas", "carbonated-drinks", "soft-drinks", "lemonades") { .softDrink }
+            else { nil }
+        guard let type else { return nil }
+        return FoodDrink(
+            type: type,
+            caffeineMilligramsPer100Milliliters: max(caffeineGramsPer100 ?? 0, 0) * 1000,
+            abvPercent: type == .alcohol ? min(max(alcoholPercent ?? 0, 0), 96) : 0
+        )
+    }
+
+    /// The drink log for `milliliters` of `food`: its kcal, sugars and
+    /// macros for that amount, caffeine and alcohol from the product.
+    func log(of food: Food, milliliters: Double, userID: UUID, at date: Date, contribution: Double? = nil) -> HydrationLog {
+        let nutrition = food.nutrition(forQuantity: milliliters)
+        return HydrationLog(
+            id: UUID(), userID: userID, drinkID: nil, drinkName: food.name, drinkType: type,
+            volumeMilliliters: milliliters, hydrationContributionPercent: contribution ?? type.defaultHydrationContributionPercent,
+            calories: nutrition.calories, sugarGrams: nutrition.sugarGrams ?? 0,
+            caffeineMilligrams: caffeineMilligramsPer100Milliliters * milliliters / 100, loggedAt: date,
+            alcoholGrams: abvPercent > 0 ? AlcoholRules.grams(milliliters: milliliters, percentByVolume: abvPercent) : nil,
+            drinkPreset: nil,
+            proteinGrams: nutrition.proteinGrams, carbohydrateGrams: nutrition.carbohydrateGrams, fatGrams: nutrition.fatGrams
+        )
+    }
 }

@@ -61,7 +61,7 @@ actor OpenFoodFactsClient: RemoteFoodProvider {
     nonisolated static let fields = [
         "code", "product_name", "product_name_en", "generic_name", "brands", "quantity",
         "serving_size", "serving_quantity", "nutriments", "nutrition_data_per",
-        "allergens_tags", "nova_group", "ingredients_text", "countries_tags",
+        "allergens_tags", "nova_group", "ingredients_text", "countries_tags", "categories_tags",
     ].joined(separator: ",")
 
     // MARK: RemoteFoodProvider
