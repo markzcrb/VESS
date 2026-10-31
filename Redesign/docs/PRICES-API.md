@@ -114,6 +114,8 @@ For each item the server takes the first of these that has a price:
 3. **Shared typical-price table** (`price_typical`, per country and the same item keys), filled by hand. `confidence`: `medium`, `as_of` its update date.
 4. **AI estimate.** Claude Haiku, asked for a typical regular supermarket price in that country, for up to 40 foods a call (the server batches them). The prompt has only the country, the currency and each food's description: the USDA description, the normalised name, or for a barcode the product's name, brand and quantity from Open Food Facts (a barcode Open Food Facts doesn't name gets no estimate). Foods it isn't sure of come back unknown. `confidence`: `low`. Cached 30 days. A project-wide cap of 3 000 calls a day protects the bill; past it, the rest is `unknown`.
 
+**Unpriceable foods are remembered (v2, `price_unknown`, per country and item key, never who asked).** A food no source could price is not asked again until its entry expires: **7 days** when the AI estimate answered but couldn't price it (written only after a successful AI answer, never after an error), **1 day** for a barcode Open Food Facts has no name for (so no estimate could be asked). While remembered, the server skips Open Prices and the AI estimate for it and answers `unknown` unless the shared cache or the typical table has a price.
+
 USDA and name items therefore come from the cache, the typical table or an AI estimate; barcodes also from Open Prices. A failing source (timeout, error) never fails the request: the item goes on to the next source, and ends `unknown` if none has a price.
 
 ## Errors
@@ -138,6 +140,7 @@ Prices don't use the daily AI limits (`ai_usage`): an AI estimate is the server'
 **Server**
 - `price_cache`: Open Prices medians 7 days, AI estimates 30 days, per country and item key, shared by all users.
 - `price_typical`: no expiry, updated by hand.
+- `price_unknown` (v2): foods no source could price, per country: 7 days after the AI answered unknown, 1 day for a barcode without a name. The app's own `unknown` cache is 1 day, so it asks again after a day and the server answers from `price_unknown` without new lookups.
 - The server stores prices per country and food, **never who asked**, and logs no user ID with items or countries. The JWT is only checked for an account and for the 60-a-minute limit, which is counted under a one-way hash of the account and kept 2 minutes.
 
 **App**
