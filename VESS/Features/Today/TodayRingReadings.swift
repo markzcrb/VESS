@@ -226,7 +226,8 @@ struct TodayRingReading: Identifiable {
         case .fat: return percent(ring, consumed.fatGrams, of: targets.fatGrams)
         case .fiber:
             guard let fiber = consumed.fiberGrams else { return none(ring) }
-            return percent(ring, fiber, of: TodayRingRules.fiberTargetGrams)
+            // The user's own fibre target, as Fuel and Macros use (default 25 g).
+            return percent(ring, fiber, of: input.profile.dailyFiberTargetGrams)
         case .water:
             return percent(ring, input.summary.hydration.consumedMilliliters, of: input.summary.hydration.targetMilliliters)
         case .caffeine:

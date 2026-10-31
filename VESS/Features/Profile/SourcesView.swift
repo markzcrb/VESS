@@ -100,12 +100,12 @@ enum SourcesCatalog {
                 ),
                 SourceItem(
                     title: "Fibre target: 25 g",
-                    detail: "EFSA's adequate intake for adults (2010). Your fibre target starts here; you can change it.",
+                    detail: "EFSA's adequate intake for adults (2010). Your fibre target starts here, and the Fibre ring uses it; you can change it.",
                     url: URL(string: "https://doi.org/10.2903/j.efsa.2010.1462")
                 ),
                 SourceItem(
-                    title: "Fibre ring: 30 g",
-                    detail: "The German Nutrition Society (DGE) guideline, used by the Fibre ring and Coach's fibre chart.",
+                    title: "Coach's fibre chart: 30 g",
+                    detail: "The German Nutrition Society (DGE) guideline, the reference line on Coach's fibre chart.",
                     url: URL(string: "https://www.dge.de/wissenschaft/referenzwerte/kohlenhydrate-ballaststoffe/")
                 ),
                 SourceItem(

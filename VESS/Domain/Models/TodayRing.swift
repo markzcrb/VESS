@@ -35,8 +35,8 @@ nonisolated enum TodayRingRules {
     static let defaultRings: [TodayRing] = [.fuel, .energy, .protein, .water, .steps]
     static let minimum = 1
     static let maximum = 12
-    /// No fibre target is set anywhere yet; 30 g a day is the usual adult
-    /// guideline (DGE), used for the Fiber ring only.
+    /// 30 g a day, the usual adult guideline (DGE): Coach's fibre chart only.
+    /// The Fibre ring reads the user's own target (`dailyFiberTargetGrams`).
     static let fiberTargetGrams = 30.0
     /// Coach's today card and bars for workouts: minutes against a 30-minute day.
     static let workoutMinutesGoal = 30.0

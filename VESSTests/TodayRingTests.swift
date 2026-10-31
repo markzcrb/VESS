@@ -89,4 +89,25 @@ struct TodayRingTests {
         let demo = readings(data.health)
         #expect(demo[1].value == "7:12" && demo[2].value == "58" && demo[3].value == "Calm")
     }
+
+    @Test("The Fibre ring reads the user's own fibre target, the same one Nutrients, Macros and Fuel use")
+    func fibreTarget() throws {
+        let now = try TestClock.date(2026, 10, 6, 18, 40)
+        let data = MockData(now: now, calendar: TestClock.utc)
+        let summary = DaySummary(entries: data.foodLog, hydrationLogs: data.hydrationLog, targets: data.profile.nutritionTargets,
+                                 waterTargetMilliliters: data.profile.waterTargetMilliliters, day: now, now: now, calendar: TestClock.utc)
+        let fibre = try #require(summary.consumed.fiberGrams)
+        func progress(_ profile: UserProfile) throws -> Double {
+            try #require(TodayRingReading.readings([.fiber], input: .init(
+                profile: profile, summary: summary, fuel: nil, snapshot: nil, caffeineMilligrams: 0,
+                habitsDone: 0, habitsListed: 0, cycleDay: nil, cycleLength: nil, now: now, calendar: TestClock.utc
+            )).first).progress
+        }
+        var profile = data.profile
+        profile.fiberTargetGrams = nil
+        #expect(profile.dailyFiberTargetGrams == UserProfile.defaultFiberTargetGrams && UserProfile.defaultFiberTargetGrams == 25)
+        #expect(abs(try progress(profile) - min(fibre / 25, 1)) < 0.0001, "Default 25 g, not 30")
+        profile.fiberTargetGrams = 40
+        #expect(abs(try progress(profile) - min(fibre / 40, 1)) < 0.0001, "The user's own target")
+    }
 }

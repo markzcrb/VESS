@@ -2868,6 +2868,9 @@
     "Coach, photo estimates and AI Chef stop until you sign in again. Your log stays on this iPhone unless you also delete all data." : {
 
     },
+    "Coach's fibre chart: 30 g" : {
+
+    },
     "Cocktail" : {
 
     },
@@ -3391,7 +3394,7 @@
     "Effort" : {
 
     },
-    "EFSA's adequate intake for adults (2010). Your fibre target starts here; you can change it." : {
+    "EFSA's adequate intake for adults (2010). Your fibre target starts here, and the Fibre ring uses it; you can change it." : {
 
     },
     "EFSA's amount that raises no safety concerns for healthy adults (2015)." : {
@@ -3667,9 +3670,6 @@
 
     },
     "Fibre 25 g" : {
-
-    },
-    "Fibre ring: 30 g" : {
 
     },
     "Fibre target: 25 g" : {
@@ -7076,7 +7076,7 @@
     "the day's" : {
 
     },
-    "The German Nutrition Society (DGE) guideline, used by the Fibre ring and Coach's fibre chart." : {
+    "The German Nutrition Society (DGE) guideline, the reference line on Coach's fibre chart." : {
 
     },
     "The grocery list is built from the meals you've planned, minus what you already have. Checking an item doesn't store it; Done shopping moves checked items into your pantry." : {

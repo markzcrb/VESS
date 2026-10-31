@@ -37,8 +37,8 @@ The % of daily value uses the EU's reference values for adults.
 | Item | What the app does | Source | Code |
 |---|---|---|---|
 | % NRV | Nutrient Reference Values for adults | Regulation (EU) No 1169/2011, Annex XIII, Part A. https://eur-lex.europa.eu/eli/reg/2011/1169/oj | `Nutrients.swift` (NRV table) |
-| Fibre target | 25 g a day by default (Fuel, Macros, You › Goals); editable | EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre. EFSA Journal 2010;8(3):1462. https://doi.org/10.2903/j.efsa.2010.1462 | `UserProfile.defaultFiberTargetGrams` |
-| Fibre ring | 30 g a day (Fibre ring, Coach's fibre chart) | German Nutrition Society (DGE) reference values for dietary fibre. https://www.dge.de/wissenschaft/referenzwerte/kohlenhydrate-ballaststoffe/ | `TodayRingRules.fiberTargetGrams` |
+| Fibre target | 25 g a day by default (Fuel, Macros, the Fibre ring, You › Goals); editable | EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre. EFSA Journal 2010;8(3):1462. https://doi.org/10.2903/j.efsa.2010.1462 | `UserProfile.defaultFiberTargetGrams` |
+| Coach's fibre chart | 30 g a day reference line | German Nutrition Society (DGE) reference values for dietary fibre. https://www.dge.de/wissenschaft/referenzwerte/kohlenhydrate-ballaststoffe/ | `TodayRingRules.fiberTargetGrams` |
 | Sugar | 50 g reference line on Coach's sugar chart, information only | UMEVA's own rule | `TodayRingRules.sugarLimitGrams` |
 
 ## 4. Hydration, alcohol, sleep, heart
