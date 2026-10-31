@@ -140,6 +140,26 @@ struct AccountTests {
         #expect(account.session?.refreshToken == "r2")
     }
 
+    @Test("Any 401 is signed out after one refresh, whatever the body: the gateway's UNAUTHORIZED_NO_AUTH_HEADER too")
+    func gatewayUnauthorized() async throws {
+        let later = Date().timeIntervalSince1970 + 3600
+        let gateway = #"{"code":"UNAUTHORIZED_NO_AUTH_HEADER","message":"Missing authorization header"}"#
+        let transport = ScriptedTransport([
+            (401, gateway),                                                      // the gateway, before the function
+            (200, sessionJSON(access: "a2", refresh: "r2", expiresAt: later)),   // one refresh
+            (401, gateway),                                                      // still refused
+        ])
+        let session = AuthSession(accessToken: "a1", refreshToken: "r1", expiresAt: Date(timeIntervalSince1970: later), userID: "u1", email: nil, provider: "email")
+        let account = AccountStore(config: config, transport: transport, store: MemorySessionStore(session))
+        let prices = PriceStore(account: account, usda: GenericFoodDatabase(), defaults: UserDefaults(suiteName: "gateway401.\(UUID())")!, country: { "SK" })
+        await prices.load([PriceLine(item: .barcode("8586000000000"), grams: 500)])
+        #expect(transport.paths == ["/functions/v1/prices", "/auth/v1/token", "/functions/v1/prices"], "One refresh, one retry, no more")
+        #expect(!account.isSignedIn, "Signed out")
+        #expect(prices.needsSignIn, "'Sign in to see prices', no error state")
+        #expect(BackendError.from(status: 401, data: Data(gateway.utf8)) == .notSignedIn)
+        #expect(BackendError.from(status: 401, data: Data()) == .notSignedIn, "No body at all")
+    }
+
     @Test("A revoked refresh token signs you out")
     func revokedRefresh() async {
         let expired = AuthSession(accessToken: "old", refreshToken: "r0", expiresAt: .distantPast, userID: "u1", email: nil, provider: "email")
