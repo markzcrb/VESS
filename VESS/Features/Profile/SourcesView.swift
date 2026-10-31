@@ -250,13 +250,13 @@ struct SourcesView: View {
     private func row(_ item: SourceItem) -> some View {
         if let url = item.url {
             Button { openURL(url) } label: {
-                VESSListRow(title: Text(item.title), subtitle: Text(item.detail))
+                VESSListRow(title: Text(item.title), subtitle: Text(item.detail), subtitleLineLimit: 12)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isLink)
         } else {
-            VESSListRow(title: Text(item.title), subtitle: Text(item.detail), showsChevron: false)
+            VESSListRow(title: Text(item.title), subtitle: Text(item.detail), showsChevron: false, subtitleLineLimit: 12)
                 .accessibilityElement(children: .combine)
         }
     }

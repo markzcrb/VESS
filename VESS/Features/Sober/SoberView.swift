@@ -660,7 +660,7 @@ struct NewTrackerSheet: View {
                         VESSRowGroup {
                             VESSDateRow(title: Text("Sober since"), date: $start, components: .date,
                                         range: Date.distantPast ... AppClock.now, sheetTitle: "Sober since", minHeight: rowHeight)
-                                .accessibilityIdentifier("sober.start")
+                                .accessibilityIdentifier("tracker.since")
                             Menu {
                                 Picker("Goal", selection: $goal) {
                                     Text("No goal").tag(Int?.none)

@@ -123,6 +123,8 @@ struct VESSListRow<Trailing: View>: View {
     var subtitle: Text?
     var value: Text?
     var showsChevron = true
+    /// One line unless a screen lets explanations wrap (Sources and methods).
+    var subtitleLineLimit = 1
     @ViewBuilder var trailing: Trailing
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -133,7 +135,7 @@ struct VESSListRow<Trailing: View>: View {
         let isStacked = dynamicTypeSize.isAccessibilitySize
 
         HStack(spacing: VESSSpacing.xs) {
-            VESSRow(title: title, subtitle: subtitle) {
+            VESSRow(title: title, subtitle: subtitle, subtitleLineLimit: subtitleLineLimit) {
                 if let systemImage { VESSRowIcon(systemImage: systemImage) }
             } trailing: {
                 HStack(spacing: VESSSpacing.xs) {
@@ -161,8 +163,8 @@ struct VESSListRow<Trailing: View>: View {
 }
 
 extension VESSListRow where Trailing == EmptyView {
-    init(systemImage: String? = nil, title: Text, subtitle: Text? = nil, value: Text? = nil, showsChevron: Bool = true) {
-        self.init(systemImage: systemImage, title: title, subtitle: subtitle, value: value, showsChevron: showsChevron) { EmptyView() }
+    init(systemImage: String? = nil, title: Text, subtitle: Text? = nil, value: Text? = nil, showsChevron: Bool = true, subtitleLineLimit: Int = 1) {
+        self.init(systemImage: systemImage, title: title, subtitle: subtitle, value: value, showsChevron: showsChevron, subtitleLineLimit: subtitleLineLimit) { EmptyView() }
     }
 }
 

@@ -357,4 +357,102 @@ final class FixCapturesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["coach.retry"].exists)
         try capture("audit", "5-offline-coach")
     }
+
+    // MARK: Audit section 2: UI sweep round 2
+
+    /// Every screen the sweep lists, in one variant (dark, light or AX5).
+    @MainActor
+    private func sweep(_ appearance: String, _ suffix: String, _ extra: [String] = []) throws {
+        func shot(_ name: String) throws { try capture("audit", "2-\(name)-\(suffix)") }
+        func back(_ app: XCUIApplication) { app.navigationBars.buttons.firstMatch.tap() }
+        let app = launch(appearance, ["-shop.country", "CZ"] + extra)
+        tap(app.buttons["today.hydration.open"].firstMatch, in: app); try shot("w01")
+        tap(app.buttons["hydration.alcohol"].firstMatch, in: app); try shot("a01"); back(app); back(app)
+        tap(app.buttons["today.fuel"].firstMatch, in: app); try shot("f01"); back(app)
+        tap(app.tabBars.buttons["Nutrition"], in: app)
+        tap(app.buttons["nutrition.nutrients"].firstMatch, in: app); try shot("nutrients"); back(app)
+        tap(app.tabBars.buttons["Plan"], in: app)
+        tap(app.buttons["Recipes"].firstMatch, in: app)
+        tap(app.buttons["discover.featured"].firstMatch, in: app); try shot("recipe")
+        tap(app.buttons["recipe.nutritionFacts"], in: app); try shot("recipe-facts"); back(app); back(app)
+        tap(app.buttons["Grocery"].firstMatch, in: app); try shot("grocery")
+        tap(app.buttons["Week"].firstMatch, in: app)
+        tap(app.buttons["plan.pantry"], in: app)
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Baby spinach'")).firstMatch, in: app)
+        tap(app.buttons["pantry.pickDate"], in: app); try shot("pantry-date"); app.terminate()
+
+        let you = launch(appearance, ["-shop.country", "CZ"] + extra)
+        tap(you.tabBars.buttons["You"], in: you)
+        tap(you.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sober'")).firstMatch, in: you); try shot("s01")
+        tap(you.buttons["Start a tracker"].exists ? you.buttons["Start a tracker"] : you.buttons["sober.add"], in: you); try shot("s02"); you.terminate()
+        let you2 = launch(appearance, ["-shop.country", "CZ"] + extra)
+        tap(you2.tabBars.buttons["You"], in: you2)
+        tap(you2.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Where you shop'")).firstMatch, in: you2); try shot("where-you-shop")
+        tap(you2.buttons["shop.country"], in: you2); try shot("country-picker"); you2.terminate()
+        let you3 = launch(appearance, ["-shop.country", "CZ"] + extra)
+        tap(you3.tabBars.buttons["You"], in: you3)
+        tap(you3.buttons["Sources and methods"].firstMatch, in: you3); try shot("sources"); you3.terminate()
+
+        let add = launch(appearance, ["-shop.country", "CZ"] + extra)
+        tap(add.tabBars.buttons["Add"], in: add)
+        let search = add.textFields["foodSearch.query"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap(); search.typeText("spinach")
+        _ = add.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'foodRow.Spinach'")).firstMatch.waitForExistence(timeout: 10)
+        try shot("usda-search")
+        tap(add.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'foodRow.Spinach'")).firstMatch, in: add)
+        if add.buttons["keyboard.done"].exists { add.buttons["keyboard.done"].tap() }
+        try shot("product")
+        let facts = add.descendants(matching: .any)["food.nutritionFacts"]
+        for _ in 0..<6 where !(facts.exists && facts.isHittable) { add.swipeUp() }
+        try shot("food-facts"); add.terminate()
+
+        let onboarding = XCUIApplication()
+        onboarding.launchArguments = ["-uiTesting", "-captureShopStep", "-appearance", appearance] + extra
+        onboarding.launch()
+        XCTAssertTrue(onboarding.staticTexts["Where do you shop?"].waitForExistence(timeout: 15))
+        try shot("onboarding-shop"); onboarding.terminate()
+    }
+
+    @MainActor
+    func testSweepRound2() throws {
+        try sweep("dark", "dark")
+        try sweep("light", "light")
+        try sweep("dark", "ax5", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+    }
+
+    /// Swipe back from the edge on five pushed screens, and a cancelled
+    /// swipe (released early) that stays on the screen, tab bar hidden.
+    @MainActor
+    func testSwipeBack() throws {
+        let app = launch("dark")
+        func edgeSwipe(fraction: CGFloat) {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+            start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: fraction, dy: 0.5)),
+                        withVelocity: fraction < 0.5 ? .slow : .fast, thenHoldForDuration: fraction < 0.5 ? 0.3 : 0)
+        }
+        let screens: [(open: () -> Void, title: String)] = [
+            ({ self.tap(app.buttons["today.hydration.open"].firstMatch, in: app) }, "Hydration"),
+            ({ self.tap(app.buttons["today.fuel"].firstMatch, in: app) }, "Fuel"),
+            ({ self.tap(app.buttons["today.openEnergy"].firstMatch, in: app) }, "Energy"),
+        ]
+        for screen in screens {
+            screen.open()
+            XCTAssertTrue(app.navigationBars[screen.title].waitForExistence(timeout: 10))
+            XCTAssertFalse(app.tabBars.firstMatch.isHittable, "\(screen.title): no tab bar on a pushed screen")
+            edgeSwipe(fraction: 0.2)   // released early: cancelled
+            XCTAssertTrue(app.navigationBars[screen.title].waitForExistence(timeout: 3), "\(screen.title): a cancelled swipe stays")
+            edgeSwipe(fraction: 0.9)
+            XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 5), "\(screen.title): swiped back")
+        }
+        tap(app.tabBars.buttons["You"], in: app)
+        for title in ["Sources and methods", "Where you shop"] {
+            tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch, in: app)
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10))
+            edgeSwipe(fraction: 0.2)
+            XCTAssertTrue(app.navigationBars[title].exists, "\(title): a cancelled swipe stays")
+            edgeSwipe(fraction: 0.9)
+            XCTAssertTrue(app.tabBars.buttons["You"].waitForExistence(timeout: 5), "\(title): swiped back")
+        }
+    }
 }
