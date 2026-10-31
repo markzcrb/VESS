@@ -5,11 +5,12 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // Country only. Every price is an estimate, never a quote.
 // Sources in order: Open Food Facts Open Prices (barcodes, >= 3 reports in the country, last 12 months),
 // the shared typical-price table, then a Claude Haiku estimate (cached per country and food for 30 days).
+// v2: foods no source could price are remembered per country (price_unknown: AI unknown 7 days, unnamed barcode 1 day).
 // The server stores prices per country and food, never who asked. The JWT is only checked for an account
 // and for the 60-a-minute limit (counted under a one-way hash, kept 2 minutes). No user id is logged.
 
 const DAY = 86400;
-const OP_TTL = 7 * DAY, AI_TTL = 30 * DAY, CACHE_SECONDS = 7 * DAY;
+const OP_TTL = 7 * DAY, AI_TTL = 30 * DAY, CACHE_SECONDS = 7 * DAY, UNKNOWN_TTL = 7 * DAY, NO_LABEL_TTL = DAY;
 const MAX_ITEMS = 100, AI_BATCH = 40, RATE_PER_MIN = 60;
 const UA = "UMEVA/1.0 (https://umeva.app; support@umeva.app)";
 
@@ -210,11 +211,20 @@ Deno.serve(async (req) => {
     .eq("country", country).in("item_key", keys).gt("expires_at", new Date().toISOString());
   for (const c of cached ?? []) if (c.currency === currency) found.set(c.item_key, { amount: Number(c.amount), basis: c.basis, unit_grams: c.unit_grams === null ? null : Number(c.unit_grams), source: c.source, reports: c.reports, confidence: c.confidence, as_of: c.as_of });
 
+  // Foods recently found unpriceable in this country are not asked again (negative cache).
+  const skip = new Set<string>();
+  const notFound = keys.filter((k) => !found.has(k));
+  if (notFound.length) {
+    const { data: neg } = await admin.from("price_unknown").select("item_key").eq("country", country).in("item_key", notFound).gt("expires_at", new Date().toISOString());
+    for (const n of neg ?? []) skip.add(n.item_key);
+  }
+  const unknownWrites: Record<string, unknown>[] = [];
+
   // 2. Open Prices for barcodes not cached (also gives the product name for the AI step).
   const labels = new Map<string, string>(items.map((i) => [i.key, i.label]));
   const writes: Record<string, unknown>[] = [];
   const expires = (s: number) => new Date(Date.now() + s * 1000).toISOString();
-  const barcodes = [...new Set(items.filter((i) => i.barcode && !found.has(i.key)).map((i) => i.barcode!))];
+  const barcodes = [...new Set(items.filter((i) => i.barcode && !found.has(i.key) && !skip.has(i.key)).map((i) => i.barcode!))];
   await pool(barcodes, 8, async (code) => {
     const r = await openPrices(code, country, currency);
     const k = `b:${code}`;
@@ -233,16 +243,20 @@ Deno.serve(async (req) => {
   }
 
   // 4. AI estimate for the rest, in batches of 40, under the project-wide daily cap.
-  const rest = keys.filter((k) => !found.has(k));
+  const rest = keys.filter((k) => !found.has(k) && !skip.has(k));
   if (rest.length) {
     for (const k of rest.filter((k) => k.startsWith("b:") && !labels.get(k))) labels.set(k, await productLabel(k.slice(2)));
+    for (const k of rest.filter((k) => !labels.get(k))) unknownWrites.push({ country, item_key: k, expires_at: expires(NO_LABEL_TTL) });
     const foods = rest.filter((k) => labels.get(k)).map((k) => ({ key: k, label: labels.get(k)! }));
     for (let i = 0; i < foods.length; i += AI_BATCH) {
       const { data: ok } = await admin.rpc("consume_price_ai");
       if (!ok) break;
+      const batch = foods.slice(i, i + AI_BATCH);
       try {
-        const est = await aiEstimate(country, currency, foods.slice(i, i + AI_BATCH));
+        const est = await aiEstimate(country, currency, batch);
         for (const [k, p] of est) { found.set(k, p); writes.push({ country, item_key: k, currency, ...p, expires_at: expires(AI_TTL) }); }
+        // Only after a successful AI answer: what it couldn't price is remembered as unknown.
+        for (const f of batch) if (!est.has(f.key)) unknownWrites.push({ country, item_key: f.key, expires_at: expires(UNKNOWN_TTL) });
       } catch (e) { console.error("prices ai failed", (e as Error).message); }
     }
   }
@@ -250,6 +264,10 @@ Deno.serve(async (req) => {
   if (writes.length) {
     const { error } = await admin.from("price_cache").upsert(writes);
     if (error) console.error("prices cache write failed", error.code);
+  }
+  if (unknownWrites.length) {
+    const { error } = await admin.from("price_unknown").upsert(unknownWrites);
+    if (error) console.error("prices unknown write failed", error.code);
   }
 
   return json({
