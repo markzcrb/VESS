@@ -1,6 +1,6 @@
 # UMEVA 1.0 release-readiness audit
 
-Branch `redesign`, 31 Oct 2026. From `UMEVA-release-audit-prompt.md`. Status: **pass** (checked, nothing to change) · **fixed** (changed this round) · **open** (needs Mark, a decision, or a tool I can't drive). Captures are in `Redesign/Captures/audit/` (gitignored).
+Branch `redesign`, 31 Oct 2026 (updated the same evening: barcode drinks, fibre ring, sweep, offline run, prices doc, App Store set). From `UMEVA-release-audit-prompt.md`. Status: **pass** (checked, nothing to change) · **fixed** (changed this round) · **open** (needs Mark, a decision, or a tool I can't drive). Captures are in `Redesign/Captures/audit/` (gitignored).
 
 ## Blockers for 1.0 (must fix before upload)
 1. **umeva.app is not live.** The paywall's Terms of Use and Privacy Policy, the App Privacy URL and the Support URL point to `https://umeva.app/{terms,privacy,support}` (`LegalLinks`). App Review opens them (3.1.2, 5.1.1). [Mark: buy the domain; the backend side publishes the pages.]
@@ -8,15 +8,18 @@ Branch `redesign`, 31 Oct 2026. From `UMEVA-release-audit-prompt.md`. Status: **
 3. **App Store Connect setup:** Paid Apps agreement, app record, the UMEVA+ subscription group and both products, server notifications URL, and the Apple ID for `APP_APPLE_ID` (RELEASE-CHECKLIST 1–5). Without the products, the paywall shows "—" in Release. [Mark]
 
 ## Should fix
-- **Fibre ring uses 30 g, not the user's fibre target** (25 g by default, editable): `TodayRingReadings.swift:229`, `CoachChart.swift:46`. A product decision; the Today rings are frozen for this round, so not changed.
 - **The profile on Mark's iPhone is not his** (no diet restriction, eggs and gluten): set Pescatarian and Nuts in You › Diet. Found while investigating the pork recipe (commit `6dd82e7` fixed the real gaps).
 - **Leaked-password protection** in Supabase Auth (server audit, open). [Mark]
 - **Warm launch, scrolling hitches, memory after 10 minutes and Leaks** on Coach, camera and AI Chef were not measured: they need Instruments on the phone. Cold launch is measured (below).
-- **Airplane-mode run** (launch, log a meal, cached prices, AI offline message) not done on the phone: needs Mark to toggle airplane mode. The offline paths are covered by unit tests (`PricesTests/errors`, `AccountTests/errorMapping`).
-- **Motion/UI sweep round 2** (section 2) is partial: the fixes below were made and captured; the full nine-check pass (AX5, VoiceOver, light and dark on every listed screen, swipe-back on 5 screens, camera hints at AX5) is still to do.
-- **Paywall numbers in the prompt** ("Photo … 15 a day", "Coach · 10 a day") don't match the server; the app shows the server's real limits (photo and menu 10, Coach 15, AI Chef 5; `entitlement/index.ts:22`). Confirm which is intended.
-- **PRICES-API.md** doesn't describe prices v2's negative cache for unpriceable foods (`6e6c278`); the app is unaffected, the spec needs a line.
+- **VoiceOver and Reduce Motion** were checked in code and by the existing UI tests' labels, not by listening to every listed screen; the camera hints at AX5 need a real camera (phone).
 - **App size:** 80 MB Release bundle (unthinned, before App Store compression). No earlier figure to compare; record it at upload.
+
+## Mark's steps: Instruments on the phone (about 5 minutes)
+1. Xcode › scheme **VESS** › **Edit Scheme…** › Profile › Build Configuration **Release** › Close. Run destination **Mark's iPhone 17 Pro**.
+2. **Product › Profile** (⌘I). Pick **App Launch** › Record. When Today shows, stop. Read *Time to first frame* (target < 400 ms). Then press the Home gesture, open UMEVA again from the Home Screen, and record once more: that is the warm launch (target < 200 ms).
+3. **Product › Profile** › **Animation Hitches** › Record. Scroll Today top to bottom twice, then Nutrition › Diary, Nutrition › Nutrients and Plan › Recipes (Discover), each top to bottom twice. Stop. Note any hitch over 33 ms and the screen it was on.
+4. **Product › Profile** › **Leaks** › Record. Open Coach and ask one question; open Add › Photo, take a photo, cancel; open Plan › Recipes › AI Chef › Create, then back. Repeat the three once. Stop. Note any red leak marks and the "Persistent" memory at the end (Allocations track).
+5. Send me the three numbers (cold, warm, worst hitch) and screenshots of any leak.
 
 ## Mark's steps
 1. Blockers 1–3 above, then RELEASE-CHECKLIST 6–7 (sandbox tester and purchase run).
@@ -43,6 +46,10 @@ Branch `redesign`, 31 Oct 2026. From `UMEVA-release-audit-prompt.md`. Status: **
 | Tester line | fixed | small caption under the button, testers only | 05702c0 |
 | −48 % badge | pass | computed: 1 − 49,99 / (12 × 7,99) = 47,9 % → 48 (`savingPercent`) | — |
 
+Barcode drinks: **fixed**, not covered by `fb85eb5` (photos only): a scanned coffee, tea, beer, wine, soda or energy drink (Open Food Facts `categories_tags`, `alcohol_100g`, `caffeine_100g`) is logged as a drink; `BarcodeDrinkTests`; `3e74cef`.
+
+Fibre ring: **fixed** (Mark approved), it reads the user's own fibre target (default 25 g) like Nutrients, Macros and Fuel; only the value changed; `TodayRingTests/fibreTarget`; `fb8ac92`.
+
 Photo drinks (Mark's addition, food-photo v11): **fixed**, drinks in a photo are logged as drinks (Hydration, Caffeine, Alcohol), `PhotoDrinkTests` against v11's exact JSON; `fb85eb5`. Server change committed as is: `a9c0b99`.
 
 ## 1. Sources and methods
@@ -57,7 +64,12 @@ Photo drinks (Mark's addition, food-photo v11): **fixed**, drinks in a photo are
 | "Sign in to see prices", "+ N items without a price" | pass | `PricesTests`, `FixCapturesUITests/testPrices` (`audit` and `prices-d` captures) | f6fb822 |
 | Pushed screens hide the tab bar (Sources, Where you shop, Nutrients) | pass | `ProfilePage` / `vessHidesTabBar` on each | — |
 | W01, F01, S01 rings and rows | fixed | section 0 | 32c82c4, c32ad3f |
-| Full nine-check pass on the listed screens (AX5, VoiceOver, light/dark, swipe-back on 5 screens, camera hints at AX5) | open | not done this round | — |
+| Every listed screen in dark, light and AX5 (W01, A01, F01, S01, S02, Nutrients, food and recipe Nutrition facts, product, recipe, grocery, Where you shop, country picker, onboarding step, pantry date sheet, USDA search, Sources) | pass / fixed | `FixCapturesUITests/testSweepRound2`, 51 captures `audit/2-*-{dark,light,ax5}.png`; reviewed as contact sheets: no truncation or overlap at AX5, both appearances correct | 57a1363 |
+| Sources page cut every explanation to one line | fixed | `audit/2-sources-*-before.png` → `2-sources-*.png`; `VESSListRow.subtitleLineLimit` (default 1, unchanged elsewhere) | 57a1363 |
+| Duplicate accessibility identifier `sober.start` (S01 button and S02 date row) | fixed | date row is `tracker.since` | 57a1363 |
+| Swipe back and cancelled swipe back on 5 screens; tab bar hidden on pushed views | pass | `FixCapturesUITests/testSwipeBack` (Hydration, Fuel, Energy, Sources, Where you shop) | 57a1363 |
+| Price that fails offline kept its loading placeholder | fixed | `PricesTests/errors` | 922178d |
+| VoiceOver read-through, Reduce Motion on each screen, camera hints at AX5 | open | code uses `reduceMotion` and labels throughout; a listen-through and the camera need the phone | — |
 
 ## 3. App security and privacy
 | # | Item | Status | Evidence | Commit |
@@ -82,7 +94,7 @@ Photo drinks (Mark's addition, food-photo v11): **fixed**, drinks in a photo are
 | 3.1.2 price and period from StoreKit, what's included, renewal and how to cancel, Terms and Privacy, Restore | pass in code / open | paywall fixed (05702c0); links need umeva.app (Blocker 1); products need App Store Connect (Blocker 3) |
 | 5.1.1(v) account deletion in the app | pass | You › Account › Delete account; `AccountTests/deleteAccount`, UI test |
 | Sign in with Apple next to email | pass in code / open | `AccountView.swift:116`, entitlement and `VESS_APPLE_SIGN_IN = YES`; Supabase provider off (Blocker 2) |
-| Listing, screenshots, age rating match the build | open | `appstore/en.md` reviewed for claims only; screenshots predate this round's paywall and ring changes and should be re-shot (`AppStoreScreenshotsUITests`) |
+| Listing, screenshots, age rating match the build | pass / open | 6.9-inch set re-shot from the current build on the iPhone 18 Pro Max simulator (`appstore/en/01–07`, 7a0bae8); paywall limits pinned to the server (`PlanLimitsTests`: UMEVA+ photo 10, Coach 15, AI Chef 5; Free 1 / 3 / 1); age rating is Mark's App Store Connect step |
 | Release checklist | open | RELEASE-CHECKLIST: Team ☑; all App Store Connect, Supabase, domain, sandbox and upload steps ☐ (see Mark's steps) |
 
 ## 5. Stability and performance on the phone
@@ -90,7 +102,7 @@ Photo drinks (Mark's addition, food-photo v11): **fixed**, drinks in a photo are
 |---|---|---|
 | Full suite on Mark's iPhone 17 Pro | pass | 592 tests: 577 passed, 0 failed, 15 skipped (simulator-only captures and App Store screenshots) |
 | Cold launch to first frame < 400 ms (Release) | pass | 98, 60, 61 ms (`-launchTiming`, three cold launches); interactive ≈ 1.06 s, which includes the deliberate splash hold |
-| Warm launch < 200 ms; no hitches on Today, Diary, Nutrients, Discover | open | needs Instruments |
-| Memory after 10 min; Leaks on Coach, camera, AI Chef | open | needs Instruments |
-| Airplane mode | open | needs Mark to toggle; offline paths unit-tested |
+| Warm launch < 200 ms; no hitches on Today, Diary, Nutrients, Discover | open | Instruments at the phone: Mark's 5-minute steps above |
+| Memory after 10 min; Leaks on Coach, camera, AI Chef | open | Instruments at the phone: Mark's 5-minute steps above |
+| Offline (airplane mode) | pass (simulator) | every server call "not connected" (`-aiMockScenario offline`): launch, log a meal, cached recipe prices, Coach's offline line with Try again; `FixCapturesUITests/testOfflineRun`, `audit/5-offline-*.png`; Open Food Facts offline is unit-tested (`OpenFoodFactsClientTests/networkErrors`); a real airplane-mode toggle needs the phone |
 | App size | recorded | 80 MB Release bundle (unthinned); no earlier figure |
