@@ -8,7 +8,7 @@ Everything that needs Mark is marked **[Mark]**, with the exact clicks. Status: 
 - ☑ `VESS_APPLE_SIGN_IN = YES` and `VESS_ICLOUD_PROFILE = YES` (`Config/Supabase.xcconfig`).
 - ☑ `ITSAppUsesNonExemptEncryption = NO` in `Config/VESS-Info.plist`, so no export question per build.
 - ☐ **[Mark] Export compliance answer**, if App Store Connect still asks (App Store Connect › Apps › UMEVA › TestFlight › the build › Manage, or the version page › Build › Encryption): "Does your app use encryption?" **Yes** → "Does your app qualify for any of the exemptions…?" **Yes: it only uses standard encryption (HTTPS/TLS through Apple's URLSession, Keychain) and no proprietary or non-standard encryption.** No documentation upload is needed. (UMEVA uses only Apple's HTTPS to Supabase, Open Food Facts and the App Store, and the Keychain for the session.)
-- ☑ Version 1.0, build 1. Before every upload: `scripts/bump-build.sh`, then commit the project file.
+- ☑ Version 1.0, build 2 (7634ac1). Before every upload: `scripts/bump-build.sh`, then commit the project file.
 - ☑ Release honours no test launch arguments (demo data, captures, camera tests); only `-launchTiming` (timing, no user data). `scripts/check-release.py` fails if any launch argument or DEBUG-only screen is outside `#if DEBUG`; run it before every archive.
 
 ## 2. Sign in with Apple
@@ -58,3 +58,55 @@ Do these in order; subscriptions can't be sold before 3.1 is active.
 - ☐ Instruments: cold launch < 400 ms to first frame; no hitches scrolling Today.
 - ☐ **[Mark] Archive and upload:** `scripts/check-release.py` and `scripts/bump-build.sh` first. In Xcode: run destination **Any iOS Device (arm64)** › **Product** › **Archive** › Organizer › **Distribute App** › **App Store Connect** › **Upload** › keep the defaults (automatic signing, upload symbols) › **Upload**. Or create an App Store Connect API key (Users and Access › **Integrations** › **App Store Connect API** › **+**, role **App Manager**), give me the Key ID, Issuer ID and the .p8 file, and I upload with `xcodebuild`.
 - ☐ **[Mark] TestFlight:** the app › **TestFlight** › **Internal Testing** › **+** › group "UMEVA team" › add yourself › the build › test 2–3 days › then the version page › **Add for Review** › **Submit**.
+
+## 8. Release fixes round (2026-11-01)
+
+Fixes from Mark's 2026-11-01 review. `scripts/check-release.py` passed before the archive. Everything marked "simulator" was checked on the iPhone 18 Pro simulator (iOS 27) in light, dark and AX5 unless it says otherwise.
+
+### Done
+
+| Item | Commit | How it was checked |
+|---|---|---|
+| New app icons (Light, Dark, Tinted), 1024×1024 RGB, no alpha | 63dbc1a | `sips`; compiled renditions in Assets.car; home screen with the Default, Dark and Tinted icon styles (simulator) |
+| Coach's sugar row and the product check cite WHO 2015 from one shared citation | e9937a9 | SourcesTests |
+| Email code can't be sent (/otp 5xx): calm message, retry, no code step | ba64c4a | Unit test; simulator with `-aiMockScenario otpFails` |
+| Open Food Facts: local names, barcode forms, water and juice as drinks, drinks in ml | af45e58 | Real requests from the Mac; fixture tests |
+| Product check UI fixes | c012b6a | Before/after captures, `Redesign/Captures/product-check-ui/` |
+| Screens pushed in sheets are opaque | a51d731 | Simulator frame mid-push |
+| Food detail: price slot reserved, no jump | ef31aef | Simulator |
+| Photo: Meal / Menu / Barcode switch without shifting text | a0a523a | Simulator |
+| Reduce Motion in the last three ungated animations | c89c750 | Code audit of every animation |
+| Open Food Facts User-Agent with the contact URL | f375f8c | Unit test |
+| Zero compiler warnings in Release | 3e094e5 | Release build |
+| Release binary has no launch flags, demo data, mock tokens or debug UI | 3e094e5 | `strings` on the Release binary |
+| Build 2, archived and exported for App Store Connect locally (42 MB IPA, App Store signing, entitlements: Sign in with Apple, HealthKit, iCloud KVS; no packaging errors); not uploaded | 7634ac1 | `scripts/check-release.py`, `xcodebuild archive` and `-exportArchive` (destination export) |
+| Privacy manifest and APP-STORE-PRIVACY.md match | 7634ac1 | Read against the code |
+| Unit tests | — | VESSTests 592/592 on the simulator |
+| `PlusStoreKitTests/askToBuy` | — | 10/10 when run alone; it failed once inside a full run (shared StoreKit test session) |
+| Product check UI tests | — | ProductCheckUITests 4/4 on the simulator |
+
+### Needs Mark's iPhone
+
+1. **Release build on the phone.** Select "Mark's iPhone 17 Pro" and the Release configuration, then Run.
+2. **Icons.** Home screen with the Default, Dark and Tinted icon styles (long-press › Edit › Customize).
+3. **Sign in with email** once the Resend key is fixed. A code should arrive and sign in. While it's broken, check that the calm message shows and Sign in with Apple works.
+4. **Drinks by barcode.**
+   - Scan a can of Coca-Cola (5449000000996) and two Slovak or Czech drinks, through each entry point: Photo › Barcode, Food search's barcode button, and Plan › Grocery › Scan to check.
+   - Log it should land in Hydration in ml, not as food.
+   - Send me the barcodes that still aren't found.
+5. **Transitions.**
+   - Add › Create a food, and food search › a food: push, then swipe back slowly. Nothing should show through.
+   - Photo: switch Meal / Menu / Barcode while the camera runs. The preview should fade, not pop.
+6. **Food detail** (Tiramisu or any product with a price): no grey bars flashing, no jump under the serving control.
+7. **Instruments, Animation Hitches** (the simulator can't record it).
+   - In Xcode: Product › Profile with the Release scheme on the phone, and choose Animation Hitches.
+   - Record while scrolling Today and Food search for 20 s each.
+   - Send me the hitch count and the longest hitch.
+8. **VoiceOver** on the product check: the For you conflict is read first.
+9. **Larger Text at the largest size:** C03 (How the score works) and the Sign in screen.
+10. **Validate the archive** (Xcode › Organizer › Validate App). It needs your App Store Connect sign-in; I only archived locally and did not upload.
+
+### Open
+
+- The Drinks tab in Add has no barcode entry (reported, not added).
+- Apple's Sign in button kept the light style when I switched to dark while the screen was open. Check it on a fresh launch on the phone.
