@@ -12,6 +12,7 @@ struct AlcoholView: View {
 
     @Environment(LocalStore.self) private var store
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.vessSheetPushContext) private var sheetPush
     @State private var logsDrink = false
     @State private var showsInfo = false
 
@@ -39,7 +40,7 @@ struct AlcoholView: View {
                 logged(weekLogs)
                 lastThirty(month, logs: logs.filter { $0.loggedAt >= monthStart })
                 perWeek(AlcoholRules.weeks(logs, count: 7, endingOn: now, calendar: calendar))
-                NavigationLink { SoberView(startKind: .alcohol) } label: {
+                NavigationLink { SoberView(startKind: .alcohol).vessSheetPush("Sober", in: sheetPush) } label: {
                     VESSListRow(systemImage: "calendar.badge.checkmark", title: Text("Start an alcohol-free streak"), subtitle: Text("Sober: one day at a time"))
                 }
                 .buttonStyle(.plain)
@@ -57,10 +58,9 @@ struct AlcoholView: View {
         .vessDetailTitle("Alcohol")
         .vessHidesTabBar()
         .sheet(isPresented: $logsDrink) { AddDrinkSheet(day: now, initialCategory: .alcohol) }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                VESSToolbarInfoButton(label: "One standard drink") { showsInfo = true }
-            }
+        .vessHeaderAccessory {
+            VESSToolbarInfoButton(label: "One standard drink") { showsInfo = true }
+                .foregroundStyle(VESSColor.text)
         }
         .sheet(isPresented: $showsInfo) { AlcoholInfoSheet() }
     }

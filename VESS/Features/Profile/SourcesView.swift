@@ -302,10 +302,13 @@ struct SourcesView: View {
 /// "How it's calculated": opens Sources and methods at `anchor`.
 struct HowItsCalculatedLink: View {
     let anchor: SourcesAnchor
+    /// Set when the link is in a screen pushed inside a sheet.
+    @Environment(\.vessSheetPushContext) private var sheetPush
 
     var body: some View {
         NavigationLink {
             SourcesView(focus: anchor)
+                .vessSheetPush("Sources and methods", in: sheetPush)
         } label: {
             Text("How it's calculated")
                 .vessTextStyle(.labelCapsLink)

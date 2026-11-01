@@ -107,26 +107,44 @@ struct AddDrinkSheet: View {
                 onDeleteSaved: deleteSaved,
                 onNew: { showNewDrink = true }
             )
-            .vessPushedInSheet()
-        }
-        .navigationDestination(isPresented: $showNewDrink) {
-            CustomDrinkView(day: day, preset: preset, volume: volume, time: time, onClose: { dismiss() })
-                .vessPushedInSheet()
-        }
-        .navigationDestination(item: $editingSaved) { drink in
-            CustomDrinkView(editing: drink, day: day, onClose: { dismiss() })
-                .vessPushedInSheet()
+            // Opened from Drinks, so declared on it: the stack is
+            // Add drink › Drinks › Custom amount, and ‹ goes back one.
+            .navigationDestination(isPresented: $showNewDrink) {
+                CustomDrinkView(day: day, preset: preset, volume: volume, time: time, onClose: { dismiss() })
+                    .vessSheetPush(CustomDrinkView.title(editing: false), onClose: { dismiss() })
+            }
+            .navigationDestination(item: $editingSaved) { drink in
+                CustomDrinkView(editing: drink, day: day, onClose: { dismiss() })
+                    .vessSheetPush(CustomDrinkView.title(editing: true), onClose: { dismiss() })
+            }
+            .vessSheetPush("Drinks", onClose: { dismiss() })
         }
         .navigationDestination(isPresented: $showToday) {
             DrinksDayView(day: day)
-                .vessPushedInSheet()
+                .vessSheetPush(DrinksDayView.title(for: day), onClose: { dismiss() })
         }
         // Log a drink there just comes back here, already on Alcohol.
         .navigationDestination(isPresented: $showAlcohol) {
             AlcoholView(onLogDrink: { showAlcohol = false })
-                .vessPushedInSheet()
+                .vessSheetPush("Alcohol", onClose: { dismiss() })
         }
         .vessErrorAlert(isPresented: $showError, retry: add)
+        #if DEBUG
+        .onAppear {
+            guard PushDemo.isOn, embedded, !PushDemo.startedDrink else { return }
+            PushDemo.startedDrink = true
+            Task {
+                await PushDemo.wait(3)
+                showMore = true
+                await PushDemo.wait()
+                showNewDrink = true
+                await PushDemo.wait()
+                showNewDrink = false
+                await PushDemo.wait()
+                showMore = false
+            }
+        }
+        #endif
         .onAppear {
             guard !hasLoaded else { return }
             hasLoaded = true
@@ -471,11 +489,17 @@ private struct DrinksDayView: View {
 
     @Environment(LocalStore.self) private var store
     @Environment(FoodLogUndo.self) private var undo
+    @Environment(\.vessSheetPushContext) private var sheetPush
     @State private var editing: HydrationLog?
     @State private var showCaffeine = false
     @State private var showError = false
 
     private let calendar = Calendar.current
+
+    /// The sheet header's title.
+    static func title(for day: Date) -> LocalizedStringResource {
+        Calendar.current.isDate(day, inSameDayAs: AppClock.now) ? "Today's drinks" : "That day's drinks"
+    }
 
     var body: some View {
         let logs = store.hydrationLogs(on: day, calendar: calendar)
@@ -510,9 +534,10 @@ private struct DrinksDayView: View {
             .padding(.bottom, VESSSpacing.huge)
         }
         .background(VESSColor.card)
-        .vessDetailTitle(isToday ? "Today's drinks" : "That day's drinks")
         .vessFoodUndoToast()
-        .navigationDestination(isPresented: $showCaffeine) { CaffeineView(day: day).vessPushedInSheet() }
+        .navigationDestination(isPresented: $showCaffeine) {
+            CaffeineView(day: day).vessSheetPush("Caffeine", onClose: sheetPush?.onClose)
+        }
         .sheet(item: $editing) { log in EditDrinkSheet(log: log, day: day) }
         .vessErrorAlert(isPresented: $showError)
     }

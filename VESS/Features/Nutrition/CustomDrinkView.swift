@@ -75,7 +75,6 @@ struct CustomDrinkView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(VESSColor.card)
         .safeAreaInset(edge: .bottom) { addButton }
-        .toolbar(.hidden, for: .navigationBar)
         .vessErrorAlert(isPresented: $showError, retry: add)
         .vessKeyboardDoneButton()
         .onAppear {
@@ -89,20 +88,16 @@ struct CustomDrinkView: View {
 
     // MARK: Sections
 
-    /// Title, the screen's one editorial line, and the day's hydration (G01).
+    /// The sheet header's title for a new drink or a saved one being edited.
+    static func title(editing: Bool) -> LocalizedStringResource {
+        editing ? "Edit drink" : "Custom amount"
+    }
+
+    /// The screen's one editorial line and the day's hydration (G01); the
+    /// title, ‹ and ✕ are in the sheet header.
     private var header: some View {
         let hydration = summary
         return VStack(alignment: .leading, spacing: VESSSpacing.lg) {
-            HStack(spacing: VESSSpacing.sm) {
-                VESSIconButton(systemImage: "chevron.left", label: "Back") { dismiss() }
-                    .accessibilityIdentifier("customDrink.back")
-                Text(editing == nil ? "Custom amount" : "Edit drink")
-                    .vessTextStyle(.titleL)
-                    .foregroundStyle(VESSColor.text)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                VESSSheetCloseButton { onClose() }
-            }
             if let hydration {
                 Text(hydration.isTargetReached ? "Water target reached." : "A little more water.")
                     .vessTextStyle(.editorialL)
