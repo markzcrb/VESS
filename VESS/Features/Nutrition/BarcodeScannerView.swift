@@ -294,7 +294,7 @@ struct BarcodeScannerView: View {
         }
         if onProduct == nil {
             // Logging: the product check's demo, through the real flow.
-            if let code = MockData.productCheckDemo?.barcode { detected(code) }
+            if let code = MockData.sampleCheckBarcode { detected(code) }
             return
         }
         guard let code = MockData.barcodeDemo.barcode else { return }

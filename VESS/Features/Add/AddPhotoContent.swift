@@ -245,7 +245,7 @@ struct AddPhotoContent: View {
                                 .accessibilityIdentifier("photo.sample")
                         }
                         if ProcessInfo.processInfo.arguments.contains("-demoBarcode"), mode == .barcode, scan == .scanning {
-                            Button("Use a sample barcode (debug)") { detected(MockData.productCheckDemo?.barcode ?? "") }
+                            Button("Use a sample barcode (debug)") { detected(MockData.sampleCheckBarcode ?? "") }
                                 .buttonStyle(.vessSecondary)
                                 .accessibilityIdentifier("photo.sampleBarcode")
                         }

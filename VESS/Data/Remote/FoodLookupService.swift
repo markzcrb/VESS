@@ -77,7 +77,8 @@ final class FoodLookupService {
     func productCheck(barcode: String) async -> Result<ProductCheckLookup, FoodProviderError> {
         #if DEBUG
         // `-demoBarcode`: the simulator has no camera or network.
-        if ProcessInfo.processInfo.arguments.contains("-demoBarcode"), let demo = MockData.productCheckDemo, barcode == demo.barcode {
+        if ProcessInfo.processInfo.arguments.contains("-demoBarcode"),
+           let demo = [MockData.productCheckDemo, MockData.productCheckDrinkDemo].compactMap(\.self).first(where: { $0.barcode == barcode }) {
             return .success(ProductCheckLookup(product: demo, unavailable: nil, savedAt: nil))
         }
         #endif

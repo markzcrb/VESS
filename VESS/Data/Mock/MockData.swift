@@ -414,6 +414,24 @@ nonisolated extension MockData {
                        "saturated-fat_100g": 2.1, "sugars_100g": 24, "fiber_100g": 6, "salt_100g": 0.6],
     ])
 
+    /// A drink for the product check (`-demoBarcodeDrink`): Log it records a
+    /// drink log, not food.
+    static let productCheckDrinkDemo: ProductFacts? = demoProduct([
+        "code": "8580000300018", "product_name": "Sparkling lemon drink", "brands": "Verde", "quantity": "330 ml",
+        "serving_size": "330 ml", "serving_quantity": 330,
+        "nutriscore_grade": "d", "nova_group": 4, "additives_tags": ["en:e330"],
+        "ingredients_analysis_tags": ["en:vegan", "en:vegetarian"],
+        "categories_tags": ["en:beverages", "en:carbonated-drinks", "en:sodas", "en:lemon-sodas"],
+        "countries_tags": ["en:slovakia"],
+        "nutriments": ["energy-kcal_100g": 38, "proteins_100g": 0, "carbohydrates_100g": 9.4, "fat_100g": 0,
+                       "saturated-fat_100g": 0, "sugars_100g": 9.4, "salt_100g": 0.02],
+    ])
+
+    /// The barcode the debug "Use a sample barcode" button reads.
+    static var sampleCheckBarcode: String? {
+        ProcessInfo.processInfo.arguments.contains("-demoBarcodeDrink") ? productCheckDrinkDemo?.barcode : productCheckDemo?.barcode
+    }
+
     /// Its swap candidates, as the category search would return them.
     static let productCheckSwaps: [ProductFacts] = [
         demoProduct(["code": "8580000200011", "product_name": "Oat flakes", "brands": "Verde", "nutriscore_grade": "a", "nova_group": 1,
