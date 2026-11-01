@@ -533,8 +533,31 @@ struct AddPhotoContent: View {
     }
 
     /// Each mode's lines: what happens to the photo and what's left today,
-    /// or, for barcodes, where the data comes from.
+    /// or, for barcodes, where the data comes from. All three are laid out
+    /// on top of each other and only the current one shows, so switching
+    /// modes crossfades the lines without moving anything (Barcode's two
+    /// lines and Meal's or Menu's take the same space).
     private var footer: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach([Mode.meal, .menu, .barcode], id: \.self) { candidate in
+                footerLines(candidate)
+                    .opacity(candidate == mode ? 1 : 0)
+                    .accessibilityHidden(candidate != mode)
+                    .allowsHitTesting(candidate == mode)
+            }
+        }
+        .vessTextStyle(.caption)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, VESSSpacing.screenInset)
+        .padding(.top, VESSSpacing.sm)
+        .padding(.bottom, VESSSpacing.xs)
+        .background(VESSColor.background)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("photo.footer")
+    }
+
+    private func footerLines(_ mode: Mode) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             switch mode {
             case .barcode:
@@ -561,15 +584,6 @@ struct AddPhotoContent: View {
                     .foregroundStyle(VESSColor.tertiaryText)
             }
         }
-        .vessTextStyle(.caption)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, VESSSpacing.screenInset)
-        .padding(.top, VESSSpacing.sm)
-        .padding(.bottom, VESSSpacing.xs)
-        .background(VESSColor.background)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("photo.footer")
     }
 
     /// "Uses 1 photo estimate · 9 left today · resets 1:00"; without the
