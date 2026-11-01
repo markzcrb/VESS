@@ -813,9 +813,10 @@ struct DrinkLogRow: View {
         // it counts as, when that differs) under it, the amount on the right.
         VESSRow(title: Text(verbatim: log.drinkName), subtitle: subtitle) {
             // The screen's one data hue: water here, caffeine on Caffeine.
-            Image(systemName: log.drinkType.symbol)
-                .foregroundStyle(value == .caffeine ? VESSColor.carbs : VESSColor.water)
-                .frame(width: VESSSize.rowIcon)
+            // The standard row icon: every drink's symbol scaled into the
+            // same square, one column, centred on the name and time.
+            VESSRowIcon(systemImage: log.drinkType.symbol,
+                        tint: value == .caffeine ? VESSColor.carbs : VESSColor.water)
         } trailing: {
             Text(trailing)
                 .vessTextStyle(.bodyM)
