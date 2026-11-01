@@ -244,3 +244,71 @@ struct AdditivesTableTests {
         #expect(AdditivesTable.additives(for: ["en:e330", "en:unknown", "en:e250"]).map(\.eNumber) == ["E330", "E250"])
     }
 }
+
+// MARK: - Saved checks
+
+@Suite("Product check: saved check for offline")
+struct ProductCheckCacheTests {
+    private func client(_ http: StubHTTPClient) -> OpenFoodFactsClient {
+        OpenFoodFactsClient(http: http, now: { ProductFixture.now }, countryTag: { "en:slovakia" })
+    }
+
+    private func cache() -> ProductCheckCache {
+        ProductCheckCache(directory: URL.temporaryDirectory.appending(path: "checks-\(UUID().uuidString)"))
+    }
+
+    @Test("A fresh check is saved; offline, the saved one is shown with the reason and its date")
+    func offline() async throws {
+        let cache = cache()
+        defer { cache.clear() }
+        let http = StubHTTPClient(
+            .response(status: 200, body: ProductFixture.colaJSON),
+            .failure(URLError(.notConnectedToInternet)),
+            .failure(URLError(.timedOut))
+        )
+        let client = client(http)
+
+        let fresh = try await client.productCheck(barcode: "5449000000996", cache: cache)
+        #expect(fresh.unavailable == nil)
+        #expect(fresh.savedAt == nil)
+        #expect(cache.entry(barcode: "5449000000996")?.savedAt == ProductFixture.now)
+
+        let saved = try await client.productCheck(barcode: "5449000000996", cache: cache)
+        #expect(saved.product == fresh.product)
+        #expect(saved.unavailable == .offline)
+        #expect(saved.savedAt == ProductFixture.now)
+
+        let timedOut = try await client.productCheck(barcode: "5449000000996", cache: cache)
+        #expect(timedOut.unavailable == .timedOut)
+    }
+
+    @Test("Offline without a saved check, not found and invalid barcodes are errors, never a saved check")
+    func errors() async throws {
+        let cache = cache()
+        defer { cache.clear() }
+        await #expect(throws: FoodProviderError.offline) {
+            try await client(StubHTTPClient(.failure(URLError(.notConnectedToInternet)))).productCheck(barcode: "5449000000996", cache: cache)
+        }
+
+        _ = try await client(StubHTTPClient(.response(status: 200, body: ProductFixture.colaJSON))).productCheck(barcode: "5449000000996", cache: cache)
+        await #expect(throws: FoodProviderError.notFound) {
+            try await client(StubHTTPClient(.response(status: 404, body: ""))).productCheck(barcode: "5449000000996", cache: cache)
+        }
+        await #expect(throws: FoodProviderError.invalidBarcode) {
+            try await client(StubHTTPClient()).productCheck(barcode: "12", cache: cache)
+        }
+    }
+
+    @Test("Only digit barcodes name a file, and clear removes every saved check")
+    func files() throws {
+        let cache = cache()
+        let product = try #require(ProductFixture.facts([:]))
+        cache.store(product, barcode: "../12345678", now: ProductFixture.now)
+        #expect(cache.entry(barcode: "../12345678") == nil)
+        cache.store(product, barcode: "12345678", now: ProductFixture.now)
+        #expect(cache.entry(barcode: "12345678")?.product == product)
+        cache.clear()
+        #expect(cache.entry(barcode: "12345678") == nil)
+        #expect(!FileManager.default.fileExists(atPath: cache.directory.path()))
+    }
+}
