@@ -71,7 +71,7 @@ final class PhotoCameraController {
     /// Barcode mode: the metadata output looks for codes only then.
     private(set) var isBarcodeMode = false
 
-    @ObservationIgnored let box = CaptureBox()
+    @ObservationIgnored let box = CaptureBoxAhead.shared.take()
     /// One preview for the app's life, attached to the session once, so
     /// opening Photo never attaches a layer while the session starts.
     @ObservationIgnored private(set) lazy var previewView: CameraPreview.PreviewView = {
@@ -258,6 +258,33 @@ final class PhotoCameraController {
     /// The photo's data (HEIC or JPEG), or `nil` if it failed.
     func capture() async -> Data? {
         await box.capture(flash: light == .flash && hasFlash)
+    }
+}
+
+/// Builds the capture box on a background queue from launch: creating an
+/// AVCaptureSession blocks for most of a second, and on the main thread
+/// that stalled opening Add and the first push in it.
+nonisolated final class CaptureBoxAhead: @unchecked Sendable {
+    static let shared = CaptureBoxAhead()
+
+    private let group = DispatchGroup()
+    private var box: CaptureBox?
+
+    private init() {
+        group.enter()
+        DispatchQueue.global(qos: .utility).async { [self] in
+            box = CaptureBox()
+            group.leave()
+        }
+    }
+
+    /// Starts building, if it hasn't started yet.
+    static func start() { _ = shared }
+
+    /// The box, waiting for it only if it's still being built.
+    func take() -> CaptureBox {
+        group.wait()
+        return box ?? CaptureBox()
     }
 }
 

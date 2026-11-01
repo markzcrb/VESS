@@ -4,6 +4,7 @@ import SwiftUI
 struct VESSApp: App {
     init() {
         LaunchTiming.appInit()
+        CaptureBoxAhead.start()
     }
 
     var body: some Scene {

@@ -109,6 +109,27 @@ final class Round2CapturesUITests: XCTestCase {
         }
     }
 
+    // MARK: 3b Pushes to profile (run with Instruments attached)
+
+    @MainActor
+    func testPushesForProfiling() throws {
+        let app = launch([])
+        tap(app.tabBars.buttons["Add"], in: app)
+        XCTAssertTrue(app.buttons["foodSearch.createFood"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 8) // time to attach Instruments
+        for _ in 0..<3 {
+            app.buttons["foodSearch.createFood"].tap()
+            XCTAssertTrue(app.textFields["customFood.name"].waitForExistence(timeout: 10))
+            Thread.sleep(forTimeInterval: 1.5)
+            app.navigationBars.buttons.firstMatch.tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'foodRow.'")).firstMatch.tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            app.navigationBars.buttons.firstMatch.tap()
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+    }
+
     // MARK: 3a Add › Food
 
     @MainActor

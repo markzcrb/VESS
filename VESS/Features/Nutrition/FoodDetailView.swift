@@ -67,7 +67,13 @@ struct FoodDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { favoriteButton }
         }
-        .onAppear { lookup.cache(food) }
+        // Saved after the push settles: the write refreshes every view that
+        // reads the store (Today and the root behind the sheet), which made
+        // the push stutter. Leaving early saves it straight away.
+        .task {
+            try? await Task.sleep(for: .milliseconds(600))
+            lookup.cache(food)
+        }
         .task(id: priceGrams) { await prices.load([PriceLine(item: priceItem, grams: priceGrams)]) }
         .vessErrorAlert(isPresented: $showError, retry: add)
         .vessKeyboardDoneButton()
