@@ -17,28 +17,63 @@ extension PriceQuote {
 /// there's no price; the screen asks for it (`PriceStore.load`).
 struct ProductPriceLine: View {
     @Environment(PriceStore.self) private var prices
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let item: PriceItem?
     let grams: Double?
     /// "500 g", "1 cup (198 g)".
     let amountText: String
 
+    private enum Phase: Equatable { case signIn, loading, price, none }
+
+    private var phase: Phase {
+        if prices.needsSignIn { return .signIn }
+        guard let item, let grams else { return .none }
+        if let quote = prices.quote(for: item), quote.price(grams: grams) != nil { return .price }
+        // No answer yet (also before the look-up starts): the loading line.
+        return prices.isPending(item) ? .loading : .none
+    }
+
     var body: some View {
-        if prices.needsSignIn, item != nil, grams != nil {
-            PriceSignInLine()
-        } else if let item, grams != nil, prices.isPending(item) {
-            PricePlaceholder()
-        } else if let item, let grams, let quote = prices.quote(for: item), let price = quote.price(grams: grams) {
-            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                Text("\(VESSFormat.approximatePrice(price, currency: quote.currency)) per \(amountText)")
-                    .vessTextStyle(.bodyM)
-                    .foregroundStyle(VESSColor.text)
-                quote.sourceText
-                    .vessTextStyle(.caption)
-                    .foregroundStyle(VESSColor.tertiaryText)
+        // Prices switched off (Where you shop): no slot at all.
+        if item != nil, grams != nil, !prices.isHidden {
+            // The slot is there from the first frame, two lines tall; what's
+            // in it fades, so nothing under it moves when the price arrives.
+            ZStack(alignment: .topLeading) {
+                PricePlaceholder().hidden().accessibilityHidden(true)
+                content
+                    .id(phase)
+                    .transition(.opacity)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("\(VESSFormat.spokenPrice(price, currency: quote.currency)) per \(amountText), \(quote.sourceText)"))
-            .accessibilityIdentifier("price.product")
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: phase)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch phase {
+        case .signIn:
+            PriceSignInLine()
+        case .loading:
+            PricePlaceholder()
+        case .price:
+            if let item, let grams, let quote = prices.quote(for: item), let price = quote.price(grams: grams) {
+                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                    Text("\(VESSFormat.approximatePrice(price, currency: quote.currency)) per \(amountText)")
+                        .vessTextStyle(.bodyM)
+                        .foregroundStyle(VESSColor.text)
+                    quote.sourceText
+                        .vessTextStyle(.caption)
+                        .foregroundStyle(VESSColor.tertiaryText)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("\(VESSFormat.spokenPrice(price, currency: quote.currency)) per \(amountText), \(quote.sourceText)"))
+                .accessibilityIdentifier("price.product")
+            }
+        case .none:
+            Text("Price not listed")
+                .vessTextStyle(.bodyS)
+                .foregroundStyle(VESSColor.tertiaryText)
+                .accessibilityIdentifier("price.none")
         }
     }
 }
