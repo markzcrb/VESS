@@ -11,6 +11,7 @@ import SwiftUI
 /// pinned at the bottom, with their height reserved (not at accessibility
 /// sizes, where the bar would fill the screen).
 struct VESSPlusView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     enum Plan: String, CaseIterable, Identifiable {
         case monthly, annual
         var id: String { rawValue }
@@ -285,7 +286,7 @@ struct VESSPlusView: View {
             }
             links
         }
-        .animation(VESSMotion.selection, value: plan)
+        .animation(reduceMotion ? nil : VESSMotion.selection, value: plan)
         .frame(maxWidth: .infinity)
     }
 
@@ -340,7 +341,7 @@ struct VESSPlusView: View {
     }
 
     private func select(_ option: Plan) {
-        withAnimation(VESSMotion.selection) { plan = option }
+        withAnimation(reduceMotion ? nil : VESSMotion.selection) { plan = option }
     }
 
     // MARK: Prices

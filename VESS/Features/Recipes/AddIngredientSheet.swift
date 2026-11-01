@@ -128,6 +128,7 @@ struct IngredientChoice: Identifiable {
 /// R04: search generic foods (USDA), products (Open Food Facts) and the
 /// pantry; pick an amount and a unit; see its nutrition; add it.
 struct AddIngredientSheet: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     enum Source: CaseIterable {
         case all, generic, brands, pantry
 
@@ -209,7 +210,7 @@ struct AddIngredientSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: selected?.id) { _, id in
-                if id != nil { withAnimation(VESSMotion.selection) { proxy.scrollTo("amount", anchor: .top) } }
+                if id != nil { withAnimation(reduceMotion ? nil : VESSMotion.selection) { proxy.scrollTo("amount", anchor: .top) } }
             }
             }
             .safeAreaInset(edge: .bottom) { addButton }

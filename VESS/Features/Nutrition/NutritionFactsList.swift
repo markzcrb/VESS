@@ -5,6 +5,7 @@ import SwiftUI
 /// with % of the EU NRV. Each section folds; an unknown value is "—", never
 /// 0; a value that leaves out foods without data says "partial".
 struct NutritionFactsList: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let facts: NutritionFacts
     /// Bars of % NRV under vitamins and minerals (the day's Nutrients).
     var showsBars = false
@@ -37,7 +38,7 @@ struct NutritionFactsList: View {
         Button {
             var current = open ?? Set(NutrientSection.allCases).subtracting(folded)
             if isOpen { current.remove(section) } else { current.insert(section) }
-            withAnimation(VESSMotion.selection) { open = current }
+            withAnimation(reduceMotion ? nil : VESSMotion.selection) { open = current }
         } label: {
             HStack {
                 Text(section.title)
