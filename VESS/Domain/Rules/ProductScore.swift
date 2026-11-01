@@ -99,7 +99,7 @@ nonisolated struct ProductScore: Equatable, Sendable {
 
     private static let processingPhrase: [Int: String] = [
         1: "minimally processed",
-        2: "a culinary ingredient",
+        2: "a processed culinary ingredient",
         3: "processed",
         4: "ultra-processed",
     ]

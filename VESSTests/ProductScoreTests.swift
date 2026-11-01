@@ -77,7 +77,7 @@ struct ProductScoreTests {
         #expect(score(.d, nova: 4, levels: [.sugars: .high, .salt: .high]).verdict == "Poor. High in sugar and salt, and ultra-processed.")
         #expect(score(.e, nova: 3, risks: [.high, .high], levels: [.fat: .high, .saturatedFat: .high]).verdict == "Bad. High in saturated fat and processed.")
         #expect(score(.c, nova: nil, levels: [.fat: .high, .saturatedFat: .moderate]).verdict == "Fair. High in fat.")
-        #expect(score(.b, nova: 2).verdict == "Good. A culinary ingredient.")
+        #expect(score(.b, nova: 2).verdict == "Good. A processed culinary ingredient.")
         // Some levels unknown: no "low in" claim.
         #expect(score(.a, nova: nil, levels: [.fat: .low]).verdict == "Good.")
     }
