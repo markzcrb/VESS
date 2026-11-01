@@ -69,6 +69,30 @@ nonisolated enum NutriScoreGrade: String, Codable, CaseIterable, Comparable, Sen
     }
 }
 
+nonisolated extension Allergen {
+    /// The allergen an Open Food Facts allergen or traces tag names
+    /// ("en:soybeans"); `nil` for tags outside the 14.
+    init?(openFoodFactsTag tag: String) {
+        switch tag.lowercased() {
+        case "en:gluten": self = .gluten
+        case "en:crustaceans": self = .crustaceans
+        case "en:eggs": self = .eggs
+        case "en:fish": self = .fish
+        case "en:peanuts": self = .peanuts
+        case "en:soybeans": self = .soy
+        case "en:milk": self = .milk
+        case "en:nuts": self = .nuts
+        case "en:celery": self = .celery
+        case "en:mustard": self = .mustard
+        case "en:sesame-seeds": self = .sesame
+        case "en:sulphur-dioxide-and-sulphites": self = .sulphites
+        case "en:lupin": self = .lupin
+        case "en:molluscs": self = .molluscs
+        default: return nil
+        }
+    }
+}
+
 /// One of Open Food Facts' ingredient analyses (palm oil, vegan, vegetarian).
 /// `nil` when the analysis is unknown or absent.
 nonisolated enum AnalysisStatus: String, Codable, Sendable {

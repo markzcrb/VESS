@@ -163,27 +163,7 @@ nonisolated enum OpenFoodFactsMapper {
 
     private static func allergens(from value: Any?) -> Set<Allergen> {
         guard let tags = value as? [String] else { return [] }
-        var result = Set<Allergen>()
-        for tag in tags {
-            switch tag.lowercased() {
-            case "en:gluten": result.insert(.gluten)
-            case "en:crustaceans": result.insert(.crustaceans)
-            case "en:eggs": result.insert(.eggs)
-            case "en:fish": result.insert(.fish)
-            case "en:peanuts": result.insert(.peanuts)
-            case "en:soybeans": result.insert(.soy)
-            case "en:milk": result.insert(.milk)
-            case "en:nuts": result.insert(.nuts)
-            case "en:celery": result.insert(.celery)
-            case "en:mustard": result.insert(.mustard)
-            case "en:sesame-seeds": result.insert(.sesame)
-            case "en:sulphur-dioxide-and-sulphites": result.insert(.sulphites)
-            case "en:lupin": result.insert(.lupin)
-            case "en:molluscs": result.insert(.molluscs)
-            default: break
-            }
-        }
-        return result
+        return Set(tags.compactMap(Allergen.init(openFoodFactsTag:)))
     }
 
     private static func processingLevel(_ value: Any?) -> ProcessingLevel? {
