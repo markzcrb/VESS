@@ -94,6 +94,41 @@ nonisolated enum OpenFoodFactsMapper {
         )
     }
 
+    /// The product check's fields, as reported. `nil` when the product has no
+    /// name or code, like `food(from:)`.
+    static func productFacts(from product: [String: Any], code fallbackCode: String?, retrievedAt: Date) -> ProductFacts? {
+        guard let food = food(from: product, code: fallbackCode, retrievedAt: retrievedAt) else { return nil }
+        let nutriments = product["nutriments"] as? [String: Any] ?? [:]
+        func value(_ key: String) -> Double? {
+            number(nutriments[key]).flatMap { $0 >= 0 ? $0 : nil }
+        }
+        func tags(_ key: String) -> [String] {
+            (product[key] as? [String])?.map { $0.lowercased() } ?? []
+        }
+        let serving = number(product["serving_quantity"]).flatMap { $0 > 0 ? $0 : nil }
+
+        return ProductFacts(
+            food: food,
+            quantity: string(product["quantity"]).flatMap { $0.isEmpty ? nil : $0 },
+            imageURL: string(product["image_front_small_url"]).flatMap { $0.hasPrefix("https://") ? URL(string: $0) : nil },
+            nutriScore: string(product["nutriscore_grade"]).flatMap { NutriScoreGrade(rawValue: $0.lowercased()) },
+            novaGroup: number(product["nova_group"]).map(Int.init).flatMap { (1...4).contains($0) ? $0 : nil },
+            additiveTags: tags("additives_tags"),
+            allergenTags: tags("allergens_tags"),
+            traceTags: tags("traces_tags"),
+            analysisTags: tags("ingredients_analysis_tags"),
+            categoryTags: tags("categories_tags"),
+            countryTags: tags("countries_tags"),
+            servingQuantity: serving,
+            servingSize: serving == nil ? nil : string(product["serving_size"]).flatMap { $0.isEmpty ? nil : $0 },
+            fatGrams: value("fat_100g"),
+            saturatedFatGrams: value("saturated-fat_100g"),
+            sugarsGrams: value("sugars_100g"),
+            // Salt as labelled; else from sodium (2.5 g salt per 1 g sodium).
+            saltGrams: value("salt_100g") ?? value("sodium_100g").map { $0 * 2.5 }
+        )
+    }
+
     // MARK: Field helpers
 
     static func number(_ value: Any?) -> Double? {

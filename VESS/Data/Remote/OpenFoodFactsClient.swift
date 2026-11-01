@@ -12,7 +12,11 @@ import Foundation
 ///
 /// Data is © Open Food Facts contributors, under the Open Database License
 /// (ODbL). It is community-contributed and not verified; VESS shows it as such.
-/// Product images are not used, so their separate CC BY-SA terms don't apply.
+/// The product check shows the small front photo, which is under CC BY-SA
+/// (Open Food Facts contributors).
+///
+/// - Category search (swaps): Search-a-licious with `categories_tags:"…"`,
+///   sorted by Nutri-Score. Only the category is sent, never the country.
 actor OpenFoodFactsClient: RemoteFoodProvider {
     nonisolated let name = "Open Food Facts"
 
@@ -62,44 +66,17 @@ actor OpenFoodFactsClient: RemoteFoodProvider {
         "code", "product_name", "product_name_en", "generic_name", "brands", "quantity",
         "serving_size", "serving_quantity", "nutriments", "nutrition_data_per",
         "allergens_tags", "nova_group", "ingredients_text", "countries_tags", "categories_tags",
+        "image_front_small_url", "nutriscore_grade", "additives_tags", "traces_tags", "ingredients_analysis_tags",
     ].joined(separator: ",")
+
+    /// The most products one category search returns.
+    nonisolated static let categoryPageSize = 100
 
     // MARK: RemoteFoodProvider
 
     func product(barcode: String) async throws -> Food {
-        let code = barcode.filter(\.isNumber)
-        guard (8...14).contains(code.count), code.count == barcode.trimmingCharacters(in: .whitespaces).count else {
-            throw FoodProviderError.invalidBarcode
-        }
-        if let wait = productLimiter.acquire(at: now()) {
-            throw FoodProviderError.rateLimited(retryAfter: wait)
-        }
-
-        var components = URLComponents()
-        components.scheme = "https"
-        components.host = configuration.productHost
-        components.path = "/api/v3/product/\(code)"
-        components.queryItems = [URLQueryItem(name: "fields", value: Self.fields)]
-
-        let (data, response) = try await send(components)
-        switch response.statusCode {
-        case 200:
-            break
-        case 404:
-            throw FoodProviderError.notFound
-        default:
-            throw Self.error(for: response)
-        }
-
-        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw FoodProviderError.invalidResponse
-        }
-        // v3 reports "success" / "success_with_warnings" / "failure"; v2 used 1 / 0.
-        if let status = json["status"] as? String, status == "failure" { throw FoodProviderError.notFound }
-        if let status = json["status"] as? Int, status == 0 { throw FoodProviderError.notFound }
-        guard let product = json["product"] as? [String: Any],
-              let food = OpenFoodFactsMapper.food(from: product, code: code, retrievedAt: now())
-        else {
+        let (product, code) = try await productObject(barcode: barcode)
+        guard let food = OpenFoodFactsMapper.food(from: product, code: code, retrievedAt: now()) else {
             throw FoodProviderError.notFound
         }
         return food
@@ -132,6 +109,84 @@ actor OpenFoodFactsClient: RemoteFoodProvider {
         let retrievedAt = now()
         return Self.soldFirst(hits, in: countryTag())
             .compactMap { OpenFoodFactsMapper.food(from: $0, code: nil, retrievedAt: retrievedAt) }
+    }
+
+    // MARK: Product check
+
+    /// The product with the product check's fields.
+    func productFacts(barcode: String) async throws -> ProductFacts {
+        let (product, code) = try await productObject(barcode: barcode)
+        guard let facts = OpenFoodFactsMapper.productFacts(from: product, code: code, retrievedAt: now()) else {
+            throw FoodProviderError.notFound
+        }
+        return facts
+    }
+
+    /// Up to 100 products in a category ("en:colas"), best Nutri-Score first.
+    /// Filtering by country, allergies and diet happens on the phone.
+    func products(inCategory category: String) async throws -> [ProductFacts] {
+        let tag = category.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !tag.isEmpty, !tag.contains("\"") else { return [] }
+        if let wait = searchLimiter.acquire(at: now()) {
+            throw FoodProviderError.rateLimited(retryAfter: wait)
+        }
+
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = configuration.searchHost
+        components.path = "/search"
+        components.queryItems = [
+            URLQueryItem(name: "q", value: "categories_tags:\"\(tag)\""),
+            URLQueryItem(name: "sort_by", value: "nutriscore_grade"),
+            URLQueryItem(name: "page_size", value: String(Self.categoryPageSize)),
+            URLQueryItem(name: "fields", value: Self.fields),
+        ]
+
+        let (data, response) = try await send(components)
+        guard response.statusCode == 200 else { throw Self.error(for: response) }
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let hits = json["hits"] as? [[String: Any]]
+        else {
+            throw FoodProviderError.invalidResponse
+        }
+        let retrievedAt = now()
+        return hits.compactMap { OpenFoodFactsMapper.productFacts(from: $0, code: nil, retrievedAt: retrievedAt) }
+    }
+
+    /// The raw product object and its normalized barcode.
+    private func productObject(barcode: String) async throws -> ([String: Any], String) {
+        let code = barcode.filter(\.isNumber)
+        guard (8...14).contains(code.count), code.count == barcode.trimmingCharacters(in: .whitespaces).count else {
+            throw FoodProviderError.invalidBarcode
+        }
+        if let wait = productLimiter.acquire(at: now()) {
+            throw FoodProviderError.rateLimited(retryAfter: wait)
+        }
+
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = configuration.productHost
+        components.path = "/api/v3/product/\(code)"
+        components.queryItems = [URLQueryItem(name: "fields", value: Self.fields)]
+
+        let (data, response) = try await send(components)
+        switch response.statusCode {
+        case 200:
+            break
+        case 404:
+            throw FoodProviderError.notFound
+        default:
+            throw Self.error(for: response)
+        }
+
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw FoodProviderError.invalidResponse
+        }
+        // v3 reports "success" / "success_with_warnings" / "failure"; v2 used 1 / 0.
+        if let status = json["status"] as? String, status == "failure" { throw FoodProviderError.notFound }
+        if let status = json["status"] as? Int, status == 0 { throw FoodProviderError.notFound }
+        guard let product = json["product"] as? [String: Any] else { throw FoodProviderError.notFound }
+        return (product, code)
     }
 
     /// Products sold where the user shops first, otherwise in Open Food
