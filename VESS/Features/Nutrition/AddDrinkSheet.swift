@@ -107,19 +107,24 @@ struct AddDrinkSheet: View {
                 onDeleteSaved: deleteSaved,
                 onNew: { showNewDrink = true }
             )
+            .vessPushedInSheet()
         }
         .navigationDestination(isPresented: $showNewDrink) {
             CustomDrinkView(day: day, preset: preset, volume: volume, time: time, onClose: { dismiss() })
+                .vessPushedInSheet()
         }
         .navigationDestination(item: $editingSaved) { drink in
             CustomDrinkView(editing: drink, day: day, onClose: { dismiss() })
+                .vessPushedInSheet()
         }
         .navigationDestination(isPresented: $showToday) {
             DrinksDayView(day: day)
+                .vessPushedInSheet()
         }
         // Log a drink there just comes back here, already on Alcohol.
         .navigationDestination(isPresented: $showAlcohol) {
             AlcoholView(onLogDrink: { showAlcohol = false })
+                .vessPushedInSheet()
         }
         .vessErrorAlert(isPresented: $showError, retry: add)
         .onAppear {
@@ -507,7 +512,7 @@ private struct DrinksDayView: View {
         .background(VESSColor.card)
         .vessDetailTitle(isToday ? "Today's drinks" : "That day's drinks")
         .vessFoodUndoToast()
-        .navigationDestination(isPresented: $showCaffeine) { CaffeineView(day: day) }
+        .navigationDestination(isPresented: $showCaffeine) { CaffeineView(day: day).vessPushedInSheet() }
         .sheet(item: $editing) { log in EditDrinkSheet(log: log, day: day) }
         .vessErrorAlert(isPresented: $showError)
     }

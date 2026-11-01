@@ -205,6 +205,13 @@ extension View {
         modifier(VESSScreenBackground(metric: metric, clipsUnderBar: clipsUnderBar))
     }
 
+    /// A screen pushed inside a sheet's NavigationStack: an opaque
+    /// background in the sheet's colour, to the edges, so the screen under
+    /// it never shows through during the push or the back swipe.
+    func vessPushedInSheet(_ color: Color = VESSColor.background) -> some View {
+        background { color.ignoresSafeArea() }
+    }
+
     /// Content stops at the bottom of the nav bar and fades in over 24 pt
     /// there, so nothing (even at AX5) sits under the title or its buttons.
     func vessFadeUnderNavBar() -> some View {
@@ -254,7 +261,10 @@ private struct VESSScreenBackground: ViewModifier {
 
     func body(content: Content) -> some View {
         if inAddSheet {
-            content
+            // The Add sheet's one canvas, opaque and to the edges, so a
+            // screen pushed in the sheet never shows the one under it
+            // during the push or the back swipe.
+            content.background { VESSColor.background.ignoresSafeArea() }
         } else if clipsUnderBar {
             content
                 .mask {

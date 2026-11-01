@@ -94,6 +94,7 @@ struct AddSheet: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: FoodRoute.self) { route in
                     destination(for: route)
+                        .vessPushedInSheet()
                         .toolbar { closeButton }
                 }
                 .onAppear {

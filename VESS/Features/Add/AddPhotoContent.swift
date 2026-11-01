@@ -130,6 +130,7 @@ struct AddPhotoContent: View {
         .navigationDestination(isPresented: $showMenu) {
             if let menu {
                 MenuResultsView(result: menu, day: day, onLogged: onLogged)
+                    .vessPushedInSheet()
             }
         }
         .onAppear {
