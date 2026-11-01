@@ -58,7 +58,10 @@ struct VESSDateSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        // The header directly above the content (no navigation stack): at
+        // a small detent it sits under the grabber like the Add sheet's.
+        VStack(spacing: 0) {
+            VESSSheetHeader(title: title, leading: .close { dismiss() })
             VStack(spacing: VESSSpacing.xl) {
                 if components == .date {
                     DatePicker(String(localized: title), selection: $value, in: range, displayedComponents: .date)
@@ -79,9 +82,9 @@ struct VESSDateSheet: View {
             .tint(VESSColor.text)
             .padding(VESSSpacing.screenInset)
             .frame(maxHeight: .infinity, alignment: .top)
-            .background(VESSColor.card)
-            .vessSheetHeader(title, leading: .close { dismiss() })
         }
+        .padding(.top, VESSSpacing.sm)
+        .background(VESSColor.card)
         .presentationDetents(components == .date ? [.height(560)] : [.height(380)])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(VESSRadius.sheet)
