@@ -84,6 +84,33 @@ struct AccountTests {
         #expect(account.isSignedIn && store.load()?.accessToken == "a1")
     }
 
+    @Test("A code that can't be sent (/otp 500: the email service failing): an error, no session, no code step, a calm message")
+    func emailCodeSendFails() async throws {
+        let body = #"{"code":500,"error_code":"unexpected_failure","msg":"Error sending magic link email"}"#
+        let transport = ScriptedTransport([(500, body)])
+        let account = AccountStore(config: config, transport: transport, store: MemorySessionStore())
+        var thrown: BackendError?
+        do {
+            try await account.requestEmailCode("mark@example.com")
+        } catch {
+            thrown = BackendError.from(error)
+        }
+        let error = try #require(thrown)
+        #expect(error == .server(500))
+        #expect(!account.isSignedIn)
+        #expect(transport.paths == ["/auth/v1/otp"])
+
+        // The code step only after the email went out.
+        #expect(EmailSignInStep.email.afterSend(to: "mark@example.com", succeeded: false) == .email)
+        #expect(EmailSignInStep.code("mark@example.com").afterSend(to: "mark@example.com", succeeded: false) == .code("mark@example.com"))
+        #expect(EmailSignInStep.email.afterSend(to: "mark@example.com", succeeded: true) == .code("mark@example.com"))
+
+        // Calm, never the raw error; Sign in with Apple only when it's there.
+        #expect(String(localized: error.sendCodeMessage(appleAvailable: true)) == "We couldn't send the code. Try again in a minute, or use Sign in with Apple.")
+        #expect(String(localized: error.sendCodeMessage(appleAvailable: false)) == "We couldn't send the code. Try again in a minute.")
+        #expect(String(localized: BackendError.offline.sendCodeMessage(appleAvailable: true)) == String(localized: BackendError.offline.message))
+    }
+
     @Test("The email code: pasted spaces and dashes are dropped, exactly 6 digits, nothing else is sent")
     func emailCodeFormat() async {
         #expect(EmailCode.normalized(" 123 456 ") == "123456")

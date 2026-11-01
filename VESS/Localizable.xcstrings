@@ -2989,6 +2989,9 @@
     "Coach, photo estimates and AI Chef stop until you sign in again. Your log stays on this iPhone unless you also delete all data." : {
 
     },
+    "Coach's sugar chart: sugars vs the 50 g reference" : {
+
+    },
     "Cocktail" : {
 
     },
@@ -7202,9 +7205,6 @@
     "Sugar" : {
 
     },
-    "Sugar: 50 g" : {
-
-    },
     "sugars" : {
 
     },
@@ -7815,9 +7815,6 @@
     "UMEVA's own formula, 0–100. Nutrition 60 points (Nutri-Score A 60, B 45, C 30, D 15, E 0), processing 20 (NOVA 1: 20, 2: 15, 3: 10, 4: 0), additives 20, less 10 for each with a high and 5 for each with a moderate EFSA overexposure risk, never below 0. 80–100 Good, 50–79 Fair, 25–49 Poor, 0–24 Bad. Without a Nutri-Score there is no score; without a NOVA group the other parts are scaled to 100." : {
 
     },
-    "UMEVA's own reference line for Coach's sugar chart, shown as information, never as a warning." : {
-
-    },
     "UMEVA's own rule, from heart rate variability and resting heart rate against your own 28-day baseline. An estimate, not a medical measurement." : {
 
     },
@@ -8160,6 +8157,12 @@
     "Water target reached." : {
 
     },
+    "We couldn't send the code. Try again in a minute, or use Sign in with Apple." : {
+
+    },
+    "We couldn't send the code. Try again in a minute." : {
+
+    },
     "We remind you the trial is ending" : {
 
     },
@@ -8307,7 +8310,7 @@
     "whether you're pregnant, only if you turned it on" : {
 
     },
-    "WHO, Guideline: sugars intake for adults and children (2015): free sugars under 10 % of energy, about 50 g at 2,000 kcal. Open Food Facts reports total sugars, not free sugars, so the product check compares total sugars with a free-sugars guideline: an orientation only." : {
+    "WHO, Guideline: sugars intake for adults and children (2015): free sugars under 10 % of energy, about 50 g at 2,000 kcal. Food data reports total sugars, not free sugars, so UMEVA compares total sugars with a free-sugars guideline: an orientation only, never a warning." : {
 
     },
     "Why it matters to you" : {

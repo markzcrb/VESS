@@ -6,11 +6,12 @@ import Foundation
 /// `ok` (default), `limit` (429), `offline`, `upstream` (502),
 /// `notConfigured` (503), `empty` (photo finds no food), `lowConfidence`,
 /// `chefConflict` (the chef's draft uses soy sauce, for the on-device check),
-/// `plus` and `tester` (the entitlement's plan).
+/// `plus` and `tester` (the entitlement's plan), `otpFails` (the email code
+/// can't be sent: GoTrue's 500 when the email service rejects it).
 /// `-aiMockSignedOut` starts signed out; any email code but 000000 works.
 nonisolated struct AIMockTransport: HTTPTransport {
     enum Scenario: String, Sendable {
-        case ok, limit, offline, upstream, notConfigured, busy, empty, lowConfidence, chefConflict, plus, tester
+        case ok, limit, offline, upstream, notConfigured, busy, empty, lowConfidence, chefConflict, plus, tester, otpFails
         /// As `ok`, without the "(Sample answer.)" line: App Store screenshots.
         case screenshots
     }
@@ -36,6 +37,9 @@ nonisolated struct AIMockTransport: HTTPTransport {
 
         switch true {
         case path.hasSuffix("/auth/v1/otp"):
+            if scenario == .otpFails {
+                return reply(500, ["code": 500, "error_code": "unexpected_failure", "msg": "Error sending magic link email"])
+            }
             return reply(200, [:])
         case path.hasSuffix("/auth/v1/verify"):
             let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any]

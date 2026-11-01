@@ -99,13 +99,13 @@ struct AccountSignInForm: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private enum Step: Equatable { case email, code(String) }
-
-    @State private var step: Step = .email
+    @State private var step: EmailSignInStep = .email
     @State private var email = ""
     @State private var code = ""
     @State private var isWorking = false
     @State private var error: BackendError?
+    /// The last error came from asking for a code: its own message.
+    @State private var sendFailed = false
     @State private var rawNonce = ""
 
     var body: some View {
@@ -128,7 +128,13 @@ struct AccountSignInForm: View {
                 case .email: emailStep
                 case .code(let address): codeStep(address)
                 }
-                if let error { AccountErrorText(error: error) }
+                if let error {
+                    if sendFailed {
+                        AccountErrorText(text: error.sendCodeMessage(appleAvailable: account.appleSignInEnabled))
+                    } else {
+                        AccountErrorText(error: error)
+                    }
+                }
             }
         }
     }
@@ -200,11 +206,15 @@ struct AccountSignInForm: View {
         return trimmedEmail.count <= InputLimits.email && parts.count == 2 && parts[1].contains(".") && !parts[0].isEmpty
     }
 
+    /// Asks for a code. The code step appears only once the email went out;
+    /// a failure keeps the current step with a calm message, and the same
+    /// button (Send code, or Send again) tries again.
     private func sendCode() {
         guard isValidEmail, !isWorking else { return }
-        run {
-            try await account.requestEmailCode(trimmedEmail)
-            step = .code(trimmedEmail)
+        let address = trimmedEmail
+        run(isSend: true) {
+            try await account.requestEmailCode(address)
+            step = step.afterSend(to: address, succeeded: true)
         }
     }
 
@@ -246,28 +256,47 @@ struct AccountSignInForm: View {
         return String((0..<length).map { _ in characters[Int.random(in: 0..<characters.count, using: &generator)] })
     }
 
-    private func run(_ work: @escaping () async throws -> Void) {
+    private func run(isSend: Bool = false, _ work: @escaping () async throws -> Void) {
         // The keyboard goes, so the answer (or the message) is in view.
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         isWorking = true
         error = nil
+        sendFailed = false
         Task {
             do {
                 try await work()
             } catch {
                 self.error = BackendError.from(error)
+                sendFailed = isSend
             }
             isWorking = false
         }
     }
 }
 
+/// The email-code steps of sign-in.
+enum EmailSignInStep: Equatable {
+    case email
+    /// A code went out to this address.
+    case code(String)
+
+    /// After asking for a code: the code step only when the email went out.
+    /// A failed first send stays on the email step; a failed "Send again"
+    /// stays on the code step of the code that did go out.
+    func afterSend(to address: String, succeeded: Bool) -> EmailSignInStep {
+        succeeded ? .code(address) : self
+    }
+}
+
 /// A calm line for a backend error. Never blames the user.
 struct AccountErrorText: View {
-    let error: BackendError
+    let text: LocalizedStringResource
+
+    init(error: BackendError) { text = error.message }
+    init(text: LocalizedStringResource) { self.text = text }
 
     var body: some View {
-        Text(error.message)
+        Text(text)
             .vessTextStyle(.bodyS)
             .foregroundStyle(VESSColor.warningText)
             .fixedSize(horizontal: false, vertical: true)
@@ -276,6 +305,20 @@ struct AccountErrorText: View {
 }
 
 extension BackendError {
+    /// What the user reads when a sign-in code couldn't be sent (the email
+    /// service failing shows as a 5xx): calm, with the other way in when
+    /// there is one. Offline and too-many-tries keep their own lines.
+    func sendCodeMessage(appleAvailable: Bool) -> LocalizedStringResource {
+        switch self {
+        case .offline: return message
+        case .authRejected(let code) where code.contains("rate") || code.contains("over_"): return message
+        default:
+            return appleAvailable
+                ? "We couldn't send the code. Try again in a minute, or use Sign in with Apple."
+                : "We couldn't send the code. Try again in a minute."
+        }
+    }
+
     /// What the user reads.
     var message: LocalizedStringResource {
         switch self {
