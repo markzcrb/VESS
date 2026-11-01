@@ -25,6 +25,7 @@ struct ProductCheckView: View {
 
     @State private var swaps: Swaps = .loading
     @State private var showLog = false
+    @State private var showScore = false
     @State private var showPlus = false
     @State private var additive: AdditivesTable.Additive?
     @State private var swapCheck: ProductCheckResult?
@@ -65,6 +66,9 @@ struct ProductCheckView: View {
             NavigationStack {
                 FoodDetailView(food: result.product.food, day: day, meal: $meal, onLogged: onLogged)
             }
+        }
+        .sheet(isPresented: $showScore) {
+            ProductScoreSheet(result: result)
         }
         .sheet(item: $additive) { additive in
             AdditiveSheet(additive: additive)
@@ -121,6 +125,17 @@ struct ProductCheckView: View {
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
             }
+            Button { showScore = true } label: {
+                // One Text, so the arrow follows the tracked caps exactly.
+                Text("\(Text("How it's calculated"))  \(Image(systemName: "arrow.right"))")
+                    .vessTextStyle(.labelCapsLink)
+                    .foregroundStyle(VESSColor.accent)
+                    .accessibilityLabel(Text("How it's calculated"))
+                    .frame(minHeight: VESSHitTarget.minimum)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("productCheck.howCalculated")
         }
     }
 
