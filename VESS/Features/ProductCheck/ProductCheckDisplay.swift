@@ -104,7 +104,8 @@ extension Diet {
 /// loads or when there is none. Never a stock image.
 struct ProductPhoto: View {
     let url: URL?
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 64
+    /// A fixed size: at accessibility sizes the text grows, not the photo.
+    private let size: CGFloat = 64
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: VESSRadius.thumbnail, style: .continuous)
@@ -147,7 +148,8 @@ struct ProductConflictPill: View {
 
 /// The product's score ring (C01, C02): neutral like Fuel, the score and
 /// "SCORE" inside. The hero ring's type is sized for 248 pt, so this one
-/// sets its own; the text stops growing before it leaves the ring.
+/// sets its own; the ring keeps its size, so its text stops at Large
+/// (VoiceOver reads the score in full).
 struct ProductScoreRing: View {
     let result: ProductCheckResult
     let diameter: CGFloat
@@ -168,7 +170,7 @@ struct ProductScoreRing: View {
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .padding(VESSRing.lineWidth(diameter: diameter) + VESSSpacing.xxs)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .frame(width: diameter, height: diameter)
         .accessibilityElement(children: .ignore)
@@ -217,5 +219,54 @@ struct ProductCheckSourcesLink: View {
                     }
             }
         }
+    }
+}
+
+/// The product's header (C01, C02): photo, name, "Brand · size · barcode"
+/// and Close. At accessibility sizes the name and line take the full width
+/// under the photo and Close, so they never break mid-word.
+struct ProductHeader: View {
+    let result: ProductCheckResult
+    let closeIdentifier: String
+    let onClose: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+                HStack(alignment: .top) {
+                    ProductPhoto(url: result.product.imageURL)
+                    Spacer()
+                    close
+                }
+                titles
+            }
+        } else {
+            HStack(alignment: .top, spacing: VESSSpacing.sm) {
+                ProductPhoto(url: result.product.imageURL)
+                titles.frame(maxWidth: .infinity, alignment: .leading)
+                close
+            }
+        }
+    }
+
+    private var titles: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            Text(verbatim: result.product.food.name)
+                .vessTextStyle(.titleL)
+                .foregroundStyle(VESSColor.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: result.subtitle)
+                .vessTextStyle(.bodyS)
+                .foregroundStyle(VESSColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var close: some View {
+        VESSIconButton(systemImage: "xmark", label: "Close", action: onClose)
+            .accessibilityIdentifier(closeIdentifier)
     }
 }

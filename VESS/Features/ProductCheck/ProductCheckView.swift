@@ -85,23 +85,7 @@ struct ProductCheckView: View {
     // MARK: Header and score
 
     private var header: some View {
-        HStack(alignment: .top, spacing: VESSSpacing.sm) {
-            ProductPhoto(url: result.product.imageURL)
-            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                Text(verbatim: result.product.food.name)
-                    .vessTextStyle(.titleL)
-                    .foregroundStyle(VESSColor.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(verbatim: result.subtitle)
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
-                .accessibilityIdentifier("productCheck.detailClose")
-        }
+        ProductHeader(result: result, closeIdentifier: "productCheck.detailClose") { dismiss() }
     }
 
     /// Side by side; stacked at accessibility sizes.

@@ -10,6 +10,7 @@ struct ProductCheckPeek: View {
     let onClose: () -> Void
 
     private let ringDiameter: CGFloat = 84
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.lg) {
@@ -18,14 +19,18 @@ struct ProductCheckPeek: View {
                 ProductCheckSavedNote(error: unavailable, savedAt: result.lookup.savedAt)
             }
             scoreRow
-            HStack(spacing: VESSSpacing.sm) {
-                Button("Details", action: onDetails)
-                    .buttonStyle(.vessSecondary)
-                    .accessibilityIdentifier("productCheck.details")
-                Button("Log it", action: onLogIt)
-                    .buttonStyle(.vessPrimary)
-                    .disabled(!result.product.food.nutrition.canBeLogged)
-                    .accessibilityIdentifier("productCheck.logIt")
+            // Side by side; one under the other at accessibility sizes,
+            // Log it first.
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: VESSSpacing.sm) {
+                    logIt
+                    details
+                }
+            } else {
+                HStack(spacing: VESSSpacing.sm) {
+                    details
+                    logIt
+                }
             }
         }
         .padding(.horizontal, VESSSpacing.screenInset)
@@ -33,28 +38,29 @@ struct ProductCheckPeek: View {
         .padding(.bottom, VESSSpacing.md)
     }
 
-    private var header: some View {
-        HStack(alignment: .top, spacing: VESSSpacing.sm) {
-            ProductPhoto(url: result.product.imageURL)
-            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                Text(verbatim: result.product.food.name)
-                    .vessTextStyle(.titleL)
-                    .foregroundStyle(VESSColor.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(verbatim: result.subtitle)
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VESSIconButton(systemImage: "xmark", label: "Close", action: onClose)
-                .accessibilityIdentifier("productCheck.close")
-        }
+    private var details: some View {
+        Button("Details", action: onDetails)
+            .buttonStyle(.vessSecondary)
+            .accessibilityIdentifier("productCheck.details")
     }
 
+    private var logIt: some View {
+        Button("Log it", action: onLogIt)
+            .buttonStyle(.vessPrimary)
+            .disabled(!result.product.food.nutrition.canBeLogged)
+            .accessibilityIdentifier("productCheck.logIt")
+    }
+
+    private var header: some View {
+        ProductHeader(result: result, closeIdentifier: "productCheck.close", onClose: onClose)
+    }
+
+    /// Side by side; the verdict under the ring at accessibility sizes.
     private var scoreRow: some View {
-        HStack(spacing: VESSSpacing.md) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.sm))
+            : AnyLayout(HStackLayout(spacing: VESSSpacing.md))
+        return layout {
             ProductScoreRing(result: result, diameter: ringDiameter)
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 Text(verbatim: result.score.verdict)
@@ -111,13 +117,14 @@ struct ProductCheckPeekSheet: View {
     @State private var showLog = false
 
     var body: some View {
-        ProductCheckPeek(
-            result: result,
-            onDetails: { showDetails = true },
-            onLogIt: { showLog = true },
-            onClose: { dismiss() }
-        )
-        .fixedSize(horizontal: false, vertical: true)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // The large detent, scrolling.
+                ScrollView { peek }
+            } else {
+                peek.fixedSize(horizontal: false, vertical: true)
+            }
+        }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .frame(maxHeight: .infinity, alignment: .top)
         .background(VESSColor.card)
@@ -137,5 +144,14 @@ struct ProductCheckPeekSheet: View {
         }
         .onChange(of: showDetails || showLog, initial: true) { _, covered in isCovered = covered }
         .onDisappear { isCovered = false }
+    }
+
+    private var peek: some View {
+        ProductCheckPeek(
+            result: result,
+            onDetails: { showDetails = true },
+            onLogIt: { showLog = true },
+            onClose: { dismiss() }
+        )
     }
 }
