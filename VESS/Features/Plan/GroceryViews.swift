@@ -86,6 +86,7 @@ struct GroceryContent: View {
 
     @State private var grouping: Grouping = .aisle
     @State private var showAdd = false
+    @State private var showScan = false
     @State private var showError = false
     @State private var storedCount = 0
 
@@ -104,6 +105,7 @@ struct GroceryContent: View {
             }
         }
         .sheet(isPresented: $showAdd) { AddGroceryItemSheet() }
+        .fullScreenCover(isPresented: $showScan) { GroceryScanFlow() }
         .vessErrorAlert(isPresented: $showError)
         .vessHaptic(.success, trigger: storedCount)
         .task(id: usda.isLoaded) {
@@ -160,6 +162,7 @@ struct GroceryContent: View {
                 Button("Add item") { showAdd = true }
                     .buttonStyle(.vessSecondary)
                     .accessibilityIdentifier("grocery.add")
+                scanButton
                 HStack(spacing: VESSSpacing.xs) {
                     VESSChip(title: "Aisle", isSelected: grouping == .aisle) { grouping = .aisle }
                     VESSChip(title: "Meal", isSelected: grouping == .meal) { grouping = .meal }
@@ -299,6 +302,15 @@ struct GroceryContent: View {
             .overlay(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous).strokeBorder(VESSColor.divider))
     }
 
+    /// The product check in the shop: scan a pack to see how it scores.
+    private var scanButton: some View {
+        Button { showScan = true } label: {
+            Label("Scan to check", systemImage: "barcode.viewfinder")
+        }
+        .buttonStyle(.vessSecondary)
+        .accessibilityIdentifier("grocery.scan")
+    }
+
     /// B06.
     private var empty: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.lg) {
@@ -316,6 +328,7 @@ struct GroceryContent: View {
                 Button("Add an item yourself") { showAdd = true }
                     .buttonStyle(.vessSecondary)
                     .accessibilityIdentifier("grocery.add")
+                scanButton
             }
             .padding(.top, VESSSpacing.xs)
         }
@@ -562,6 +575,45 @@ struct AddGroceryItemSheet: View {
             dismiss()
         } catch {
             showError = true
+        }
+    }
+}
+
+/// "Scan to check" from the grocery list: the scanner with the product
+/// check's peek (C01). Typing the number or adding an unknown product
+/// opens the same screens as in Add.
+private struct GroceryScanFlow: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private enum Step: Hashable {
+        case typeNumber
+        case addManually(String)
+        case food(Food)
+    }
+
+    @State private var path: [Step] = []
+    @State private var meal = MealType.likely(at: AppClock.now, calendar: .current)
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            BarcodeScannerView(
+                day: AppClock.now,
+                meal: $meal,
+                onLogged: { dismiss() },
+                onTypeNumber: { path.append(.typeNumber) },
+                onAddManually: { code in path.append(.addManually(code)) }
+            )
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Step.self) { step in
+                switch step {
+                case .typeNumber:
+                    BarcodeLookupView(onFound: { food in path.append(.food(food)) })
+                case .addManually(let code):
+                    CustomFoodForm(barcode: code, onSaved: { food in path.append(.food(food)) })
+                case .food(let food):
+                    FoodDetailView(food: food, day: AppClock.now, meal: $meal, onLogged: { dismiss() })
+                }
+            }
         }
     }
 }

@@ -64,7 +64,7 @@ struct ProductCheckView: View {
         .presentationBackground(VESSColor.card)
         .sheet(isPresented: $showLog) {
             NavigationStack {
-                FoodDetailView(food: result.product.food, day: day, meal: $meal, onLogged: onLogged)
+                FoodDetailView(food: result.product.food, day: day, meal: $meal, onLogged: onLogged, showsProductCheck: false)
             }
         }
         .sheet(isPresented: $showScore) {

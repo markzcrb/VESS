@@ -4,13 +4,16 @@ import Vision
 import VisionKit
 
 /// F01–F02: scan a product barcode with the camera. It scans on its own;
-/// a found product opens "Product found" (F03). Typing the number is always
-/// one tap away, including when the camera is off or unsupported.
+/// a found product opens the product check's peek (C01) over the camera,
+/// and a new scan replaces it. Typing the number is always one tap away,
+/// including when the camera is off or unsupported.
 struct BarcodeScannerView: View {
     @Environment(FoodLookupService.self) private var lookup
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(LocalStore.self) private var store
+    @Environment(\.vessHaptics) private var haptics
 
     let day: Date
     @Binding var meal: MealType
@@ -20,7 +23,7 @@ struct BarcodeScannerView: View {
     /// Not found: add it yourself. Receives the scanned code.
     let onAddManually: (String) -> Void
     /// When set (Pantry), a found product is handed back and the scanner
-    /// closes, instead of opening Product found for logging.
+    /// closes, instead of opening the product check for logging.
     var onProduct: ((Food) -> Void)?
 
     private enum Phase: Equatable {
@@ -34,7 +37,10 @@ struct BarcodeScannerView: View {
     }
 
     @State private var phase: Phase = .starting
-    @State private var found: Food?
+    /// The product check over the camera (C01).
+    @State private var checked: ProductCheckResult?
+    /// Details or Log it is open over the peek: no codes are read.
+    @State private var isCheckCovered = false
     /// The torch and scanner restarts; torch state comes from the hardware.
     @State private var controller = ScannerController()
 
@@ -55,12 +61,13 @@ struct BarcodeScannerView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .vessScreenBackground()
         .animation(reduceMotion ? nil : VESSMotion.selection, value: phase)
+        // Pantry: success on a read. The product check plays its own.
         .vessHaptic(.success, trigger: phase) { _, new in
-            if case .reading = new { true } else { false }
+            if case .reading = new { onProduct != nil } else { false }
         }
         .task { await start() }
-        .sheet(item: $found, onDismiss: { phase = .scanning }) { food in
-            ProductFoundSheet(food: food, day: day, meal: $meal, onLogged: onLogged)
+        .sheet(item: $checked) { result in
+            ProductCheckPeekSheet(result: result, day: day, meal: $meal, isCovered: $isCheckCovered, onLogged: onLogged)
         }
         .onDisappear { controller.setTorch(false) }
     }
@@ -238,17 +245,36 @@ struct BarcodeScannerView: View {
     }
 
     private func detected(_ code: String) {
-        guard phase == .scanning else { return }
+        // The product already in the peek is read again and again: skip it.
+        guard phase == .scanning, !isCheckCovered, code != checked?.barcode else { return }
         phase = .reading(code)
         Task {
-            switch await lookup.lookUp(barcode: code) {
-            case .success(let food):
-                handle(food)
+            guard onProduct == nil else { return await lookUpForPantry(code) }
+            switch await lookup.productCheck(barcode: code) {
+            case .success(let check):
+                let result = ProductCheckResult(check, barcode: code, profile: store.profile)
+                // Success when found; a warning when it meets an allergy.
+                haptics.play(result.fit.hasAllergyMatch ? .warning : .success)
+                phase = .scanning
+                checked = result
             case .failure(.notFound):
+                checked = nil
                 phase = .notFound(code)
             case .failure(let error):
+                checked = nil
                 phase = .failed(code, error)
             }
+        }
+    }
+
+    private func lookUpForPantry(_ code: String) async {
+        switch await lookup.lookUp(barcode: code) {
+        case .success(let food):
+            handle(food)
+        case .failure(.notFound):
+            phase = .notFound(code)
+        case .failure(let error):
+            phase = .failed(code, error)
         }
     }
 
@@ -266,6 +292,11 @@ struct BarcodeScannerView: View {
             phase = .notFound(code)
             return
         }
+        if onProduct == nil {
+            // Logging: the product check's demo, through the real flow.
+            if let code = MockData.productCheckDemo?.barcode { detected(code) }
+            return
+        }
         guard let code = MockData.barcodeDemo.barcode else { return }
         phase = .reading(code)
         try? await Task.sleep(for: .seconds(3))
@@ -273,13 +304,10 @@ struct BarcodeScannerView: View {
     }
     #endif
 
+    /// Pantry: the product goes back and the scanner closes.
     private func handle(_ food: Food) {
-        if let onProduct {
-            onProduct(food)
-            dismiss()
-        } else {
-            found = food
-        }
+        onProduct?(food)
+        dismiss()
     }
 
     private func openSettings() {

@@ -81,7 +81,8 @@ struct ProductCheckSavedNote: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            Text(BarcodeLookupView.message(for: error))
+            // The offline message is for products not saved yet; this one is.
+            Text(error == .offline ? "You're offline." : BarcodeLookupView.message(for: error))
             if let savedAt {
                 Text("Showing the check saved \(savedAt.formatted(date: .abbreviated, time: .omitted)).")
             }
@@ -131,7 +132,7 @@ struct ProductCheckPeekSheet: View {
         }
         .sheet(isPresented: $showLog) {
             NavigationStack {
-                FoodDetailView(food: result.product.food, day: day, meal: $meal, onLogged: onLogged)
+                FoodDetailView(food: result.product.food, day: day, meal: $meal, onLogged: onLogged, showsProductCheck: false)
             }
         }
         .onChange(of: showDetails || showLog, initial: true) { _, covered in isCovered = covered }

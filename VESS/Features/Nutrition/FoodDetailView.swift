@@ -12,19 +12,26 @@ struct FoodDetailView: View {
     let day: Date
     @Binding var meal: MealType
     let onLogged: () -> Void
+    /// A "Product check" row for foods with a barcode; off when this detail
+    /// was opened from a check (Log it).
+    var showsProductCheck = true
 
     @State private var option: ServingOption
     @State private var countText: String
     @State private var showError = false
+    @State private var productCheck: ProductCheckResult?
+    @State private var isCheckingProduct = false
+    @State private var checkError: FoodProviderError?
     @FocusState private var isAmountFocused: Bool
 
     private let calendar = Calendar.current
 
-    init(food: Food, day: Date, meal: Binding<MealType>, onLogged: @escaping () -> Void) {
+    init(food: Food, day: Date, meal: Binding<MealType>, onLogged: @escaping () -> Void, showsProductCheck: Bool = true) {
         self.food = food
         self.day = day
         self._meal = meal
         self.onLogged = onLogged
+        self.showsProductCheck = showsProductCheck
         let portion = food.defaultPortion
         _option = State(initialValue: portion.option)
         _countText = State(initialValue: VESSFormat.quantity(portion.count))
@@ -64,6 +71,9 @@ struct FoodDetailView: View {
         .task(id: priceGrams) { await prices.load([PriceLine(item: priceItem, grams: priceGrams)]) }
         .vessErrorAlert(isPresented: $showError, retry: add)
         .vessKeyboardDoneButton()
+        .sheet(item: $productCheck) { result in
+            ProductCheckView(result: result, day: day, meal: $meal, onLogged: onLogged)
+        }
     }
 
     // MARK: Sections
@@ -221,8 +231,38 @@ struct FoodDetailView: View {
             if let per100 {
                 VESSListRow(systemImage: "info.circle", title: Text(per100.title), value: per100.value, showsChevron: false)
             }
+
+            if showsProductCheck, let barcode = food.barcode {
+                Button { Task { await openProductCheck(barcode) } } label: {
+                    VESSListRow(
+                        systemImage: "barcode.viewfinder",
+                        title: Text("Product check"),
+                        subtitle: checkError.map { Text(BarcodeLookupView.message(for: $0)) },
+                        subtitleLineLimit: 3
+                    ) {
+                        if isCheckingProduct { ProgressView() }
+                    }
+                }
+                .buttonStyle(.plain)
+                .disabled(isCheckingProduct)
+                .accessibilityIdentifier("food.productCheck")
+            }
         }
         .vessHairlineBottom()
+    }
+
+    /// The product check (C02) for this barcode: fresh, or the saved one
+    /// offline; otherwise the existing message under the row.
+    private func openProductCheck(_ barcode: String) async {
+        isCheckingProduct = true
+        checkError = nil
+        switch await lookup.productCheck(barcode: barcode) {
+        case .success(let check):
+            productCheck = ProductCheckResult(check, barcode: barcode, profile: store.profile)
+        case .failure(let error):
+            checkError = error
+        }
+        isCheckingProduct = false
     }
 
     /// The full label for the amount above: fibre and sugars, the fats,
