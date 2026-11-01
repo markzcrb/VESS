@@ -101,7 +101,7 @@ struct CustomDrinkView: View {
                     .foregroundStyle(VESSColor.text)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                VESSIconButton(systemImage: "xmark", label: "Close") { onClose() }
+                VESSSheetCloseButton { onClose() }
             }
             if let hydration {
                 Text(hydration.isTargetReached ? "Water target reached." : "A little more water.")

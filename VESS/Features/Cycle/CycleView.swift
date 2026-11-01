@@ -438,7 +438,7 @@ struct CycleInfoSheet: View {
                         .foregroundStyle(VESSColor.text)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: VESSSpacing.md)
-                    VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+                    VESSSheetCloseButton { dismiss() }
                 }
                 ForEach(Array(Self.paragraphs.enumerated()), id: \.offset) { _, paragraph in
                     Text(paragraph)

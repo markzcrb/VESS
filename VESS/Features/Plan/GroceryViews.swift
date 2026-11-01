@@ -494,7 +494,7 @@ struct AddGroceryItemSheet: View {
                             .foregroundStyle(VESSColor.text)
                             .accessibilityAddTraits(.isHeader)
                         Spacer()
-                        VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+                        VESSSheetCloseButton { dismiss() }
                     }
 
                     VESSTextField("Item", text: $name)

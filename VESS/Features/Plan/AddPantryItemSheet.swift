@@ -39,7 +39,7 @@ struct AddPantryItemSheet: View {
                             .foregroundStyle(VESSColor.text)
                             .accessibilityAddTraits(.isHeader)
                         Spacer()
-                        VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+                        VESSSheetCloseButton { dismiss() }
                     }
 
                     VStack(alignment: .leading, spacing: VESSSpacing.md) {

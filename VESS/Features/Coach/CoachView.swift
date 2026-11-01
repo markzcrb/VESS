@@ -644,8 +644,9 @@ struct CoachSettingsSheet: View {
             .vessDetailTitle("Coach")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
+                    VESSSheetCloseButton { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .vessErrorAlert(isPresented: $showError)
         }
@@ -717,8 +718,9 @@ struct AISignInSheet: View {
             .vessKeyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
+                    VESSSheetCloseButton { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .onChange(of: account.isSignedIn) { _, signedIn in if signedIn { dismiss() } }
         }

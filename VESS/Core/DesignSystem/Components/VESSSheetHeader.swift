@@ -40,7 +40,8 @@ struct VESSSheetHeader: View {
         // Like a navigation bar, it stops growing at large text sizes.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(height: Self.rowHeight)
-        .padding(.horizontal, VESSSpacing.md - (VESSHitTarget.minimum - VESSSize.iconButton) / 2)
+        // The ✕'s circle starts at the content margin, like the content.
+        .padding(.horizontal, VESSSpacing.screenInset - (VESSHitTarget.minimum - VESSSize.iconButton) / 2)
         // The grabber's space above the row.
         .padding(.top, VESSSpacing.xs)
         .background {
@@ -59,7 +60,7 @@ struct VESSSheetHeader: View {
     private var leadingButton: some View {
         switch leading {
         case .close(let action):
-            VESSIconButton(systemImage: "xmark", label: "Close", action: action)
+            VESSSheetCloseButton(action: action)
                 .accessibilityIdentifier("sheet.close")
         case .back(let action):
             VESSIconButton(systemImage: "chevron.left", label: "Back", action: action)
@@ -126,6 +127,20 @@ private struct VESSStatusBarBackdrop: ViewModifier {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }
+    }
+}
+
+/// The one ✕ for sheets: the Add sheet's circle, glyph and weight, a 44 pt
+/// target, and it stops growing at accessibility sizes like the header it
+/// sits in. In a toolbar, hide the item's shared glass background
+/// (`.sharedBackgroundVisibility(.hidden)`) so it isn't drawn twice.
+struct VESSSheetCloseButton: View {
+    var label: LocalizedStringResource = "Close"
+    let action: () -> Void
+
+    var body: some View {
+        VESSIconButton(systemImage: "xmark", label: label, action: action)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 

@@ -58,7 +58,7 @@ struct ProductScoreSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: VESSSpacing.sm)
-            VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+            VESSSheetCloseButton { dismiss() }
                 .accessibilityIdentifier("productScore.close")
         }
     }

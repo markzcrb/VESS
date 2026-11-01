@@ -218,8 +218,9 @@ struct AddIngredientSheet: View {
             .vessDetailTitle(existing == nil ? "Add ingredient" : "Change ingredient")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+                    VESSSheetCloseButton { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .task(id: query) { await searchProducts() }
             .onChange(of: query) { moreGeneric = false; moreBrands = false }
@@ -546,8 +547,9 @@ private struct IngredientBarcodeSheet: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+                        VESSSheetCloseButton { dismiss() }
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
         }
     }

@@ -210,8 +210,9 @@ struct ProductCheckSourcesLink: View {
                 SourcesView(focus: .productCheck)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close) { isShown = false }
+                            VESSSheetCloseButton { isShown = false }
                         }
+                        .sharedBackgroundVisibility(.hidden)
                     }
             }
         }
@@ -262,7 +263,7 @@ struct ProductHeader: View {
     }
 
     private var close: some View {
-        VESSIconButton(systemImage: "xmark", label: "Close", action: onClose)
+        VESSSheetCloseButton(action: onClose)
             .accessibilityIdentifier(closeIdentifier)
     }
 }

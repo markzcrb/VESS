@@ -43,7 +43,7 @@ struct EditDrinkSheet: View {
                                 .accessibilityAddTraits(.isHeader)
                         }
                         Spacer(minLength: VESSSpacing.md)
-                        VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+                        VESSSheetCloseButton { dismiss() }
                     }
 
                     VStack(alignment: .leading, spacing: VESSSpacing.md) {

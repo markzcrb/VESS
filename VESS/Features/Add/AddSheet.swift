@@ -194,8 +194,9 @@ struct AddSheet: View {
 
     private var closeButton: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) { dismiss() }
+            VESSSheetCloseButton { dismiss() }
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 }
 

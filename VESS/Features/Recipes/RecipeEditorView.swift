@@ -99,14 +99,9 @@ struct RecipeEditorView: View {
             .scrollDismissesKeyboard(.interactively)
             .vessScreenBackground(nil, clipsUnderBar: false)
             .scrollEdgeEffectStyle(.soft, for: .top)
-            .vessDetailTitle(recipe == nil ? "New recipe" : "Edit recipe")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    VESSIconButton(systemImage: "xmark", label: "Close") {
-                        if hasChanges { confirmsDiscard = true } else { dismiss() }
-                    }
-                }
-            }
+            .vessSheetHeader(recipe == nil ? "New recipe" : "Edit recipe", leading: .close {
+                if hasChanges { confirmsDiscard = true } else { dismiss() }
+            })
             .safeAreaInset(edge: .bottom) {
                 // Hidden while typing, so it never covers what's being edited.
                 if !keyboardShown {

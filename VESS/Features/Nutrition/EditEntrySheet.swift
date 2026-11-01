@@ -76,8 +76,9 @@ struct EditEntrySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
+                    VESSSheetCloseButton { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .vessErrorAlert(isPresented: $showError)
             .vessKeyboardDoneButton()

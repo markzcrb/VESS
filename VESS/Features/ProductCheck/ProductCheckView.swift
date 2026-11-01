@@ -616,7 +616,7 @@ struct AdditiveSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+                VESSSheetCloseButton { dismiss() }
             }
             VESSRowGroup {
                 VESSListRow(title: Text("Function"),

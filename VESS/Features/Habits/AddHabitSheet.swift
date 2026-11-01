@@ -157,7 +157,7 @@ struct AddHabitSheet: View {
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: VESSSpacing.md)
-            VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+            VESSSheetCloseButton { dismiss() }
         }
     }
 

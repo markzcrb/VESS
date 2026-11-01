@@ -25,6 +25,9 @@ struct BarcodeScannerView: View {
     /// When set (Pantry), a found product is handed back and the scanner
     /// closes, instead of opening the product check for logging.
     var onProduct: ((Food) -> Void)?
+    /// Not found: back to the food search to look it up by name. `nil`
+    /// where there's no search to go back to.
+    var onSearchByName: (() -> Void)?
 
     private enum Phase: Equatable {
         case starting
@@ -52,7 +55,11 @@ struct BarcodeScannerView: View {
                 .foregroundStyle(VESSColor.text)
                 .accessibilityAddTraits(.isHeader)
                 .contentTransition(.opacity)
-            preview
+            if case .notFound(let code) = phase {
+                notFoundCard(code)
+            } else {
+                preview
+            }
             status
             Spacer(minLength: 0)
         }
@@ -76,7 +83,7 @@ struct BarcodeScannerView: View {
 
     private var topBar: some View {
         HStack {
-            VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+            VESSSheetCloseButton { dismiss() }
                 .accessibilityIdentifier("scanner.close")
             Spacer()
             if (phase == .scanning || isReading) && controller.hasTorch {
@@ -103,6 +110,35 @@ struct BarcodeScannerView: View {
         case .cameraDenied: "The camera is off for UMEVA"
         case .unsupported: "Scanning isn't available here"
         }
+    }
+
+    /// Not found: a calm card instead of the empty camera frame.
+    private func notFoundCard(_ code: String) -> some View {
+        VStack(spacing: VESSSpacing.sm) {
+            Image(systemName: "barcode")
+                .font(.largeTitle)
+                .foregroundStyle(VESSColor.decorative)
+                .accessibilityHidden(true)
+            Text(verbatim: Self.grouped(code))
+                .vessTextStyle(.numberRow)
+                .monospacedDigit()
+                .foregroundStyle(VESSColor.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityIdentifier("scanner.code")
+            Text("Not in Open Food Facts yet.")
+                .vessTextStyle(.bodyM)
+                .foregroundStyle(VESSColor.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, VESSSpacing.xxl)
+        .padding(.horizontal, VESSSpacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous).strokeBorder(VESSColor.divider, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("scanner.notFound")
     }
 
     /// The camera inside a rounded card, with the guide frame on top.
@@ -159,12 +195,19 @@ struct BarcodeScannerView: View {
                     .accessibilityIdentifier("scanner.code")
             }
         case .notFound(let code):
-            message(
-                // Non-breaking spaces keep the number on one line.
-                Text("Nothing on Open Food Facts for \(Self.grouped(code).replacingOccurrences(of: " ", with: "\u{00A0}")). You can add it yourself."),
-                primary: ("Add manually", { onAddManually(code) }),
-                secondary: ("Scan again", { phase = .scanning })
-            )
+            VStack(spacing: VESSSpacing.sm) {
+                Button("Add manually") { onAddManually(code) }
+                    .buttonStyle(.vessPrimary)
+                    .accessibilityIdentifier("scanner.addManually")
+                Button("Scan again") { phase = .scanning }
+                    .buttonStyle(.vessSecondary)
+                    .accessibilityIdentifier("scanner.scanAgain")
+                if let onSearchByName {
+                    Button("Search by name", action: onSearchByName)
+                        .buttonStyle(.vessQuiet)
+                        .accessibilityIdentifier("scanner.searchByName")
+                }
+            }
         case .failed(_, let error):
             message(
                 Text(BarcodeLookupView.message(for: error)),

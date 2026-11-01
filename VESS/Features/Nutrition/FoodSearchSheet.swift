@@ -38,7 +38,7 @@ struct FoodSearchHome: View {
     @FocusState private var isSearchFocused: Bool
 
     private enum AfterScanner {
-        case logged, typeNumber
+        case logged, typeNumber, searchByName
         case addManually(barcode: String)
     }
 
@@ -84,7 +84,8 @@ struct FoodSearchHome: View {
                 meal: $meal,
                 onLogged: { closeScanner(then: .logged) },
                 onTypeNumber: { closeScanner(then: .typeNumber) },
-                onAddManually: { code in closeScanner(then: .addManually(barcode: code)) }
+                onAddManually: { code in closeScanner(then: .addManually(barcode: code)) },
+                onSearchByName: { closeScanner(then: .searchByName) }
             )
         }
     }
@@ -99,6 +100,7 @@ struct FoodSearchHome: View {
         case .logged: dismiss()
         case .typeNumber: path.append(.barcode)
         case .addManually(let code): path.append(.createFood(barcode: code))
+        case .searchByName: isSearchFocused = true
         case nil: break
         }
         afterScanner = nil

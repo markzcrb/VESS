@@ -562,8 +562,9 @@ private struct MealTimesSheet: View {
             .vessDetailTitle("Usual meal times")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    VESSIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+                    VESSSheetCloseButton { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         // Full height: a medium sheet is drawn scaled down, below 44 pt targets.

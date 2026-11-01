@@ -150,8 +150,9 @@ struct HealthInfoSheet: View {
             .background(VESSColor.card)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
+                    VESSSheetCloseButton { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .presentationDetents([.medium, .large])

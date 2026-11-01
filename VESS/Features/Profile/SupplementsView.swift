@@ -246,8 +246,9 @@ struct SupplementEditSheet: View {
             .vessDetailTitle(supplement == nil ? "Add supplement" : "Supplement")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
+                    VESSSheetCloseButton { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .vessBottomAction {
                 Button("Save", action: save)

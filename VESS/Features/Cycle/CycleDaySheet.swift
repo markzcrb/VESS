@@ -122,7 +122,7 @@ struct CycleDayForm: View {
             Spacer(minLength: VESSSpacing.md)
             if showsClose {
                 // Closes the whole sheet, also when pushed in the Add sheet.
-                VESSIconButton(systemImage: "xmark", label: "Close") { finish() }
+                VESSSheetCloseButton { finish() }
             }
         }
         .accessibilityElement(children: .contain)
