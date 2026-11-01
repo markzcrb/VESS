@@ -417,7 +417,7 @@ nonisolated extension MockData {
     /// A drink for the product check (`-demoBarcodeDrink`): Log it records a
     /// drink log, not food.
     static let productCheckDrinkDemo: ProductFacts? = demoProduct([
-        "code": "8580000300018", "product_name": "Sparkling lemon drink", "brands": "Verde", "quantity": "330 ml",
+        "code": "8580000300018", "product_name": "Sparkling lemon drink", "brands": "Zvolenský pramen", "quantity": "1,5 l",
         "serving_size": "330 ml", "serving_quantity": 330,
         "nutriscore_grade": "d", "nova_group": 4, "additives_tags": ["en:e330"],
         "ingredients_analysis_tags": ["en:vegan", "en:vegetarian"],

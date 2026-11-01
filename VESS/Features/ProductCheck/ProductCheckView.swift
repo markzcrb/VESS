@@ -109,17 +109,8 @@ struct ProductCheckView: View {
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
             }
-            Button { showScore = true } label: {
-                // One Text, so the arrow follows the tracked caps exactly.
-                Text("\(Text("How it's calculated"))  \(Image(systemName: "arrow.right"))")
-                    .vessTextStyle(.labelCapsLink)
-                    .foregroundStyle(VESSColor.accent)
-                    .accessibilityLabel(Text("How it's calculated"))
-                    .frame(minHeight: VESSHitTarget.minimum)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("productCheck.howCalculated")
+            VESSTextLink(title: "How it's calculated") { showScore = true }
+                .accessibilityIdentifier("productCheck.howCalculated")
         }
     }
 
@@ -156,10 +147,18 @@ struct ProductCheckView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        // A card at the content margin: the card's background and border
+        // (as VESSCard), amber when something conflicts.
         .padding(VESSSpacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(fit.hasConflict ? VESSColor.warningTint : VESSColor.surfaceGlass,
+        .background(fit.hasConflict ? VESSColor.warningTint : VESSColor.card,
                     in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+        .overlay {
+            if !fit.hasConflict {
+                RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous)
+                    .strokeBorder(VESSColor.divider, lineWidth: 1)
+            }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("productCheck.forYou")
     }
@@ -230,21 +229,29 @@ struct ProductCheckView: View {
         let serving = impact.servingLabel ?? "\(VESSFormat.quantity(impact.servingAmount))\u{00A0}\(unit)"
         return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             VESSSectionHeader(title: "In your day · one serving, \(serving)")
-            // Three equal tiles; one under the other at accessibility sizes.
-            let layout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(spacing: VESSSpacing.xs))
-                : AnyLayout(HStackLayout(alignment: .top, spacing: VESSSpacing.xs))
-            layout {
-                tile(value: impact.calories.map { VESSFormat.calories($0) }, unit: "kcal",
-                     caption: impact.isAboveTarget ? Text("above today's target")
-                        : impact.shareOfRemaining.map { Text("\(percent($0)) % of what's left today") })
-                tile(value: impact.proteinGrams.map { VESSFormat.quantity($0) }, unit: "g", caption: Text("protein"))
-                tile(value: impact.sugarGrams.map { VESSFormat.quantity($0) }, unit: "g",
-                     caption: impact.shareOfSugarLine.map { Text("Sugars vs the 50 g reference: \(percent($0)) %") } ?? Text("sugars"))
+            // Three cards of one height, content at the top so the numbers
+            // share a baseline; one under the other at accessibility sizes.
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(spacing: VESSSpacing.xs) { dayTiles(impact) }
+                } else {
+                    HStack(alignment: .top, spacing: VESSSpacing.xs) { dayTiles(impact) }
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("productCheck.inYourDay")
         }
+    }
+
+    @ViewBuilder
+    private func dayTiles(_ impact: ProductDayImpact) -> some View {
+        tile(value: impact.calories.map { VESSFormat.calories($0) }, unit: "kcal",
+             caption: impact.isAboveTarget ? Text("above today's target")
+                : impact.shareOfRemaining.map { Text("\(percent($0)) % of what's left today") })
+        tile(value: impact.proteinGrams.map { VESSFormat.quantity($0) }, unit: "g", caption: Text("protein"))
+        // "Sugars vs the 50 g reference" (Sources and methods).
+        tile(value: impact.sugarGrams.map { VESSFormat.quantity($0) }, unit: String(localized: "g sugars"),
+             caption: impact.shareOfSugarLine.map { Text("\(percent($0)) % of the 50 g reference") })
     }
 
     private func tile(value: String?, unit: String, caption: Text?) -> some View {
@@ -258,9 +265,10 @@ struct ProductCheckView: View {
                 }
                 .foregroundStyle(VESSColor.text)
             } else {
-                Text("Not in the product data")
+                Text("Not listed")
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
+                    .lineLimit(1)
             }
             caption?
                 .vessTextStyle(.caption)
@@ -308,8 +316,9 @@ struct ProductCheckView: View {
         case .low: .optimal
         case nil: nil
         }
-        let value = grams.map { "\(VESSFormat.quantity($0))\u{00A0}g" } ?? String(localized: "Not in the product data")
-        return VESSStatusRow(systemImage: symbol, label: label, value: value, level: mark)
+        let value = grams.map { "\(VESSFormat.quantity($0))\u{00A0}g" } ?? String(localized: "Not listed")
+        return VESSStatusRow(systemImage: symbol, label: label, value: value, level: mark,
+                             valueStyle: .bodyM, isValueMissing: grams == nil)
             .accessibilityValue(level.map { Text("\(value), \(Text($0.title))") } ?? Text(verbatim: value))
     }
 
@@ -376,28 +385,39 @@ struct ProductCheckView: View {
         return VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             VESSSectionHeader(title: "Ingredients")
             VESSRowGroup {
-                VESSListRow(title: Text("Palm oil"), value: Text(palmOil(product.palmOil)), showsChevron: false)
-                VESSListRow(title: Text("Vegetarian"), value: Text(yesNo(product.vegetarian)), showsChevron: false)
-                VESSListRow(title: Text("Vegan"), value: Text(yesNo(product.vegan)), showsChevron: false)
+                ingredientRow("Palm oil", product.palmOil.map(palmOil))
+                ingredientRow("Vegetarian", product.vegetarian.map(yesNo))
+                ingredientRow("Vegan", product.vegan.map(yesNo))
             }
         }
     }
 
-    private func palmOil(_ status: AnalysisStatus?) -> LocalizedStringResource {
+    /// A known answer as the row's value; "Not listed" quiet, as in the
+    /// nutrient rows.
+    private func ingredientRow(_ title: LocalizedStringResource, _ value: LocalizedStringResource?) -> some View {
+        VESSListRow(title: Text(title), value: value.map { Text($0) }, showsChevron: false) {
+            if value == nil {
+                Text("Not listed")
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private func palmOil(_ status: AnalysisStatus) -> LocalizedStringResource {
         switch status {
         case .yes: "Contains"
         case .no: "None"
         case .maybe: "May contain"
-        case nil: "Not in the product data"
         }
     }
 
-    private func yesNo(_ status: AnalysisStatus?) -> LocalizedStringResource {
+    private func yesNo(_ status: AnalysisStatus) -> LocalizedStringResource {
         switch status {
         case .yes: "Yes"
         case .no: "No"
         case .maybe: "Maybe"
-        case nil: "Not in the product data"
         }
     }
 

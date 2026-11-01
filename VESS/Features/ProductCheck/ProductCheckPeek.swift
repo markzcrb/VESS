@@ -13,7 +13,9 @@ struct ProductCheckPeek: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.lg) {
+        // Figma C01: about 16 pt between header, ring and buttons, and 44 pt
+        // under the buttons before the home indicator's safe area.
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
             header
             if let unavailable = result.lookup.unavailable {
                 ProductCheckSavedNote(error: unavailable, savedAt: result.lookup.savedAt)
@@ -35,7 +37,7 @@ struct ProductCheckPeek: View {
         }
         .padding(.horizontal, VESSSpacing.screenInset)
         .padding(.top, VESSSpacing.xl)
-        .padding(.bottom, VESSSpacing.md)
+        .padding(.bottom, VESSSpacing.xxl + VESSSpacing.sm)
     }
 
     private var details: some View {

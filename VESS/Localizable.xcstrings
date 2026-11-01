@@ -1040,6 +1040,9 @@
         }
       }
     },
+    "%lld %% of the 50 g reference" : {
+
+    },
     "%lld %% of what's left today" : {
 
     },
@@ -4142,6 +4145,9 @@
     "g protein" : {
 
     },
+    "g sugars" : {
+
+    },
     "Gain weight" : {
 
     },
@@ -5608,6 +5614,9 @@
 
     },
     "Not known" : {
+
+    },
+    "Not listed" : {
 
     },
     "Not now" : {
@@ -7205,16 +7214,10 @@
     "Sugar" : {
 
     },
-    "sugars" : {
-
-    },
     "Sugars" : {
 
     },
     "Sugars vs the 50 g reference" : {
-
-    },
-    "Sugars vs the 50 g reference: %lld %%" : {
 
     },
     "Suggest meals for ^[%lld open slot](inflect: true)" : {

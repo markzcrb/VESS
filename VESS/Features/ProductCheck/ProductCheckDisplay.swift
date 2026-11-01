@@ -20,11 +20,16 @@ struct ProductCheckResult: Identifiable, Equatable {
                                allergies: profile?.allergies ?? [])
     }
 
-    /// "Verde · 375 g · 858 000 012 345 6".
+    /// "Verde · 375 g · 8 580000 123456". The size and the barcode keep
+    /// their own spaces unbroken; the line wraps only between the parts.
     var subtitle: String {
-        [product.food.brand, product.quantity, BarcodeScannerView.grouped(barcode)]
+        [product.food.brand, product.quantity.map(Self.unbroken), Self.unbroken(BarcodeScannerView.grouped(barcode))]
             .compactMap { $0?.isEmpty == false ? $0 : nil }
             .joined(separator: " · ")
+    }
+
+    private static func unbroken(_ text: String) -> String {
+        text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// The ring's fill: the score out of 100, empty without one.
@@ -198,17 +203,8 @@ struct ProductCheckSourcesLink: View {
     @State private var isShown = false
 
     var body: some View {
-        Button { isShown = true } label: {
-            // One Text, so the arrow follows the tracked caps exactly.
-            Text("\(Text(title))  \(Image(systemName: "arrow.right"))")
-                .vessTextStyle(.labelCapsLink)
-                .foregroundStyle(VESSColor.accent)
-                .accessibilityLabel(Text(title))
-                .frame(minHeight: VESSHitTarget.minimum, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("productCheck.sources")
+        VESSTextLink(title: title) { isShown = true }
+            .accessibilityIdentifier("productCheck.sources")
         .sheet(isPresented: $isShown) {
             NavigationStack {
                 SourcesView(focus: .productCheck)

@@ -382,6 +382,10 @@ struct VESSStatusRow: View {
     let label: LocalizedStringResource
     let value: String
     let level: VESSLevel?
+    /// The value's style; nutrient lists use body text with monospaced digits.
+    var valueStyle: VESSTextStyle = .numberRow
+    /// The value isn't known ("Not listed"): quiet, on one line, meter empty.
+    var isValueMissing = false
 
     @ScaledMetric(relativeTo: .title3) private var valueWidth: CGFloat = 58
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -410,8 +414,11 @@ struct VESSStatusRow: View {
             }
             .accessibilityHidden(true)
             Text(verbatim: value)
-                .vessTextStyle(.numberRow)
-                .foregroundStyle(VESSColor.text)
+                .vessTextStyle(isValueMissing ? .bodyS : valueStyle)
+                .monospacedDigit()
+                .foregroundStyle(isValueMissing ? VESSColor.secondaryText : VESSColor.text)
+                .lineLimit(1)
+                .fixedSize()
                 .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? nil : valueWidth, alignment: .trailing)
         }
         .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? VESSSpacing.sm : 0)
