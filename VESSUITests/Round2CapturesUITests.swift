@@ -93,8 +93,18 @@ final class Round2CapturesUITests: XCTestCase {
             tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today,'")).firstMatch, in: app)
             XCTAssertTrue(app.buttons["Caffeine today"].waitForExistence(timeout: 10))
             try capture("2-drinks-\(look.name)")
-            tap(app.buttons["Caffeine today"], in: app)
             Thread.sleep(forTimeInterval: 1)
+            // The link can miss a tap while the list settles: tap until it's gone.
+            let link = app.buttons["Caffeine today"]
+            for _ in 0..<3 where link.exists {
+                tap(link, in: app)
+                _ = link.waitForNonExistence(timeout: 4)
+            }
+            XCTAssertFalse(link.exists, "Caffeine didn't open")
+            // Bring the chart's hour labels on screen (AX5 pushes them below the fold).
+            let window = app.windows.firstMatch
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
             try capture("4-caffeine-\(look.name)")
         }
     }

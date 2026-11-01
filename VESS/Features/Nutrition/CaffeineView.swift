@@ -244,13 +244,22 @@ private struct CaffeineCurve: View {
             GeometryReader { geometry in
                 if let plotFrame = proxy.plotFrame {
                     let frame = geometry[plotFrame]
-                    ForEach(hourMarks, id: \.hour) { mark in
+                    let marks = hourMarks
+                    ForEach(marks, id: \.hour) { mark in
                         if let x = proxy.position(forX: mark.date) {
+                            // The first label starts at its tick and the last
+                            // ends at its tick, so both stay inside the frame;
+                            // the ones between are centred on theirs.
+                            let edge: HorizontalAlignment = mark.hour == marks.first?.hour ? .leading
+                                : mark.hour == marks.last?.hour ? .trailing : .center
+                            let slot = Self.labelSlot
+                            let shift = edge == .leading ? slot / 2 : edge == .trailing ? -slot / 2 : 0
                             Text(verbatim: VESSFormat.axisHour(mark.hour))
                                 .vessTextStyle(.caption)
                                 .foregroundStyle(VESSColor.tertiaryText)
                                 .fixedSize()
-                                .position(x: frame.minX + x, y: frame.maxY + VESSSpacing.md)
+                                .frame(width: slot, alignment: Alignment(horizontal: edge, vertical: .center))
+                                .position(x: frame.minX + x + shift, y: frame.maxY + VESSSpacing.md)
                         }
                     }
                 }
@@ -261,6 +270,9 @@ private struct CaffeineCurve: View {
         // Labels stop growing at accessibility sizes, like the other charts.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
+
+    /// Room for one hour label ("12 PM") to sit beside its tick.
+    private static let labelSlot: CGFloat = 64
 
     /// 06, 12, 18 and 24 on the chart's day.
     private var hourMarks: [(hour: Int, date: Date)] {
@@ -287,5 +299,29 @@ private struct CaffeineCurve: View {
     }
     .previewEnvironment(LocalStore.preview())
     .preferredColorScheme(.light)
+}
+
+/// A dose at 09:00 decaying with a 5 h half-life, every 15 minutes to midnight.
+private func previewCaffeineCurve(peak: Double, from start: Date) -> [CaffeineModel.Point] {
+    let hour: Double = 3600
+    return stride(from: 0.0, through: 18 * hour, by: 900).map { (t: Double) -> CaffeineModel.Point in
+        let mg: Double = t < 3 * hour ? 0 : peak * pow(0.5, (t - 3 * hour) / (5 * hour))
+        return CaffeineModel.Point(date: start.addingTimeInterval(t), milligrams: mg)
+    }
+}
+
+/// The axis labels at both ends of the range: almost nothing, and 400 mg.
+#Preview("Caffeine curve · 0 and 400 mg") {
+    let midnight = Calendar.current.startOfDay(for: AppClock.now)
+    let start = midnight.addingTimeInterval(6 * 3600)
+    let end = midnight.addingTimeInterval(24 * 3600)
+    VStack(spacing: VESSSpacing.xl) {
+        ForEach([2.0, 400.0], id: \.self) { peak in
+            CaffeineCurve(points: previewCaffeineCurve(peak: peak, from: start), start: start, end: end,
+                          evening: midnight.addingTimeInterval(22 * 3600), now: nil)
+        }
+    }
+    .padding(.horizontal, VESSSpacing.screenInset)
+    .preferredColorScheme(.dark)
 }
 #endif
