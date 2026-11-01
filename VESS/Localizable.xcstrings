@@ -152,6 +152,16 @@
         }
       }
     },
+    "%@ · %lld of 100" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld of 100"
+          }
+        }
+      }
+    },
     "%@ · AI draft" : {
 
     },
@@ -962,6 +972,15 @@
     "%@, via Apple Health" : {
 
     },
+    "%@: doesn't fit your diet" : {
+
+    },
+    "%@: fits your diet" : {
+
+    },
+    "%@: not clear from the product data" : {
+
+    },
     "%@." : {
 
     },
@@ -1010,6 +1029,19 @@
           }
         }
       }
+    },
+    "%lld / 100 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / 100 · %2$@"
+          }
+        }
+      }
+    },
+    "%lld %% of what's left today" : {
+
     },
     "%lld a day" : {
 
@@ -1250,6 +1282,16 @@
         }
       }
     },
+    "%lld of %lld points" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld points"
+          }
+        }
+      }
+    },
     "%lld of %lld selected · You can change these later." : {
       "localizations" : {
         "en" : {
@@ -1302,6 +1344,16 @@
     },
     "%lld of 100" : {
 
+    },
+    "%lld of 100, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of 100, %2$@"
+          }
+        }
+      }
     },
     "%lld on" : {
 
@@ -1459,6 +1511,39 @@
 
     },
     "%lld years" : {
+
+    },
+    "%lld, %lld high and %lld moderate risk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld, %2$lld high and %3$lld moderate risk"
+          }
+        }
+      }
+    },
+    "%lld, %lld with a high risk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld, %2$lld with a high risk"
+          }
+        }
+      }
+    },
+    "%lld, %lld with a moderate risk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld, %2$lld with a moderate risk"
+          }
+        }
+      }
+    },
+    "%lld, none with an overexposure risk" : {
 
     },
     "%lld× a day" : {
@@ -1749,6 +1834,9 @@
     "30-day average %@ ms" : {
 
     },
+    "80–100 Good · 50–79 Fair · 25–49 Poor · 0–24 Bad." : {
+
+    },
     "100 %@" : {
 
     },
@@ -1947,6 +2035,9 @@
     "Above energy left" : {
 
     },
+    "above today's target" : {
+
+    },
     "Above your 30-day average" : {
 
     },
@@ -2083,6 +2174,9 @@
     "Add ingredient" : {
 
     },
+    "Add it manually" : {
+
+    },
     "Add item" : {
 
     },
@@ -2184,6 +2278,15 @@
 
     },
     "Added to drinks" : {
+
+    },
+    "Additive" : {
+
+    },
+    "Additives" : {
+
+    },
+    "Additives · %lld" : {
 
     },
     "Adds %lld to grocery" : {
@@ -2516,6 +2619,9 @@
     "Back to %@" : {
 
     },
+    "Bad" : {
+
+    },
     "Bakery" : {
 
     },
@@ -2562,6 +2668,15 @@
 
     },
     "Best matches" : {
+
+    },
+    "Better swaps" : {
+
+    },
+    "Better swaps · %@" : {
+
+    },
+    "Better swaps are part of UMEVA+" : {
 
     },
     "Black" : {
@@ -2763,6 +2878,9 @@
     "Check access" : {
 
     },
+    "Check the pack: labels change, and the product data can be out of date." : {
+
+    },
     "Check this" : {
 
     },
@@ -2920,6 +3038,21 @@
 
     },
     "Contains %@" : {
+
+    },
+    "Contains %@ · you don't eat it" : {
+
+    },
+    "Contains %@ · your allergy" : {
+
+    },
+    "Contains %@, which you don't eat" : {
+
+    },
+    "Contains %@, which you don't eat." : {
+
+    },
+    "Contains %@. It's in your allergies." : {
 
     },
     "Continue" : {
@@ -3261,6 +3394,9 @@
     "Doesn't fit you: %@." : {
 
     },
+    "Doesn't fit your diet." : {
+
+    },
     "Don't fit you" : {
 
     },
@@ -3392,6 +3528,12 @@
 
     },
     "Effort" : {
+
+    },
+    "EFSA" : {
+
+    },
+    "EFSA re-evaluations" : {
 
     },
     "EFSA's adequate intake for adults (2010). Your fibre target starts here; the Fibre ring and Coach's fibre chart use it, and you can change it." : {
@@ -3633,6 +3775,9 @@
     "Export my data" : {
 
     },
+    "Fair" : {
+
+    },
     "fat" : {
 
     },
@@ -3735,6 +3880,9 @@
     "Fits you: everything" : {
 
     },
+    "fits your allergies" : {
+
+    },
     "Fits your diet: %@. " : {
 
     },
@@ -3745,6 +3893,9 @@
 
     },
     "Flat white" : {
+
+    },
+    "flexitarian" : {
 
     },
     "Flexitarian" : {
@@ -3760,6 +3911,9 @@
 
     },
     "Food" : {
+
+    },
+    "Food additives" : {
 
     },
     "Food data" : {
@@ -3816,7 +3970,13 @@
     "For products: the median price in your country over the last 12 months, from at least 3 reports." : {
 
     },
+    "For you" : {
+
+    },
     "Free" : {
+
+    },
+    "Free · no AI used · data from Open Food Facts" : {
 
     },
     "Free and UMEVA+" : {
@@ -3878,7 +4038,10 @@
     "From HRV and resting heart rate" : {
 
     },
-    "From Open Food Facts · check against the label" : {
+    "From Open Food Facts (ODbL), filled in by volunteers, so details can be missing or out of date. Allergens and your diet don't change the score; they're shown under For you. Check the pack if you have an allergy." : {
+
+    },
+    "From Open Food Facts' additives list, which records EFSA's evaluations. A risk of overexposure means some people may eat more than the acceptable daily intake; it is not a verdict on this product." : {
 
     },
     "From Supplements" : {
@@ -3894,9 +4057,6 @@
 
     },
     "From the menu" : {
-
-    },
-    "From the product database · check against the label" : {
 
     },
     "From your body and direction, UMEVA would suggest %@ kcal, %@ g protein, %@ g carbs and %@ g fat." : {
@@ -3964,6 +4124,9 @@
     "Full UMEVA+, nothing charged" : {
 
     },
+    "Function" : {
+
+    },
     "g" : {
 
     },
@@ -4028,6 +4191,9 @@
 
     },
     "Going well past your energy target costs energy points too. Alcohol's energy doesn't count toward Fuel." : {
+
+    },
+    "Good" : {
 
     },
     "Good afternoon" : {
@@ -4177,6 +4343,9 @@
     "High protein" : {
 
     },
+    "high risk of overexposure (EFSA)" : {
+
+    },
     "High-protein" : {
 
     },
@@ -4266,6 +4435,9 @@
 
     },
     "How the estimate works" : {
+
+    },
+    "How the score works" : {
 
     },
     "How this is measured" : {
@@ -4372,6 +4544,9 @@
 
     },
     "In the 25–30 range for your height." : {
+
+    },
+    "In your day · one serving, %@" : {
 
     },
     "In your pantry · %@ · No nutrition data" : {
@@ -4492,9 +4667,6 @@
 
     },
     "kcal average · %@" : {
-
-    },
-    "kcal per portion" : {
 
     },
     "kcal vs your target" : {
@@ -4701,6 +4873,9 @@
     "Log craving" : {
 
     },
+    "Log it" : {
+
+    },
     "Log manually" : {
 
     },
@@ -4882,6 +5057,21 @@
     "Matcha" : {
 
     },
+    "May contain" : {
+
+    },
+    "May contain %@ · your allergy" : {
+
+    },
+    "May contain %@. It's in your allergies." : {
+
+    },
+    "May contain traces of %@" : {
+
+    },
+    "Maybe" : {
+
+    },
     "Meal" : {
 
     },
@@ -4966,6 +5156,9 @@
     "Minerals" : {
 
     },
+    "minimally processed" : {
+
+    },
     "minutes" : {
 
     },
@@ -4999,6 +5192,9 @@
     "moderate effort" : {
 
     },
+    "moderate risk of overexposure (EFSA)" : {
+
+    },
     "mollusc-free" : {
 
     },
@@ -5012,6 +5208,9 @@
 
     },
     "Monounsaturated" : {
+
+    },
+    "Monteiro et al., 2019" : {
 
     },
     "Month" : {
@@ -5180,6 +5379,9 @@
     "Nights appear here once Apple Health has sleep data. Sleep needs Apple Watch or a sleep app." : {
 
     },
+    "No" : {
+
+    },
     "no %@" : {
 
     },
@@ -5270,6 +5472,12 @@
     "No other products found." : {
 
     },
+    "no overexposure concern (EFSA)" : {
+
+    },
+    "no overexposure risk listed (EFSA)" : {
+
+    },
     "No photo yet" : {
 
     },
@@ -5295,6 +5503,9 @@
 
     },
     "No saved or common foods match “%@”." : {
+
+    },
+    "No score, so nothing to compare with." : {
 
     },
     "No sleep recorded" : {
@@ -5330,6 +5541,12 @@
     "None" : {
 
     },
+    "None listed" : {
+
+    },
+    "None listed in the product data." : {
+
+    },
     "None of the 14 allergens" : {
 
     },
@@ -5337,6 +5554,9 @@
 
     },
     "Not %@" : {
+
+    },
+    "Not %@ · your diet" : {
 
     },
     "Not checked" : {
@@ -5351,10 +5571,25 @@
     "Not done yet, from your log" : {
 
     },
+    "Not enough data" : {
+
+    },
     "Not enough days yet. An average needs three days with meals logged, not counting today." : {
 
     },
+    "Not found in Open Food Facts: %@. You can add it yourself." : {
+
+    },
+    "Not in the additives table." : {
+
+    },
+    "Not in the product data" : {
+
+    },
     "Not included" : {
+
+    },
+    "Not known" : {
 
     },
     "Not now" : {
@@ -5394,6 +5629,12 @@
 
     },
     "Nothing fits yet. Log a few meals or save some foods, and suggestions will follow." : {
+
+    },
+    "Nothing in the product data meets your allergies or the foods you avoid." : {
+
+    },
+    "Nothing in this category scores higher and fits you." : {
 
     },
     "Nothing is shared now. UMEVA asks once, when you connect Apple Health in Activity or Settings. It only reads, never writes, and you can change access anytime in the Health app." : {
@@ -5477,6 +5718,28 @@
     "Notifications are off for UMEVA. You can turn them on in Settings." : {
 
     },
+    "NOVA %lld" : {
+
+    },
+    "NOVA %lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "NOVA %1$lld, %2$@"
+          }
+        }
+      }
+    },
+    "NOVA classification" : {
+
+    },
+    "NOVA group" : {
+
+    },
+    "NOVA not in the product data" : {
+
+    },
     "Now" : {
 
     },
@@ -5487,6 +5750,18 @@
 
     },
     "nut-free" : {
+
+    },
+    "Nutri-Score" : {
+
+    },
+    "Nutri-Score · per 100 %@" : {
+
+    },
+    "Nutri-Score %@" : {
+
+    },
+    "Nutri-Score not in the product data" : {
 
     },
     "Nutrient Reference Values (NRVs) for adults, Part A." : {
@@ -5646,6 +5921,9 @@
     "Open Food Facts" : {
 
     },
+    "Open Food Facts · ODbL" : {
+
+    },
     "Open Food Facts can't be reached right now, so only generic foods and your pantry are shown." : {
 
     },
@@ -5755,6 +6033,9 @@
     "Packaged products, by name or barcode. © Open Food Facts contributors." : {
 
     },
+    "Palm oil" : {
+
+    },
     "Pantothenic acid (B5)" : {
 
     },
@@ -5837,6 +6118,9 @@
 
     },
     "Period started today" : {
+
+    },
+    "pescatarian" : {
 
     },
     "Pescatarian" : {
@@ -5923,6 +6207,9 @@
     "Polyunsaturated" : {
 
     },
+    "Poor" : {
+
+    },
     "pork" : {
 
     },
@@ -5965,6 +6252,9 @@
     "Privacy Policy" : {
 
     },
+    "processed" : {
+
+    },
     "Processed by %@ through UMEVA's server. UMEVA doesn't store it. %@ processes it under its API terms." : {
       "localizations" : {
         "en" : {
@@ -5975,13 +6265,34 @@
         }
       }
     },
+    "processed culinary ingredient" : {
+
+    },
+    "Processed culinary ingredient: oils, butter, sugar or salt, made from group 1 foods for cooking." : {
+
+    },
+    "Processed: foods with added salt, sugar or oil, such as cheese, canned vegetables or fresh bread." : {
+
+    },
+    "Processing" : {
+
+    },
+    "Processing · NOVA" : {
+
+    },
+    "Processing isn't known, so the other two parts are scaled up to 100." : {
+
+    },
+    "Processing not known: the NOVA group is not in the product data." : {
+
+    },
     "Produce" : {
 
     },
-    "Product data from Open Food Facts" : {
+    "Product check" : {
 
     },
-    "Product found" : {
+    "Product data" : {
 
     },
     "Products you've looked up before also work offline." : {
@@ -6242,6 +6553,9 @@
     "Restore from Apple Health" : {
 
     },
+    "restricted" : {
+
+    },
     "Results" : {
 
     },
@@ -6269,7 +6583,13 @@
     "Salt" : {
 
     },
+    "Santé publique France, 2023 algorithm, as computed by Open Food Facts" : {
+
+    },
     "Saturated" : {
+
+    },
+    "Saturated fat" : {
 
     },
     "Save" : {
@@ -6311,16 +6631,25 @@
     "Scan a barcode from a photo" : {
 
     },
+    "Scan a barcode to check the product. Nothing is logged until you tap Log it." : {
+
+    },
     "Scan again" : {
 
     },
     "Scan barcode" : {
 
     },
+    "Scan to check" : {
+
+    },
     "Scanning isn't available here" : {
 
     },
     "Scheduled on this iPhone, never on a server." : {
+
+    },
+    "Score" : {
 
     },
     "Search" : {
@@ -6483,6 +6812,9 @@
 
     },
     "Show why" : {
+
+    },
+    "Showing the check saved %@." : {
 
     },
     "Shown greyed out with the reason" : {
@@ -6698,6 +7030,9 @@
     "Source · %@. Energy is a recorded measurement, not an estimate entered in UMEVA." : {
 
     },
+    "Sources" : {
+
+    },
     "Sources and methods" : {
 
     },
@@ -6843,7 +7178,13 @@
     "Sufficient" : {
 
     },
+    "sugar" : {
+
+    },
     "Sugar" : {
+
+    },
+    "sugar · %lld %% of the 50 g line" : {
 
     },
     "Sugar: 50 g" : {
@@ -7300,6 +7641,9 @@
     "Trans" : {
 
     },
+    "tree nuts" : {
+
+    },
     "Tree nuts" : {
 
     },
@@ -7369,6 +7713,12 @@
       }
     },
     "Typical values: about %@ kcal, counted in your energy." : {
+
+    },
+    "ultra-processed" : {
+
+    },
+    "Ultra-processed: made with industrial ingredients such as glucose syrup and flavourings." : {
 
     },
     "UMEVA" : {
@@ -7507,10 +7857,16 @@
     "Unpleasant" : {
 
     },
+    "Unprocessed or minimally processed: foods as they come, or only dried, frozen, ground or pasteurised." : {
+
+    },
     "Until there are a few days of meal times, meal timing is left out and the other parts share its points." : {
 
     },
     "Up to %@ ml at a time." : {
+
+    },
+    "Up to 3 products in this category that score higher and fit your allergies and diet." : {
 
     },
     "Up to your protein target" : {
@@ -7647,7 +8003,13 @@
     "Vaping" : {
 
     },
+    "vegan" : {
+
+    },
     "Vegan" : {
+
+    },
+    "vegetarian" : {
 
     },
     "Vegetarian" : {
@@ -7945,6 +8307,9 @@
     "years" : {
 
     },
+    "Yes" : {
+
+    },
     "Yesterday" : {
 
     },
@@ -8020,6 +8385,9 @@
     "You're offline, and this product isn't saved on this iPhone yet." : {
 
     },
+    "You're offline." : {
+
+    },
     "You're offline. AI Chef needs a connection; everything else works without one." : {
 
     },
@@ -8044,6 +8412,9 @@
           }
         }
       }
+    },
+    "Your allergies and diet never change the score; UMEVA shows them separately, for you." : {
+
     },
     "Your answers and targets are back from your iCloud. Your log stays on the iPhone it was made on." : {
 
