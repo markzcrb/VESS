@@ -79,6 +79,11 @@ struct ProductFitTests {
         #expect(check(meat, diet: .vegetarian).dietFit == .doesNotFit)
         #expect(check(meat, diet: .vegetarian).hasConflict)
         #expect(!check(maybe, diet: .vegetarian).hasConflict)
+
+        // Not a conflict, but not offered as a swap either.
+        #expect(!check(maybe, diet: .vegetarian).allowsSwap)
+        #expect(check(vegetarian, diet: .vegetarian).allowsSwap)
+        #expect(check(none).allowsSwap) // No diet set: nothing to check.
     }
 
     @Test("Pescatarian: vegetarian fits, meat categories don't, fish categories do, else unknown")
@@ -160,8 +165,14 @@ struct ProductSwapsTests {
             try product("20000004", "Plain", grade: "b"),
         ]
         let result = swaps(scanned, candidates, diet: .vegetarian, allergies: [.gluten, .nuts])
-        #expect(result.map(\.product.food.name) == ["Plain"])
-        #expect(result.first?.fitsAllergies == true)
+        // "Plain" has no ingredient analysis: unclear for a vegetarian, so left out.
+        #expect(result.isEmpty)
+        let plainVegetarian = try product("20000005", "Plain vegetarian", grade: "b", ["ingredients_analysis_tags": ["en:vegetarian"]])
+        let withDiet = swaps(scanned, candidates + [plainVegetarian], diet: .vegetarian, allergies: [.gluten, .nuts])
+        #expect(withDiet.map(\.product.food.name) == ["Plain vegetarian"])
+        #expect(withDiet.first?.fitsAllergies == true)
+        // Without a diet there's nothing to check: gelatine and "Plain" are offered.
+        #expect(swaps(scanned, candidates, allergies: [.gluten, .nuts]).map(\.product.food.name) == ["With gelatine", "Plain"])
         #expect(swaps(scanned, candidates).allSatisfy { !$0.fitsAllergies })
         #expect(swaps(scanned, candidates).count == 3)
     }

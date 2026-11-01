@@ -37,9 +37,10 @@ nonisolated struct ProductFit: Equatable, Sendable {
     /// Something to flag in the C01 pill and the "For you" block.
     var hasConflict: Bool { hasAllergyMatch || !avoid.isEmpty || dietFit == .doesNotFit }
 
-    /// A swap must not break the user's allergies (traces included), the
-    /// don't-eat list or the diet. A diet the data doesn't settle passes.
-    var allowsSwap: Bool { !hasConflict }
+    /// A swap must not break the user's allergies (traces included) or the
+    /// don't-eat list, and must fit the diet: with a diet set, one the data
+    /// doesn't settle is left out too. Without a diet there's nothing to check.
+    var allowsSwap: Bool { !hasConflict && dietFit != .unknown }
 
     static func check(_ product: ProductFacts, preferences: NutritionPreferences, allergies: Set<Allergen>) -> ProductFit {
         let hard = preferences.hardAllergens(adding: allergies)

@@ -5,8 +5,8 @@ import Foundation
 /// sold in the user's shopping country (`OpenFoodFactsClient.swapCandidates`).
 /// Here, on the phone, a swap must:
 /// - be another product, with a score;
-/// - not break the user's allergies (traces included), don't-eat list or
-///   diet (`ProductFit.allowsSwap`);
+/// - not break the user's allergies (traces included) or don't-eat list,
+///   and clearly fit the diet when one is set (`ProductFit.allowsSwap`);
 /// - score higher than the scanned product. A product without a score has
 ///   nothing to beat, so it gets no swaps.
 /// The top 3 by score, then by name.
