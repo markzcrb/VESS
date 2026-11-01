@@ -76,6 +76,9 @@ struct AddTypeCarousel: View {
     /// still measured from the first tile, so landings only count while
     /// the carousel is actually scrolling.
     @State private var phase: ScrollPhase = .idle
+    /// The tile a tap or an outside selection is scrolling to: the tiles
+    /// passed on the way don't become the centred one (or the label).
+    @State private var scrollTarget: AddType?
 
     /// Each tile sits in an equal slot, so snapping is exact: 10 pt beside
     /// the centred tile, 18 pt between the smaller ones.
@@ -158,13 +161,19 @@ struct AddTypeCarousel: View {
                 .onScrollGeometryChange(for: Int.self) { geometry in
                     Int(((geometry.contentOffset.x + geometry.contentInsets.leading) / slot).rounded())
                 } action: { _, index in
-                    centred = types[min(max(index, 0), types.count - 1)]
+                    let type = types[min(max(index, 0), types.count - 1)]
+                    if let scrollTarget {
+                        if type == scrollTarget { self.scrollTarget = nil }
+                        return
+                    }
+                    centred = type
                 }
                 .onScrollPhaseChange { old, phase in
                     #if DEBUG
                     Self.log.debug("phase \(String(describing: old)) →\u{00A0}\(String(describing: phase)), centred \(centred?.rawValue ?? "-")")
                     #endif
                     self.phase = phase
+                    if phase == .idle { scrollTarget = nil }
                     // Fallback: whatever is centred once everything stops.
                     if isReady, phase == .idle, let centred, centred != selection { selection = centred }
                 }
@@ -193,27 +202,40 @@ struct AddTypeCarousel: View {
                 // A selection made elsewhere (VoiceOver, the text row) re-centres.
                 .onChange(of: selection) { _, new in
                     guard new != centred else { return }
+                    // The name changes now, with the tile, not when the
+                    // scroll gets there.
+                    scrollTarget = new
+                    centred = new
                     scrollRequest = ScrollRequest(type: new, animated: true)
                 }
             }
 
-            // The old name fades out, then the new one fades in with its
-            // colour: never two names on top of each other.
+            // The name of the tile at the centre, so it changes in the same
+            // frame as the tile's own size and colour, cross-fading in one
+            // animation. Every name is laid out hidden underneath, so the
+            // label's space never changes and nothing below it shifts.
+            let shown = centred ?? selection
             ZStack {
-                Text(selection.title)
-                    .vessTextStyle(.bodyMStrong)
-                    .foregroundStyle(selection.hue ?? VESSColor.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .multilineTextAlignment(.center)
-                    .id(selection)
-                    .transition(.asymmetric(
-                        insertion: AnyTransition.opacity.animation(VESSMotion.addLabelIn),
-                        removal: AnyTransition.opacity.animation(VESSMotion.addLabelOut)
-                    ))
+                ForEach(types, id: \.self) { type in
+                    label(type).hidden()
+                }
+                label(shown)
+                    .id(shown)
+                    .transition(.opacity)
             }
+            .animation(reduceMotion ? nil : VESSMotion.addLabel, value: shown)
+            .accessibilityHidden(true)
         }
         // Once per settled change. The chips of the text row play their own.
         .vessHaptic(.selection, trigger: selection)
+    }
+
+    private func label(_ type: AddType) -> some View {
+        Text(type.title)
+            .vessTextStyle(.bodyMStrong)
+            .foregroundStyle(type.hue ?? VESSColor.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.center)
     }
 
     /// AX3 and up: the names as chips, bleeding off the edges.
@@ -270,6 +292,7 @@ struct AddTypeCarousel: View {
     /// Tap and VoiceOver: centre the tile (with the spring) and select it.
     private func selectNow(_ type: AddType) {
         scrollRequest = ScrollRequest(type: type, animated: true)
+        scrollTarget = type
         centred = type
         selection = type
     }

@@ -97,11 +97,9 @@ enum VESSMotion {
     static let addFadeIn = Animation.easeOut(duration: 0.075)
     /// A tapped tile springs to the centre.
     static let addTileScroll = Animation.spring(response: 0.35, dampingFraction: 0.85)
-    /// The type name under the carousel: the old one fades out, then the new
-    /// one fades in with its colour, never both at once.
-    static let addLabelOutDuration: Double = 0.1
-    static let addLabelOut = Animation.easeIn(duration: addLabelOutDuration)
-    static let addLabelIn = Animation.easeOut(duration: 0.12).delay(addLabelOutDuration)
+    /// The type name under the carousel: one cross-fade, starting in the
+    /// same frame as the centred tile changes, no delay.
+    static let addLabel = Animation.easeOut(duration: 0.12)
 }
 
 extension View {
