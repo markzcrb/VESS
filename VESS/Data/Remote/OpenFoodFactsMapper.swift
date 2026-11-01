@@ -72,7 +72,7 @@ nonisolated enum OpenFoodFactsMapper {
         return Food(
             id: UUID(stableKey: "openfoodfacts.\(code)"),
             name: name,
-            brand: string(product["brands"])?.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) },
+            brand: brand(of: product),
             barcode: code,
             servingSize: 100,
             servingUnit: unit,
@@ -149,23 +149,45 @@ nonisolated enum OpenFoodFactsMapper {
         }
     }
 
-    /// Name fields asked for, in the order they're tried. Many Slovak and
-    /// Czech products have only a local name (`product_name_sk`), with
-    /// `product_name` empty.
-    static let nameFields = [
-        "product_name", "product_name_en", "product_name_sk", "product_name_cs", "product_name_de",
-        "product_name_hu", "product_name_pl", "abbreviated_product_name", "generic_name",
-    ]
+    /// The app's language ("en"), for `product_name_<language>`.
+    static var appLanguage: String {
+        Bundle.main.preferredLocalizations.first.flatMap { Locale(identifier: $0).language.languageCode?.identifier } ?? "en"
+    }
 
-    /// The first name the product has; else "Brand 330 ml" from its brand
-    /// and package size; `nil` without any of them.
-    static func name(of product: [String: Any]) -> String? {
-        if let name = nameFields.lazy.compactMap({ string(product[$0]) }).first(where: { !$0.isEmpty }) {
+    /// Name fields in the order they're tried, for the app's language:
+    /// its own, English, the local markets' languages (Slovak, Czech, then
+    /// German, Hungarian, Polish), the product's main name, the generic
+    /// and abbreviated names. Nothing is translated here.
+    static func nameFields(language: String = appLanguage) -> [String] {
+        var fields = ["product_name_\(language)", "product_name_en"]
+        fields += ["sk", "cs", "de", "hu", "pl"].map { "product_name_\($0)" }
+        fields += ["product_name", "generic_name", "abbreviated_product_name"]
+        var seen = Set<String>()
+        return fields.filter { seen.insert($0).inserted }
+    }
+
+    /// The first name the product has, in `nameFields` order; else "Brand
+    /// 330 ml" from its brand and package size; `nil` without any of them.
+    static func name(of product: [String: Any], language: String = appLanguage) -> String? {
+        if let name = nameFields(language: language).lazy.compactMap({ string(product[$0]) }).first(where: { !$0.isEmpty }) {
             return name
         }
-        let brand = string(product["brands"])?.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) }
-        let parts = [brand, string(product["quantity"])].compactMap { $0?.isEmpty == false ? $0 : nil }
+        let parts = [brand(of: product), string(product["quantity"])].compactMap { $0?.isEmpty == false ? $0 : nil }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
+    /// The first brand written in Latin script when there is one ("Danone,
+    /// Данон" → "Danone"), else the first brand.
+    static func brand(of product: [String: Any]) -> String? {
+        let brands = (string(product["brands"]) ?? "").split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        return brands.first(where: isLatin) ?? brands.first
+    }
+
+    private static func isLatin(_ text: String) -> Bool {
+        let letters = text.unicodeScalars.filter(CharacterSet.letters.contains)
+        // Basic Latin through Latin Extended-B: "Zvolenský", "Ďurica".
+        return !letters.isEmpty && letters.allSatisfy { $0.value < 0x0250 }
     }
 
     private static func firstNonEmpty(_ values: Any?...) -> String? {

@@ -245,6 +245,11 @@ struct BarcodeScannerView: View {
     }
 
     private func detected(_ code: String) {
+        #if DEBUG
+        print("Barcode raw read: \(code)")
+        #endif
+        // A misread (wrong check digit) is dropped; scanning goes on.
+        guard BarcodeVariants.isValidRead(code) else { return }
         // The product already in the peek is read again and again: skip it.
         guard phase == .scanning, !isCheckCovered, code != checked?.barcode else { return }
         phase = .reading(code)

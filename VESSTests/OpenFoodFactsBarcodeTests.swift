@@ -35,7 +35,7 @@ struct OpenFoodFactsNameTests {
         #expect(try RealProducts.food(RealProducts.xixo)?.name == "Peach Black Tea Ice Tea")
         #expect(try RealProducts.food(RealProducts.lipton)?.name == "Lipton - ice tea PEACH")
         #expect(try RealProducts.food(RealProducts.beer)?.name == "Piwo Grodziskie Oryginalny")
-        #expect(try RealProducts.food(RealProducts.cola)?.name == "Coca-Cola Original")
+        #expect(try RealProducts.food(RealProducts.cola)?.name == "Coca-Cola") // English first.
     }
 
     @Test("The order: sk, cs, de, hu, pl, abbreviated, generic name, then brand and size; nothing at all is no product")
@@ -43,7 +43,8 @@ struct OpenFoodFactsNameTests {
         func name(_ fields: [String: Any]) -> String? { OpenFoodFactsMapper.name(of: fields) }
         #expect(name(["product_name_cs": "Česky", "product_name_sk": "Slovensky"]) == "Slovensky")
         #expect(name(["product_name_hu": "Magyar", "product_name_de": "Deutsch"]) == "Deutsch")
-        #expect(name(["abbreviated_product_name": "Ice tea", "generic_name": "Drink"]) == "Ice tea")
+        #expect(name(["abbreviated_product_name": "Ice tea", "generic_name": "Drink"]) == "Drink")
+        #expect(name(["abbreviated_product_name": "Ice tea"]) == "Ice tea")
         #expect(name(["product_name": " ", "brands": "Xixo, Other", "quantity": "1,5L"]) == "Xixo 1,5L")
         #expect(name(["brands": "Nestlé"]) == "Nestlé")
         #expect(name(["quantity": ""]) == nil)
@@ -138,5 +139,96 @@ struct BarcodeVariantTests {
             try await client(http, readsPerMinute: 1).product(barcode: "04963406")
         }
         #expect(http.requests.count == 1)
+    }
+}
+
+/// Real answers fetched 2026-11-01 for Mark's scans (round 2).
+private enum RealProducts2 {
+    /// Red Bull 250 ml (Polish main language, an English name).
+    static let redBull = #"{"code":"9002490100070","product_name":"Red Bull","product_name_de":"Red Bull","product_name_en":"Energy Drink","product_name_pl":"Red Bull","brands":"Red Bull GmbH","quantity":"250ml","lang":"pl","nutriments":{"energy-kcal_100g":46,"caffeine_100g":0.032},"categories_tags":["en:beverages","en:carbonated-drinks","en:soft-drinks","en:sodas","en:energy-drinks"]}"#
+    /// Red Bull Sugarfree: filed only under sodas, with energy-drink caffeine.
+    static let redBullSugarfree = #"{"code":"90162800","product_name":"Red Bull Sugarfree","product_name_de":"Red Bull Sugarfree","product_name_en":"Red bull sugar free","brands":"Red Bull","quantity":"250 ml","lang":"de","nutriments":{"energy-kcal_100g":3,"caffeine_100g":0.032},"categories_tags":["en:beverages","en:non-alcoholic-beverages","en:carbonated-drinks","en:soft-drinks","en:sodas"]}"#
+    /// Activia kefir, Russian main name with an English one.
+    static let activiaRuEn = #"{"code":"5941209026048","product_name":"Кефир Активия с черникой","product_name_en":"Activia Kefir With Blueberry","product_name_ru":"Кефир Активия с черникой","brands":"Danone Activia","quantity":"280g","lang":"ru","nutriments":{"energy-kcal_100g":72}}"#
+    /// Activia kefir, Romanian and Russian names, a lower-case main name, a Cyrillic brand.
+    static let activiaRo = #"{"code":"5941209026000","product_name":"activia kefir capsuni","product_name_ro":"Activia kefir de băut căpșuni 280G","product_name_ru":"Кефир Активия с клубникой","brands":"Активиа","quantity":"280g","lang":"bg","nutriments":{"energy-kcal_100g":72}}"#
+
+    static func food(_ json: String, language: String = "en") throws -> Food? {
+        let object = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        return OpenFoodFactsMapper.food(from: object, code: nil, retrievedAt: .now)
+    }
+}
+
+@Suite("Open Food Facts: name language and brand")
+struct OpenFoodFactsLanguageTests {
+    private func name(_ fields: [String: Any]) -> String? { OpenFoodFactsMapper.name(of: fields, language: "en") }
+
+    @Test("English app: the English name wins over the main one (Activia: not the Russian)")
+    func englishFirst() throws {
+        #expect(try RealProducts2.food(RealProducts2.activiaRuEn)?.name == "Activia Kefir With Blueberry")
+        #expect(try RealProducts2.food(RealProducts2.redBull)?.name == "Energy Drink")
+    }
+
+    @Test("Russian only: the Russian name, never translated")
+    func russianOnly() {
+        #expect(name(["product_name": "Кефир Активия с черникой", "product_name_ru": "Кефир Активия с черникой"]) == "Кефир Активия с черникой")
+    }
+
+    @Test("Romanian plus English: English; Romanian alone: the main name")
+    func romanian() throws {
+        #expect(name(["product_name": "Chefir", "product_name_ro": "Chefir", "product_name_en": "Kefir"]) == "Kefir")
+        #expect(try RealProducts2.food(RealProducts2.activiaRo)?.name == "activia kefir capsuni")
+    }
+
+    @Test("English only, and the app's own language first when it isn't English")
+    func englishOnlyAndAppLanguage() {
+        #expect(name(["product_name_en": "Oat drink"]) == "Oat drink")
+        #expect(OpenFoodFactsMapper.name(of: ["product_name_en": "Kefir", "product_name_sk": "Kefír"], language: "sk") == "Kefír")
+        #expect(OpenFoodFactsMapper.nameFields(language: "en").prefix(2) == ["product_name_en", "product_name_sk"])
+    }
+
+    @Test("The order after English: sk, cs, de, hu, pl, then the main name, then the generic name")
+    func localOrder() {
+        #expect(name(["product_name": "Main", "product_name_pl": "Polski"]) == "Polski")
+        #expect(name(["product_name": "Main", "generic_name": "Generic"]) == "Main")
+        #expect(name(["generic_name": "Generic", "brands": "Brand", "quantity": "1 l"]) == "Generic")
+    }
+
+    @Test("Brand: the first one in Latin script; a Cyrillic-only brand stays as it is")
+    func brand() throws {
+        #expect(OpenFoodFactsMapper.brand(of: ["brands": "Активиа, Danone"]) == "Danone")
+        #expect(OpenFoodFactsMapper.brand(of: ["brands": "Zvolenský, Other"]) == "Zvolenský")
+        #expect(try RealProducts2.food(RealProducts2.activiaRo)?.brand == "Активиа")
+    }
+
+    @Test("Shown with a capital first letter; the stored name is unchanged")
+    func displayName() throws {
+        let food = try #require(try RealProducts2.food(RealProducts2.activiaRo))
+        #expect(food.name == "activia kefir capsuni")
+        #expect(food.displayName == "Activia kefir capsuni")
+    }
+}
+
+@Suite("Open Food Facts: Red Bull and the beer (round 2)")
+struct RedBullAndBeerTests {
+    @Test("Red Bull is an energy drink; Sugarfree too, from its caffeine though it's filed under sodas; cola stays a soft drink")
+    func energyDrinks() throws {
+        #expect(try RealProducts2.food(RealProducts2.redBull)?.drink?.type == .energyDrink)
+        let sugarfree = try #require(try RealProducts2.food(RealProducts2.redBullSugarfree))
+        #expect(sugarfree.drink?.type == .energyDrink)
+        #expect(sugarfree.drink?.caffeineMilligramsPer100Milliliters == 32)
+        #expect(sugarfree.servingUnit == .milliliter)
+        let cola = FoodDrink.fromOpenFoodFacts(categories: ["en:sodas", "en:colas"], alcoholPercent: nil, caffeineGramsPer100: 0.01)
+        #expect(cola?.type == .softDrink)
+    }
+
+    @Test("Check digits: real codes pass (the beer 8594403708738, Red Bull, UPC-E, EAN-8); misreads and letters are dropped")
+    func checkDigits() {
+        for code in ["8594403708738", "9002490100070", "90162602", "04963406", "049000006346", "5449000000996"] {
+            #expect(BarcodeVariants.isValidRead(code), "\(code)")
+        }
+        for code in ["8594403708737", "9002490100071", "90162603", "A12345678", ""] {
+            #expect(!BarcodeVariants.isValidRead(code), "\(code)")
+        }
     }
 }

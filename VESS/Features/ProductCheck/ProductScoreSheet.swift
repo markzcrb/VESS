@@ -51,8 +51,8 @@ struct ProductScoreSheet: View {
                     .vessTextStyle(.titleL)
                     .foregroundStyle(VESSColor.text)
                     .accessibilityAddTraits(.isHeader)
-                Text(verbatim: score.total.map { String(localized: "\(result.product.food.name) · \($0) of 100") }
-                     ?? result.product.food.name)
+                Text(verbatim: score.total.map { String(localized: "\(result.product.food.displayName) · \($0) of 100") }
+                     ?? result.product.food.displayName)
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)

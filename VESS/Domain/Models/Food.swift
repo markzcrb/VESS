@@ -34,6 +34,10 @@ nonisolated struct Food: Identifiable, Codable, Hashable, Sendable {
     /// count it. `nil` for food and for foods saved before it was kept.
     var drink: FoodDrink? = nil
 
+    /// The name as shown: first letter capitalised ("activia kefir" →
+    /// "Activia kefir"); the stored name stays as the source gave it.
+    var displayName: String { name.prefix(1).uppercased() + name.dropFirst() }
+
     /// Nutrition for `quantity`, expressed in this food's `servingUnit`.
     func nutrition(forQuantity quantity: Double) -> NutritionFacts {
         guard servingSize > 0 else { return .zero }
@@ -159,6 +163,9 @@ nonisolated struct FoodDrink: Codable, Hashable, Sendable {
     /// % by volume; 0 without alcohol.
     var abvPercent: Double
 
+    /// Caffeine from which a soda counts as an energy drink (g per 100 ml).
+    static let energyDrinkCaffeineGramsPer100 = 0.02
+
     /// From Open Food Facts' categories (most specific first) and its
     /// alcohol (% vol) and caffeine (g per 100 g) values. `nil`: not a drink.
     static func fromOpenFoodFacts(categories: [String], alcoholPercent: Double?, caffeineGramsPer100: Double?) -> FoodDrink? {
@@ -169,6 +176,10 @@ nonisolated struct FoodDrink: Codable, Hashable, Sendable {
             else if has("energy-drinks") { .energyDrink }
             else if has("coffees", "coffee-drinks", "iced-coffees", "instant-coffees", "ground-coffees") { .coffee }
             else if has("teas", "tea-based-beverages", "iced-teas", "tea-bags") { .tea }
+            // A soda with energy-drink caffeine (Red Bull Sugarfree is filed only
+            // under sodas): 20 mg per 100 ml or more; colas have about 10.
+            else if has("sodas", "colas", "carbonated-drinks", "soft-drinks", "lemonades"),
+                    (caffeineGramsPer100 ?? 0) >= energyDrinkCaffeineGramsPer100 { .energyDrink }
             else if has("sodas", "colas", "carbonated-drinks", "soft-drinks", "lemonades") { .softDrink }
             // Syrups and concentrates are diluted first: not logged as drunk.
             else if has("syrups", "concentrates", "beverage-preparations") { nil }

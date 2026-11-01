@@ -366,7 +366,7 @@ struct FoodSearchHome: View {
             Button {
                 path.append(.food(food))
             } label: {
-                VESSRow(title: Text(food.name), subtitle: subtitle(for: food)) {
+                VESSRow(title: Text(verbatim: food.displayName), subtitle: subtitle(for: food)) {
                     if food.nutrition.canBeLogged {
                         VStack(alignment: .trailing, spacing: 0) {
                             Text(VESSFormat.calories(defaultNutrition(of: food).calories))

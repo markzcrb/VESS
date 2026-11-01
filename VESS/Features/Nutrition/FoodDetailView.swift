@@ -87,7 +87,7 @@ struct FoodDetailView: View {
                         .vessTextStyle(.labelCapsS)
                         .foregroundStyle(VESSColor.tertiaryText)
                 }
-                Text(food.name)
+                Text(verbatim: food.displayName)
                     .vessTextStyle(.titleL)
                     .foregroundStyle(VESSColor.text)
                     .fixedSize(horizontal: false, vertical: true)

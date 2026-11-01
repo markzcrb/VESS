@@ -789,6 +789,11 @@ struct AddPhotoContent: View {
     }
 
     private func detected(_ code: String) {
+        #if DEBUG
+        print("Barcode raw read: \(code)")
+        #endif
+        // A misread (wrong check digit) is dropped; scanning goes on.
+        guard BarcodeVariants.isValidRead(code) else { return }
         // The product already in the peek is read again and again: skip it.
         guard mode == .barcode, scan == .scanning, !code.isEmpty, code != checked?.barcode else { return }
         #if DEBUG

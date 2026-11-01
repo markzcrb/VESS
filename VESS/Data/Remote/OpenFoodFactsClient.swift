@@ -66,7 +66,7 @@ actor OpenFoodFactsClient: RemoteFoodProvider {
         "serving_size", "serving_quantity", "nutriments", "nutrition_data_per",
         "allergens_tags", "nova_group", "ingredients_text", "countries_tags", "categories_tags",
         "image_front_small_url", "nutriscore_grade", "additives_tags", "traces_tags", "ingredients_analysis_tags",
-    ] + OpenFoodFactsMapper.nameFields).joined(separator: ",")
+    ] + OpenFoodFactsMapper.nameFields()).joined(separator: ",")
 
     /// The most products one category search returns.
     nonisolated static let categoryPageSize = 100
@@ -296,6 +296,23 @@ nonisolated enum BarcodeVariants {
         let eleven = [digits[0]] + body
         guard checkDigit(eleven) == digits[7] else { return nil }
         return (eleven + [digits[7]]).map(String.init).joined()
+    }
+
+    /// A camera read worth looking up: digits only, and for EAN-8, UPC-E,
+    /// UPC-A, EAN-13 and GTIN-14 a matching check digit. A read that fails
+    /// is a misread: the scanner drops it and keeps scanning, so it never
+    /// shows "not found" for a code that isn't on the pack.
+    static func isValidRead(_ code: String) -> Bool {
+        let digits = code.compactMap(\.wholeNumberValue)
+        guard !digits.isEmpty, digits.count == code.count else { return false }
+        switch digits.count {
+        case 8:
+            return checkDigit(Array(digits.dropLast())) == digits[7] || upcA(fromUPCE: code) != nil
+        case 12, 13, 14:
+            return checkDigit(Array(digits.dropLast())) == digits[digits.count - 1]
+        default:
+            return (8...14).contains(digits.count)
+        }
     }
 
     /// The UPC-A / EAN check digit for the digits before it.

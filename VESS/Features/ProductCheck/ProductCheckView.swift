@@ -529,7 +529,7 @@ struct ProductCheckView: View {
         }
         do {
             try store.save(GroceryItem(
-                id: UUID(), key: groceryKey, name: result.product.food.name, quantity: nil, unit: nil, aisle: nil,
+                id: UUID(), key: groceryKey, name: result.product.food.displayName, quantity: nil, unit: nil, aisle: nil,
                 isChecked: false, isManual: true, isDismissed: false, createdAt: AppClock.now
             ))
             isOnGroceryList = true

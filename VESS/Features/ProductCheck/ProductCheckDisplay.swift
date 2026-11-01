@@ -249,7 +249,7 @@ struct ProductHeader: View {
 
     private var titles: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            Text(verbatim: result.product.food.name)
+            Text(verbatim: result.product.food.displayName)
                 .vessTextStyle(.titleL)
                 .foregroundStyle(VESSColor.text)
                 .fixedSize(horizontal: false, vertical: true)

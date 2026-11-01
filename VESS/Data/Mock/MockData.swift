@@ -417,7 +417,7 @@ nonisolated extension MockData {
     /// A drink for the product check (`-demoBarcodeDrink`): Log it records a
     /// drink log, not food.
     static let productCheckDrinkDemo: ProductFacts? = demoProduct([
-        "code": "8580000300018", "product_name": "Sparkling lemon drink", "brands": "Zvolenský pramen", "quantity": "1,5 l",
+        "code": "8580000300017", "product_name": "Sparkling lemon drink", "brands": "Zvolenský pramen", "quantity": "1,5 l",
         "serving_size": "330 ml", "serving_quantity": 330,
         "nutriscore_grade": "d", "nova_group": 4, "additives_tags": ["en:e330"],
         "ingredients_analysis_tags": ["en:vegan", "en:vegetarian"],
@@ -434,17 +434,17 @@ nonisolated extension MockData {
 
     /// Its swap candidates, as the category search would return them.
     static let productCheckSwaps: [ProductFacts] = [
-        demoProduct(["code": "8580000200011", "product_name": "Oat flakes", "brands": "Verde", "nutriscore_grade": "a", "nova_group": 1,
+        demoProduct(["code": "8580000200010", "product_name": "Oat flakes", "brands": "Verde", "nutriscore_grade": "a", "nova_group": 1,
                      "ingredients_analysis_tags": ["en:vegan", "en:vegetarian"], "countries_tags": ["en:slovakia"],
                      "nutriments": ["energy-kcal_100g": 370, "proteins_100g": 13, "carbohydrates_100g": 59, "fat_100g": 7]]),
-        demoProduct(["code": "8580000200028", "product_name": "Muesli, no added sugar", "brands": "Verde", "nutriscore_grade": "a", "nova_group": 3,
+        demoProduct(["code": "8580000200027", "product_name": "Muesli, no added sugar", "brands": "Verde", "nutriscore_grade": "a", "nova_group": 3,
                      "ingredients_analysis_tags": ["en:vegan", "en:vegetarian"], "countries_tags": ["en:slovakia"],
                      "nutriments": ["energy-kcal_100g": 360, "proteins_100g": 10, "carbohydrates_100g": 60, "fat_100g": 6]]),
-        demoProduct(["code": "8580000200035", "product_name": "Corn flakes, gluten-free", "brands": "Verde", "nutriscore_grade": "b", "nova_group": 3,
+        demoProduct(["code": "8580000200034", "product_name": "Corn flakes, gluten-free", "brands": "Verde", "nutriscore_grade": "b", "nova_group": 3,
                      "ingredients_analysis_tags": ["en:vegan", "en:vegetarian"], "countries_tags": ["en:slovakia"],
                      "nutriments": ["energy-kcal_100g": 375, "proteins_100g": 7, "carbohydrates_100g": 84, "fat_100g": 1]]),
         // Better, but "may contain nuts": never offered to the demo profile.
-        demoProduct(["code": "8580000200042", "product_name": "Granola with hazelnuts", "brands": "Verde", "nutriscore_grade": "a", "nova_group": 3,
+        demoProduct(["code": "8580000200041", "product_name": "Granola with hazelnuts", "brands": "Verde", "nutriscore_grade": "a", "nova_group": 3,
                      "traces_tags": ["en:nuts"], "countries_tags": ["en:slovakia"],
                      "nutriments": ["energy-kcal_100g": 450, "proteins_100g": 10, "carbohydrates_100g": 55, "fat_100g": 20]]),
     ].compactMap(\.self)
