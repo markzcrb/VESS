@@ -114,3 +114,78 @@ struct ProductFitTests {
         #expect(Allergen(openFoodFactsTag: "en:kiwi") == nil)
     }
 }
+
+@Suite("Product check: better swaps")
+struct ProductSwapsTests {
+    /// Nutri-Score and NOVA set the score: C + NOVA 4 + no additives = 50.
+    private func product(_ code: String, _ name: String, grade: String?, nova: Int? = 4, _ fields: [String: Any] = [:]) throws -> ProductFacts {
+        var product: [String: Any] = ["code": code, "product_name": name, "countries_tags": ["en:slovakia"]]
+        if let grade { product["nutriscore_grade"] = grade }
+        if let nova { product["nova_group"] = nova }
+        product.merge(fields) { $1 }
+        return try #require(OpenFoodFactsMapper.productFacts(from: product, code: nil, retrievedAt: .now))
+    }
+
+    private func swaps(_ scanned: ProductFacts, _ candidates: [ProductFacts], diet: Diet = .noRestrictions,
+                       allergies: Set<Allergen> = []) -> [ProductSwaps.Swap] {
+        ProductSwaps.better(than: scanned, candidates: candidates,
+                            preferences: NutritionPreferences(diet: diet), allergies: allergies)
+    }
+
+    @Test("Only products that score higher, best first, at most 3")
+    func betterAndTopThree() throws {
+        let scanned = try product("10000000", "Choco Crunch", grade: "c")              // 50
+        let candidates = [
+            try product("20000001", "Same score", grade: "c"),                         // 50: not better
+            try product("20000002", "Muesli", grade: "a", nova: 3),                    // 90
+            try product("20000003", "Worse", grade: "d"),                              // 35
+            try product("20000004", "Oat flakes", grade: "a", nova: 1),                // 100
+            try product("20000005", "Corn flakes", grade: "b"),                        // 65
+            try product("20000006", "Bran", grade: "b", nova: 3),                      // 75
+            try product("20000007", "No grade", grade: nil),                           // no score
+        ]
+        let result = swaps(scanned, candidates)
+        #expect(result.map(\.product.food.name) == ["Oat flakes", "Muesli", "Bran"])
+        #expect(result.map(\.score.total) == [100, 90, 75])
+        #expect(result.count == ProductSwaps.limit)
+    }
+
+    @Test("Swaps never break the user's allergies (traces included) or diet")
+    func allergiesAndDiet() throws {
+        let scanned = try product("10000000", "Choco Crunch", grade: "c")
+        let candidates = [
+            try product("20000001", "With gluten", grade: "a", ["allergens_tags": ["en:gluten"]]),
+            try product("20000002", "May contain nuts", grade: "a", ["traces_tags": ["en:nuts"]]),
+            try product("20000003", "With gelatine", grade: "a", ["ingredients_analysis_tags": ["en:non-vegetarian"]]),
+            try product("20000004", "Plain", grade: "b"),
+        ]
+        let result = swaps(scanned, candidates, diet: .vegetarian, allergies: [.gluten, .nuts])
+        #expect(result.map(\.product.food.name) == ["Plain"])
+        #expect(result.first?.fitsAllergies == true)
+        #expect(swaps(scanned, candidates).allSatisfy { !$0.fitsAllergies })
+        #expect(swaps(scanned, candidates).count == 3)
+    }
+
+    @Test("The scanned product itself and duplicates are skipped; no score means no swaps")
+    func skipped() throws {
+        let scanned = try product("10000000", "Choco Crunch", grade: "c")
+        let better = try product("20000001", "Oats", grade: "a")
+        #expect(swaps(scanned, [scanned, better, better]).map(\.product.barcode) == ["20000001"])
+        #expect(swaps(try product("10000000", "Unknown", grade: nil), [better]).isEmpty)
+    }
+
+    @Test("Country filtering happens before: candidates from the cache are only those sold where the user shops")
+    func country() async throws {
+        let directory = URL.temporaryDirectory.appending(path: "swaps-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let cache = SwapCandidateCache(directory: directory)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let slovak = try product("20000001", "Oats SK", grade: "a")
+        let french = try product("20000002", "Oats FR", grade: "a", ["countries_tags": ["en:france"]])
+        cache.store([slovak], category: "en:cereals", countryTag: "en:slovakia", now: now)
+        cache.store([french], category: "en:cereals", countryTag: "en:france", now: now)
+        let candidates = try #require(cache.products(category: "en:cereals", countryTag: "en:slovakia", now: now))
+        let scanned = try product("10000000", "Choco Crunch", grade: "c")
+        #expect(swaps(scanned, candidates).map(\.product.food.name) == ["Oats SK"])
+    }
+}
