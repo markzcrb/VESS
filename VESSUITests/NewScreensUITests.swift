@@ -118,7 +118,10 @@ final class NewScreensUITests: XCTestCase {
         XCTAssertTrue(see.waitForExistence(timeout: 5),
                       "Beer didn't select; the drink sheet shows no See alcohol link")
         see.tap()
-        XCTAssertTrue(app.navigationBars["Alcohol"].waitForExistence(timeout: 5), "Alcohol didn't open from the drink sheet")
+        // Pushed in the sheet: the sheet header (‹ ALCOHOL ✕), no system bar.
+        XCTAssertTrue(app.descendants(matching: .any)["alcohol.streak"].waitForExistence(timeout: 5), "Alcohol didn't open from the drink sheet")
+        XCTAssertTrue(app.buttons["sheet.back"].firstMatch.exists)
+        XCTAssertFalse(app.navigationBars["Alcohol"].exists, "The system bar is back inside the sheet")
     }
 
     /// Today › Energy › What moves your Fuel (Insights) › Alcohol.
