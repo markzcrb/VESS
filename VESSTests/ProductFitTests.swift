@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import SwiftUI
 @testable import VESS
 
 @Suite("Product check: For you")
@@ -238,5 +239,25 @@ struct ProductDayImpactTests {
         let day = ProductDayImpact(try product(["nutriments": ["energy-kcal_100g": 50]]), caloriesRemaining: 1_000)
         #expect(day.sugarGrams == nil)
         #expect(day.shareOfSugarLine == nil)
+    }
+}
+
+@MainActor
+@Suite("Product check: In your day values")
+struct ProductDayValueLineTests {
+    /// The rendered height of a value line in a card's width.
+    private func height(_ value: String, width: CGFloat) -> CGFloat {
+        let renderer = ImageRenderer(content: ProductDayValueLine(value: value, unit: "g").frame(width: width, alignment: .leading))
+        renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+        return renderer.uiImage?.size.height ?? 0
+    }
+
+    @Test("\"21,8 g\" and \"999,9 g\" stay on one line in the narrowest card (no taller than \"1 g\")")
+    func oneLine() {
+        // A card at 402 pt is about 91 pt inside; at 60 pt "999,9 g" only fits by shrinking.
+        let oneLine = height("1", width: 60)
+        #expect(oneLine > 0)
+        #expect(height("21,8", width: 60) <= oneLine)
+        #expect(height("999,9", width: 60) <= oneLine) // Shrunk, not wrapped (a wrap is twice as tall).
     }
 }

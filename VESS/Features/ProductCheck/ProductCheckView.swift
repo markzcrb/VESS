@@ -250,20 +250,14 @@ struct ProductCheckView: View {
                 : impact.shareOfRemaining.map { Text("\(percent($0)) % of what's left today") })
         tile(value: impact.proteinGrams.map { VESSFormat.quantity($0) }, unit: "g", caption: Text("protein"))
         // "Sugars vs the 50 g reference" (Sources and methods).
-        tile(value: impact.sugarGrams.map { VESSFormat.quantity($0) }, unit: String(localized: "g sugars"),
-             caption: impact.shareOfSugarLine.map { Text("\(percent($0)) % of the 50 g reference") })
+        tile(value: impact.sugarGrams.map { VESSFormat.quantity($0) }, unit: "g",
+             caption: impact.shareOfSugarLine.map { Text("sugars · \(percent($0)) % of the 50 g reference") } ?? Text("sugars"))
     }
 
     private func tile(value: String?, unit: String, caption: Text?) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             if let value {
-                HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xxs) {
-                    Text(verbatim: value)
-                        .vessTextStyle(.numberRow)
-                    Text(verbatim: unit)
-                        .vessTextStyle(.bodyS)
-                }
-                .foregroundStyle(VESSColor.text)
+                ProductDayValueLine(value: value, unit: unit)
             } else {
                 Text("Not listed")
                     .vessTextStyle(.bodyS)
@@ -651,5 +645,27 @@ struct AdditiveSheet: View {
     private static func capitalizedFirst(_ resource: LocalizedStringResource) -> String {
         let text = String(localized: resource)
         return text.prefix(1).uppercased() + text.dropFirst()
+    }
+}
+
+/// "21,8 g" in an In your day card: always one line. The number shrinks
+/// (to 70 %) before it would wrap, so "999,9 g" fits the narrowest card.
+struct ProductDayValueLine: View {
+    let value: String
+    let unit: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xxs) {
+            Text(verbatim: value)
+                .vessTextStyle(.numberRow)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .layoutPriority(1)
+            Text(verbatim: unit)
+                .vessTextStyle(.bodyS)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .foregroundStyle(VESSColor.text)
     }
 }

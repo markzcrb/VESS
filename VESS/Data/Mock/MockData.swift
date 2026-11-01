@@ -423,8 +423,9 @@ nonisolated extension MockData {
         "ingredients_analysis_tags": ["en:vegan", "en:vegetarian"],
         "categories_tags": ["en:beverages", "en:carbonated-drinks", "en:sodas", "en:lemon-sodas"],
         "countries_tags": ["en:slovakia"],
-        "nutriments": ["energy-kcal_100g": 38, "proteins_100g": 0, "carbohydrates_100g": 9.4, "fat_100g": 0,
-                       "saturated-fat_100g": 0, "sugars_100g": 9.4, "salt_100g": 0.02],
+        // 6.6 g sugars per 100 ml: 21.8 g a 330 ml serving (Mark's "21,8 g" case).
+        "nutriments": ["energy-kcal_100g": 28, "proteins_100g": 0, "carbohydrates_100g": 6.6, "fat_100g": 0,
+                       "saturated-fat_100g": 0, "sugars_100g": 6.6, "salt_100g": 0.02],
     ])
 
     /// The barcode the debug "Use a sample barcode" button reads.
