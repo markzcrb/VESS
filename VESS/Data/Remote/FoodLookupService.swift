@@ -66,6 +66,49 @@ final class FoodLookupService {
         }
     }
 
+    // MARK: Product check
+
+    private let productChecks = ProductCheckCache()
+    private let swapCache = SwapCandidateCache()
+
+    /// The product check for a scanned barcode (C01/C02): fresh from Open
+    /// Food Facts, or the saved check when it can't be reached. Without Open
+    /// Food Facts (previews, UI tests) it behaves as offline.
+    func productCheck(barcode: String) async -> Result<ProductCheckLookup, FoodProviderError> {
+        #if DEBUG
+        // `-demoBarcode`: the simulator has no camera or network.
+        if ProcessInfo.processInfo.arguments.contains("-demoBarcode"), let demo = MockData.productCheckDemo, barcode == demo.barcode {
+            return .success(ProductCheckLookup(product: demo, unavailable: nil, savedAt: nil))
+        }
+        #endif
+        guard let client = provider as? OpenFoodFactsClient else { return .failure(.offline) }
+        do {
+            return .success(try await client.productCheck(barcode: barcode, cache: productChecks))
+        } catch {
+            let providerError = Self.providerError(error)
+            logger.info("Product check failed: \(String(describing: providerError), privacy: .public)")
+            return .failure(providerError)
+        }
+    }
+
+    /// Products in `product`'s most specific category sold where the user
+    /// shops (only the category is sent), for "Better swaps".
+    func swapCandidates(for product: ProductFacts) async -> Result<[ProductFacts], FoodProviderError> {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-demoBarcode"), product.barcode == MockData.productCheckDemo?.barcode {
+            return .success(MockData.productCheckSwaps)
+        }
+        #endif
+        guard let category = product.mostSpecificCategory else { return .success([]) }
+        guard let client = provider as? OpenFoodFactsClient else { return .failure(.offline) }
+        do {
+            let country = ShoppingLocation.current()?.openFoodFactsCountryTag
+            return .success(try await client.swapCandidates(category: category, countryTag: country, cache: swapCache))
+        } catch {
+            return .failure(Self.providerError(error))
+        }
+    }
+
     private func isFresh(_ food: Food, now: Date) -> Bool {
         guard let retrieved = food.sourceInfo?.retrievedAt else { return true }
         return now.timeIntervalSince(retrieved) < Self.cacheLifetime

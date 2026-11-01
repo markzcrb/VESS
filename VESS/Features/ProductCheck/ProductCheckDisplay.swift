@@ -1,0 +1,190 @@
+import SwiftUI
+
+/// One product check as the screens show it: the product, its score and
+/// what it means for this user. Worked out once from the domain rules.
+struct ProductCheckResult: Identifiable, Equatable {
+    let lookup: ProductCheckLookup
+    let score: ProductScore
+    let fit: ProductFit
+    /// The barcode as scanned, which names the check.
+    let barcode: String
+
+    var id: String { barcode }
+    var product: ProductFacts { lookup.product }
+
+    init(_ lookup: ProductCheckLookup, barcode: String, profile: UserProfile?) {
+        self.lookup = lookup
+        self.barcode = barcode
+        score = ProductScore(lookup.product)
+        fit = ProductFit.check(lookup.product, preferences: profile?.preferences ?? NutritionPreferences(),
+                               allergies: profile?.allergies ?? [])
+    }
+
+    /// "Verde · 375 g · 858 000 012 345 6".
+    var subtitle: String {
+        [product.food.brand, product.quantity, BarcodeScannerView.grouped(barcode)]
+            .compactMap { $0?.isEmpty == false ? $0 : nil }
+            .joined(separator: " · ")
+    }
+
+    /// The ring's fill: the score out of 100, empty without one.
+    var ringProgress: Double { Double(score.total ?? 0) / 100 }
+    var ringValue: String { score.total.map(String.init) ?? "—" }
+}
+
+// MARK: - For you, in words
+
+extension ProductFit {
+    /// C01's pill: the most important conflict, allergy first.
+    var pillText: Text? {
+        if let allergen = allergens.first {
+            return Text("Contains \(Text(allergen.phrase)) · your allergy")
+        }
+        if let allergen = traces.first {
+            return Text("May contain \(Text(allergen.phrase)) · your allergy")
+        }
+        if let item = avoid.first {
+            return Text("Contains \(item.lowercased()) · you don't eat it")
+        }
+        if dietFit == .doesNotFit, let diet {
+            return Text("Not \(Text(diet.adjective)) · your diet")
+        }
+        return nil
+    }
+
+    /// "Pescatarian: fits your diet."
+    var dietLine: Text? {
+        guard let diet, let dietFit else { return nil }
+        switch dietFit {
+        case .fits: return Text("\(Text(diet.title)): fits your diet")
+        case .doesNotFit: return Text("\(Text(diet.title)): doesn't fit your diet")
+        case .unknown: return Text("\(Text(diet.title)): not clear from the product data")
+        }
+    }
+}
+
+extension Allergen {
+    /// Inside a sentence: "Contains gluten", "May contain tree nuts".
+    var phrase: LocalizedStringResource {
+        switch self {
+        case .gluten: "gluten"
+        case .crustaceans: "shellfish"
+        case .eggs: "eggs"
+        case .fish: "fish"
+        case .peanuts: "peanuts"
+        case .soy: "soy"
+        case .milk: "milk"
+        case .nuts: "tree nuts"
+        case .celery: "celery"
+        case .mustard: "mustard"
+        case .sesame: "sesame"
+        case .sulphites: "sulphites"
+        case .lupin: "lupin"
+        case .molluscs: "molluscs"
+        }
+    }
+}
+
+extension Diet {
+    /// "Not vegetarian".
+    var adjective: LocalizedStringResource {
+        switch self {
+        case .noRestrictions: "restricted"
+        case .pescatarian: "pescatarian"
+        case .vegetarian: "vegetarian"
+        case .vegan: "vegan"
+        case .flexitarian: "flexitarian"
+        }
+    }
+}
+
+// MARK: - Pieces
+
+/// Open Food Facts' front photo, or a quiet tile with a barcode while it
+/// loads or when there is none. Never a stock image.
+struct ProductPhoto: View {
+    let url: URL?
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 64
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: VESSRadius.thumbnail, style: .continuous)
+        AsyncImage(url: url) { phase in
+            if let image = phase.image {
+                image.resizable().scaledToFill()
+            } else {
+                VESSColor.fill.overlay {
+                    Image(systemName: "barcode")
+                        .foregroundStyle(VESSColor.decorative)
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(shape)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The amber pill under the verdict (C01).
+struct ProductConflictPill: View {
+    let text: Text
+
+    var body: some View {
+        HStack(spacing: VESSSpacing.xs) {
+            Circle()
+                .fill(VESSColor.warning)
+                .frame(width: 6, height: 6)
+                .accessibilityHidden(true)
+            text
+                .vessTextStyle(.bodyS)
+                .foregroundStyle(VESSColor.warningText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, VESSSpacing.sm)
+        .padding(.vertical, VESSSpacing.xs - 2)
+        .background(VESSColor.warningTint, in: Capsule())
+    }
+}
+
+/// The product's score ring (C01, C02): neutral like Fuel, the score and
+/// "SCORE" inside. The hero ring's type is sized for 248 pt, so this one
+/// sets its own; the text stops growing before it leaves the ring.
+struct ProductScoreRing: View {
+    let result: ProductCheckResult
+    let diameter: CGFloat
+    var valueStyle: VESSTextStyle = .displayM
+
+    var body: some View {
+        ZStack {
+            VESSRingShape(progress: result.ringProgress, tint: VESSMetricKind.fuel.tint,
+                          lineWidth: VESSRing.lineWidth(diameter: diameter))
+            VStack(spacing: 0) {
+                Text(verbatim: result.ringValue)
+                    .vessTextStyle(valueStyle)
+                    .foregroundStyle(VESSColor.text)
+                Text("Score")
+                    .vessTextStyle(.labelCapsS)
+                    .foregroundStyle(VESSColor.secondaryText)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(VESSRing.lineWidth(diameter: diameter) + VESSSpacing.xxs)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        }
+        .frame(width: diameter, height: diameter)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Score"))
+        .accessibilityValue(result.score.total.map { Text("\($0) of 100, \(Text(ProductScore.band(for: $0).titleResource))") }
+                            ?? Text(ProductScore.notEnoughData))
+    }
+}
+
+extension ProductScore.Band {
+    var titleResource: LocalizedStringResource {
+        switch self {
+        case .good: "Good"
+        case .fair: "Fair"
+        case .poor: "Poor"
+        case .bad: "Bad"
+        }
+    }
+}

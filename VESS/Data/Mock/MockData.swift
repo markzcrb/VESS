@@ -398,6 +398,42 @@ nonisolated extension MockData {
         updatedAt: AppClock.now,
         servingOptions: [ServingOption(label: "1 pot", amount: 150)]
     )
+
+    /// The product check's demo (C01–C03, `-demoBarcode`): Figma's cereal,
+    /// Nutri-Score C, NOVA 4, two additives without a risk = 50, Fair.
+    static let productCheckDemo: ProductFacts? = demoProduct([
+        "code": "8580000123456", "product_name": "Choco Crunch cereal", "brands": "Verde", "quantity": "375 g",
+        "serving_size": "40 g", "serving_quantity": 40,
+        "nutriscore_grade": "c", "nova_group": 4, "additives_tags": ["en:e322", "en:e500"],
+        "allergens_tags": ["en:gluten", "en:milk"], "traces_tags": ["en:nuts"],
+        "ingredients_analysis_tags": ["en:palm-oil", "en:non-vegan", "en:vegetarian"],
+        "ingredients_text": "Whole wheat flour, sugar, glucose syrup, cocoa, palm oil, milk powder, salt, emulsifier (lecithins), raising agent (sodium carbonates), flavourings",
+        "categories_tags": ["en:plant-based-foods-and-beverages", "en:breakfast-cereals", "en:chocolate-cereals"],
+        "countries_tags": ["en:slovakia"],
+        "nutriments": ["energy-kcal_100g": 380, "proteins_100g": 8, "carbohydrates_100g": 72, "fat_100g": 6,
+                       "saturated-fat_100g": 2.1, "sugars_100g": 24, "fiber_100g": 6, "salt_100g": 0.6],
+    ])
+
+    /// Its swap candidates, as the category search would return them.
+    static let productCheckSwaps: [ProductFacts] = [
+        demoProduct(["code": "8580000200011", "product_name": "Oat flakes", "brands": "Verde", "nutriscore_grade": "a", "nova_group": 1,
+                     "ingredients_analysis_tags": ["en:vegan", "en:vegetarian"], "countries_tags": ["en:slovakia"],
+                     "nutriments": ["energy-kcal_100g": 370, "proteins_100g": 13, "carbohydrates_100g": 59, "fat_100g": 7]]),
+        demoProduct(["code": "8580000200028", "product_name": "Muesli, no added sugar", "brands": "Verde", "nutriscore_grade": "a", "nova_group": 3,
+                     "ingredients_analysis_tags": ["en:vegan", "en:vegetarian"], "countries_tags": ["en:slovakia"],
+                     "nutriments": ["energy-kcal_100g": 360, "proteins_100g": 10, "carbohydrates_100g": 60, "fat_100g": 6]]),
+        demoProduct(["code": "8580000200035", "product_name": "Corn flakes, gluten-free", "brands": "Verde", "nutriscore_grade": "b", "nova_group": 3,
+                     "ingredients_analysis_tags": ["en:vegan", "en:vegetarian"], "countries_tags": ["en:slovakia"],
+                     "nutriments": ["energy-kcal_100g": 375, "proteins_100g": 7, "carbohydrates_100g": 84, "fat_100g": 1]]),
+        // Better, but "may contain nuts": never offered to the demo profile.
+        demoProduct(["code": "8580000200042", "product_name": "Granola with hazelnuts", "brands": "Verde", "nutriscore_grade": "a", "nova_group": 3,
+                     "traces_tags": ["en:nuts"], "countries_tags": ["en:slovakia"],
+                     "nutriments": ["energy-kcal_100g": 450, "proteins_100g": 10, "carbohydrates_100g": 55, "fat_100g": 20]]),
+    ].compactMap(\.self)
+
+    private static func demoProduct(_ fields: [String: Any]) -> ProductFacts? {
+        OpenFoodFactsMapper.productFacts(from: fields, code: nil, retrievedAt: AppClock.now)
+    }
 }
 nonisolated extension MockData {
     /// The bundled Discover recipes, read once for demo data and previews.

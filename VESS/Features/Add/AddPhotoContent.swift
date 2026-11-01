@@ -76,7 +76,10 @@ struct AddPhotoContent: View {
     @State private var isSaved = false
     @State private var showMenu = false
     @State private var scan: Scan = .scanning
-    @State private var found: Food?
+    /// The product check over the camera (C01); a new scan replaces it.
+    @State private var checked: ProductCheckResult?
+    /// Details or Log it is open over the peek: no codes are read.
+    @State private var isCheckCovered = false
     /// The frame's one flash when a code is found.
     @State private var flash = false
     /// Tap to focus: where the square shows, and its fade.
@@ -118,9 +121,10 @@ struct AddPhotoContent: View {
                 pickerItem = nil
             }
         }
-        .sheet(item: $found, onDismiss: resumeScanning) { food in
-            ProductFoundSheet(food: food, day: day, meal: $meal, onLogged: onLogged)
+        .sheet(item: $checked) { result in
+            ProductCheckPeekSheet(result: result, day: day, meal: $meal, isCovered: $isCheckCovered, onLogged: onLogged)
         }
+        .onChange(of: isCheckCovered) { _, _ in updateDetection() }
         .vessErrorAlert(isPresented: $showError)
         .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
         .navigationDestination(isPresented: $showMenu) {
@@ -241,7 +245,7 @@ struct AddPhotoContent: View {
                                 .accessibilityIdentifier("photo.sample")
                         }
                         if ProcessInfo.processInfo.arguments.contains("-demoBarcode"), mode == .barcode, scan == .scanning {
-                            Button("Use a sample barcode (debug)") { detected(MockData.barcodeDemo.barcode ?? "") }
+                            Button("Use a sample barcode (debug)") { detected(MockData.productCheckDemo?.barcode ?? "") }
                                 .buttonStyle(.vessSecondary)
                                 .accessibilityIdentifier("photo.sampleBarcode")
                         }
@@ -494,8 +498,8 @@ struct AddPhotoContent: View {
         case .notFound(let code):
             barcodeMessage(
                 // Non-breaking spaces keep the number on one line.
-                Text("Nothing on Open Food Facts for \(BarcodeScannerView.grouped(code).replacingOccurrences(of: " ", with: "\u{00A0}")). You can add it yourself."),
-                primary: ("Add manually", { onAddManually(code) }),
+                Text("Not found in Open Food Facts: \(BarcodeScannerView.grouped(code).replacingOccurrences(of: " ", with: "\u{00A0}")). You can add it yourself."),
+                primary: ("Add it manually", { onAddManually(code) }),
                 secondary: ("Scan again", resumeScanning)
             )
             .accessibilityIdentifier("photo.barcodeNotFound")
@@ -533,8 +537,10 @@ struct AddPhotoContent: View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             switch mode {
             case .barcode:
-                Text("Product data from Open Food Facts")
+                Text("Scan a barcode to check the product. Nothing is logged until you tap Log it.")
                     .foregroundStyle(VESSColor.secondaryText)
+                Text("Free · no AI used · data from Open Food Facts")
+                    .foregroundStyle(VESSColor.tertiaryText)
             case .meal, .menu:
                 if mode == .menu, let menu {
                     Button {
@@ -756,9 +762,10 @@ struct AddPhotoContent: View {
 
     // MARK: Barcode
 
-    /// Detection runs only in Barcode mode, while nothing else is showing.
+    /// Detection runs only in Barcode mode, also behind the peek (a new
+    /// scan replaces it), but not under Details or Log it.
     private func updateDetection() {
-        camera.detectsBarcodes = mode == .barcode && scan == .scanning && found == nil
+        camera.detectsBarcodes = mode == .barcode && scan == .scanning && !isCheckCovered
     }
 
     private func resumeScanning() {
@@ -767,37 +774,32 @@ struct AddPhotoContent: View {
     }
 
     private func detected(_ code: String) {
-        guard mode == .barcode, scan == .scanning, !code.isEmpty else { return }
+        // The product already in the peek is read again and again: skip it.
+        guard mode == .barcode, scan == .scanning, !code.isEmpty, code != checked?.barcode else { return }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-cameraShots") { print("CameraBarcode read a \(code.count)-digit code at \(Date.now.formatted(date: .omitted, time: .standard))") }
         #endif
         scan = .reading(code)
         updateDetection()
-        haptics.play(.success)
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.12)) { flash = true }
         Task {
             try? await Task.sleep(for: .milliseconds(180))
             withAnimation(reduceMotion ? nil : .easeIn(duration: 0.25)) { flash = false }
         }
         Task {
-            #if DEBUG
-            // `-demoBarcode`: the simulator has no camera or network.
-            if ProcessInfo.processInfo.arguments.contains("-demoBarcode"), code == MockData.barcodeDemo.barcode {
-                try? await Task.sleep(for: .seconds(1))
+            switch await lookup.productCheck(barcode: code) {
+            case .success(let lookup):
+                let result = ProductCheckResult(lookup, barcode: code, profile: store.profile)
+                // Success when found; a warning when it meets an allergy.
+                haptics.play(result.fit.hasAllergyMatch ? .warning : .success)
                 scan = .scanning
-                found = MockData.barcodeDemo
-                updateDetection()
-                return
-            }
-            #endif
-            switch await lookup.lookUp(barcode: code) {
-            case .success(let food):
-                scan = .scanning
-                found = food
+                checked = result
                 updateDetection()
             case .failure(.notFound):
+                checked = nil
                 scan = .notFound(code)
             case .failure(let error):
+                checked = nil
                 scan = .failed(code, error)
             }
         }
