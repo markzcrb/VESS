@@ -27,6 +27,12 @@ struct SourceSection: Identifiable {
 /// Only what the code uses (Redesign/docs/SOURCES.md lists the same, with
 /// where each one is in the code). Keep the two in step.
 enum SourcesCatalog {
+    /// The one citation for the 50 g sugar reference
+    /// (`TodayRingRules.sugarLimitGrams`): Coach's sugar chart and the
+    /// product check both use it.
+    static let sugarReference: LocalizedStringResource = "WHO, Guideline: sugars intake for adults and children (2015): free sugars under 10 % of energy, about 50 g at 2,000 kcal. Food data reports total sugars, not free sugars, so UMEVA compares total sugars with a free-sugars guideline: an orientation only, never a warning."
+    static let sugarReferenceURL = URL(string: "https://www.who.int/publications/i/item/9789241549028")
+
     static let sections: [SourceSection] = [
         SourceSection(
             anchor: .energy, title: "Energy needs",
@@ -117,11 +123,7 @@ enum SourcesCatalog {
                     detail: "Low, medium and high per 100 g for fat, saturates, sugars and salt, from the UK's front-of-pack guidance (half the amounts for drinks). Department of Health and Social Care, Food Standards Agency, 2016.",
                     url: URL(string: "https://www.gov.uk/government/publications/front-of-pack-nutrition-labelling-guidance")
                 ),
-                SourceItem(
-                    title: "Sugars vs the 50 g reference",
-                    detail: "WHO, Guideline: sugars intake for adults and children (2015): free sugars under 10 % of energy, about 50 g at 2,000 kcal. Open Food Facts reports total sugars, not free sugars, so the product check compares total sugars with a free-sugars guideline: an orientation only.",
-                    url: URL(string: "https://www.who.int/publications/i/item/9789241549028")
-                ),
+                SourceItem(title: "Sugars vs the 50 g reference", detail: sugarReference, url: sugarReferenceURL),
                 SourceItem(
                     title: "Better swaps",
                     detail: "UMEVA's own rule: products in the same Open Food Facts category, sold in your country, that score higher and contain none of your allergens (\"may contain\" included) or foods you don't eat, and clearly fit your diet when you have one. The best 3."
@@ -146,10 +148,7 @@ enum SourcesCatalog {
                     detail: "EFSA's adequate intake for adults (2010). Your fibre target starts here; the Fibre ring and Coach's fibre chart use it, and you can change it.",
                     url: URL(string: "https://doi.org/10.2903/j.efsa.2010.1462")
                 ),
-                SourceItem(
-                    title: "Sugar: 50 g",
-                    detail: "UMEVA's own reference line for Coach's sugar chart, shown as information, never as a warning."
-                ),
+                SourceItem(title: "Coach's sugar chart: sugars vs the 50 g reference", detail: sugarReference, url: sugarReferenceURL),
             ]
         ),
         SourceSection(

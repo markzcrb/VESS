@@ -55,7 +55,7 @@ The % of daily value uses the EU's reference values for adults.
 |---|---|---|---|
 | % NRV | Nutrient Reference Values for adults | Regulation (EU) No 1169/2011, Annex XIII, Part A. https://eur-lex.europa.eu/eli/reg/2011/1169/oj | `Nutrients.swift` (NRV table) |
 | Fibre target | 25 g a day by default (Fuel, Macros, Nutrients, the Fibre ring, Coach's fibre chart, You › Goals); editable | EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre. EFSA Journal 2010;8(3):1462. https://doi.org/10.2903/j.efsa.2010.1462 | `UserProfile.defaultFiberTargetGrams` |
-| Sugar | 50 g reference line on Coach's sugar chart, information only | UMEVA's own rule | `TodayRingRules.sugarLimitGrams` |
+| Sugars vs the 50 g reference | 50 g reference line on Coach's sugar chart: total sugars against a free-sugars guideline, an orientation only, never a warning (the same row as §3) | WHO. Guideline: sugars intake for adults and children. Geneva: World Health Organization; 2015. Free sugars under 10 % of energy, about 50 g at 2,000 kcal. https://www.who.int/publications/i/item/9789241549028 | `TodayRingRules.sugarLimitGrams`; one citation in the app: `SourcesCatalog.sugarReference` |
 
 ## 5. Hydration, alcohol, sleep, heart
 

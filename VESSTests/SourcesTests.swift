@@ -81,6 +81,10 @@ struct SourcesTests {
         #expect(score.contains("80–100 Good, 50–79 Fair, 25–49 Poor, 0–24 Bad"))
         #expect(ProductDayImpact.sugarLineGrams == 50)
         #expect(try detail("Sugars vs the 50 g reference").contains("total sugars with a free-sugars guideline"))
+        // One citation for both uses of the 50 g line.
+        let sugarRows = SourcesCatalog.allItems.filter { $0.detail.key == SourcesCatalog.sugarReference.key }
+        #expect(sugarRows.map(\.id).sorted() == ["Coach's sugar chart: sugars vs the 50 g reference", "Sugars vs the 50 g reference"])
+        #expect(sugarRows.allSatisfy { $0.url == SourcesCatalog.sugarReferenceURL })
         #expect(try detail("Better swaps").hasPrefix("UMEVA's own"))
         #expect(try detail("What the product check sends").contains("Only the barcode"))
     }
