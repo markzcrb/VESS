@@ -28,7 +28,7 @@ struct ProductCheckResult: Identifiable, Equatable {
             .joined(separator: " · ")
     }
 
-    private static func unbroken(_ text: String) -> String {
+    nonisolated private static func unbroken(_ text: String) -> String {
         text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 

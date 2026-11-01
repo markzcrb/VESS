@@ -202,7 +202,7 @@ nonisolated enum RecipeDiscover {
 
 private extension NutritionPreferences {
     /// Search results are greyed rather than hidden.
-    var showingNonFitting: NutritionPreferences {
+    nonisolated var showingNonFitting: NutritionPreferences {
         var copy = self
         copy.showNonFittingRecipes = true
         return copy

@@ -112,7 +112,7 @@ extension ActivityLevel {
 }
 
 extension Diet {
-    var title: LocalizedStringResource {
+    nonisolated var title: LocalizedStringResource {
         switch self {
         case .noRestrictions: "No restrictions"
         case .pescatarian: "Pescatarian"

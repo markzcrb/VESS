@@ -114,11 +114,7 @@ struct RecipePriceSummary: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
-                Text("\(VESSFormat.spokenPrice(perServing, currency: total.currency)) per serving, \(VESSFormat.spokenPrice(total.amount, currency: total.currency)) total. ")
-                    + (missingLines.count < lines.count
-                        ? Text("\(VESSFormat.spokenPrice(prices.total(missingLines)?.amount ?? 0, currency: total.currency)) to buy. ")
-                        : Text(verbatim: ""))
-                    + PriceFootnote.text(unpriced: total.unpriced)
+                Text("\(Text("\(VESSFormat.spokenPrice(perServing, currency: total.currency)) per serving, \(VESSFormat.spokenPrice(total.amount, currency: total.currency)) total. "))\(missingLines.count < lines.count ? Text("\(VESSFormat.spokenPrice(prices.total(missingLines)?.amount ?? 0, currency: total.currency)) to buy. ") : Text(verbatim: ""))\(PriceFootnote.text(unpriced: total.unpriced))")
             )
             .accessibilityIdentifier("price.recipe")
         }

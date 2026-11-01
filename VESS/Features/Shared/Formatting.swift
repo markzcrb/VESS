@@ -6,7 +6,7 @@ import Foundation
 /// (U+202F, "1 040") whatever the locale's grouping; the decimal mark
 /// stays the locale's. Between a number and its unit, copy uses a no-break
 /// space (U+00A0, "250 ml"); `unitSpace` names it.
-enum VESSFormat {
+nonisolated enum VESSFormat {
     /// Between a number and its unit: "250 ml", "1 h 08".
     static let unitSpace = "\u{00A0}"
     /// Groups thousands: "1 040".
@@ -111,7 +111,7 @@ enum VESSFormat {
     }
 }
 
-extension VESSFormat {
+nonisolated extension VESSFormat {
     /// The one clock-time format, in the device's hour cycle: "18:40" or
     /// "6:40 PM". Rows, captions and charts all use it.
     static func time(_ date: Date, locale: Locale = .current) -> String {

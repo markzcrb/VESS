@@ -488,7 +488,7 @@ struct NutritionPreferencesView: View {
     }
 
     /// In the user's clock format, like the time pickers.
-    static func clock(_ minutes: Int) -> String {
+    nonisolated static func clock(_ minutes: Int) -> String {
         let date = Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: Date(timeIntervalSinceReferenceDate: 0)) ?? .now
         return VESSFormat.time(date)
     }

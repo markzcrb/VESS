@@ -430,7 +430,7 @@ struct ProductCheckView: View {
     private var betterSwaps: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             VESSSectionHeader(title: countryName.map { "Better swaps · \($0)" } ?? "Better swaps",
-                              actionTitle: "UMEVA+") { showPlus = true }
+                              actionTitle: "UMEVA+", action: { showPlus = true })
             if !plan.isPlus {
                 Button { showPlus = true } label: {
                     VESSListRow(systemImage: "lock", title: Text("Better swaps are part of UMEVA+"),

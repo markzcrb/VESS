@@ -18,7 +18,7 @@ final class ProfileMirror {
 
     private let storage: (any Storage)?
     private let logger = Logger(subsystem: AppLog.subsystem, category: "ProfileMirror")
-    static let key = "profile.v\(MirroredProfile.version)"
+    nonisolated static let key = "profile.v\(MirroredProfile.version)"
 
     init(storage: (any Storage)?) {
         self.storage = storage

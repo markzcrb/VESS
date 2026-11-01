@@ -151,7 +151,7 @@ struct GroceryContent: View {
                         PriceFootnote(unpriced: total.unpriced)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text("\(VESSFormat.spokenPrice(total.amount, currency: total.currency)) for what's left to buy. ") + PriceFootnote.text(unpriced: total.unpriced))
+                    .accessibilityLabel(Text("\(Text("\(VESSFormat.spokenPrice(total.amount, currency: total.currency)) for what's left to buy. "))\(PriceFootnote.text(unpriced: total.unpriced))"))
                     .accessibilityIdentifier("price.grocery")
                 }
                 if list.leftOffCount > 0 {

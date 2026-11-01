@@ -93,8 +93,7 @@ struct CaffeineView: View {
             CaffeineCurve(points: points, start: chartStart, end: end, evening: evening, now: now)
                 .accessibilityRepresentation {
                     Text("Estimated caffeine in your system through the day")
-                        .accessibilityValue(Text(now.map { "Now about \(VESSFormat.grams(CaffeineModel.remaining(logs, at: $0)))\u{00A0}mg; " } ?? "")
-                            + Text("about \(VESSFormat.grams(atEvening))\u{00A0}mg at 22:00"))
+                        .accessibilityValue(Text("\(Text(now.map { "Now about \(VESSFormat.grams(CaffeineModel.remaining(logs, at: $0)))\u{00A0}mg; " } ?? ""))\(Text("about \(VESSFormat.grams(atEvening))\u{00A0}mg at 22:00"))"))
                 }
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                 Text("≈\u{00A0}\(VESSFormat.grams(atEvening))\u{00A0}mg in your system at \(VESSFormat.time(evening))")

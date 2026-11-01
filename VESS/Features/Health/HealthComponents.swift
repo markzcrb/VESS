@@ -38,7 +38,7 @@ enum HealthFormat {
     }
 
     /// "58" (bpm, ms): whole numbers.
-    static func whole(_ value: Double) -> String {
+    nonisolated static func whole(_ value: Double) -> String {
         VESSFormat.number(value, fractionLength: 0...0)
     }
 
