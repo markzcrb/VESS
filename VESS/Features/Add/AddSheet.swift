@@ -94,9 +94,27 @@ struct AddSheet: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: FoodRoute.self) { route in
                     destination(for: route)
-                        .vessPushedInSheet()
-                        .toolbar { closeButton }
+                        .vessSheetPush(route.title, onClose: { dismiss() })
                 }
+                #if DEBUG
+                .onAppear {
+                    guard PushDemo.isOn, !isPrewarm, current == .food, !PushDemo.startedFood else { return }
+                    PushDemo.startedFood = true
+                    Task {
+                        await PushDemo.wait(3)
+                        path = [.createFood(barcode: nil)]
+                        await PushDemo.wait()
+                        path = []
+                        await PushDemo.wait()
+                        if let food = store.recentFoods(limit: 1, now: AppClock.now).first { path = [.food(food)] }
+                        await PushDemo.wait()
+                        path = []
+                        await PushDemo.wait()
+                        // Food › Drink through the carousel; Drink then runs its own pushes.
+                        select(.drink)
+                    }
+                }
+                #endif
                 .onAppear {
                     AddSheetTiming.appeared()
                     // The camera is built ahead, so Photo only has to start it.
@@ -190,13 +208,6 @@ struct AddSheet: View {
         case .barcode:
             BarcodeLookupView(onFound: { food in path.append(.food(food)) })
         }
-    }
-
-    private var closeButton: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            VESSSheetCloseButton { dismiss() }
-        }
-        .sharedBackgroundVisibility(.hidden)
     }
 }
 

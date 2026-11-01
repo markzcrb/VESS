@@ -6,6 +6,15 @@ enum FoodRoute: Hashable {
     /// A scanned code that wasn't found is saved with the new food.
     case createFood(barcode: String?)
     case barcode
+
+    /// The pushed screen's sheet header title.
+    var title: LocalizedStringResource {
+        switch self {
+        case .food: "Food"
+        case .createFood: "Create a food"
+        case .barcode: "Barcode"
+        }
+    }
 }
 
 /// Food in the Add sheet (05, 21): the meal selector, then saved foods when

@@ -64,9 +64,7 @@ struct FoodDetailView: View {
         .vessScreenBackground(.energy)
         .vessBottomAction(background: VESSColor.background) { addBar }
         .vessDetailTitle("Food")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { favoriteButton }
-        }
+        .vessHeaderAccessory { favoriteButton }
         // Saved after the push settles: the write refreshes every view that
         // reads the store (Today and the root behind the sheet), which made
         // the push stutter. Leaving early saves it straight away.
@@ -324,6 +322,7 @@ struct FoodDetailView: View {
             try? store.setFavorite(!isFavorite, for: food)
         } label: {
             Image(systemName: isFavorite ? "heart.fill" : "heart")
+                .foregroundStyle(VESSColor.text)
                 .frame(width: VESSHitTarget.minimum, height: VESSHitTarget.minimum)
                 .contentShape(Rectangle())
         }

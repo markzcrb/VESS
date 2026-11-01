@@ -138,6 +138,14 @@ struct RootTabView: View {
             }
         }
         .task { TabBarTrace.startIfAsked() }
+        .task {
+            // `-pushDemo`: Add on Food, then on Drink; each sheet runs its pushes.
+            guard PushDemo.isOn else { return }
+            await PushDemo.wait(6)
+            requestAdd(ProcessInfo.processInfo.arguments.contains("-pushDemoDrink") ? .drink : .food)
+            await PushDemo.wait(24)
+            addRequest = nil
+        }
         #endif
         .task {
             guard !didPrewarm else { return }

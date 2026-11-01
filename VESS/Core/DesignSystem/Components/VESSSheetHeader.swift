@@ -14,6 +14,8 @@ struct VESSSheetHeader: View {
     }
 
     static let rowHeight: CGFloat = 52
+    /// The whole header: the row and the grabber's space above it.
+    static var height: CGFloat { rowHeight + VESSSpacing.xs }
 
     let title: LocalizedStringResource
     var leading: Leading = .none
@@ -54,6 +56,9 @@ struct VESSSheetHeader: View {
             }
         }
         .animation(.easeOut(duration: 0.15), value: isScrolled)
+        #if DEBUG
+        .modifier(VESSHeaderTrace(title: title))
+        #endif
     }
 
     @ViewBuilder
@@ -80,6 +85,36 @@ extension View {
         modifier(VESSSheetHeaderModifier(title: title, leading: leading, trailing: trailing))
     }
 
+    /// A screen pushed inside a sheet's NavigationStack: the sheet header
+    /// with ‹ (back) and, given `onClose`, ✕ (closes the sheet); the system
+    /// bar hidden on the destination itself, so it never appears during or
+    /// after the push and the header stays where the root's is; and an
+    /// opaque background, so the screen under it never shows through.
+    /// Apply it to every `navigationDestination` / `NavigationLink`
+    /// destination inside a sheet.
+    func vessSheetPush(_ title: LocalizedStringResource, onClose: (() -> Void)?,
+                       background: Color = VESSColor.background) -> some View {
+        modifier(VESSSheetPushModifier(title: title, onClose: onClose, background: background))
+    }
+
+    /// For a link in a screen that is shown both in a tab and pushed in a
+    /// sheet: the sheet push when `context` (the screen's own
+    /// `vessSheetPushContext`) says it's in a sheet, nothing otherwise.
+    @ViewBuilder
+    func vessSheetPush(_ title: LocalizedStringResource, in context: VESSSheetPushContext?) -> some View {
+        if let context {
+            vessSheetPush(title, onClose: context.onClose)
+        } else {
+            self
+        }
+    }
+
+    /// A screen's trailing action (favourite, info): in the sheet header
+    /// when the screen is pushed in a sheet, else in the navigation bar.
+    func vessHeaderAccessory<Accessory: View>(@ViewBuilder _ accessory: () -> Accessory) -> some View {
+        modifier(VESSHeaderAccessoryModifier(accessory: AnyView(accessory())))
+    }
+
     /// Tab roots without a navigation bar: when content scrolls up, the
     /// status bar gets the bar material and a hairline, so text never runs
     /// under the clock unbacked.
@@ -103,6 +138,106 @@ private struct VESSSheetHeaderModifier: ViewModifier {
                 VESSSheetHeader(title: title, leading: leading, isScrolled: isScrolled, trailing: trailing)
             }
             .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// What a screen pushed in a sheet knows about it: how to close the sheet.
+struct VESSSheetPushContext {
+    let onClose: (() -> Void)?
+}
+
+extension EnvironmentValues {
+    /// Set on screens pushed inside a sheet (`vessSheetPush`), `nil` elsewhere.
+    @Entry var vessSheetPushContext: VESSSheetPushContext?
+}
+
+private struct VESSHeaderAccessoryKey: PreferenceKey {
+    static var defaultValue: AnyView? { nil }
+    static func reduce(value: inout AnyView?, nextValue: () -> AnyView?) {
+        value = value ?? nextValue()
+    }
+}
+
+private struct VESSSheetPushModifier: ViewModifier {
+    let title: LocalizedStringResource
+    let onClose: (() -> Void)?
+    let background: Color
+    @Environment(\.dismiss) private var dismiss
+    @State private var isScrolled = false
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.vessSheetPushContext, VESSSheetPushContext(onClose: onClose))
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 1 } action: { _, scrolled in
+                isScrolled = scrolled
+            }
+            // The header's space is reserved at a fixed height (as on the
+            // root), and the header is drawn over it with the screen's own
+            // trailing action, if it has one.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(height: VESSSheetHeader.height)
+            }
+            .overlayPreferenceValue(VESSHeaderAccessoryKey.self, alignment: .top) { accessory in
+                VESSSheetHeader(title: title, leading: .back { dismiss() }, isScrolled: isScrolled,
+                                trailing: AnyView(trailing(accessory)))
+            }
+            .background { background.ignoresSafeArea() }
+            .toolbar(.hidden, for: .navigationBar)
+            // With the bar hidden, UIKit won't start the edge swipe back.
+            .background { VESSSwipeBackEnabler().frame(width: 0, height: 0) }
+    }
+
+    private func trailing(_ accessory: AnyView?) -> some View {
+        HStack(spacing: 0) {
+            accessory
+            if let onClose {
+                VESSSheetCloseButton(action: onClose)
+                    .accessibilityIdentifier("sheet.close")
+            }
+        }
+    }
+}
+
+/// Keeps the edge swipe back working on a stack whose navigation bar is
+/// hidden: UIKit's interactive pop gesture won't begin without a visible
+/// bar, so it gets a delegate that lets it begin whenever there's a screen
+/// to go back to.
+private struct VESSSwipeBackEnabler: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
+
+    final class Controller: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let navigation = navigationController, let gesture = navigation.interactivePopGestureRecognizer else { return }
+            PopGestureDelegate.shared.navigation = navigation
+            gesture.delegate = PopGestureDelegate.shared
+            gesture.isEnabled = true
+        }
+    }
+
+    final class PopGestureDelegate: NSObject, UIGestureRecognizerDelegate {
+        static let shared = PopGestureDelegate()
+        weak var navigation: UINavigationController?
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            (navigation?.viewControllers.count ?? 0) > 1
+        }
+    }
+}
+
+private struct VESSHeaderAccessoryModifier: ViewModifier {
+    let accessory: AnyView
+    @Environment(\.vessSheetPushContext) private var sheetPush
+
+    func body(content: Content) -> some View {
+        if sheetPush != nil {
+            content.preference(key: VESSHeaderAccessoryKey.self, value: accessory)
+        } else {
+            content.toolbar {
+                ToolbarItem(placement: .topBarTrailing) { accessory }
+            }
+        }
     }
 }
 
