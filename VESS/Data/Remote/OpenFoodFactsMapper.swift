@@ -12,7 +12,7 @@ nonisolated enum OpenFoodFactsMapper {
 
     static func food(from product: [String: Any], code fallbackCode: String?, retrievedAt: Date) -> Food? {
         guard let code = (string(product["code"]) ?? fallbackCode)?.filter(\.isNumber), !code.isEmpty,
-              let name = firstNonEmpty(product["product_name"], product["product_name_en"], product["generic_name"])
+              let name = name(of: product)
         else {
             return nil
         }
@@ -54,7 +54,13 @@ nonisolated enum OpenFoodFactsMapper {
             }
         }
 
-        let unit = isLiquid(product) ? QuantityUnit.milliliter : .gram
+        let drink = FoodDrink.fromOpenFoodFacts(
+            categories: (product["categories_tags"] as? [String]) ?? [],
+            alcoholPercent: number((product["nutriments"] as? [String: Any])?["alcohol_100g"] ?? (product["nutriments"] as? [String: Any])?["alcohol"]),
+            caffeineGramsPer100: number((product["nutriments"] as? [String: Any])?["caffeine_100g"])
+        )
+        // A drink is logged in ml, also when the label gives its values per 100 g.
+        let unit = isLiquid(product) || drink != nil ? QuantityUnit.milliliter : .gram
         var servingOptions: [ServingOption] = []
         if let amount = number(product["serving_quantity"]), amount > 0 {
             let label = string(product["serving_size"]).flatMap { $0.isEmpty ? nil : $0 } ?? "1 serving"
@@ -86,11 +92,7 @@ nonisolated enum OpenFoodFactsMapper {
                 license: OpenFoodFactsClient.licenseName,
                 isCommunityContributed: true
             ),
-            drink: FoodDrink.fromOpenFoodFacts(
-                categories: (product["categories_tags"] as? [String]) ?? [],
-                alcoholPercent: number((product["nutriments"] as? [String: Any])?["alcohol_100g"] ?? (product["nutriments"] as? [String: Any])?["alcohol"]),
-                caffeineGramsPer100: number((product["nutriments"] as? [String: Any])?["caffeine_100g"])
-            )
+            drink: drink
         )
     }
 
@@ -145,6 +147,25 @@ nonisolated enum OpenFoodFactsMapper {
         case let number as NSNumber: number.stringValue
         default: nil
         }
+    }
+
+    /// Name fields asked for, in the order they're tried. Many Slovak and
+    /// Czech products have only a local name (`product_name_sk`), with
+    /// `product_name` empty.
+    static let nameFields = [
+        "product_name", "product_name_en", "product_name_sk", "product_name_cs", "product_name_de",
+        "product_name_hu", "product_name_pl", "abbreviated_product_name", "generic_name",
+    ]
+
+    /// The first name the product has; else "Brand 330 ml" from its brand
+    /// and package size; `nil` without any of them.
+    static func name(of product: [String: Any]) -> String? {
+        if let name = nameFields.lazy.compactMap({ string(product[$0]) }).first(where: { !$0.isEmpty }) {
+            return name
+        }
+        let brand = string(product["brands"])?.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) }
+        let parts = [brand, string(product["quantity"])].compactMap { $0?.isEmpty == false ? $0 : nil }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
     private static func firstNonEmpty(_ values: Any?...) -> String? {

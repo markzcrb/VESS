@@ -62,12 +62,12 @@ actor OpenFoodFactsClient: RemoteFoodProvider {
     }
 
     /// Fields requested from the API. Keeping the list short keeps responses small.
-    nonisolated static let fields = [
-        "code", "product_name", "product_name_en", "generic_name", "brands", "quantity",
+    nonisolated static let fields = ([
+        "code", "brands", "quantity",
         "serving_size", "serving_quantity", "nutriments", "nutrition_data_per",
         "allergens_tags", "nova_group", "ingredients_text", "countries_tags", "categories_tags",
         "image_front_small_url", "nutriscore_grade", "additives_tags", "traces_tags", "ingredients_analysis_tags",
-    ].joined(separator: ",")
+    ] + OpenFoodFactsMapper.nameFields).joined(separator: ",")
 
     /// The most products one category search returns.
     nonisolated static let categoryPageSize = 100
@@ -153,13 +153,32 @@ actor OpenFoodFactsClient: RemoteFoodProvider {
         return hits.compactMap { OpenFoodFactsMapper.productFacts(from: $0, code: nil, retrievedAt: retrievedAt) }
     }
 
-    /// The raw product object and its normalized barcode.
+    /// The raw product object and its normalized barcode. A code Open Food
+    /// Facts may hold in another form gets one more try
+    /// (`BarcodeVariants`): at most 2 requests a scan, both within the
+    /// rate limit. When the limit leaves no room for the second, the first
+    /// answer ("not found") stands.
     private func productObject(barcode: String) async throws -> ([String: Any], String) {
         let code = barcode.filter(\.isNumber)
         guard (8...14).contains(code.count), code.count == barcode.trimmingCharacters(in: .whitespaces).count else {
             throw FoodProviderError.invalidBarcode
         }
+        let codes = BarcodeVariants.lookupCodes(code)
+        for (index, candidate) in codes.enumerated() {
+            let isLast = index == codes.count - 1
+            do {
+                return try await productObject(code: candidate, isRetry: index > 0)
+            } catch FoodProviderError.notFound where !isLast {
+                continue
+            }
+        }
+        throw FoodProviderError.notFound
+    }
+
+    private func productObject(code: String, isRetry: Bool) async throws -> ([String: Any], String) {
         if let wait = productLimiter.acquire(at: now()) {
+            // A second try never turns "not found" into "too many lookups".
+            if isRetry { throw FoodProviderError.notFound }
             throw FoodProviderError.rateLimited(retryAfter: wait)
         }
 
@@ -236,5 +255,54 @@ actor OpenFoodFactsClient: RemoteFoodProvider {
             .offline
         default: .invalidResponse
         }
+    }
+}
+
+/// The forms a scanned barcode may have in Open Food Facts, best first, at
+/// most two:
+/// - UPC-E (8 digits, number system 0 or 1, from the camera): as scanned,
+///   then expanded to UPC-A, written as 13 digits with a leading 0 (how
+///   Open Food Facts stores UPC-A).
+/// - UPC-A (12 digits): with the leading 0.
+/// - 13 digits starting with 0: as scanned, then without it.
+/// Anything else (EAN-13, EAN-8, ITF-14): as scanned.
+nonisolated enum BarcodeVariants {
+    static func lookupCodes(_ code: String) -> [String] {
+        switch code.count {
+        case 8:
+            guard let upcA = upcA(fromUPCE: code) else { return [code] }
+            return [code, "0" + upcA]
+        case 12:
+            return ["0" + code]
+        case 13 where code.hasPrefix("0"):
+            return [code, String(code.dropFirst())]
+        default:
+            return [code]
+        }
+    }
+
+    /// UPC-E → UPC-A: the manufacturer and product digits by the last
+    /// digit of the six; `nil` when the number system isn't 0 or 1 (an
+    /// EAN-8) or the check digit doesn't match.
+    static func upcA(fromUPCE code: String) -> String? {
+        let digits = code.compactMap(\.wholeNumberValue)
+        guard digits.count == 8, digits[0] == 0 || digits[0] == 1 else { return nil }
+        let s = Array(digits[1...6])
+        let body: [Int] = switch s[5] {
+        case 0, 1, 2: [s[0], s[1], s[5], 0, 0, 0, 0, s[2], s[3], s[4]]
+        case 3: [s[0], s[1], s[2], 0, 0, 0, 0, 0, s[3], s[4]]
+        case 4: [s[0], s[1], s[2], s[3], 0, 0, 0, 0, 0, s[4]]
+        default: [s[0], s[1], s[2], s[3], s[4], 0, 0, 0, 0, s[5]]
+        }
+        let eleven = [digits[0]] + body
+        guard checkDigit(eleven) == digits[7] else { return nil }
+        return (eleven + [digits[7]]).map(String.init).joined()
+    }
+
+    /// The UPC-A / EAN check digit for the digits before it.
+    static func checkDigit(_ digits: [Int]) -> Int {
+        // From the right: weights 3, 1, 3, …
+        let sum = digits.reversed().enumerated().reduce(0) { $0 + $1.element * ($1.offset.isMultiple(of: 2) ? 3 : 1) }
+        return (10 - sum % 10) % 10
     }
 }

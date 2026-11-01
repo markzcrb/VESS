@@ -28,7 +28,10 @@ final class FoodLookupService {
     /// Finds a product by barcode: a fresh cached copy first, then the
     /// provider. If the provider fails, a stale cached copy is still returned.
     func lookUp(barcode: String, now: Date = .now) async -> Result<Food, FoodProviderError> {
-        let cached = store.food(barcode: barcode)
+        // Saved under Open Food Facts' form of the code, which may differ
+        // from the scanned one (a UPC-A saved with its leading 0).
+        let code = barcode.filter(\.isNumber)
+        let cached = ([code] + BarcodeVariants.lookupCodes(code)).lazy.compactMap { self.store.food(barcode: $0) }.first
         if let cached, isFresh(cached, now: now) {
             return .success(cached)
         }

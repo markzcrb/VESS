@@ -170,6 +170,10 @@ nonisolated struct FoodDrink: Codable, Hashable, Sendable {
             else if has("coffees", "coffee-drinks", "iced-coffees", "instant-coffees", "ground-coffees") { .coffee }
             else if has("teas", "tea-based-beverages", "iced-teas", "tea-bags") { .tea }
             else if has("sodas", "colas", "carbonated-drinks", "soft-drinks", "lemonades") { .softDrink }
+            // Syrups and concentrates are diluted first: not logged as drunk.
+            else if has("syrups", "concentrates", "beverage-preparations") { nil }
+            else if has("fruit-juices", "juices", "vegetable-juices", "nectars", "smoothies") { .juice }
+            else if has("waters", "mineral-waters", "spring-waters") { .water }
             else { nil }
         guard let type else { return nil }
         return FoodDrink(
