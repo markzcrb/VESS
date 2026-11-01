@@ -35,6 +35,7 @@ struct AddPhotoContent: View {
     }
 
     @Environment(AccountStore.self) private var account
+    @Environment(\.dismiss) private var dismiss
     @Environment(PlanStore.self) private var planStore
     @State private var showPlus = false
     @Environment(AIConsentStore.self) private var consent
@@ -130,7 +131,7 @@ struct AddPhotoContent: View {
         .navigationDestination(isPresented: $showMenu) {
             if let menu {
                 MenuResultsView(result: menu, day: day, onLogged: onLogged)
-                    .vessPushedInSheet()
+                    .vessSheetPush("Menu", onClose: { dismiss() })
             }
         }
         .onAppear {

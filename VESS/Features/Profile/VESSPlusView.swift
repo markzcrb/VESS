@@ -103,7 +103,9 @@ struct VESSPlusView: View {
             }
             // Content scrolls under ✕ and Restore with the bar material.
             .vessSheetHeader("UMEVA+", leading: .close { dismiss() }, trailing: AnyView(restoreButton))
-            .navigationDestination(isPresented: $showPrivacy) { PrivacyView() }
+            .navigationDestination(isPresented: $showPrivacy) {
+                PrivacyView().vessSheetPush("Privacy", onClose: { dismiss() })
+            }
             .sheet(isPresented: $showSignIn, onDismiss: {
                 if continuesAfterSignIn, account.isSignedIn {
                     continuesAfterSignIn = false

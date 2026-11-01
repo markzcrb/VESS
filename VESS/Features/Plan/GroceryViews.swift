@@ -608,13 +608,13 @@ private struct GroceryScanFlow: View {
                 switch step {
                 case .typeNumber:
                     BarcodeLookupView(onFound: { food in path.append(.food(food)) })
-                        .vessPushedInSheet()
+                        .vessSheetPush("Barcode", onClose: { dismiss() })
                 case .addManually(let code):
                     CustomFoodForm(barcode: code, onSaved: { food in path.append(.food(food)) })
-                        .vessPushedInSheet()
+                        .vessSheetPush("Create a food", onClose: { dismiss() })
                 case .food(let food):
                     FoodDetailView(food: food, day: AppClock.now, meal: $meal, onLogged: { dismiss() })
-                        .vessPushedInSheet()
+                        .vessSheetPush("Food", onClose: { dismiss() })
                 }
             }
         }

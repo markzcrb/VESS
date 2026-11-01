@@ -8,6 +8,7 @@ struct AddSupplementsContent: View {
     @Environment(LocalStore.self) private var store
     @Environment(FoodLogUndo.self) private var undo
     @Environment(\.vessHaptics) private var haptics
+    @Environment(\.dismiss) private var dismiss
 
     let day: Date
 
@@ -72,6 +73,7 @@ struct AddSupplementsContent: View {
                 if !store.supplements.isEmpty {
                     NavigationLink {
                         SupplementsView()
+                            .vessSheetPush("Supplements", onClose: { dismiss() })
                     } label: {
                         HStack(spacing: 2) {
                             Text("Edit").vessTextStyle(.bodyS)

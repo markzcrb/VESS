@@ -606,6 +606,7 @@ struct CoachSettingsSheet: View {
                     VESSRowGroup {
                         NavigationLink {
                             CoachContextView(shareCycle: shareCycle)
+                                .vessSheetPush("What Coach sees", onClose: { dismiss() })
                         } label: {
                             VESSListRow(title: Text("What Coach sees"), subtitle: Text("The summary sent with each question"))
                         }
@@ -641,13 +642,7 @@ struct CoachSettingsSheet: View {
                 .padding(VESSSpacing.screenInset)
             }
             .background(VESSColor.card)
-            .vessDetailTitle("Coach")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    VESSSheetCloseButton { dismiss() }
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
+            .vessSheetHeader("Coach", leading: .close { dismiss() })
             .vessErrorAlert(isPresented: $showError)
         }
         .presentationDragIndicator(.visible)

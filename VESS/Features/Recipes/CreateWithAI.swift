@@ -99,7 +99,7 @@ struct CreateWithAISheet: View {
                         .toggleStyle(VESSToggleStyle())
                         .frame(minHeight: VESSSize.rowHeight)
                         .accessibilityIdentifier("create.onlyWhatIHave")
-                        NavigationLink { NutritionPreferencesView().vessPushedInSheet() } label: {
+                        NavigationLink { NutritionPreferencesView().vessSheetPush("Nutrition preferences", onClose: { dismiss() }) } label: {
                             VESSListRow(
                                 title: Text("Diet and avoid"),
                                 value: profile.map { Text(verbatim: ChefSheetRules.dietSummary(diet: $0.preferences.diet, allergies: $0.allergies, avoid: $0.preferences.avoidIngredients)) }
