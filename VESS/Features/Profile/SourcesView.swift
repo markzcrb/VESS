@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Where a "How it's calculated" link lands on Sources and methods.
 enum SourcesAnchor: String, CaseIterable, Hashable {
-    case energy, food, nutrients, hydration, alcohol, prices, ai
+    case energy, food, productCheck, nutrients, hydration, alcohol, prices, ai
 }
 
 /// One line on Sources and methods: a published source (opens in Safari) or
@@ -86,6 +86,49 @@ enum SourcesCatalog {
                 SourceItem(
                     title: "Drinks",
                     detail: "UMEVA's table of typical values per 100 ml. Milk, juice, smoothies, soft, energy and sports drinks add the nutrients of a matching USDA food."
+                ),
+            ]
+        ),
+        SourceSection(
+            anchor: .productCheck, title: "Product check",
+            explanation: "The barcode check scores a product from published methods. Your allergies and diet are shown separately and never change the score.",
+            items: [
+                SourceItem(
+                    title: "UMEVA's product score",
+                    detail: "UMEVA's own formula, 0–100. Nutrition 60 points (Nutri-Score A 60, B 45, C 30, D 15, E 0), processing 20 (NOVA 1: 20, 2: 15, 3: 10, 4: 0), additives 20, less 10 for each with a high and 5 for each with a moderate EFSA overexposure risk, never below 0. 80–100 Good, 50–79 Fair, 25–49 Poor, 0–24 Bad. Without a Nutri-Score there is no score; without a NOVA group the other parts are scaled to 100."
+                ),
+                SourceItem(
+                    title: "Nutri-Score",
+                    detail: "Santé publique France, the 2023 algorithm, as computed by Open Food Facts. UMEVA shows its own A–E scale, not the Nutri-Score logo.",
+                    url: URL(string: "https://www.santepubliquefrance.fr/en/nutri-score")
+                ),
+                SourceItem(
+                    title: "NOVA classification",
+                    detail: "Monteiro CA, Cannon G, Lawrence M, Costa Louzada ML, Pereira Machado P. Ultra-processed foods: what they are and how to identify them. Public Health Nutr 2019;22(5):936–941. The group as Open Food Facts reports it.",
+                    url: URL(string: "https://doi.org/10.1017/S1368980018003762")
+                ),
+                SourceItem(
+                    title: "EFSA food additive evaluations",
+                    detail: "EFSA's re-evaluations of food additives. The overexposure risk (some people may eat more than the acceptable daily intake) is shown as Open Food Facts' additives list records it; it is not a verdict on the product.",
+                    url: URL(string: "https://www.efsa.europa.eu/en/topics/topic/food-additive-re-evaluations")
+                ),
+                SourceItem(
+                    title: "UK front-of-pack levels",
+                    detail: "Low, medium and high per 100 g for fat, saturates, sugars and salt, from the UK's front-of-pack guidance (half the amounts for drinks). Department of Health and Social Care, Food Standards Agency, 2016.",
+                    url: URL(string: "https://www.gov.uk/government/publications/front-of-pack-nutrition-labelling-guidance")
+                ),
+                SourceItem(
+                    title: "Sugars vs the 50 g reference",
+                    detail: "WHO, Guideline: sugars intake for adults and children (2015): free sugars under 10 % of energy, about 50 g at 2,000 kcal. Open Food Facts reports total sugars, not free sugars, so the product check compares total sugars with a free-sugars guideline: an orientation only.",
+                    url: URL(string: "https://www.who.int/publications/i/item/9789241549028")
+                ),
+                SourceItem(
+                    title: "Better swaps",
+                    detail: "UMEVA's own rule: products in the same Open Food Facts category, sold in your country, that score higher and contain none of your allergens (\"may contain\" included) or foods you don't eat, and clearly fit your diet when you have one. The best 3."
+                ),
+                SourceItem(
+                    title: "What the product check sends",
+                    detail: "Only the barcode and, for swaps, the product's category go to Open Food Facts. Your country, profile and allergies stay on this iPhone; the country is matched here."
                 ),
             ]
         ),

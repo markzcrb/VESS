@@ -184,6 +184,7 @@ struct ProductScoreSheet: View {
                     .accessibilityAddTraits(.isLink)
                 }
             }
+            ProductCheckSourcesLink()
         }
     }
 }

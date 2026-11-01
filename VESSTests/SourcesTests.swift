@@ -21,10 +21,10 @@ struct SourcesTests {
         #expect(Set(items.map(\.id)).count == items.count, "Unique rows")
     }
 
-    @Test("Six sections, each with a one-line explanation; every link target exists")
+    @Test("Seven sections, each with a one-line explanation; every link target exists")
     func sections() {
         let sections = SourcesCatalog.sections
-        #expect(sections.map(\.anchor) == [.energy, .food, .nutrients, .hydration, .prices, .ai])
+        #expect(sections.map(\.anchor) == [.energy, .food, .productCheck, .nutrients, .hydration, .prices, .ai])
         #expect(sections.allSatisfy { !text($0.explanation).isEmpty && !$0.items.isEmpty })
         let targets = Set(sections.map(\.anchor)).union(SourcesCatalog.allItems.compactMap(\.anchor))
         #expect(targets == Set(SourcesAnchor.allCases))
@@ -62,5 +62,26 @@ struct SourcesTests {
         #expect(FuelScore.energyWeight == 0.40 && FuelScore.proteinWeight == 0.30)
         #expect(DrinkType.water.defaultHydrationContributionPercent == 100 && DrinkType.alcohol.defaultHydrationContributionPercent == 0
                 && DrinkType.energyDrink.defaultHydrationContributionPercent == 60)
+    }
+
+    @Test("Product check: the score's points and bands, the FSA levels and the 50 g reference match the code; the score is UMEVA's own")
+    func productCheck() throws {
+        func detail(_ title: String) throws -> String {
+            try #require(SourcesCatalog.allItems.first { $0.id == title }).detail.key
+        }
+        let score = try detail("UMEVA's product score")
+        #expect(score.hasPrefix("UMEVA's own"))
+        #expect(ProductScore.nutritionPoints == [.a: 60, .b: 45, .c: 30, .d: 15, .e: 0])
+        #expect(score.contains("A 60, B 45, C 30, D 15, E 0"))
+        #expect(ProductScore.processingPoints == [1: 20, 2: 15, 3: 10, 4: 0])
+        #expect(score.contains("NOVA 1: 20, 2: 15, 3: 10, 4: 0"))
+        #expect(ProductScore.highRiskPenalty == 10 && ProductScore.moderateRiskPenalty == 5)
+        #expect(score.contains("less 10 for each with a high and 5 for each with a moderate"))
+        #expect(ProductScore.band(for: 80) == .good && ProductScore.band(for: 50) == .fair && ProductScore.band(for: 25) == .poor)
+        #expect(score.contains("80–100 Good, 50–79 Fair, 25–49 Poor, 0–24 Bad"))
+        #expect(ProductDayImpact.sugarLineGrams == 50)
+        #expect(try detail("Sugars vs the 50 g reference").contains("total sugars with a free-sugars guideline"))
+        #expect(try detail("Better swaps").hasPrefix("UMEVA's own"))
+        #expect(try detail("What the product check sends").contains("Only the barcode"))
     }
 }

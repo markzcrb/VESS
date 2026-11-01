@@ -256,7 +256,7 @@ struct ProductCheckView: View {
                         : impact.shareOfRemaining.map { Text("\(percent($0)) % of what's left today") })
                 tile(value: impact.proteinGrams.map { VESSFormat.quantity($0) }, unit: "g", caption: Text("protein"))
                 tile(value: impact.sugarGrams.map { VESSFormat.quantity($0) }, unit: "g",
-                     caption: impact.shareOfSugarLine.map { Text("sugar · \(percent($0)) % of the 50 g line") } ?? Text("sugar"))
+                     caption: impact.shareOfSugarLine.map { Text("Sugars vs the 50 g reference: \(percent($0)) %") } ?? Text("sugars"))
             }
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("productCheck.inYourDay")
@@ -467,6 +467,7 @@ struct ProductCheckView: View {
                     .accessibilityIdentifier("productCheck.swaps")
                 }
             }
+            ProductCheckSourcesLink(title: "How swaps are chosen")
         }
     }
 
@@ -534,10 +535,13 @@ struct ProductCheckView: View {
     }
 
     private var footnote: some View {
-        Text("From Open Food Facts (ODbL), filled in by volunteers, so details can be missing or out of date. Allergens and your diet don't change the score; they're shown under For you. Check the pack if you have an allergy.")
-            .vessTextStyle(.caption)
-            .foregroundStyle(VESSColor.tertiaryText)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            Text("From Open Food Facts (ODbL), filled in by volunteers, so details can be missing or out of date. Allergens and your diet don't change the score; they're shown under For you. Check the pack if you have an allergy.")
+                .vessTextStyle(.caption)
+                .foregroundStyle(VESSColor.tertiaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            ProductCheckSourcesLink()
+        }
     }
 }
 

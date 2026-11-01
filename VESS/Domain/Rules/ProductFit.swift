@@ -95,8 +95,9 @@ nonisolated struct ProductFit: Equatable, Sendable {
 /// today's energy target, its protein, and its sugars against the 50 g line.
 /// A value the product data doesn't have stays `nil`.
 nonisolated struct ProductDayImpact: Equatable, Sendable {
-    /// The day's sugar line the serving is compared with.
-    static let sugarLineGrams: Double = 50
+    /// The 50 g reference the serving's sugars are compared with: the
+    /// app's one sugar line (WHO 2015, see Sources and methods).
+    static var sugarLineGrams: Double { TodayRingRules.sugarLimitGrams }
     static let defaultServing: Double = 100
 
     /// Grams or ml in one serving, and its label ("40 g", "1 bowl (40 g)").

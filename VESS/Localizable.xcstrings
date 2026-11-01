@@ -3533,6 +3533,9 @@
     "EFSA" : {
 
     },
+    "EFSA food additive evaluations" : {
+
+    },
     "EFSA re-evaluations" : {
 
     },
@@ -3540,6 +3543,9 @@
 
     },
     "EFSA's amount that raises no safety concerns for healthy adults (2015)." : {
+
+    },
+    "EFSA's re-evaluations of food additives. The overexposure risk (some people may eat more than the acceptable daily intake) is shown as Open Food Facts' additives list records it; it is not a verdict on the product." : {
 
     },
     "egg" : {
@@ -4434,6 +4440,9 @@
     "How Sleep is read" : {
 
     },
+    "How swaps are chosen" : {
+
+    },
     "How the estimate works" : {
 
     },
@@ -4969,6 +4978,9 @@
     "Low protein" : {
 
     },
+    "Low, medium and high per 100 g for fat, saturates, sugars and salt, from the UK's front-of-pack guidance (half the amounts for drinks). Department of Health and Social Care, Food Standards Agency, 2016." : {
+
+    },
     "Lower than usual" : {
 
     },
@@ -5208,6 +5220,9 @@
 
     },
     "Monounsaturated" : {
+
+    },
+    "Monteiro CA, Cannon G, Lawrence M, Costa Louzada ML, Pereira Machado P. Ultra-processed foods: what they are and how to identify them. Public Health Nutr 2019;22(5):936–941. The group as Open Food Facts reports it." : {
 
     },
     "Monteiro et al., 2019" : {
@@ -5889,6 +5904,9 @@
 
     },
     "Only for Coach, photo estimates and AI Chef. Your log stays on this iPhone." : {
+
+    },
+    "Only the barcode and, for swaps, the product's category go to Open Food Facts. Your country, profile and allergies stay on this iPhone; the country is matched here." : {
 
     },
     "Only what I have" : {
@@ -6586,6 +6604,9 @@
     "Santé publique France, 2023 algorithm, as computed by Open Food Facts" : {
 
     },
+    "Santé publique France, the 2023 algorithm, as computed by Open Food Facts. UMEVA shows its own A–E scale, not the Nutri-Score logo." : {
+
+    },
     "Saturated" : {
 
     },
@@ -7178,19 +7199,22 @@
     "Sufficient" : {
 
     },
-    "sugar" : {
-
-    },
     "Sugar" : {
-
-    },
-    "sugar · %lld %% of the 50 g line" : {
 
     },
     "Sugar: 50 g" : {
 
     },
+    "sugars" : {
+
+    },
     "Sugars" : {
+
+    },
+    "Sugars vs the 50 g reference" : {
+
+    },
+    "Sugars vs the 50 g reference: %lld %%" : {
 
     },
     "Suggest meals for ^[%lld open slot](inflect: true)" : {
@@ -7397,6 +7421,9 @@
 
     },
     "The average covers days with at least one meal logged, not counting today, and needs three of them." : {
+
+    },
+    "The barcode check scores a product from published methods. Your allergies and diet are shown separately and never change the score." : {
 
     },
     "The camera is in use by another app or a call. It comes back when that ends." : {
@@ -7715,6 +7742,9 @@
     "Typical values: about %@ kcal, counted in your energy." : {
 
     },
+    "UK front-of-pack levels" : {
+
+    },
     "ultra-processed" : {
 
     },
@@ -7782,6 +7812,9 @@
     "UMEVA's own estimates: water 100 %, tea and black coffee 90 %, juice 85 %, coffee with milk about 80 %, soft drinks 70 %, energy drinks 60 %, alcohol 0 %. You can change it for each drink." : {
 
     },
+    "UMEVA's own formula, 0–100. Nutrition 60 points (Nutri-Score A 60, B 45, C 30, D 15, E 0), processing 20 (NOVA 1: 20, 2: 15, 3: 10, 4: 0), additives 20, less 10 for each with a high and 5 for each with a moderate EFSA overexposure risk, never below 0. 80–100 Good, 50–79 Fair, 25–49 Poor, 0–24 Bad. Without a Nutri-Score there is no score; without a NOVA group the other parts are scaled to 100." : {
+
+    },
     "UMEVA's own reference line for Coach's sugar chart, shown as information, never as a warning." : {
 
     },
@@ -7794,6 +7827,9 @@
     "UMEVA's own rule: 33 ml per kg of body weight, rounded to 100 ml, between 1.5 and 4 litres. You can change it." : {
 
     },
+    "UMEVA's own rule: products in the same Open Food Facts category, sold in your country, that score higher and contain none of your allergens (\"may contain\" included) or foods you don't eat, and clearly fit your diet when you have one. The best 3." : {
+
+    },
     "UMEVA's own rule: protein 1.2 g per kg (1.6 to lose or gain weight, 1.8 to build muscle or on a high-protein diet); fat 28 % of energy (35 % on lower carb); carbs the rest. 4 kcal per gram of protein and carbs, 9 of fat." : {
 
     },
@@ -7804,6 +7840,9 @@
 
     },
     "UMEVA's own summary of today's logging, not a health measurement: 40 % energy, 30 % protein, 20 % water and 10 % eating at your usual times." : {
+
+    },
+    "UMEVA's product score" : {
 
     },
     "UMEVA's recipe calculations" : {
@@ -8217,6 +8256,9 @@
     "What stays here" : {
 
     },
+    "What the product check sends" : {
+
+    },
     "What you logged" : {
 
     },
@@ -8263,6 +8305,9 @@
 
     },
     "whether you're pregnant, only if you turned it on" : {
+
+    },
+    "WHO, Guideline: sugars intake for adults and children (2015): free sugars under 10 % of energy, about 50 g at 2,000 kcal. Open Food Facts reports total sugars, not free sugars, so the product check compares total sugars with a free-sugars guideline: an orientation only." : {
 
     },
     "Why it matters to you" : {

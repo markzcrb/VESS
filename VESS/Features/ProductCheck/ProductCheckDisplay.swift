@@ -188,3 +188,34 @@ extension ProductScore.Band {
         }
     }
 }
+
+/// "Sources and methods →": the product check's section, in a sheet over
+/// the check (these screens are sheets, without a navigation stack).
+struct ProductCheckSourcesLink: View {
+    var title: LocalizedStringResource = "Sources and methods"
+    @State private var isShown = false
+
+    var body: some View {
+        Button { isShown = true } label: {
+            // One Text, so the arrow follows the tracked caps exactly.
+            Text("\(Text(title))  \(Image(systemName: "arrow.right"))")
+                .vessTextStyle(.labelCapsLink)
+                .foregroundStyle(VESSColor.accent)
+                .accessibilityLabel(Text(title))
+                .frame(minHeight: VESSHitTarget.minimum, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("productCheck.sources")
+        .sheet(isPresented: $isShown) {
+            NavigationStack {
+                SourcesView(focus: .productCheck)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) { isShown = false }
+                        }
+                    }
+            }
+        }
+    }
+}
