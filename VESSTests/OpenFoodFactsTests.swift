@@ -185,6 +185,7 @@ struct OpenFoodFactsClientTests {
         #expect(url.query()?.contains("fields=") == true)
         let userAgent = try #require(request.value(forHTTPHeaderField: "User-Agent"))
         #expect(userAgent.hasPrefix("UMEVA/"))
+        #expect(userAgent.hasSuffix("(iOS; https://umeva.app/contact)"))
         #expect(!userAgent.contains("@")) // Never personal data.
         #expect(request.timeoutInterval == 10)
     }

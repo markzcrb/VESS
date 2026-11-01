@@ -23,10 +23,9 @@ actor OpenFoodFactsClient: RemoteFoodProvider {
     nonisolated struct Configuration: Sendable {
         var productHost = "world.openfoodfacts.org"
         var searchHost = "search.openfoodfacts.org"
-        /// Identifies the app to Open Food Facts, as their API terms require.
-        /// Add a public contact URL or address here before release. Never a
-        /// user's personal data.
-        var userAgent = "UMEVA/\(OpenFoodFactsClient.appVersion) (iOS)"
+        /// Identifies the app to Open Food Facts, as their API terms require,
+        /// with UMEVA's public contact page. Never a user's personal data.
+        var userAgent = "UMEVA/\(OpenFoodFactsClient.appVersion) (iOS; https://umeva.app/contact)"
         var timeout: TimeInterval = 10
         var productReadsPerMinute = 15
         var searchesPerMinute = 10
