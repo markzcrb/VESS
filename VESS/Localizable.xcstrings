@@ -987,6 +987,16 @@
     "%@. What's on your mind?" : {
 
     },
+    "%@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@"
+          }
+        }
+      }
+    },
     "%@%@%@" : {
       "localizations" : {
         "en" : {
@@ -6268,6 +6278,9 @@
 
     },
     "Previous week" : {
+
+    },
+    "Price not listed" : {
 
     },
     "Prices" : {
