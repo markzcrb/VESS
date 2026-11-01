@@ -189,3 +189,43 @@ struct ProductSwapsTests {
         #expect(swaps(scanned, candidates).map(\.product.food.name) == ["Oats SK"])
     }
 }
+
+@Suite("Product check: in your day")
+struct ProductDayImpactTests {
+    private func product(_ fields: [String: Any]) throws -> ProductFacts {
+        var product: [String: Any] = ["code": "12345678", "product_name": "Cereal",
+                                      "nutriments": ["energy-kcal_100g": 380, "proteins_100g": 8, "carbohydrates_100g": 72, "fat_100g": 6, "sugars_100g": 24]]
+        product.merge(fields) { $1 }
+        return try #require(OpenFoodFactsMapper.productFacts(from: product, code: nil, retrievedAt: .now))
+    }
+
+    @Test("One serving from Open Food Facts: kcal against what's left today, protein, sugar against 50 g")
+    func serving() throws {
+        let day = ProductDayImpact(try product(["serving_quantity": 40, "serving_size": "40 g"]), caloriesRemaining: 1_520)
+        #expect(day.servingAmount == 40)
+        #expect(day.servingLabel == "40 g")
+        #expect(day.calories?.isApproximately(152) == true)
+        #expect(day.proteinGrams?.isApproximately(3.2) == true)
+        #expect(day.sugarGrams?.isApproximately(9.6) == true)
+        #expect(day.shareOfRemaining?.isApproximately(0.1) == true)
+        #expect(day.shareOfSugarLine?.isApproximately(0.192) == true)
+        #expect(!day.isAboveTarget)
+    }
+
+    @Test("No serving size: 100 g; nothing left today: no share, above the target")
+    func fallbacks() throws {
+        let day = ProductDayImpact(try product(["serving_size": "1 bowl"]), caloriesRemaining: -25)
+        #expect(day.servingAmount == 100)
+        #expect(day.servingLabel == nil)
+        #expect(day.calories?.isApproximately(380) == true)
+        #expect(day.shareOfRemaining == nil)
+        #expect(day.isAboveTarget)
+    }
+
+    @Test("Values the product data doesn't have stay unknown")
+    func missing() throws {
+        let day = ProductDayImpact(try product(["nutriments": ["energy-kcal_100g": 50]]), caloriesRemaining: 1_000)
+        #expect(day.sugarGrams == nil)
+        #expect(day.shareOfSugarLine == nil)
+    }
+}

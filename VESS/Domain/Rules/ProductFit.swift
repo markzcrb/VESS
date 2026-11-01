@@ -88,3 +88,40 @@ nonisolated struct ProductFit: Equatable, Sendable {
         }
     }
 }
+
+/// "In your day" on the product check (C02): one serving — Open Food
+/// Facts' serving size, else 100 g or ml — as kcal against what's left of
+/// today's energy target, its protein, and its sugars against the 50 g line.
+/// A value the product data doesn't have stays `nil`.
+nonisolated struct ProductDayImpact: Equatable, Sendable {
+    /// The day's sugar line the serving is compared with.
+    static let sugarLineGrams: Double = 50
+    static let defaultServing: Double = 100
+
+    /// Grams or ml in one serving, and its label ("40 g", "1 bowl (40 g)").
+    let servingAmount: Double
+    let servingLabel: String?
+    let calories: Double?
+    let proteinGrams: Double?
+    let sugarGrams: Double?
+    /// The serving's share of today's remaining kcal; `nil` when nothing is
+    /// left today (the target is reached) or the kcal aren't known.
+    let shareOfRemaining: Double?
+    /// Its share of the 50 g sugar line.
+    let shareOfSugarLine: Double?
+    /// Today's target is already reached: the serving goes above it.
+    let isAboveTarget: Bool
+
+    init(_ product: ProductFacts, caloriesRemaining: Double) {
+        let amount = product.servingQuantity ?? Self.defaultServing
+        let facts = product.food.nutrition(forQuantity: amount)
+        servingAmount = amount
+        servingLabel = product.servingQuantity == nil ? nil : product.servingSize
+        calories = facts.isReported(.calories) ? facts.calories : nil
+        proteinGrams = facts.isReported(.protein) ? facts.proteinGrams : nil
+        sugarGrams = facts.sugarGrams
+        isAboveTarget = calories != nil && caloriesRemaining <= 0
+        shareOfRemaining = calories.flatMap { caloriesRemaining > 0 ? $0 / caloriesRemaining : nil }
+        shareOfSugarLine = sugarGrams.map { $0 / Self.sugarLineGrams }
+    }
+}

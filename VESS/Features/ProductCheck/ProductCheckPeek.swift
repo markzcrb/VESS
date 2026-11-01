@@ -127,9 +127,7 @@ struct ProductCheckPeekSheet: View {
         // The camera stays live behind it: a new scan replaces the sheet.
         .presentationBackgroundInteraction(.enabled)
         .sheet(isPresented: $showDetails) {
-            NavigationStack {
-                FoodDetailView(food: result.product.food, day: day, meal: $meal, onLogged: onLogged)
-            }
+            ProductCheckView(result: result, day: day, meal: $meal, onLogged: onLogged)
         }
         .sheet(isPresented: $showLog) {
             NavigationStack {
