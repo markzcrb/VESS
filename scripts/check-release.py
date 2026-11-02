@@ -63,3 +63,33 @@ if problems:
     sys.exit(1)
 print("Release check passed: no launch arguments or DEBUG-only screens outside "
       f"#if DEBUG (allowed: {', '.join(ALLOWED)}).")
+
+# The Release binary itself: capture switches must not be in it at all.
+# Pass the built app with --app PATH; otherwise the newest Release build in
+# Xcode's DerivedData is used. No Release build found: the check says so.
+BINARY_STRINGS = [b"-siteCaptures", b"-pushDemo", b"-headerTrace"]
+
+
+def release_app():
+    if "--app" in sys.argv:
+        return pathlib.Path(sys.argv[sys.argv.index("--app") + 1])
+    derived = pathlib.Path.home() / "Library/Developer/Xcode/DerivedData"
+    apps = [app for app in derived.glob("VESS-*/Build/Products/Release-*/*.app")
+            if app.is_dir()]
+    return max(apps, key=lambda app: app.stat().st_mtime) if apps else None
+
+
+app = release_app()
+if app is None or not app.exists():
+    print("Binary check skipped: no Release build found (build Release, or pass --app PATH).")
+    sys.exit(0)
+found = []
+for path in sorted(app.rglob("*")):
+    if path.is_file() and not path.is_symlink():
+        data = path.read_bytes()
+        found += [f"{path.relative_to(app)}: {s.decode()}" for s in BINARY_STRINGS if s in data]
+if found:
+    print(f"Capture switches in the Release build {app}:")
+    print("\n".join(found))
+    sys.exit(1)
+print(f"Binary check passed: {', '.join(s.decode() for s in BINARY_STRINGS)} not in {app.name}.")
