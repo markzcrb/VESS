@@ -10,6 +10,8 @@ struct AddFoodRequest: Identifiable {
     /// The type an entry point asks for (Add drink, Habits +, …); `nil`
     /// opens on Food, or on the type used last within the past hour.
     var type: AddType?
+    /// A screen to open on top of Food (a saved food, Create a food).
+    var route: FoodRoute?
 }
 
 /// H01–H03, manual entry: log a food from its label or a best guess,

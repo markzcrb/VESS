@@ -13,6 +13,8 @@ struct VESSSwipeToDelete<Content: View>: View {
     /// stays behind it; at rest the row sits on the page's own background.
     var background: Color = VESSColor.background
     var onTap: (() -> Void)?
+    /// The revealed action's name ("Remove" where nothing is deleted).
+    var actionTitle: LocalizedStringResource = "Delete"
     let onDelete: () -> Void
     @ViewBuilder let content: Content
 
@@ -28,7 +30,7 @@ struct VESSSwipeToDelete<Content: View>: View {
                     close()
                     onDelete()
                 } label: {
-                    Text("Delete")
+                    Text(actionTitle)
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.criticalText)
                         .frame(width: revealWidth)
@@ -71,7 +73,7 @@ struct VESSSwipeToDelete<Content: View>: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(onTap == nil ? [] : .isButton)
         .accessibilityAction { onTap?() }
-        .accessibilityAction(named: Text("Delete"), onDelete)
+        .accessibilityAction(named: Text(actionTitle), onDelete)
     }
 
     private func close() {

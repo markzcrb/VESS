@@ -246,11 +246,7 @@ struct FoodSearchHome: View {
     }
 
     private func foods(in collection: FoodCollection) -> [Food] {
-        switch collection {
-        case .recent: store.recentFoods()
-        case .favorites: store.favoriteFoods()
-        case .mine: store.customFoods()
-        }
+        collection.foods(in: store)
     }
 
     // MARK: Searching
@@ -377,18 +373,7 @@ struct FoodSearchHome: View {
             Button {
                 path.append(.food(food))
             } label: {
-                VESSRow(title: Text(verbatim: food.displayName), subtitle: subtitle(for: food)) {
-                    if food.nutrition.canBeLogged {
-                        VStack(alignment: .trailing, spacing: 0) {
-                            Text(VESSFormat.calories(defaultNutrition(of: food).calories))
-                                .vessTextStyle(.numberS)
-                                .foregroundStyle(VESSColor.text)
-                            Text("kcal")
-                                .vessTextStyle(.caption)
-                                .foregroundStyle(VESSColor.tertiaryText)
-                        }
-                    }
-                }
+                SavedFoodRowLabel(food: food)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("foodRow.\(food.name)")
@@ -406,16 +391,6 @@ struct FoodSearchHome: View {
                 .vessHaptic(.selection, trigger: isSelected)
             }
         }
-    }
-
-    private func subtitle(for food: Food) -> Text {
-        if let detail = food.detail {
-            return Text(verbatim: detail)
-        }
-        if let brand = food.brand {
-            return Text("\(food.defaultPortionText) · \(brand)")
-        }
-        return Text(food.defaultPortionText)
     }
 
     // MARK: Selection
@@ -491,6 +466,16 @@ struct FoodSearchHome: View {
 enum FoodCollection: String, CaseIterable, Identifiable {
     case recent, favorites, mine
 
+    /// The collection's foods, as the Add sheet and Nutrition › Favourites
+    /// and My foods list them.
+    func foods(in store: LocalStore) -> [Food] {
+        switch self {
+        case .recent: store.recentFoods()
+        case .favorites: store.favoriteFoods()
+        case .mine: store.customFoods()
+        }
+    }
+
     var id: Self { self }
 
     var title: LocalizedStringResource {
@@ -539,3 +524,35 @@ extension View {
     }
 }
 #endif
+
+/// A saved food's row: name, "180 g · Brand" (or its detail) and the kcal of
+/// its default portion. The Add sheet's lists and Nutrition › Favourites and
+/// My foods.
+struct SavedFoodRowLabel: View {
+    let food: Food
+
+    var body: some View {
+        VESSRow(title: Text(verbatim: food.displayName), subtitle: subtitle) {
+            if food.nutrition.canBeLogged {
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(VESSFormat.calories(food.nutrition(forQuantity: food.defaultPortion.baseAmount).calories))
+                        .vessTextStyle(.numberS)
+                        .foregroundStyle(VESSColor.text)
+                    Text("kcal")
+                        .vessTextStyle(.caption)
+                        .foregroundStyle(VESSColor.tertiaryText)
+                }
+            }
+        }
+    }
+
+    private var subtitle: Text {
+        if let detail = food.detail {
+            return Text(verbatim: detail)
+        }
+        if let brand = food.brand {
+            return Text("\(food.defaultPortionText) · \(brand)")
+        }
+        return Text(food.defaultPortionText)
+    }
+}

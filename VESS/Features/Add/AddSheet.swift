@@ -45,6 +45,7 @@ struct AddSheet: View {
         self.collection = request.collection
         _meal = State(initialValue: request.meal)
         _selection = State(initialValue: Self.initialType(for: request))
+        _path = State(initialValue: request.route.map { [$0] } ?? [])
     }
 
     @Environment(\.vessAddSheetPrewarm) private var isPrewarm
