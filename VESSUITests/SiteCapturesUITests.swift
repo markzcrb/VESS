@@ -396,6 +396,19 @@ final class SiteCapturesUITests: XCTestCase {
         }
     }
 
+    @MainActor
+    func test21Health() throws {
+        try each { look in
+            let app = launch(look)
+            tap(app.tabBars.buttons["You"], in: app)
+            tap(app.buttons["you.health"].firstMatch, in: app)
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sleep'")).firstMatch.waitForExistence(timeout: 15))
+            Thread.sleep(forTimeInterval: 1)
+            settleBottom(app)
+            try capture("health", look)
+        }
+    }
+
     // MARK: First launch and UMEVA+
 
     @MainActor
