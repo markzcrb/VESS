@@ -250,19 +250,20 @@ struct AddIngredientSheet: View {
         let productsFirst = all && !trimmed.isEmpty && !foods.hasOwnNameMatch(trimmed)
 
         if trimmed.isEmpty && source != .pantry {
+            // The empty-state line, as on Pantry and Favourites.
             Text("Search for a food, such as chickpeas or oats. Generic foods come from USDA FoodData Central; products from Open Food Facts.")
-                .vessTextStyle(.bodyS)
+                .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, VESSSpacing.sm)
+                .padding(.top, VESSSpacing.xs)
         } else if generic.isEmpty && brands.isEmpty && pantry.isEmpty {
             Text(productsFailed && source != .generic && source != .pantry
                  ? "No matches here, and Open Food Facts can't be reached right now."
                  : "No foods match “\(trimmed)”.")
-                .vessTextStyle(.bodyS)
+                .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, VESSSpacing.sm)
+                .padding(.top, VESSSpacing.xs)
         } else {
             VESSRowGroup {
                 if productsFirst {
