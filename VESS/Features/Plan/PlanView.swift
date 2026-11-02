@@ -10,9 +10,11 @@ struct PlanView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private enum Segment: Hashable { case week, recipes, grocery }
+    private enum Segment: Int, Hashable { case week, recipes, grocery }
 
     @State private var segment: Segment = .week
+    /// +1 when the new segment is to the right of the old one, -1 to the left.
+    @State private var segmentDirection: CGFloat = 1
     @State private var weekOffset = 0
     /// The day picked in the strip or the month grid (17, 18).
     @State private var selectedDay = Calendar.current.startOfDay(for: AppClock.now)
@@ -30,11 +32,19 @@ struct PlanView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: VESSSpacing.section) {
-                        VESSSegmented(selection: $segment, options: segments)
-                        switch segment {
-                        case .week: week
-                        case .recipes: RecipesContent()
-                        case .grocery: GroceryContent(onPlanMeals: { segment = .week })
+                        VESSSegmented(selection: Binding(get: { segment }, set: select), options: segments)
+                        // One segment's content at a time: the new one comes in
+                        // from the side it's on, the old one leaves the other way.
+                        ZStack(alignment: .top) {
+                            Group {
+                                switch segment {
+                                case .week: week
+                                case .recipes: RecipesContent()
+                                case .grocery: GroceryContent(onPlanMeals: { select(.week) })
+                                }
+                            }
+                            .id(segment)
+                            .transition(segmentTransition)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,6 +70,25 @@ struct PlanView: View {
             .vessDetailTitle("Plan")
             .vessErrorAlert(isPresented: $showError)
         }
+    }
+
+    /// Every segment change, from the control, Plan meals or the Grocery list
+    /// row: the pill slides as on a tap, the content moves with it.
+    private func select(_ new: Segment) {
+        guard new != segment else { return }
+        segmentDirection = new.rawValue > segment.rawValue ? 1 : -1
+        withAnimation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.selection) { segment = new }
+    }
+
+    /// A small slide plus a fade towards the direction of travel; a
+    /// crossfade with Reduce Motion.
+    private var segmentTransition: AnyTransition {
+        guard !reduceMotion else { return .opacity }
+        let shift: CGFloat = 28 * segmentDirection
+        return .asymmetric(
+            insertion: .offset(x: shift).combined(with: .opacity),
+            removal: .offset(x: -shift).combined(with: .opacity)
+        )
     }
 
     private var segments: [(value: Segment, title: LocalizedStringResource)] {
@@ -139,7 +168,7 @@ struct PlanView: View {
             VESSRowGroup {
                 if !isPastWeek {
                     let toBuy = GroceryModel(store: store, calendar: calendar).list(now: now).toBuy.count
-                    Button { segment = .grocery } label: {
+                    Button { select(.grocery) } label: {
                         VESSListRow(
                             systemImage: "cart",
                             title: Text("Grocery list"),
