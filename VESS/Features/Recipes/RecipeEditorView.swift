@@ -97,11 +97,12 @@ struct RecipeEditorView: View {
                 .padding(.bottom, VESSSpacing.huge)
             }
             .scrollDismissesKeyboard(.interactively)
-            .vessScreenBackground(nil, clipsUnderBar: false)
-            .scrollEdgeEffectStyle(.soft, for: .top)
+            // On the scroll view itself, so the header sees it scroll and gets
+            // the bar material once content (Method, the card) goes under it.
             .vessSheetHeader(recipe == nil ? "New recipe" : "Edit recipe", leading: .close {
                 if hasChanges { confirmsDiscard = true } else { dismiss() }
             })
+            .vessScreenBackground(nil, clipsUnderBar: false)
             .safeAreaInset(edge: .bottom) {
                 // Hidden while typing, so it never covers what's being edited.
                 if !keyboardShown {
@@ -431,10 +432,18 @@ struct RecipeEditorView: View {
                         Button { extraAllergens.insert(allergen) } label: { Text(allergen.title) }
                     }
                 } label: {
-                    Text("Add allergen")
-                        .vessTextStyle(.labelCapsLink)
-                        .foregroundStyle(VESSColor.accent)
-                        .frame(minHeight: VESSHitTarget.minimum)
+                    // One more item of the flow: a tag's own size and centre
+                    // (a hidden tag lays it out), in the link style, with a
+                    // 44 pt target around it.
+                    VESSTag(text: Text("Add allergen"), tone: .neutral)
+                        .hidden()
+                        .overlay {
+                            Text("Add allergen")
+                                .vessTextStyle(.labelCapsLink)
+                                .foregroundStyle(VESSColor.accent)
+                                .fixedSize()
+                        }
+                        .contentShape(Rectangle().inset(by: -11))
                 }
                 .accessibilityIdentifier("editor.addAllergen")
             }
