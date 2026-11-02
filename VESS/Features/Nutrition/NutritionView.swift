@@ -11,14 +11,17 @@ struct NutritionView: View {
     @State private var addFood: AddFoodRequest?
     @State private var editing: FoodLogEntry?
     @State private var showError = false
+    /// Favourites and My foods push by value; the other screens by link.
+    @State private var path = NavigationPath()
 
     private let calendar = Calendar.current
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             if let profile = store.profile {
                 content(profile: profile, now: AppClock.now)
                     .hydrationDestinations()
+                    .nutritionDestinations(day: selectedDay)
             }
         }
         // Today › Diary lands on the same day Today shows.
@@ -83,14 +86,14 @@ struct NutritionView: View {
                     onDelete: { delete(log: $0) }
                 )
 
-                // Shortcuts into the Add sheet's saved foods.
+                // The saved foods, each on its own screen.
                 VESSChipFlow {
                     VESSChip(title: "Favourites", isSelected: false) {
-                        addFood = AddFoodRequest(meal: .likely(at: now, calendar: calendar), day: selectedDay, collection: .favorites)
+                        path.append(NutritionRoute.favourites)
                     }
                     .accessibilityIdentifier("nutrition.favorites")
                     VESSChip(title: "My foods", isSelected: false) {
-                        addFood = AddFoodRequest(meal: .likely(at: now, calendar: calendar), day: selectedDay, collection: .mine)
+                        path.append(NutritionRoute.myFoods)
                     }
                     .accessibilityIdentifier("nutrition.myFoods")
                 }

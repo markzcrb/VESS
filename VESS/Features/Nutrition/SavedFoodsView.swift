@@ -91,7 +91,7 @@ private struct SavedFoodsList<Row: View>: View {
                             .foregroundStyle(VESSColor.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                         if let emptyAction {
-                            Button(String(localized: emptyAction.title)) { open(emptyAction.route) }
+                            Button(emptyAction.title) { open(emptyAction.route) }
                                 .buttonStyle(.vessSecondary)
                                 .accessibilityIdentifier("myFoods.create")
                         }
