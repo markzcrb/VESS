@@ -116,7 +116,8 @@ struct TodayView: View {
                             .accessibilityIdentifier("today.dayWord")
                         }
 
-                        TodayBreakdown(summary: summary, hasLogged: !entries.isEmpty, trends: trends)
+                        TodayBreakdown(summary: summary, hasLogged: !entries.isEmpty, trends: trends,
+                                       onOpenHydration: { path.append(HydrationRoute.hydration) })
 
                         if let insight {
                             VESSInsightCard(
@@ -216,12 +217,12 @@ struct TodayView: View {
                                  store: store, snapshot: health.state.snapshot, drinks: drinks, now: now, calendar: calendar)
     }
 
-    /// Fuel explains itself in a sheet and Water opens the drink sheet;
-    /// every other ring pushes its own screen.
+    /// Fuel explains itself in a sheet and Water opens W01 Hydration, as the
+    /// Hydration section does; every other ring pushes its own screen.
     private func open(_ ring: TodayRing, now: Date) {
         switch ring {
         case .fuel: showFuelInfo = true
-        case .water: openAdd(.drink)
+        case .water: path.append(HydrationRoute.hydration)
         default: path.append(TodayRoute.ring(ring))
         }
     }

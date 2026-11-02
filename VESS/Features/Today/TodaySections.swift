@@ -70,6 +70,7 @@ struct TodayMetricStrip: View {
                     }
                     .buttonStyle(.plain)
                     .vessHairlineBottom()
+                    .modifier(RingHint(ring: reading.ring))
                     .modifier(RingActions(reading: reading, onOpen: onOpen, onEdit: onEdit))
                     .modifier(HeroFuelOnly(ring: reading.ring))
                 }
@@ -91,6 +92,7 @@ struct TodayMetricStrip: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .modifier(RingHint(ring: reading.ring))
                         .modifier(RingActions(reading: reading, onOpen: onOpen, onEdit: onEdit))
                         .modifier(HeroFuelOnly(ring: reading.ring))
                         .accessibilityIdentifier("today.ring.\(reading.ring.rawValue)")
@@ -124,6 +126,19 @@ private struct HeroFuelOnly: ViewModifier {
 
     func body(content: Content) -> some View {
         content.accessibilityHidden(ring == .fuel)
+    }
+}
+
+/// What a ring opens, for VoiceOver: Water opens Hydration.
+private struct RingHint: ViewModifier {
+    let ring: TodayRing
+
+    func body(content: Content) -> some View {
+        if ring == .water {
+            content.accessibilityHint("Opens Hydration")
+        } else {
+            content
+        }
     }
 }
 
@@ -235,6 +250,8 @@ struct TodayBreakdown: View {
     let summary: DaySummary
     let hasLogged: Bool
     var trends = Trends()
+    /// W01 Hydration.
+    var onOpenHydration: (() -> Void)?
 
     var body: some View {
         VStack(spacing: VESSSpacing.sm + 2) {
@@ -250,14 +267,20 @@ struct TodayBreakdown: View {
                 }
                 .buttonStyle(.plain)
                 VESSMetricRow(systemImage: "leaf", label: "Fibre", value: summary.consumed.fiberGrams.map { value("\(VESSFormat.grams($0))\u{00A0}g") } ?? "—", trend: mark(trends.fibre))
-                VESSMetricRow(
-                    systemImage: "drop",
-                    label: "Hydration",
-                    value: summary.hydration.consumedMilliliters > 0
-                        ? "\(VESSFormat.liters(fromMilliliters: summary.hydration.consumedMilliliters))\u{00A0}L"
-                        : "—",
-                    trend: mark(trends.hydration)
-                )
+                Button { onOpenHydration?() } label: {
+                    VESSMetricRow(
+                        systemImage: "drop",
+                        label: "Hydration",
+                        value: summary.hydration.consumedMilliliters > 0
+                            ? "\(VESSFormat.liters(fromMilliliters: summary.hydration.consumedMilliliters))\u{00A0}L"
+                            : "—",
+                        trend: mark(trends.hydration)
+                    )
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens Hydration")
+                .accessibilityIdentifier("today.breakdown.hydration")
             }
             .vessHairlineBottom()
             if hasLogged && !trends.isEmpty {
