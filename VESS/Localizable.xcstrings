@@ -1050,9 +1050,6 @@
         }
       }
     },
-    "%lld %% of the 50 g reference" : {
-
-    },
     "%lld %% of what's left today" : {
 
     },
@@ -1129,6 +1126,28 @@
     },
     "%lld days with most of the list done" : {
 
+    },
+    "%lld foods. They stay on this iPhone." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld food. It stays on this iPhone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foods. They stay on this iPhone."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld for you" : {
 
@@ -1441,6 +1460,28 @@
     },
     "%lld recipes are hidden because they don't fit your preferences." : {
 
+    },
+    "%lld saved. Tap one to log it." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld saved. Tap one to log it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld saved. Tap one to log it."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld serving" : {
       "comment" : "A whole count of servings, such as 1 serving or 2 servings.",
@@ -3965,6 +4006,9 @@
     "Foods that don't report a macro add nothing to it, so totals can read low." : {
 
     },
+    "Foods you come back to." : {
+
+    },
     "Foods you create appear here." : {
 
     },
@@ -4153,9 +4197,6 @@
 
     },
     "g protein" : {
-
-    },
-    "g sugars" : {
 
     },
     "Gain weight" : {
@@ -5614,6 +5655,9 @@
     "Not found in Open Food Facts: %@. You can add it yourself." : {
 
     },
+    "Not in Open Food Facts yet." : {
+
+    },
     "Not in the additives table." : {
 
     },
@@ -5705,9 +5749,6 @@
 
     },
     "Nothing needs using in the next few days." : {
-
-    },
-    "Nothing on Open Food Facts for %@. You can add it yourself." : {
 
     },
     "Nothing on this menu fits you. The dishes are below." : {
@@ -6704,6 +6745,9 @@
     "Search %lld recipes" : {
 
     },
+    "Search by name" : {
+
+    },
     "Search countries" : {
 
     },
@@ -7227,7 +7271,13 @@
     "Sugar" : {
 
     },
+    "sugars" : {
+
+    },
     "Sugars" : {
+
+    },
+    "sugars · %lld %% of the 50 g reference" : {
 
     },
     "Sugars vs the 50 g reference" : {
@@ -8562,6 +8612,9 @@
 
     },
     "Your own food, saved on this iPhone." : {
+
+    },
+    "Your own foods." : {
 
     },
     "Your own recipes and the ones you save from AI Chef live here." : {
