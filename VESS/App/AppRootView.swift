@@ -274,6 +274,11 @@ struct AppRootView: View {
                     for entry in data.foodHistory { try store.add(entry) }
                 } else if arguments.contains("-seedSampleData") {
                     try store.seed(data)
+                    // The website's persona (SiteCaptures): coffee, the
+                    // week's plan, an alcohol-free streak.
+                    if SiteCaptures.isOn {
+                        try SiteCaptures.seed(into: store, data: data, now: AppClock.now, calendar: .current)
+                    }
                     // I09: dinner and two extras logged, a full day.
                     if arguments.contains("-seedFullDay") {
                         for entry in data.fullDayExtras { try store.add(entry) }

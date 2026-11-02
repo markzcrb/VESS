@@ -14,6 +14,9 @@ nonisolated struct AIMockTransport: HTTPTransport {
         case ok, limit, offline, upstream, notConfigured, busy, empty, lowConfidence, chefConflict, plus, tester, otpFails
         /// As `ok`, without the "(Sample answer.)" line: App Store screenshots.
         case screenshots
+        /// As `screenshots`, with a Coach answer that ends at its protein
+        /// chart, so the website's capture shows the whole answer (SiteCaptures).
+        case site
     }
 
     let scenario: Scenario
@@ -97,6 +100,12 @@ nonisolated struct AIMockTransport: HTTPTransport {
         default: break
         }
         if path.hasSuffix("/coach") {
+            if scenario == .site {
+                return reply(200, [
+                    "reply": "Protein is a little under your target so far, with dinner still to come. The miso cod you planned would bring it to about **132 g** of your 140 g.\n\n- Add skyr or edamame as a snack\n- *Water* is a little behind your usual pace\n\n[[chart:protein:7d]]",
+                    "remaining": 17,
+                ])
+            }
             return reply(200, [
                 "reply": "Protein is a little under your target so far, with dinner still to come. The miso cod you planned would bring it to about **132 g** of your 140 g.\n\n- Add skyr or edamame as a snack\n- *Water* is a little behind your usual pace\n\n[[chart:protein:7d]]\n\nLast night was close to your usual.\n\n[[chart:sleep:today]]\n[[chart:resting_hr:7d]]" + (scenario == .screenshots ? "" : "\n(Sample answer.)"),
                 "remaining": 17,

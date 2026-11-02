@@ -50,7 +50,8 @@ nonisolated struct MockData: Sendable {
 
         profile = UserProfile(
             id: userID,
-            name: "Mark",
+            // `-siteCaptures`: the website's fictional persona.
+            name: SiteCaptures.isOn ? SiteCaptures.personaName : "Mark",
             dateOfBirth: calendar.date(byAdding: .year, value: -29, to: today),
             sex: .male,
             heightCentimeters: 180,
@@ -173,7 +174,10 @@ nonisolated struct MockData: Sendable {
             let offset = index - dailyEnergy.count
             // A few minutes either side of the usual time, so medians are realistic.
             let jitter = [-10, 5, 0, 10, -5, 15][index % 6]
-            return slots.map { meal, hour, minute, share in
+            // `-siteCaptures`: four dinners later in the evening (SiteCaptures).
+            let lateDinner = SiteCaptures.isOn && SiteCaptures.lateDinnerOffsets.contains(offset)
+            return slots.map { meal, slotHour, slotMinute, share in
+                let (hour, minute) = meal == .dinner && lateDinner ? (21, 40) : (slotHour, slotMinute)
                 // DATA.md gives energy and protein; carbs and fat follow the
                 // target split (43 % and 30 % of energy).
                 var nutrition = NutritionFacts(
@@ -228,7 +232,15 @@ nonisolated struct MockData: Sendable {
             source: .recorded, startedAt: at(8, 28, dayOffset: -2),
             activeEnergyKilocalories: 368, distanceMeters: 5_200, deviceName: "Apple Watch"
         )
-        workouts = [
+        // `-siteCaptures`: a short walk at lunchtime, recorded by Apple Health.
+        let walk = Workout(
+            id: UUID(), name: "Walk", type: .walking, durationMinutes: 24, exercises: [],
+            scheduledDate: nil, completedAt: at(13, 14),
+            notes: "1.9 km · recorded by Apple Health", templateID: nil,
+            source: .recorded, startedAt: at(12, 50),
+            activeEnergyKilocalories: 96, distanceMeters: 1_900, deviceName: "Apple Watch"
+        )
+        workouts = (SiteCaptures.isOn ? [walk] : []) + [
             run,
             Workout(
                 id: UUID(), name: "Cycle", type: .cycling, durationMinutes: 62, exercises: [],
@@ -253,7 +265,7 @@ nonisolated struct MockData: Sendable {
         let body = Self.healthDemo(today: today, now: now, calendar: calendar)
         health = HealthSnapshot(
             steps: 6420, stepsTarget: 8000, activeEnergyKilocalories: 412, updatedAt: at(16, 20),
-            hourlySteps: history.steps, hourlyActiveEnergy: history.energy, workouts: [run],
+            hourlySteps: history.steps, hourlyActiveEnergy: history.energy, workouts: SiteCaptures.isOn ? [run, walk] : [run],
             latestWeight: BodyMassSample(kilograms: 78.4, measuredAt: at(7, 30)),
             weights: zip([-84, -56, -28, 0], [79.0, 78.8, 78.6, 78.4]).map { BodyMassSample(kilograms: $1, measuredAt: at(7, 30, dayOffset: $0)) },
             sleep: body.sleep, restingHeartRate: body.restingHeartRate, heartRateVariability: body.heartRateVariability,
@@ -430,7 +442,8 @@ nonisolated extension MockData {
 
     /// The barcode the debug "Use a sample barcode" button reads.
     static var sampleCheckBarcode: String? {
-        ProcessInfo.processInfo.arguments.contains("-demoBarcodeDrink") ? productCheckDrinkDemo?.barcode : productCheckDemo?.barcode
+        if SiteCaptures.isOn { return SiteCaptures.product?.barcode }
+        return ProcessInfo.processInfo.arguments.contains("-demoBarcodeDrink") ? productCheckDrinkDemo?.barcode : productCheckDemo?.barcode
     }
 
     /// Its swap candidates, as the category search would return them.

@@ -353,6 +353,12 @@ struct AddPhotoContent: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, VESSSpacing.lg)
                         .environment(\.colorScheme, .dark)
+                #if DEBUG
+                // `-siteCaptures`: a still of a shelf, out of focus, instead of
+                // the simulator's "camera isn't available".
+                case .unavailable where SiteCaptures.isOn:
+                    SiteCapturesShelfStill()
+                #endif
                 case .unavailable, .denied:
                     VStack(spacing: VESSSpacing.sm) {
                         Image(systemName: "camera")
@@ -858,6 +864,9 @@ struct AddPhotoContent: View {
     #if DEBUG
     /// A plain plate-coloured image for `-aiMock` captures (no camera in the simulator).
     static func samplePhoto() -> Data {
+        // `-siteCaptures`: a real plate (the salmon poke bowl from Discover),
+        // matching what the sample estimate finds.
+        if SiteCaptures.isOn, let data = UIImage(named: "015-salmon-poke-bowl")?.jpegData(compressionQuality: 0.9) { return data }
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: 1600, height: 1200))
         let image = renderer.image { context in
             UIColor(white: 0.85, alpha: 1).setFill()

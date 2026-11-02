@@ -81,7 +81,7 @@ final class FoodLookupService {
         #if DEBUG
         // `-demoBarcode`: the simulator has no camera or network.
         if ProcessInfo.processInfo.arguments.contains("-demoBarcode"),
-           let demo = [MockData.productCheckDemo, MockData.productCheckDrinkDemo].compactMap(\.self).first(where: { $0.barcode == barcode }) {
+           let demo = [MockData.productCheckDemo, MockData.productCheckDrinkDemo, SiteCaptures.product].compactMap(\.self).first(where: { $0.barcode == barcode }) {
             return .success(ProductCheckLookup(product: demo, unavailable: nil, savedAt: nil))
         }
         #endif
@@ -101,6 +101,10 @@ final class FoodLookupService {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demoBarcode"), product.barcode == MockData.productCheckDemo?.barcode {
             return .success(MockData.productCheckSwaps)
+        }
+        // The website's real product: no made-up swaps next to it.
+        if ProcessInfo.processInfo.arguments.contains("-demoBarcode"), product.barcode == SiteCaptures.product?.barcode {
+            return .success([])
         }
         #endif
         guard let category = product.mostSpecificCategory else { return .success([]) }
