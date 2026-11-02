@@ -529,4 +529,21 @@ nonisolated extension MockData {
     }
 }
 
+nonisolated extension MockData {
+    /// `-savedFoodsDemo`: three favourites and two foods of the user's own.
+    @MainActor
+    static func seedSavedFoods(into store: LocalStore, data: MockData) throws {
+        for name in ["Greek yogurt", "Salmon poke", "Skyr"] {
+            if let food = data.foods.first(where: { $0.name == name }) { try store.setFavorite(true, for: food) }
+        }
+        func own(_ name: String, _ grams: Double, kcal: Double, protein: Double, carbs: Double, fat: Double) -> Food {
+            Food(id: UUID(), name: name, brand: nil, barcode: nil, servingSize: grams, servingUnit: .gram,
+                 nutrition: NutritionFacts(calories: kcal, proteinGrams: protein, carbohydrateGrams: carbs, fatGrams: fat),
+                 ingredients: [], allergens: [], quality: nil, source: .userCreated,
+                 createdAt: AppClock.now, updatedAt: AppClock.now)
+        }
+        try store.save(own("Overnight oats with skyr", 300, kcal: 412, protein: 24, carbs: 58, fat: 9))
+        try store.save(own("Lentil and spinach soup", 350, kcal: 286, protein: 17, carbs: 41, fat: 5))
+    }
+}
 #endif

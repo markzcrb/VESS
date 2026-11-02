@@ -283,6 +283,10 @@ struct AppRootView: View {
                     if arguments.contains("-seedFullDay") {
                         for entry in data.fullDayExtras { try store.add(entry) }
                     }
+                    // Nutrition › Favourites and My foods with something in them.
+                    if arguments.contains("-savedFoodsDemo") {
+                        try MockData.seedSavedFoods(into: store, data: data)
+                    }
                     // 14: six habits with four weeks of ticks.
                     if arguments.contains("-habitsDemo") {
                         try MockData.seedHabits(into: store, now: AppClock.now, calendar: .current)
