@@ -47,7 +47,9 @@ struct VESSPlanDay: View {
             // The design's height, or taller when the text needs it, so the
             // pill always holds the letter, the number and the dot.
             .frame(minHeight: showsWeekday ? size * 1.45 : size)
-            .background { selectionShape }
+            .background {
+                DayMarkerLayout(isRound: !showsWeekday) { selectionShape }
+            }
             .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum)
             // Always its full height: probed with a small height, the min
             // frame alone answers 44 pt, so the strip reserved less than it
@@ -81,8 +83,9 @@ struct VESSPlanDay: View {
         .frame(width: 5, height: 5)
     }
 
-    /// One capsule for both: in the grid's square frame it's a circle, so the
-    /// strip's pill reshapes into it when the month opens.
+    /// One capsule for both, so the strip's pill reshapes into the grid's
+    /// circle as the month opens. `DayMarkerLayout` sizes it: the whole cell
+    /// in the strip, a square in the grid, where a capsule is a true circle.
     @ViewBuilder
     private var selectionShape: some View {
         if isSelected {
@@ -98,6 +101,26 @@ struct VESSPlanDay: View {
         if isToday { text = Text("\(text), today") }
         if let spokenStatus { text = Text("\(text), \(spokenStatus)") }
         return text
+    }
+}
+
+/// The day's marker: the whole cell (the strip's pill) or, with `isRound`,
+/// the largest centred square (the grid's circle), so it's round at every
+/// text size and screen width. A change of `isRound` inside an animation
+/// moves between the two; at rest it's one or the other.
+private struct DayMarkerLayout: Layout {
+    var isRound: Bool
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let side = min(bounds.width, bounds.height)
+        let size = isRound ? CGSize(width: side, height: side) : bounds.size
+        for subview in subviews {
+            subview.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: ProposedViewSize(size))
+        }
     }
 }
 
