@@ -73,6 +73,12 @@ nonisolated enum RecipeNutritionCalculator {
         return (result, isPartial)
     }
 
+    /// The ingredients the total leaves out (no values or no grams), so the
+    /// recipe can name them instead of counting them as 0 kcal.
+    static func missing(in ingredients: [Recipe.Ingredient], per100: (String) -> NutritionFacts?) -> [Recipe.Ingredient] {
+        ingredients.filter { $0.grams == nil || values(for: $0, per100: per100) == nil }
+    }
+
     /// Per 100 g for an ingredient: USDA by number, else its own values.
     static func values(for ingredient: Recipe.Ingredient, per100: (String) -> NutritionFacts?) -> NutritionFacts? {
         if case .usda(let ndb) = ingredient.source, let values = per100(ndb) { return values }

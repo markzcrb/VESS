@@ -91,10 +91,23 @@ final class GenericFoodDatabase {
     }
 
     /// The food for a pantry item's nutrition: the one the user chose, or
-    /// else the best match for its name.
+    /// else the best match for its name, or for its name without the cut
+    /// ("Cod fillets" is "Fish, cod, Atlantic, raw": USDA names the food,
+    /// not the fillet).
     func food(for item: InventoryItem) -> GenericFood? {
-        item.genericFoodID.flatMap(food(ndb:)) ?? search(item.name, limit: 1).first
+        if let chosen = item.genericFoodID.flatMap(food(ndb:)) { return chosen }
+        if let match = search(item.name, limit: 1).first { return match }
+        let words = IngredientMatcher.words(item.name)
+        let food = words.filter { !Self.cutWords.contains($0) }
+        guard !food.isEmpty, food.count < words.count else { return nil }
+        return search(food.joined(separator: " "), limit: 1).first
     }
+
+    /// How a food is cut or portioned, which USDA's names leave out.
+    static let cutWords: Set<String> = [
+        "fillet", "fillets", "filet", "filets", "steak", "steaks", "loin", "loins", "breast", "breasts",
+        "thigh", "thighs", "portion", "portions", "piece", "pieces", "chunk", "chunks", "cube", "cubes",
+    ]
 
     nonisolated static func bundled() throws -> [GenericFood] {
         guard let url = Bundle.main.url(forResource: "usda-sr-legacy", withExtension: "json") else {

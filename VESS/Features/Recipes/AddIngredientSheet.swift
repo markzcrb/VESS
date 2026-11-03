@@ -64,6 +64,31 @@ struct IngredientChoice: Identifiable {
 
     var isMilliliters: Bool { units.first?.label == QuantityUnit.milliliter.rawValue }
 
+    /// Where the amount starts: a pantry item at what's at home, in grams
+    /// or ml, or by count in its food's portion for one whole item ("2" of
+    /// "1 fillet"), so 2 pieces never become 100 g; anything else at 100 g.
+    var startingAmount: (unitIndex: Int, count: Double) {
+        guard case .pantry(let item, .some) = kind, let quantity = item.quantity else { return (0, 100) }
+        switch item.unit {
+        case .gram, .milliliter: return (0, quantity)
+        case .kilogram, .liter: return (0, quantity * 1000)
+        case .piece:
+            guard let whole = units.indices.dropFirst().first(where: { Self.isOneItem(units[$0]) }) else { return (0, 100) }
+            return (whole, quantity)
+        default: return (0, 100)
+        }
+    }
+
+    /// "1 fillet", "1 medium", "1 fruit": a portion that is one whole item,
+    /// not a cup or an ounce of it.
+    static func isOneItem(_ unit: ServingOption) -> Bool {
+        let words = IngredientMatcher.words(unit.label)
+        let measures = ["cup", "oz", "tbsp", "tsp", "ml", "g", "fl", "lb", "slice"]
+        let items = ["fillet", "fruit", "whole", "medium", "large", "small", "piece", "each", "item", "steak", "breast", "egg"]
+        guard !words.contains(where: { word in measures.contains { IngredientMatcher.isWhole(word, $0) } }) else { return false }
+        return words.contains { word in items.contains { IngredientMatcher.isWhole(word, $0) } }
+    }
+
     /// The ingredient for `count` of `unit`.
     func ingredient(count: Double, unit: ServingOption) -> Recipe.Ingredient {
         let grams = unit.isBaseUnit ? count : count * unit.amount
@@ -481,13 +506,10 @@ struct AddIngredientSheet: View {
         } else {
             selected = choice
         }
-        unitIndex = 0
-        // A pantry item starts at what's at home, when that's in grams or ml.
-        if case .pantry(let item, _) = selected?.kind, let quantity = item.quantity, [.gram, .milliliter].contains(item.unit) {
-            count = quantity
-        } else {
-            count = 100
-        }
+        // A pantry item starts at what's at home (`startingAmount`).
+        let start = selected?.startingAmount ?? (unitIndex: 0, count: 100)
+        unitIndex = start.unitIndex
+        count = start.count
     }
 
     private func startWithExisting() {

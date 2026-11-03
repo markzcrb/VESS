@@ -270,6 +270,10 @@ struct RecipeEditorView: View {
     /// "USDA · generic", "From your pantry · use by Thu", "Open Food Facts".
     private func sourceLine(_ ingredient: Recipe.Ingredient) -> Text {
         let now = AppClock.now
+        // Missing nutrition wins over where it's from: the total leaves it out.
+        if missingNutrition.contains(ingredient) {
+            return Text("No nutrition data · Choose food")
+        }
         if let item = store.inventory.first(where: { $0.status == .available && IngredientMatcher.pantryName($0.name, matches: ingredient) }) {
             if item.expirationStatus(now: now, calendar: calendar).needsAttention {
                 return Text("From your pantry · \(RecipeText.useBy(item, now: now, calendar: calendar))")
@@ -361,6 +365,15 @@ struct RecipeEditorView: View {
                             .vessTextStyle(.bodyS)
                             .foregroundStyle(VESSColor.secondaryText)
                     }
+                }
+                if !missingNutrition.isEmpty {
+                    // Never a silent 0 kcal: which ingredients aren't counted.
+                    let names = missingNutrition.map(\.name).formatted(.list(type: .and))
+                    Text("Not in the total: \(names), with no nutrition data. Tap an ingredient to choose its food.")
+                        .vessTextStyle(.bodyS)
+                        .foregroundStyle(VESSColor.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("editor.missingNutrition")
                 }
                 if !ingredients.isEmpty {
                     tags(title: "Fits", items: fits(recipe), tone: .positive)
@@ -460,6 +473,11 @@ struct RecipeEditorView: View {
         photo != nil || removesPhoto || !extraAllergens.isEmpty
             || name != (recipe?.name ?? "") || category != (recipe?.category ?? .dinner) || servings != (recipe?.servings ?? 2)
             || minutes != (recipe?.minutes ?? 20) || ingredients != (recipe?.ingredients ?? []) || steps != (recipe?.steps ?? [""])
+    }
+
+    /// Ingredients the per-serving total leaves out (no nutrition data).
+    private var missingNutrition: [Recipe.Ingredient] {
+        RecipeNutritionCalculator.missing(in: ingredients) { foods.food(ndb: $0)?.per100g }
     }
 
     /// The recipe as it stands, with nutrition, tags and allergens worked out.
