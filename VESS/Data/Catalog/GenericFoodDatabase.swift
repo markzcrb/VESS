@@ -91,23 +91,12 @@ final class GenericFoodDatabase {
     }
 
     /// The food for a pantry item's nutrition: the one the user chose, or
-    /// else the best match for its name, or for its name without the cut
-    /// ("Cod fillets" is "Fish, cod, Atlantic, raw": USDA names the food,
-    /// not the fillet).
+    /// else the best match for its name (the search retries without the
+    /// cut: "Cod fillets" is "Fish, cod, Atlantic, raw").
     func food(for item: InventoryItem) -> GenericFood? {
         if let chosen = item.genericFoodID.flatMap(food(ndb:)) { return chosen }
-        if let match = search(item.name, limit: 1).first { return match }
-        let words = IngredientMatcher.words(item.name)
-        let food = words.filter { !Self.cutWords.contains($0) }
-        guard !food.isEmpty, food.count < words.count else { return nil }
-        return search(food.joined(separator: " "), limit: 1).first
+        return search(item.name, limit: 1).first
     }
-
-    /// How a food is cut or portioned, which USDA's names leave out.
-    static let cutWords: Set<String> = [
-        "fillet", "fillets", "filet", "filets", "steak", "steaks", "loin", "loins", "breast", "breasts",
-        "thigh", "thighs", "portion", "portions", "piece", "pieces", "chunk", "chunks", "cube", "cubes",
-    ]
 
     nonisolated static func bundled() throws -> [GenericFood] {
         guard let url = Bundle.main.url(forResource: "usda-sr-legacy", withExtension: "json") else {
@@ -136,6 +125,12 @@ nonisolated struct GenericFoodIndex: Sendable {
         let parts: Int
         let length: Int
         let isPlain: Bool
+        /// USDA's default form: "whole" right after the name, or "year
+        /// round average" ("Egg, whole, raw, fresh" before the yolk).
+        let isStandard: Bool
+        /// A brand (an all-caps word, "KELLOGG'S") or a mixed dish
+        /// ("Fast foods, …", "Cereals ready-to-eat, …").
+        let isProcessed: Bool
     }
 
     private let entries: [Entry]
@@ -144,13 +139,19 @@ nonisolated struct GenericFoodIndex: Sendable {
     init(foods: [GenericFood]) {
         entries = foods.map { food in
             let words = Self.words(food.name)
+            let parts = food.name.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+            let headWords = Self.words(String(food.name.prefix { $0 != "," }))
+            let form = parts.dropFirst().first { $0 != "raw" && $0 != "fresh" }
             return Entry(
                 food: food,
                 words: words,
-                headWords: Self.words(String(food.name.prefix { $0 != "," })),
-                parts: food.name.split(separator: ",").count,
+                headWords: headWords,
+                parts: parts.count,
                 length: food.name.count,
-                isPlain: words.contains { $0 == "raw" || $0 == "plain" }
+                isPlain: words.contains { $0 == "raw" || $0 == "plain" },
+                isStandard: form.map(Self.standardForms.contains) == true || parts.contains("year round average"),
+                isProcessed: parts.first.map(Self.dishHeads.contains) == true
+                    || headWords.contains { Self.dishWords.contains($0) } || Self.hasBrand(food.name)
             )
         }
         byID = Dictionary(foods.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -162,6 +163,51 @@ nonisolated struct GenericFoodIndex: Sendable {
 
     private static func isWhole(_ word: String, _ term: String) -> Bool {
         IngredientMatcher.isWhole(word, term)
+    }
+
+    /// The query's words, plurals made singular ("eggs" › "egg").
+    private static func terms(_ query: String) -> [String] {
+        words(query).map(singular)
+    }
+
+    /// Simple English plurals: "berries" › "berry", "tomatoes" › "tomato",
+    /// "peaches" › "peach", "eggs" › "egg". Words ending "ss", "us" or "is"
+    /// ("hummus") and short words are kept. A stem that is wrong
+    /// ("molasses" › "molass") still starts the name's word, so it matches.
+    static func singular(_ word: String) -> String {
+        guard word.count > 3, word.hasSuffix("s"), !["ss", "us", "is"].contains(where: word.hasSuffix) else { return word }
+        if word.count > 4, word.hasSuffix("ies") { return word.dropLast(3) + "y" }
+        if ["oes", "ches", "shes", "xes"].contains(where: word.hasSuffix) { return String(word.dropLast(2)) }
+        return String(word.dropLast())
+    }
+
+    /// How a food is cut or portioned, which USDA's names leave out.
+    static let cutWords: Set<String> = ["fillet", "filet", "steak", "loin", "breast", "thigh", "portion", "piece", "chunk", "cube"]
+
+    /// USDA's default form of a food, right after its name (after "raw"
+    /// or "fresh"): "Milk, whole, …", not "Milk, buttermilk, fluid, whole".
+    /// Not "all commercial varieties": the bundled avocado of that name has
+    /// no "1 fruit" portion, which pantry pieces need.
+    private static let standardForms: Set<String> = ["whole"]
+
+    /// Words in a name's head for drinks and bars ("Chilchen (Red Berry
+    /// Beverage)", "Snack, Mixed Berry Bar").
+    private static let dishWords: Set<String> = ["beverage", "beverages", "drink", "drinks", "bar", "bars"]
+
+    /// Name heads (before the first comma) of mixed dishes and prepared foods.
+    private static let dishHeads: Set<String> = [
+        "fast foods", "fast food", "restaurant", "school lunch", "cereals ready-to-eat", "soup", "snacks",
+        "candies", "cookies", "crackers", "cake", "pie", "puddings", "desserts", "frozen novelties",
+        "ice creams", "pizza", "formulated bar", "beverages", "alcoholic beverage", "gravy", "sauce",
+        "salad dressing", "toppings", "side dishes", "babyfood",
+    ]
+
+    /// An all-caps word of three letters or more, other than "USDA":
+    /// SR Legacy writes brands that way ("KELLOGG'S", "OCEAN SPRAY").
+    private static func hasBrand(_ name: String) -> Bool {
+        name.split { !$0.isLetter }.contains { word in
+            word.count >= 3 && word != "USDA" && word.allSatisfy(\.isUppercase)
+        }
     }
 
     /// UK and EU names for what USDA calls something else. Each phrase is
@@ -208,12 +254,26 @@ nonisolated struct GenericFoodIndex: Sendable {
     /// - then the synonyms' results;
     /// - then the other original results ("Soup, cream of chicken" for
     ///   "single cream").
-    /// Within each, best first (`ranked`).
+    /// Within each, best first (`ranked`). Plurals are made singular
+    /// (`singular`); with no result, the cut is left out ("cod fillets" is
+    /// "Fish, cod, Atlantic, raw": USDA names the food, not the fillet).
     func search(_ query: String, limit: Int) -> [GenericFood] {
-        let terms = Self.words(query)
+        let terms = Self.terms(query)
+        let found = search(terms: terms, limit: limit)
+        let food = terms.filter { !Self.cutWords.contains($0) }
+        guard found.isEmpty, !food.isEmpty, food.count < terms.count else { return found }
+        return search(terms: food, limit: limit)
+    }
+
+    private func search(terms: [String], limit: Int) -> [GenericFood] {
         guard !terms.isEmpty, !Self.noMatch.contains(where: { Self.range(of: Self.words($0), in: terms) != nil }) else { return [] }
         let original = ranked(terms)
-        let strong = original.filter { entry in terms.allSatisfy { term in entry.headWords.contains { Self.isWhole($0, term) } } }
+        // With a cut, only raw foods count as the food itself: "Chicken
+        // breast, oven-roasted, sliced" is deli meat, not a breast.
+        let hasCut = terms.contains { Self.cutWords.contains($0) }
+        let strong = original.filter { entry in
+            (!hasCut || entry.isPlain) && terms.allSatisfy { term in entry.headWords.contains { Self.isWhole($0, term) } }
+        }
         let weak = original.filter { entry in !strong.contains { $0.food.id == entry.food.id } }
         let alternatives = Self.synonyms
             .sorted { $0.phrase.count > $1.phrase.count }
@@ -235,7 +295,7 @@ nonisolated struct GenericFoodIndex: Sendable {
     /// Some food has every query word, whole, in its own name (before the
     /// first comma), or a UK or EU name maps to one ("courgette").
     func hasOwnNameMatch(_ query: String) -> Bool {
-        let terms = Self.words(query)
+        let terms = Self.terms(query)
         guard !terms.isEmpty, !Self.noMatch.contains(where: { Self.range(of: Self.words($0), in: terms) != nil }) else { return false }
         if Self.synonyms.contains(where: { Self.range(of: Self.words($0.phrase), in: terms) != nil }) { return true }
         return entries.contains { entry in terms.allSatisfy { term in entry.headWords.contains { Self.isWhole($0, term) } } }
@@ -245,23 +305,32 @@ nonisolated struct GenericFoodIndex: Sendable {
         IngredientMatcher.range(of: phrase, in: terms)
     }
 
-    /// Foods matching every term, best first:
+    /// Foods matching every term (a word of the name starts with it, or is
+    /// its plural: "berry" finds "berries"), best first:
+    /// 0. for one-word queries, basic foods before brands and mixed dishes
+    ///    ("Eggs" is not a cereal "with eggs"); with a cut ("chicken
+    ///    breasts"), the raw food before deli slices;
     /// 1. every query word is a whole word ("egg" before "Eggplant");
     /// 2. the part before the first comma is the query, then contains it
     ///    ("Milk, whole" before "Milk and cereal bar");
     /// 3. the name starts with the first query word;
     /// 4. raw or plain forms;
-    /// 5. shorter description: fewer comma-separated parts, then fewer
+    /// 5. USDA's default form ("whole", "year round average");
+    /// 6. shorter description: fewer comma-separated parts, then fewer
     ///    letters; then by name, so the order is stable.
     private func ranked(_ terms: [String]) -> [Entry] {
-        entries
+        let hasCut = terms.contains { Self.cutWords.contains($0) }
+        return entries
             .compactMap { entry -> (entry: Entry, key: [Int])? in
-                guard terms.allSatisfy({ term in entry.words.contains { $0.hasPrefix(term) } }) else { return nil }
+                guard terms.allSatisfy({ term in entry.words.contains { $0.hasPrefix(term) || Self.isWhole($0, term) } }) else { return nil }
                 let allWhole = terms.allSatisfy { term in entry.words.contains { Self.isWhole($0, term) } }
                 let inHead = terms.allSatisfy { term in entry.headWords.contains { Self.isWhole($0, term) } }
                 let headTier = inHead ? (entry.headWords.count == terms.count ? 0 : 1) : 2
                 let startsWith = entry.words.first.map { Self.isWhole($0, terms[0]) } ?? false
-                return (entry, [allWhole ? 0 : 1, headTier, startsWith ? 0 : 1, entry.isPlain ? 0 : 1, entry.parts, entry.length])
+                let processed = terms.count == 1 && entry.isProcessed
+                let cookedCut = hasCut && !entry.isPlain
+                return (entry, [processed ? 1 : 0, cookedCut ? 1 : 0, allWhole ? 0 : 1, headTier, startsWith ? 0 : 1, entry.isPlain ? 0 : 1,
+                                entry.isStandard ? 0 : 1, entry.parts, entry.length])
             }
             .sorted { lhs, rhs in
                 if lhs.key != rhs.key { return lhs.key.lexicographicallyPrecedes(rhs.key) }

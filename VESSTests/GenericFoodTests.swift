@@ -43,7 +43,8 @@ struct GenericFoodTests {
             food("6", "Snacks, chickpea crisps"),
             food("7", "Chickpeasoup, dry mix"),
         ])
-        #expect(index.search("chickpea", limit: 10).map(\.id) == ["3", "5", "2", "4", "6", "7"])
+        // "Snacks, …" is a mixed dish, so it comes last for one word.
+        #expect(index.search("chickpea", limit: 10).map(\.id) == ["3", "5", "2", "4", "7", "6"])
         // All words must be present; accents and case don't matter.
         #expect(index.search("CHICKPEAS raw", limit: 10).map(\.id) == ["3"])
         #expect(index.search("pois chiche", limit: 10).isEmpty)
@@ -72,6 +73,61 @@ struct GenericFoodTests {
         #expect(index.search("egg", limit: 3).allSatisfy { $0.name.hasPrefix("Egg,") })
         #expect(index.search("cod", limit: 1).first?.name == "Fish, cod, Atlantic, raw")
         #expect(index.search("chickpea", limit: 1).first?.id == "16056")
+    }
+
+    @Test("Plural and generic names find the plain food, not a dish or a brand", arguments: [
+        ("eggs", "Egg, whole, raw, fresh"),
+        ("Eggs", "Egg, whole, raw, fresh"),
+        ("tomatoes", "Tomatoes, red, ripe, raw, year round average"),
+        ("chicken breasts", "Chicken, broilers or fryers, breast, meat and skin, raw"),
+        ("cod fillets", "Fish, cod, Atlantic, raw"),
+        ("tuna steaks", "Fish, tuna, fresh, bluefin, raw"),
+        ("oats", "Oats"),
+        ("apples", "Apples, raw, with skin"),
+        ("milk", "Milk, whole, 3.25% milkfat, with added vitamin D"),
+        ("strawberries", "Strawberries, raw"),
+        ("berries", "Goji berries, dried"),
+    ])
+    func plainFood(query: String, top: String) {
+        #expect(Self.index.search(query, limit: 3).first?.name == top)
+    }
+
+    @Test("Rice is plain raw rice, not a dish")
+    func rice() throws {
+        let top = try #require(Self.index.search("rice", limit: 1).first)
+        #expect(top.name.hasPrefix("Rice, ") && top.name.contains("raw"), "\(top.name)")
+    }
+
+    @Test("Simple plurals become singular; other words are kept", arguments: [
+        ("eggs", "egg"), ("tomatoes", "tomato"), ("berries", "berry"), ("peaches", "peach"), ("radishes", "radish"),
+        ("apples", "apple"), ("oats", "oat"), ("fillets", "fillet"), ("hummus", "hummus"), ("asparagus", "asparagus"),
+        ("swiss", "swiss"), ("peas", "pea"), ("pies", "pie"), ("rice", "rice"), ("milk", "milk"),
+    ])
+    func singular(word: String, singular: String) {
+        #expect(GenericFoodIndex.singular(word) == singular)
+    }
+
+    @Test("Brands and mixed dishes come after the food for a one-word query")
+    func processedLast() {
+        let index = GenericFoodIndex(foods: [
+            food("1", "Cereals ready-to-eat, KELLOGG'S, with eggs"), food("2", "Fast foods, eggs, scrambled"),
+            food("3", "Egg, yolk, raw, fresh"), food("4", "Egg, whole, raw, fresh"),
+        ])
+        #expect(index.search("eggs", limit: 5).map(\.id) == ["4", "3", "2", "1"])
+    }
+
+    @Test("A pantry item with a cut finds the raw food")
+    @MainActor
+    func pantryCut() {
+        let database = GenericFoodDatabase(foods: Self.foods)
+        for (name, top) in [("Cod fillets", "Fish, cod, Atlantic, raw"), ("Eggs", "Egg, whole, raw, fresh"),
+                            ("Chicken breasts", "Chicken, broilers or fryers, breast, meat and skin, raw")] {
+            let item = InventoryItem(
+                id: UUID(), name: name, quantity: 1, unit: .pack, purchaseDate: nil, expirationDate: nil,
+                category: .protein, location: .fridge, notes: nil, status: .available, reminderSnoozedUntil: nil
+            )
+            #expect(database.food(for: item)?.name == top, "\(name)")
+        }
     }
 
     @Test("UK and EU names find the USDA food", arguments: [
