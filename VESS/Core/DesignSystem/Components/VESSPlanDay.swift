@@ -41,11 +41,18 @@ struct VESSPlanDay: View {
                 dotView
             }
             .lineLimit(1)
+            .padding(.vertical, VESSSpacing.xs)
             // Narrow screens (SE at large sizes) shrink the shape, never overlap.
             .frame(maxWidth: size)
-            .frame(height: showsWeekday ? size * 1.45 : size)
+            // The design's height, or taller when the text needs it, so the
+            // pill always holds the letter, the number and the dot.
+            .frame(minHeight: showsWeekday ? size * 1.45 : size)
             .background { selectionShape }
             .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum)
+            // Always its full height: probed with a small height, the min
+            // frame alone answers 44 pt, so the strip reserved less than it
+            // drew and the pill ran into the title and the line below.
+            .fixedSize(horizontal: false, vertical: true)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
