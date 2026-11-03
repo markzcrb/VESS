@@ -48,8 +48,10 @@ enum ReminderContent {
     /// Sober check-ins: never the habit, nothing personal.
     static var checkInBody: String { String(localized: "How did today go?") }
 
+    /// Fits the banner's two lines before it's expanded (iPhone SE at
+    /// xxxLarge holds about 54 characters).
     static var trialBody: String {
-        String(localized: "Your UMEVA+ trial ends in 2 days. Nothing to do if you'd like to keep it. To cancel: Settings › Apple Account › Subscriptions.")
+        String(localized: "Your UMEVA+ trial ends in 2 days. Cancel in Settings.")
     }
 
     /// The title, body, group and category for `kind`.

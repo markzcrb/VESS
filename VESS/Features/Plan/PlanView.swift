@@ -150,6 +150,7 @@ struct PlanView: View {
                                 SuggestionsView(openSlots: open, plannedNames: Set(selectedWeek.days.flatMap { $0.slots.compactMap { if case .planned(let meal) = $0.slot { meal.name } else { nil } } }))
                             } label: {
                                 Text("Suggest meals for ^[\(open.count) open slot](inflect: true)")
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             .buttonStyle(.vessPrimary)
                             .accessibilityIdentifier("plan.suggest")
@@ -422,7 +423,9 @@ struct PlanView: View {
         NavigationLink {
             SuggestionsView(openSlots: plan.openSlots, plannedNames: Set(planned.map(\.name)))
         } label: {
+            // Wraps to a second line, centred, at large sizes: never cut off.
             Text(title)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .buttonStyle(.vessPrimary)
         .accessibilityIdentifier("plan.suggest")

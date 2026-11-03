@@ -47,6 +47,8 @@ struct ReminderContentTests {
             #expect(!ReminderContent.checkInBody.lowercased().contains(word))
         }
         #expect(ReminderContent.trialBody.hasPrefix("Your UMEVA+ trial ends in 2 days."))
+        // Two banner lines on iPhone SE at xxxLarge, before it's expanded.
+        #expect(ReminderContent.trialBody.count <= 54)
     }
 
     @Test("Every type: title UMEVA, its own thread and category, the hidden-preview text")
