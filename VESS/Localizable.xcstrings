@@ -72,6 +72,16 @@
         }
       }
     },
+    "%@ · %@ %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ %3$@."
+          }
+        }
+      }
+    },
     "%@ · %@ kcal" : {
       "localizations" : {
         "en" : {
@@ -128,6 +138,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · %2$@–%3$@"
+          }
+        }
+      }
+    },
+    "%@ · %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@."
           }
         }
       }
@@ -1921,6 +1941,9 @@
     "A full day. A little above is still a steady day." : {
 
     },
+    "A glass of water now keeps today on track." : {
+
+    },
     "a gram" : {
 
     },
@@ -1984,10 +2007,7 @@
     "A record of your movement." : {
 
     },
-    "A reminder you set for %@." : {
-
-    },
-    "A reminder you set. No pressure." : {
+    "A reminder from UMEVA" : {
 
     },
     "A separate daily rhythm." : {
@@ -4615,6 +4635,12 @@
     "In the 25–30 range for your height." : {
 
     },
+    "in the evening" : {
+
+    },
+    "in the morning" : {
+
+    },
     "In your day · one serving, %@" : {
 
     },
@@ -5664,6 +5690,9 @@
     "Not in the product data" : {
 
     },
+    "Not in the total: %@, with no nutrition data. Tap an ingredient to choose its food." : {
+
+    },
     "Not included" : {
 
     },
@@ -5689,9 +5718,6 @@
 
     },
     "Note" : {
-
-    },
-    "Not in the total: %@, with no nutrition data. Tap an ingredient to choose its food." : {
 
     },
     "Note · optional" : {
@@ -5773,9 +5799,6 @@
 
     },
     "Nothing to buy" : {
-
-    },
-    "Nothing to do if you'd like to keep it. To cancel: Settings › Apple Account › Subscriptions." : {
 
     },
     "Nothing to restore on this iPhone." : {
@@ -6047,6 +6070,9 @@
     "Opens Hydration" : {
 
     },
+    "Opens Macros" : {
+
+    },
     "Opens Nutrition" : {
 
     },
@@ -6069,9 +6095,6 @@
 
     },
     "Optional · for money kept" : {
-
-    },
-    "Opens Macros" : {
 
     },
     "Optional · or from your drinks log" : {
@@ -7374,6 +7397,9 @@
     "Take supplements" : {
 
     },
+    "Taken" : {
+
+    },
     "Taken %@" : {
 
     },
@@ -7607,6 +7633,12 @@
     "Time" : {
 
     },
+    "Time for %@. A reminder you set, no pressure." : {
+
+    },
+    "Time for your %@." : {
+
+    },
     "Time of day" : {
 
     },
@@ -7821,9 +7853,6 @@
 
     },
     "Ultra-processed: made with industrial ingredients such as glucose syrup and flavourings." : {
-
-    },
-    "UMEVA" : {
 
     },
     "UMEVA %@ (%@)" : {
@@ -8391,6 +8420,9 @@
     "Wine" : {
 
     },
+    "with a meal" : {
+
+    },
     "With a meal" : {
 
     },
@@ -8662,7 +8694,7 @@
     "Your trackers, check-ins, cravings and slips stay on this iPhone. Coach gets the kind, streak, goal and this week's check-ins only if you turn on Share Sober with Coach, never your reasons or notes. Check-in reminders never name the habit." : {
 
     },
-    "Your UMEVA+ trial ends in 2 days" : {
+    "Your UMEVA+ trial ends in 2 days. Nothing to do if you'd like to keep it. To cancel: Settings › Apple Account › Subscriptions." : {
 
     },
     "your usual %@" : {

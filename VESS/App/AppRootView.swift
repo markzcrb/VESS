@@ -103,6 +103,8 @@ struct AppRootView: View {
                 // The bundled recipes and generic foods, read in the background
                 // once the UI is up.
                 .task { await catalog.load(foods: genericFoods) }
+                // Supplement reminders' Taken logs into this store.
+                .onAppear { NotificationResponder.shared.attach(store) }
                 // From launch: every verified transaction is finished and sent
                 // to the server; the trial reminder follows the subscription.
                 .task { await PlusStore.listen(reminders, plan: planStore) }
@@ -112,6 +114,8 @@ struct AppRootView: View {
                 .animation(reduceMotion ? VESSMotion.reducedCrossfade : .default, value: store.profile == nil)
                 .animation(reduceMotion ? VESSMotion.reducedCrossfade : .default, value: showsAllSet)
                 #if DEBUG
+                // Captures: one reminder of a kind, as the app builds it.
+                .task { await NotificationDemo.run(store: store) }
                 // Captures: the UMEVA+ paywall.
                 .fullScreenCover(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-capturePaywall"))) {
                     VESSPlusView()
@@ -238,8 +242,15 @@ struct AppRootView: View {
     /// main thread, then the store on it.
     private func openLiveStore() async {
         do {
-            let container = try await Task.detached(priority: .userInitiated) { try LocalStore.liveContainer() }.value
-            let opened = LocalStore(container: container)
+            // A supplement's Taken may have opened it already, in the background.
+            let opened: LocalStore
+            if let existing = NotificationResponder.shared.store {
+                opened = existing
+            } else {
+                let container = try await Task.detached(priority: .userInitiated) { try LocalStore.liveContainer() }.value
+                opened = LocalStore(container: container)
+            }
+            NotificationResponder.shared.attach(opened)
             store = opened
             lookup = Self.makeLookup(store: opened)
             LaunchTiming.mark("store")

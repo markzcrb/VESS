@@ -76,9 +76,7 @@ final class ReminderService {
         guard let ten = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: day5) else { return nil }
         let date = quiet.firstAllowed(atOrAfter: ten, calendar: calendar)
         guard date > AppClock.now else { return nil }
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "Your UMEVA+ trial ends in 2 days")
-        content.body = String(localized: "Nothing to do if you'd like to keep it. To cancel: Settings › Apple Account › Subscriptions.")
+        let content = ReminderContent.content(.plus, body: ReminderContent.trialBody)
         let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         do {
             try await center.add(UNNotificationRequest(identifier: Self.trialReminderID, content: content,
@@ -128,9 +126,7 @@ final class ReminderService {
                 quiet: quiet
             )
             requests += plan.map { reminder in
-                let content = UNMutableNotificationContent()
-                content.title = String(localized: reminder.meal.title)
-                content.body = String(localized: "Nothing logged for \(String(localized: reminder.meal.title).lowercased()) yet. Add it when you're ready.")
+                let content = ReminderContent.content(.meal, body: ReminderContent.mealBody(reminder.meal))
                 let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.date)
                 return UNNotificationRequest(identifier: reminder.id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
             }
@@ -140,9 +136,11 @@ final class ReminderService {
             // A daily time in quiet hours isn't scheduled.
             let at = calendar.date(bySettingHour: time.hour ?? 0, minute: time.minute ?? 0, second: 0, of: now) ?? now
             guard !quiet.contains(at, calendar: calendar) else { continue }
-            let content = UNMutableNotificationContent()
-            content.title = supplement.name
-            content.body = String(localized: "A reminder you set for \(supplement.name).")
+            let content = ReminderContent.content(
+                .supplement,
+                body: ReminderContent.supplementBody(name: supplement.name, dosage: supplement.dosage, unit: supplement.unit, timeOfDay: supplement.timeOfDay),
+                userInfo: [ReminderContent.supplementIDKey: supplement.id.uuidString]
+            )
             let parts = DateComponents(hour: time.hour, minute: time.minute)
             requests.append(UNNotificationRequest(
                 identifier: "\(Self.supplementPrefix)\(supplement.id.uuidString)",
@@ -159,11 +157,10 @@ final class ReminderService {
                 store: store, health: nil,
                 from: HabitRules.week(containing: now, calendar: calendar).first ?? now, through: now, calendar: calendar
             )
-            let names = Dictionary(habits.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+            let byID = Dictionary(habits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             requests += HabitRules.reminders(habits, log: log, now: now, calendar: calendar, quiet: quiet).map { reminder in
-                let content = UNMutableNotificationContent()
-                content.title = names[reminder.habitID] ?? ""
-                content.body = String(localized: "A reminder you set. No pressure.")
+                let habit = byID[reminder.habitID]
+                let content = ReminderContent.content(.habit, body: ReminderContent.habitBody(name: habit?.name ?? "", isWater: habit?.auto == .waterTarget))
                 let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.date)
                 return UNNotificationRequest(identifier: reminder.id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
             }
@@ -172,9 +169,7 @@ final class ReminderService {
         // nothing private shows on the lock screen.
         for tracker in store.soberTrackers where !tracker.isPaused {
             guard let time = tracker.checkInTime else { continue }
-            let content = UNMutableNotificationContent()
-            content.title = String(localized: "UMEVA")
-            content.body = String(localized: "How did today go?")
+            let content = ReminderContent.content(.checkIn, body: ReminderContent.checkInBody)
             requests.append(UNNotificationRequest(
                 identifier: "\(Self.soberPrefix)\(tracker.id.uuidString)",
                 content: content,

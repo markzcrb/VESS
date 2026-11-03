@@ -73,6 +73,10 @@ struct RootTabView: View {
             }
         }
         .tint(VESSColor.text)
+        // A tapped supplement reminder: You, where Supplements opens.
+        .onChange(of: NotificationResponder.shared.opensSupplements, initial: true) { _, opens in
+            if opens { selection = .you }
+        }
         .vessHaptic(.selection, trigger: selection)
         .vessHaptic(.add, trigger: addTaps)
         // Entry points elsewhere open the same sheet on their type.

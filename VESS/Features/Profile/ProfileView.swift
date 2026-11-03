@@ -15,11 +15,13 @@ struct ProfileView: View {
     @State private var confirmCycleDelete = false
     @State private var showPlus = false
     @Environment(PlanStore.self) private var planStore
+    /// So a tapped supplement reminder can push Supplements.
+    @State private var path = NavigationPath()
 
     private let calendar = Calendar.current
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             if let profile = store.profile {
                 ScrollView {
                     VStack(alignment: .leading, spacing: VESSSpacing.section) {
@@ -48,6 +50,12 @@ struct ProfileView: View {
                 .vessErrorAlert(isPresented: $showError)
                 .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
             }
+        }
+        // A tapped supplement reminder opens Supplements, with a standard push.
+        .onChange(of: NotificationResponder.shared.opensSupplements, initial: true) { _, opens in
+            guard opens else { return }
+            NotificationResponder.shared.openedSupplements()
+            path = NavigationPath([ProfileRoute.supplements])
         }
     }
 
