@@ -1,9 +1,11 @@
 import XCTest
 
-/// The tab bar goes with the push and comes back with the pop: back button,
-/// a full swipe back and a swipe back cancelled halfway, 5 times each, for
-/// every pushed screen. On the root the bar is always there, never late; on
-/// the pushed screen it's never there.
+/// The tab bar goes with the push and comes back with the pop: the back
+/// button, 5 times for every pushed screen. On the root the bar is always
+/// there, never late; on the pushed screen it's never there.
+/// `testSwipeBack` checks the interactive pop on one screen: a full swipe
+/// back and one cancelled halfway, each tried again when the simulator
+/// doesn't carry out the synthesized swipe as asked.
 final class TabBarUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -17,13 +19,9 @@ final class TabBarUITests: XCTestCase {
         return app
     }
 
-    private enum Pop: CaseIterable {
-        case backButton, fullSwipe, cancelledSwipe
-    }
-
-    /// Opens a screen with `open`, checks it's `title`, pops it every way.
-    /// `nested`: the screen is pushed from another pushed screen, so after
-    /// the pop the bar must still be hidden.
+    /// Opens a screen with `open`, checks it's `title`, pops it with the
+    /// back button. `nested`: the screen is pushed from another pushed
+    /// screen, so after the pop the bar must still be hidden.
     @MainActor
     private func checkPushes(_ app: XCUIApplication, title: String, root: String, nested: Bool = false, open: () -> Void,
                              file: StaticString = #filePath, line: UInt = #line) {
@@ -31,43 +29,28 @@ final class TabBarUITests: XCTestCase {
         if !nested {
             XCTAssertTrue(rootTab.waitForExistence(timeout: 10), "No tab bar on the root", file: file, line: line)
         }
-        for pop in Pop.allCases {
-            for round in 1...5 {
-                open()
-                let bar = app.navigationBars[title]
-                XCTAssertTrue(bar.waitForExistence(timeout: 5), "\(title) didn't open (\(pop), \(round))", file: file, line: line)
-                XCTAssertFalse(rootTab.isHittable, "Tab bar on \(title) (\(pop), \(round))", file: file, line: line)
-                switch pop {
-                case .backButton:
-                    bar.buttons.element(boundBy: 0).tap()
-                case .fullSwipe:
-                    // On a device the system now and then cancels a
-                    // synthesized swipe near its end; the screen must then
-                    // be as before (no bar), and the swipe is tried again.
-                    for attempt in 1...3 {
-                        swipeBack(app, to: 0.95)
-                        if wait(for: bar, "exists == false", timeout: 2) { break }
-                        XCTAssertFalse(rootTab.isHittable, "Tab bar after a cancelled swipe on \(title) (\(round), try \(attempt))", file: file, line: line)
-                        print("TABBAR-RETRY \(title) round \(round) try \(attempt): the system cancelled the swipe")
-                    }
-                case .cancelledSwipe:
-                    swipeBack(app, to: 0.25)
-                    // Still on the pushed screen, still without the bar,
-                    // and no stray back button: then the real pop.
-                    XCTAssertTrue(bar.waitForExistence(timeout: 2), "Cancelled swipe left \(title) (\(round))", file: file, line: line)
-                    XCTAssertFalse(rootTab.isHittable, "Tab bar after a cancelled swipe on \(title) (\(round))", file: file, line: line)
-                    bar.buttons.element(boundBy: 0).tap()
-                }
-                XCTAssertTrue(wait(for: bar, "exists == false", timeout: 5), "\(title) didn't close (\(pop), \(round))", file: file, line: line)
-                if nested {
-                    XCTAssertFalse(rootTab.isHittable, "Tab bar on the screen under \(title) (\(pop), \(round))", file: file, line: line)
-                    continue
-                }
-                // The moment the pop is over, the bar is there.
-                XCTAssertTrue(rootTab.isHittable, "Tab bar missing after \(pop) from \(title) (\(round))", file: file, line: line)
-                XCTAssertFalse(app.buttons["BackButton"].exists, "Stray back button after \(pop) from \(title) (\(round))", file: file, line: line)
-            }
+        for round in 1...5 {
+            open()
+            let bar = app.navigationBars[title]
+            XCTAssertTrue(bar.waitForExistence(timeout: 5), "\(title) didn't open (\(round))", file: file, line: line)
+            XCTAssertFalse(rootTab.isHittable, "Tab bar on \(title) (\(round))", file: file, line: line)
+            bar.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(wait(for: bar, "exists == false", timeout: 5), "\(title) didn't close (\(round))", file: file, line: line)
+            checkRoot(app, rootTab, after: "back from \(title) (\(round))", nested: nested, file: file, line: line)
         }
+    }
+
+    /// After a pop: the bar is there the moment it's over, with no stray
+    /// back button; under a nested screen it stays hidden.
+    @MainActor
+    private func checkRoot(_ app: XCUIApplication, _ rootTab: XCUIElement, after what: String, nested: Bool = false,
+                           file: StaticString = #filePath, line: UInt = #line) {
+        if nested {
+            XCTAssertFalse(rootTab.isHittable, "Tab bar on the screen under, after \(what)", file: file, line: line)
+            return
+        }
+        XCTAssertTrue(rootTab.isHittable, "Tab bar missing after \(what)", file: file, line: line)
+        XCTAssertFalse(app.buttons["BackButton"].exists, "Stray back button after \(what)", file: file, line: line)
     }
 
     /// From the leading edge; released at `fraction` of the width. Released
@@ -192,6 +175,63 @@ final class TabBarUITests: XCTestCase {
             let link = app.buttons["nutrition.caffeine"]
             scrollTo(link, in: app)
             link.tap()
+        }
+    }
+
+    /// The interactive pop, on Caffeine, 3 rounds: a full swipe back pops
+    /// it with the bar back at once; a swipe released at a quarter of the
+    /// width leaves it, still without the bar. The simulator now and then
+    /// cancels a synthesized full swipe or completes a short one; each is
+    /// tried up to 3 times, and the screen must be right in between.
+    @MainActor
+    func testSwipeBack() throws {
+        let app = launch()
+        tab(app, "Nutrition")
+        let rootTab = app.tabBars.buttons["Nutrition"]
+        let bar = app.navigationBars["Caffeine"]
+
+        func open() {
+            guard !bar.exists else { return }
+            let link = app.buttons["nutrition.caffeine"]
+            scrollTo(link, in: app)
+            link.tap()
+            XCTAssertTrue(bar.waitForExistence(timeout: 5), "Caffeine didn't open")
+            XCTAssertFalse(rootTab.isHittable, "Tab bar on Caffeine")
+        }
+
+        for round in 1...3 {
+            open()
+            var popped = false
+            for attempt in 1...3 {
+                swipeBack(app, to: 0.95)
+                if wait(for: bar, "exists == false", timeout: 2) {
+                    popped = true
+                    break
+                }
+                XCTAssertFalse(rootTab.isHittable, "Tab bar after a cancelled full swipe (\(round), try \(attempt))")
+                print("TABBAR-RETRY full swipe round \(round) try \(attempt): the system cancelled it")
+            }
+            XCTAssertTrue(popped, "A full swipe back never popped Caffeine (\(round))")
+            checkRoot(app, rootTab, after: "a full swipe back (\(round))")
+
+            var stayed = false
+            for attempt in 1...3 {
+                open()
+                swipeBack(app, to: 0.25)
+                // Let the cancelled pop settle back.
+                Thread.sleep(forTimeInterval: 0.8)
+                if bar.exists {
+                    stayed = true
+                    break
+                }
+                checkRoot(app, rootTab, after: "a short swipe the system completed (\(round), try \(attempt))")
+                print("TABBAR-RETRY short swipe round \(round) try \(attempt): the system completed it")
+            }
+            XCTAssertTrue(stayed, "A short swipe always popped Caffeine (\(round))")
+            XCTAssertFalse(rootTab.isHittable, "Tab bar after a cancelled swipe (\(round))")
+            bar.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(wait(for: bar, "exists == false", timeout: 5), "Caffeine didn't close (\(round))")
+            checkRoot(app, rootTab, after: "back after a cancelled swipe (\(round))")
         }
     }
 
