@@ -54,7 +54,78 @@ final class MotionFixesCapturesUITests: XCTestCase {
             tap(app.buttons["editor.addIngredient"], in: app)
             XCTAssertTrue(app.descendants(matching: .any)["ingredient.search"].waitForExistence(timeout: 10))
             try capture("add-ingredient-\(look)")
+            // The chips scrolled to their end: the last one whole, inside the inset.
+            app.buttons["All"].firstMatch.swipeLeft()
+            try capture("add-ingredient-chips-end-\(look)")
             app.terminate()
+        }
+    }
+
+    /// With one ingredient (cod from the pantry), the per-serving card's
+    /// Contains flow: the Fish tag, then Add allergen as the next item.
+    @MainActor
+    func testNewRecipeContains() throws {
+        for look in ["light", "dark"] {
+            let app = openEditor(look)
+            tap(app.buttons["editor.addIngredient"], in: app)
+            tap(app.buttons["My pantry"].firstMatch, in: app)
+            tap(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'cod'")).firstMatch, in: app)
+            tap(app.buttons["ingredient.add"], in: app)
+            let addAllergen = app.buttons["editor.addAllergen"]
+            XCTAssertTrue(addAllergen.waitForExistence(timeout: 10))
+            for _ in 0..<6 where !addAllergen.isHittable { app.swipeUp(velocity: .slow) }
+            try capture("new-recipe-contains-\(look)")
+            app.terminate()
+        }
+    }
+
+    // MARK: Videos
+    //
+    // Each drives one flow slowly, in dark, while `simctl io recordVideo`
+    // records the simulator from outside the test.
+
+    @MainActor
+    private func openPlan(_ extra: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-demoClock", "-appearance", "dark"] + extra
+        app.launch()
+        tap(app.tabBars.buttons["Plan"], in: app)
+        Thread.sleep(forTimeInterval: 1.5)
+        return app
+    }
+
+    /// Grocery with nothing planned › Plan meals › Week.
+    @MainActor
+    func testVideoPlanMeals() throws {
+        let app = openPlan(["-seedProfileOnly"])
+        tap(app.buttons["Grocery"].firstMatch, in: app)
+        Thread.sleep(forTimeInterval: 1.5)
+        tap(app.buttons["Plan meals"].firstMatch, in: app)
+        Thread.sleep(forTimeInterval: 2)
+    }
+
+    /// Week › the Grocery list row › Grocery.
+    @MainActor
+    func testVideoGroceryRow() throws {
+        let app = openPlan(["-seedSampleData"])
+        tap(app.buttons["plan.grocery"].firstMatch, in: app)
+        Thread.sleep(forTimeInterval: 2)
+    }
+
+    /// The month opens and closes, then opens and pages forward twice.
+    @MainActor
+    func testVideoCalendar() throws {
+        let app = openPlan(["-seedSampleData"])
+        let title = app.buttons["plan.title"]
+        for _ in 0..<2 {
+            tap(title, in: app)
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        tap(title, in: app)
+        Thread.sleep(forTimeInterval: 1.5)
+        for _ in 0..<2 {
+            tap(app.buttons["plan.nextWeek"], in: app)
+            Thread.sleep(forTimeInterval: 1.5)
         }
     }
 }

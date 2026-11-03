@@ -5,6 +5,14 @@ import XCTest
 /// screens. Each test checks the destination, then that Back returns.
 /// `testCaptureSavedFoods` saves the two new screens, with foods and empty,
 /// in light and dark, to Redesign/Captures/nav-fixes.
+private extension XCUIElement {
+    /// Waits for the selected trait (a segment after its animation).
+    func waitForSelection(timeout: TimeInterval = 5) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: self)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+}
+
 final class NavFixesUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -71,6 +79,33 @@ final class NavFixesUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["myFoods.list"].waitForExistence(timeout: 10), "My foods didn't open")
         XCTAssertTrue(app.navigationBars["My foods"].exists)
         back(app, to: chip)
+    }
+
+    // MARK: Plan segments
+
+    /// Grocery with nothing planned › Plan meals: Week is selected.
+    @MainActor
+    func testPlanMealsSwitchesToWeek() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-seedProfileOnly", "-demoClock", "-appearance", "light"]
+        app.launch()
+        tap(app.tabBars.buttons["Plan"], in: app)
+        tap(app.buttons["Grocery"].firstMatch, in: app)
+        XCTAssertTrue(app.buttons["Grocery"].firstMatch.waitForSelection())
+        tap(app.buttons["Plan meals"].firstMatch, in: app)
+        XCTAssertTrue(app.buttons["Week"].firstMatch.waitForSelection(), "Plan meals didn't select Week")
+        XCTAssertFalse(app.buttons["Grocery"].firstMatch.isSelected)
+    }
+
+    /// Week › Grocery list: Grocery is selected.
+    @MainActor
+    func testGroceryRowSwitchesToGrocery() throws {
+        let app = launch()
+        tap(app.tabBars.buttons["Plan"], in: app)
+        XCTAssertTrue(app.buttons["Week"].firstMatch.waitForSelection())
+        tap(app.buttons["plan.grocery"].firstMatch, in: app)
+        XCTAssertTrue(app.buttons["Grocery"].firstMatch.waitForSelection(), "The Grocery list row didn't select Grocery")
+        XCTAssertFalse(app.buttons["Week"].firstMatch.isSelected)
     }
 
     // MARK: Captures
