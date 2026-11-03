@@ -55,100 +55,128 @@ extension WeekPlan.Day {
     }
 }
 
-/// The week strip under the title (17): seven equal columns at every text
-/// size (the days cap their own text, so Sunday never scrolls away); a
-/// horizontal swipe changes week.
-struct PlanWeekStrip: View {
-    let days: [WeekPlan.Day]
+/// The calendar under the Plan title: the week strip (17) or, with a
+/// `month`, the month grid (18): weekday letters, six rows of days (outside
+/// the month muted, no dot), then the legend.
+///
+/// Rows are keyed by their first day, so the selected week's row is the same
+/// view in both: expanding keeps it and unfolds the other weeks around it,
+/// collapsing folds them back. Seven equal columns at every text size (the
+/// days cap their own text). A horizontal swipe pages, and each page (a new
+/// `page`) slides in from the side it's on.
+struct PlanCalendarGrid: View {
+    /// The week shown as a strip.
+    let week: [WeekPlan.Day]
+    /// The month shown as a grid; `nil` for the strip.
+    let month: Date?
     let selection: Date
     let calendar: Calendar
+    let store: LocalStore
+    /// Changes on every page (arrows, swipes, Today), never on expand or collapse.
+    let page: Int
+    /// +1 forward, -1 back, 0 for a crossfade.
+    let direction: CGFloat
     let onSelect: (Date) -> Void
     let onSwipe: (Int) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// How far a new page (and Plan's segments) slides in.
+    static let pageShift: CGFloat = 28
+
     var body: some View {
-            HStack(spacing: 0) {
-                ForEach(days, id: \.date) { day in
-                    cell(day)
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            VStack(spacing: VESSSpacing.xxs) {
+                if month != nil {
+                    weekdayLetters
+                        .transition(.opacity)
                 }
-            }
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 24)
-                    .onEnded { value in
-                        let dx = value.translation.width
-                        guard abs(dx) > 50, abs(dx) > abs(value.translation.height) else { return }
-                        onSwipe(dx < 0 ? 1 : -1)
+                // One page at a time, the old one leaving the other way.
+                ZStack(alignment: .top) {
+                    VStack(spacing: VESSSpacing.xxs) {
+                        ForEach(rows, id: \.[0].date) { row in
+                            HStack(spacing: 0) {
+                                ForEach(row, id: \.date) { cell($0) }
+                            }
+                            .transition(.opacity)
+                        }
                     }
-            )
-            .accessibilityAction(named: "Next week") { onSwipe(1) }
-            .accessibilityAction(named: "Previous week") { onSwipe(-1) }
+                    .id(page)
+                    .transition(pageTransition)
+                }
+                // Rows show only inside the calendar's growing height, so the
+                // weeks unfold instead of fading in over what's below; wide
+                // enough sideways for a page's slide.
+                .mask { Rectangle().padding(.horizontal, -VESSSpacing.xxl) }
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 24)
+                        .onEnded { value in
+                            let dx = value.translation.width
+                            guard abs(dx) > 50, abs(dx) > abs(value.translation.height) else { return }
+                            onSwipe(dx < 0 ? 1 : -1)
+                        }
+                )
+                .accessibilityElement(children: .contain)
+                .accessibilityAction(named: Text(month == nil ? LocalizedStringResource("Next week") : "Next month")) { onSwipe(1) }
+                .accessibilityAction(named: Text(month == nil ? LocalizedStringResource("Previous week") : "Previous month")) { onSwipe(-1) }
+            }
+            if month != nil {
+                legend
+                    .transition(.opacity)
+            }
+        }
+    }
+
+    /// The strip's one week, or the month's six.
+    private var rows: [[WeekPlan.Day]] {
+        guard let month else { return week.isEmpty ? [] : [week] }
+        let days = PlanCalendarData(store: store, calendar: calendar).monthDays(month, now: AppClock.now)
+        return stride(from: 0, to: days.count, by: 7).map { Array(days[$0..<min($0 + 7, days.count)]) }
+    }
+
+    /// A small slide plus a fade towards the direction of travel; a
+    /// crossfade with Reduce Motion.
+    private var pageTransition: AnyTransition {
+        guard !reduceMotion, direction != 0 else { return .opacity }
+        let shift = Self.pageShift * direction
+        return .asymmetric(
+            insertion: .offset(x: shift).combined(with: .opacity),
+            removal: .offset(x: -shift).combined(with: .opacity)
+        )
     }
 
     private func cell(_ day: WeekPlan.Day) -> some View {
-        VESSPlanDay(
+        let inMonth = month.map { calendar.isDate(day.date, equalTo: $0, toGranularity: .month) } ?? true
+        return VESSPlanDay(
             date: day.date,
-            dot: day.coverage.dot,
+            dot: inMonth ? day.coverage.dot : .none,
             isSelected: calendar.isDate(day.date, inSameDayAs: selection),
             isToday: day.isToday,
+            isMuted: !inMonth,
+            showsWeekday: month == nil,
             spokenStatus: day.spokenStatus
         ) {
             onSelect(day.date)
         }
-        .accessibilityIdentifier("plan.day.\(day.date.formatted(.dateTime.day()))")
-    }
-}
-
-/// The month grid (18): weekday letters, six rows of days (outside the
-/// month muted, no dot), then the legend.
-struct PlanMonthGrid: View {
-    let month: Date
-    let selection: Date
-    let calendar: Calendar
-    let store: LocalStore
-    let onSelect: (Date) -> Void
-
-    var body: some View {
-        let days = PlanCalendarData(store: store, calendar: calendar).monthDays(month, now: AppClock.now)
-        VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            VStack(spacing: VESSSpacing.xxs) {
-                HStack(spacing: 0) {
-                    ForEach(Array(weekdayLetters.enumerated()), id: \.offset) { _, letter in
-                        Text(letter)
-                            .vessTextStyle(.labelCapsS)
-                            .foregroundStyle(VESSColor.tertiaryText)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .accessibilityHidden(true)
-                ForEach(0..<6, id: \.self) { row in
-                    HStack(spacing: 0) {
-                        ForEach(days[(row * 7)..<min(row * 7 + 7, days.count)], id: \.date) { day in
-                            let inMonth = calendar.isDate(day.date, equalTo: month, toGranularity: .month)
-                            VESSPlanDay(
-                                date: day.date,
-                                dot: inMonth ? day.coverage.dot : .none,
-                                isSelected: calendar.isDate(day.date, inSameDayAs: selection),
-                                isToday: day.isToday,
-                                isMuted: !inMonth,
-                                showsWeekday: false,
-                                spokenStatus: day.spokenStatus
-                            ) {
-                                onSelect(day.date)
-                            }
-                        }
-                    }
-                }
-            }
-            legend
-        }
+        .accessibilityIdentifier(month == nil ? "plan.day.\(day.date.formatted(.dateTime.day()))" : "")
     }
 
     /// "M T W T F S S", starting on the locale's first weekday.
-    private var weekdayLetters: [String] {
+    private var weekdayLetters: some View {
         let symbols = calendar.veryShortStandaloneWeekdaySymbols
         let first = calendar.firstWeekday - 1
-        return Array(symbols[first...] + symbols[..<first])
+        let letters = Array(symbols[first...] + symbols[..<first])
+        return HStack(spacing: 0) {
+            ForEach(Array(letters.enumerated()), id: \.offset) { _, letter in
+                Text(letter)
+                    .vessTextStyle(.labelCapsS)
+                    .foregroundStyle(VESSColor.tertiaryText)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityHidden(true)
     }
 
     private var legend: some View {

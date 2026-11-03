@@ -74,20 +74,14 @@ struct VESSPlanDay: View {
         .frame(width: 5, height: 5)
     }
 
+    /// One capsule for both: in the grid's square frame it's a circle, so the
+    /// strip's pill reshapes into it when the month opens.
     @ViewBuilder
     private var selectionShape: some View {
         if isSelected {
-            if showsWeekday {
-                Capsule().fill(VESSColor.accentFill)
-            } else {
-                Circle().fill(VESSColor.accentFill)
-            }
+            Capsule().fill(VESSColor.accentFill)
         } else if isToday {
-            if showsWeekday {
-                Capsule().strokeBorder(VESSColor.text, lineWidth: 1.5)
-            } else {
-                Circle().strokeBorder(VESSColor.text, lineWidth: 1.5)
-            }
+            Capsule().strokeBorder(VESSColor.text, lineWidth: 1.5)
         }
     }
 

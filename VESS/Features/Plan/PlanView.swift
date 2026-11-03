@@ -20,6 +20,10 @@ struct PlanView: View {
     @State private var selectedDay = Calendar.current.startOfDay(for: AppClock.now)
     @State private var showMonth = false
     @State private var monthOffset = 0
+    /// Bumped on every week or month page, so the calendar slides it in.
+    @State private var calendarPage = 0
+    /// +1 paging forward, -1 back, 0 opening or closing the month (a crossfade).
+    @State private var pageDirection: CGFloat = 0
     /// Days whose empty "Nothing planned yet" row was opened to add a meal.
     @State private var expandedDays: Set<Date> = []
     @State private var scrollTarget: Date?
@@ -86,7 +90,7 @@ struct PlanView: View {
     /// crossfade with Reduce Motion.
     private var segmentTransition: AnyTransition {
         guard !reduceMotion else { return .opacity }
-        let shift: CGFloat = 28 * segmentDirection
+        let shift = PlanCalendarGrid.pageShift * segmentDirection
         return .asymmetric(
             insertion: .offset(x: shift).combined(with: .opacity),
             removal: .offset(x: -shift).combined(with: .opacity)
@@ -114,54 +118,59 @@ struct PlanView: View {
             // The strip and grid sit right under their title, as in 17 and 18.
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                 header(start: start, end: end, today: today)
-                if showMonth {
-                    PlanMonthGrid(
-                        month: monthDate(today: today),
-                        selection: selectedDay,
-                        calendar: calendar,
-                        store: store,
-                        onSelect: select(fromMonth:)
-                    )
-                } else {
-                    PlanWeekStrip(days: plan.days, selection: selectedDay, calendar: calendar) { day in
+                PlanCalendarGrid(
+                    week: plan.days,
+                    month: showMonth ? monthDate(today: today) : nil,
+                    selection: selectedDay,
+                    calendar: calendar,
+                    store: store,
+                    page: calendarPage,
+                    direction: pageDirection
+                ) { day in
+                    if showMonth {
+                        select(fromMonth: day)
+                    } else {
                         selectedDay = day
                         scrollTarget = day
-                    } onSwipe: { change in
-                        changeWeek(by: change)
                     }
+                } onSwipe: { change in
+                    page(by: change)
                 }
             }
-            if showMonth {
-                // The selected day's line replaces the week summary.
-                if let day = selectedPlanDay {
-                    Text("\(Text(day.date, format: .dateTime.weekday(.wide).day().month(.wide))) · \(day.spokenStatus)")
+            Group {
+                if showMonth {
+                    // The selected day's line replaces the week summary.
+                    if let day = selectedPlanDay {
+                        Text("\(Text(day.date, format: .dateTime.weekday(.wide).day().month(.wide))) · \(day.spokenStatus)")
+                            .vessTextStyle(.bodyM)
+                            .foregroundStyle(VESSColor.secondaryText)
+                        let open = selectedWeek.openSlots.filter { calendar.isDate($0.day, inSameDayAs: day.date) }
+                        if !open.isEmpty {
+                            NavigationLink {
+                                SuggestionsView(openSlots: open, plannedNames: Set(selectedWeek.days.flatMap { $0.slots.compactMap { if case .planned(let meal) = $0.slot { meal.name } else { nil } } }))
+                            } label: {
+                                Text("Suggest meals for ^[\(open.count) open slot](inflect: true)")
+                            }
+                            .buttonStyle(.vessPrimary)
+                            .accessibilityIdentifier("plan.suggest")
+                        }
+                    }
+                } else if isPastWeek {
+                    pastSummary(plan)
+                } else if isEmptyFuture {
+                    Text(weekOffset == 1 ? "Next week" : "Later")
+                        .vessTextStyle(.labelCaps)
+                        .foregroundStyle(VESSColor.text)
+                } else {
+                    Text("\(plan.filledCount) of \(plan.slotCount) meals planned · ^[\(plan.openSlots.count) open slot](inflect: true)")
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
-                    let open = selectedWeek.openSlots.filter { calendar.isDate($0.day, inSameDayAs: day.date) }
-                    if !open.isEmpty {
-                        NavigationLink {
-                            SuggestionsView(openSlots: open, plannedNames: Set(selectedWeek.days.flatMap { $0.slots.compactMap { if case .planned(let meal) = $0.slot { meal.name } else { nil } } }))
-                        } label: {
-                            Text("Suggest meals for ^[\(open.count) open slot](inflect: true)")
-                        }
-                        .buttonStyle(.vessPrimary)
-                        .accessibilityIdentifier("plan.suggest")
+                    if !plan.openSlots.isEmpty {
+                        suggestLink(plan, planned: planned, title: "Suggest meals for ^[\(plan.openSlots.count) open slot](inflect: true)")
                     }
                 }
-            } else if isPastWeek {
-                pastSummary(plan)
-            } else if isEmptyFuture {
-                Text(weekOffset == 1 ? "Next week" : "Later")
-                    .vessTextStyle(.labelCaps)
-                    .foregroundStyle(VESSColor.text)
-            } else {
-                Text("\(plan.filledCount) of \(plan.slotCount) meals planned · ^[\(plan.openSlots.count) open slot](inflect: true)")
-                    .vessTextStyle(.bodyM)
-                    .foregroundStyle(VESSColor.secondaryText)
-                if !plan.openSlots.isEmpty {
-                    suggestLink(plan, planned: planned, title: "Suggest meals for ^[\(plan.openSlots.count) open slot](inflect: true)")
-                }
             }
+            .transition(swapTransition)
         }
 
         if isEmptyFuture && !showMonth {
@@ -197,23 +206,33 @@ struct PlanView: View {
             }
             .vessHairlineBottom()
 
-            if showMonth {
-                // 18: only the selected day under the grid.
-                if let day = selectedPlanDay {
-                    daySection(day)
-                }
-            } else {
-                featuredRecipe(plan)
+            Group {
+                if showMonth {
+                    // 18: only the selected day under the grid.
+                    if let day = selectedPlanDay {
+                        daySection(day)
+                    }
+                } else {
+                    featuredRecipe(plan)
 
-                ForEach(plan.days, id: \.date) { day in
-                    daySection(day)
+                    ForEach(plan.days, id: \.date) { day in
+                        daySection(day)
+                    }
+                }
+
+                if !isPastWeek, !showMonth, let insight = insight(plan) {
+                    VESSInsightCard(text: insight, linkTitle: nil)
                 }
             }
-
-            if !isPastWeek, !showMonth, let insight = insight(plan) {
-                VESSInsightCard(text: insight, linkTitle: nil)
-            }
+            .transition(swapTransition)
         }
+    }
+
+    /// What the week and the month show differently under the calendar: the
+    /// old goes at once (it would sit under the growing grid while fading),
+    /// the new fades in; the rows both share move with the calendar.
+    private var swapTransition: AnyTransition {
+        .asymmetric(insertion: .opacity, removal: .identity)
     }
 
     /// "19–25 October ˅" (tap for the month) or "October ˄", the Today
@@ -241,7 +260,9 @@ struct PlanView: View {
     private static let titleMinimumScale: CGFloat = 0.8
 
     private func titleButton(start: Date, end: Date, today: Date, wraps: Bool) -> some View {
-        Button {
+        let title = showMonth ? monthDate(today: today).formatted(.dateTime.month(.wide)) : rangeText(start: start, end: end)
+        return Button {
+            pageDirection = 0
             withAnimation(reduceMotion ? nil : VESSMotion.selection) {
                 if !showMonth {
                     monthOffset = calendar.dateComponents([.month], from: monthStart(today), to: monthStart(selectedDay)).month ?? 0
@@ -251,15 +272,22 @@ struct PlanView: View {
         } label: {
             // Wrapped (AX sizes), the chevron follows the last line.
             HStack(alignment: wraps ? .lastTextBaseline : .firstTextBaseline, spacing: VESSSpacing.xs) {
-                Text(showMonth ? monthDate(today: today).formatted(.dateTime.month(.wide)) : rangeText(start: start, end: end))
-                    .vessTextStyle(.editorialL)
-                    .foregroundStyle(VESSColor.text)
-                    .lineLimit(wraps ? nil : 1)
-                    .minimumScaleFactor(wraps ? 1 : Self.titleMinimumScale)
-                    .fixedSize(horizontal: false, vertical: wraps)
-                Image(systemName: showMonth ? "chevron.up" : "chevron.down")
+                // Opening or closing the month crossfades the title; paging
+                // slides the new one in with the calendar.
+                ZStack(alignment: .leading) {
+                    Text(title)
+                        .vessTextStyle(.editorialL)
+                        .foregroundStyle(VESSColor.text)
+                        .lineLimit(wraps ? nil : 1)
+                        .minimumScaleFactor(wraps ? 1 : Self.titleMinimumScale)
+                        .fixedSize(horizontal: false, vertical: wraps)
+                        .id(title)
+                        .transition(titleTransition)
+                }
+                Image(systemName: "chevron.down")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(VESSColor.secondaryText)
+                    .rotationEffect(.degrees(showMonth ? 180 : 0))
                     .accessibilityHidden(true)
             }
             .frame(minHeight: VESSHitTarget.minimum)
@@ -280,11 +308,11 @@ struct PlanView: View {
                     .accessibilityIdentifier("plan.today")
             }
             VESSIconButton(systemImage: "chevron.left", label: showMonth ? "Previous month" : "Previous week") {
-                if showMonth { monthOffset -= 1 } else { changeWeek(by: -1) }
+                page(by: -1)
             }
             .accessibilityIdentifier("plan.previousWeek")
             VESSIconButton(systemImage: "chevron.right", label: showMonth ? "Next month" : "Next week") {
-                if showMonth { monthOffset += 1 } else { changeWeek(by: 1) }
+                page(by: 1)
             }
             .accessibilityIdentifier("plan.nextWeek")
         }
@@ -318,13 +346,41 @@ struct PlanView: View {
         selectedDay = calendar.date(byAdding: .day, value: 7 * change, to: selectedDay) ?? selectedDay
     }
 
+    /// Arrows and swipes: the next or previous week, or month when it's open,
+    /// sliding in from that side (a crossfade with Reduce Motion).
+    private func page(by change: Int) {
+        pageDirection = CGFloat(change)
+        withAnimation(pageAnimation) {
+            calendarPage += change
+            if showMonth { monthOffset += change } else { changeWeek(by: change) }
+        }
+    }
+
+    /// Today: back to this week, or this month when it's open, sliding in
+    /// from the side it's on; within this week only the selection moves.
     private func goToToday(_ today: Date) {
-        withAnimation(reduceMotion ? nil : VESSMotion.selection) {
+        let away = showMonth ? monthOffset : weekOffset
+        pageDirection = away > 0 ? -1 : 1
+        withAnimation(pageAnimation) {
+            if away != 0 { calendarPage += 1 }
             weekOffset = 0
             monthOffset = 0
             selectedDay = today
-            showMonth = false
         }
+    }
+
+    private var pageAnimation: Animation {
+        reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.selection
+    }
+
+    /// The title follows its page; opening or closing the month crossfades it.
+    private var titleTransition: AnyTransition {
+        guard !reduceMotion, pageDirection != 0 else { return .opacity }
+        let shift = PlanCalendarGrid.pageShift * pageDirection
+        return .asymmetric(
+            insertion: .offset(x: shift).combined(with: .opacity),
+            removal: .offset(x: -shift).combined(with: .opacity)
+        )
     }
 
     /// A day in the month grid: its week opens with it selected.
@@ -332,6 +388,7 @@ struct PlanView: View {
         let thisWeek = calendar.startOfWeek(for: AppClock.now)
         // Both are week starts, so the day count is a whole number of weeks.
         let weeks = (calendar.dateComponents([.day], from: thisWeek, to: calendar.startOfWeek(for: day)).day ?? 0) / 7
+        pageDirection = 0
         withAnimation(reduceMotion ? nil : VESSMotion.selection) {
             selectedDay = calendar.startOfDay(for: day)
             weekOffset = weeks
