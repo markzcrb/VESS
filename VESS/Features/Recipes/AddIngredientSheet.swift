@@ -195,14 +195,22 @@ struct AddIngredientSheet: View {
         NavigationStack {
             ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: VESSSpacing.md) {
+                // The Add sheet's food search: field, chips and hint 24 pt
+                // apart, the first 24 pt under the header.
+                VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                     VESSSearchField(prompt: "Search foods", text: $query) {
                         if DataScannerViewController.isSupported {
+                            // As in the food search: a divider, then the barcode.
+                            Rectangle()
+                                .fill(VESSColor.divider)
+                                .frame(width: 1, height: VESSSpacing.xl)
+                                .accessibilityHidden(true)
                             Button { showsScanner = true } label: {
-                                Image(systemName: "barcode.viewfinder")
-                                    .font(.body)
-                                    .foregroundStyle(VESSColor.secondaryText)
-                                    .frame(width: VESSHitTarget.minimum, height: VESSHitTarget.minimum)
+                                Image(systemName: "barcode")
+                                    .foregroundStyle(VESSColor.text)
+                                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                                    .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("Scan a barcode")
@@ -231,22 +239,20 @@ struct AddIngredientSheet: View {
                     results
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
+                .padding(.top, VESSSpacing.xl)
                 .padding(.bottom, VESSSpacing.xl)
             }
             .scrollDismissesKeyboard(.interactively)
+            // The sheets' own header, not the navigation bar: no backdrop at
+            // rest, the material and hairline only once results scroll under
+            // it; the Add sheet's ✕. On the scroll view, so it sees it scroll.
+            .vessSheetHeader(existing == nil ? "Add ingredient" : "Change ingredient", leading: .close { dismiss() })
             .onChange(of: selected?.id) { _, id in
                 if id != nil { withAnimation(reduceMotion ? nil : VESSMotion.selection) { proxy.scrollTo("amount", anchor: .top) } }
             }
             }
             .safeAreaInset(edge: .bottom) { addButton }
             .background(VESSColor.card)
-            .vessDetailTitle(existing == nil ? "Add ingredient" : "Change ingredient")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    VESSSheetCloseButton { dismiss() }
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
             .task(id: query) { await searchProducts() }
             .onChange(of: query) { moreGeneric = false; moreBrands = false }
             .task { await foods.load() }
@@ -280,7 +286,6 @@ struct AddIngredientSheet: View {
                 .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, VESSSpacing.xs)
         } else if generic.isEmpty && brands.isEmpty && pantry.isEmpty {
             Text(productsFailed && source != .generic && source != .pantry
                  ? "No matches here, and Open Food Facts can't be reached right now."
@@ -288,7 +293,6 @@ struct AddIngredientSheet: View {
                 .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, VESSSpacing.xs)
         } else {
             VESSRowGroup {
                 if productsFirst {

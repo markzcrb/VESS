@@ -30,9 +30,9 @@ final class MotionFixesCapturesUITests: XCTestCase {
     }
 
     @MainActor
-    private func openEditor(_ look: String) -> XCUIApplication {
+    private func openEditor(_ look: String, _ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-appearance", look]
+        app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-appearance", look] + extra
         app.launch()
         tap(app.tabBars.buttons["Plan"], in: app)
         tap(app.buttons["Recipes"].firstMatch, in: app)
@@ -59,6 +59,49 @@ final class MotionFixesCapturesUITests: XCTestCase {
             try capture("add-ingredient-chips-end-\(look)")
             app.terminate()
         }
+    }
+
+    /// The Add ingredient sheet's header, search field and chips beside the
+    /// Add sheet's food search, at Default and xxxLarge, light and dark:
+    /// `add-ingredient-header-<size>-<look>` at rest and `-scrolled` with
+    /// results under the header; `add-food-search-<size>-<look>`.
+    @MainActor
+    func testAddIngredientHeader() throws {
+        for (size, extra) in [("default", [String]()), ("xxxl", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"])] {
+            for look in ["light", "dark"] {
+                let app = openEditor(look, extra)
+                tap(app.buttons["editor.addIngredient"], in: app)
+                let field = app.descendants(matching: .any)["ingredient.search"]
+                XCTAssertTrue(field.waitForExistence(timeout: 10))
+                try capture("add-ingredient-header-\(size)-\(look)")
+                logFrames("ingredient \(size) \(look)", app, field: "ingredient.search", chip: "Generic · USDA")
+                field.tap()
+                app.typeText("oats")
+                XCTAssertTrue(app.staticTexts["Oats"].waitForExistence(timeout: 10), "No results for oats")
+                app.swipeUp(velocity: .slow)
+                try capture("add-ingredient-header-scrolled-\(size)-\(look)")
+                app.terminate()
+
+                let add = XCUIApplication()
+                add.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-appearance", look, "-add.lastTypeAt", "0"] + extra
+                add.launch()
+                tap(add.tabBars.buttons["Add"], in: add)
+                XCTAssertTrue(add.buttons["foodSearch.createFood"].waitForExistence(timeout: 10))
+                try capture("add-food-search-\(size)-\(look)")
+                logFrames("add \(size) \(look)", add, field: "foodSearch.query", chip: "Favourites")
+                add.terminate()
+            }
+        }
+    }
+
+    /// The ✕, the search text field and the first chip, in points, so the
+    /// two sheets can be compared exactly (HEADER-FRAMES in the log).
+    @MainActor
+    private func logFrames(_ name: String, _ app: XCUIApplication, field identifier: String, chip: String) {
+        let close = app.buttons["sheet.close"].firstMatch.frame
+        let field = app.textFields[identifier].firstMatch.frame
+        let first = app.buttons[chip].firstMatch.frame
+        print("HEADER-FRAMES \(name): close \(close) field \(field) chip \(first) field→chip \(first.minY - field.maxY)")
     }
 
     /// With one ingredient (cod from the pantry), the per-serving card's
