@@ -13,8 +13,13 @@ struct SupplementsView: View {
     @State private var showDenied = false
     @State private var showError = false
 
+    private let calendar = Calendar.current
+
     var body: some View {
         let supplements = store.supplements
+        // The same log as the reminder's Taken, so a Taken there shows here.
+        let today = SupplementRules.today(supplements, logs: store.supplementLogs(on: AppClock.now, calendar: calendar),
+                                          on: AppClock.now, calendar: calendar)
 
         ProfilePage(title: "Supplements") {
             ProfileIntro(title: "A separate daily rhythm.", text: "Your own supplements and doses, kept apart from food. UMEVA never suggests one.")
@@ -28,11 +33,12 @@ struct SupplementsView: View {
                     VESSSectionHeader(title: "Daily")
                     VESSRowGroup {
                         ForEach(supplements) { supplement in
-                            row(supplement)
+                            let item = today.items.first { $0.supplement.id == supplement.id }
+                            row(supplement, takenAt: item?.takenAt, isDue: item != nil)
                         }
                     }
                     .vessHairlineBottom()
-                    ActivityFootnote(text: Text("Switch on to get a reminder at its time."))
+                    ActivityFootnote(text: Text("Tap the circle once you've taken it today. Switch on to get a reminder at its time."))
                 }
             }
 
@@ -49,8 +55,21 @@ struct SupplementsView: View {
         .vessErrorAlert(isPresented: $showError)
     }
 
-    private func row(_ supplement: Supplement) -> some View {
-        HStack(spacing: VESSSpacing.md) {
+    private func row(_ supplement: Supplement, takenAt: Date?, isDue: Bool) -> some View {
+        let state: Text = takenAt.map { Text("Taken \(VESSFormat.time($0))") }
+            ?? (isDue ? Text("Not taken yet today") : Text("Not due today"))
+        return HStack(spacing: VESSSpacing.md) {
+            // Taken today, or not yet: the habit check, with its haptic.
+            Button { toggleTaken(supplement, takenAt: takenAt) } label: {
+                VESSCheckMark(isDone: takenAt != nil)
+            }
+            .buttonStyle(.plain)
+            .vessHaptic(.success, trigger: takenAt != nil) { _, new in new }
+            .accessibilityLabel(Text(verbatim: supplement.name))
+            .accessibilityValue(state)
+            .accessibilityHint(takenAt == nil ? Text("Logs it as taken now") : Text("Marks it as not taken"))
+            .accessibilityIdentifier("supplements.taken.\(supplement.name)")
+
             Button { editing = supplement } label: {
                 VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                     Text(supplement.name)
@@ -59,6 +78,10 @@ struct SupplementsView: View {
                     supplement.summary
                         .vessTextStyle(.bodyS)
                         .foregroundStyle(VESSColor.secondaryText)
+                    state
+                        .vessTextStyle(.bodyS)
+                        .foregroundStyle(takenAt == nil ? VESSColor.tertiaryText : VESSColor.secondaryText)
+                        .accessibilityIdentifier("supplements.state.\(supplement.name)")
                 }
                 .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum, alignment: .leading)
                 .contentShape(Rectangle())
@@ -79,6 +102,24 @@ struct SupplementsView: View {
         }
         .padding(.vertical, VESSSpacing.sm)
         .frame(minHeight: VESSSize.rowHeight)
+    }
+
+    /// Taken now, or (tapped again) today's log removed: what the Add
+    /// sheet's Today list does.
+    private func toggleTaken(_ supplement: Supplement, takenAt: Date?) {
+        do {
+            if takenAt == nil {
+                guard let profile = store.profile else { return }
+                try store.add(SupplementLog(id: UUID(), userID: profile.id, supplementID: supplement.id, takenAt: AppClock.now,
+                                            dosage: supplement.dosage, unit: supplement.unit))
+            } else {
+                for entry in store.supplementLogs(on: AppClock.now, calendar: calendar) where entry.supplementID == supplement.id {
+                    try store.deleteSupplementLog(id: entry.id)
+                }
+            }
+        } catch {
+            showError = true
+        }
     }
 
     private func setReminder(_ on: Bool, for supplement: Supplement) {

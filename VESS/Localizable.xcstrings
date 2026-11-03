@@ -5672,6 +5672,9 @@
     "Not done yet, from your log" : {
 
     },
+    "Not due today" : {
+
+    },
     "Not enough data" : {
 
     },
@@ -5712,6 +5715,9 @@
 
     },
     "Not signed in" : {
+
+    },
+    "Not taken yet today" : {
 
     },
     "Not used" : {
@@ -7364,9 +7370,6 @@
     "swimming" : {
 
     },
-    "Switch on to get a reminder at its time." : {
-
-    },
     "Symptoms" : {
 
     },
@@ -7410,6 +7413,9 @@
 
     },
     "Tap a day in the calendar to log it, or use Period started today." : {
+
+    },
+    "Tap the circle once you've taken it today. Switch on to get a reminder at its time." : {
 
     },
     "Tap the heart on a food to keep it here." : {

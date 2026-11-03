@@ -31,7 +31,6 @@ struct VESSHabitRow: View {
     var spokenWeek: Text?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .body) private var toggleSize: CGFloat = 32
     @ScaledMetric(relativeTo: .caption) private var dotSize: CGFloat = 8
 
     var body: some View {
@@ -63,19 +62,7 @@ struct VESSHabitRow: View {
     }
 
     private var toggle: some View {
-        let mark = ZStack {
-            if isDone {
-                Circle().fill(VESSColor.accentFill)
-                Image(systemName: "checkmark")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(VESSColor.onAccent)
-            } else {
-                Circle().strokeBorder(VESSColor.borderStrong, lineWidth: 1.5)
-            }
-        }
-        .frame(width: min(toggleSize, 44), height: min(toggleSize, 44))
-        .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
-        .contentShape(Rectangle())
+        let mark = VESSCheckMark(isDone: isDone)
 
         return Group {
             if let onToggle {
@@ -115,6 +102,30 @@ struct VESSHabitRow: View {
         case .open: Circle().strokeBorder(VESSColor.text, lineWidth: 1.5).frame(width: dotSize, height: dotSize)
         case .future: Circle().strokeBorder(VESSColor.decorative, lineWidth: 1).frame(width: dotSize, height: dotSize)
         }
+    }
+}
+
+/// The done mark of a habit or supplement: a filled circle with a check,
+/// or an empty ring. 32 pt scaled (at most 44) in a 44 pt target.
+struct VESSCheckMark: View {
+    let isDone: Bool
+
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 32
+
+    var body: some View {
+        ZStack {
+            if isDone {
+                Circle().fill(VESSColor.accentFill)
+                Image(systemName: "checkmark")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(VESSColor.onAccent)
+            } else {
+                Circle().strokeBorder(VESSColor.borderStrong, lineWidth: 1.5)
+            }
+        }
+        .frame(width: min(size, 44), height: min(size, 44))
+        .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+        .contentShape(Rectangle())
     }
 }
 

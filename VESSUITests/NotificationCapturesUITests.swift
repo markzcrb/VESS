@@ -77,6 +77,11 @@ final class NotificationCapturesUITests: XCTestCase {
         let row = app.buttons["Supplements"].firstMatch
         for _ in 0..<4 where !row.isHittable { app.swipeUp() }
         row.tap()
+        // Omega-3 isn't taken in the sample day: only the Taken logged it.
+        let state = app.staticTexts["supplements.state.Omega-3"]
+        XCTAssertTrue(state.waitForExistence(timeout: 5), "No state for Omega-3")
+        XCTAssertTrue(state.label.hasPrefix("Taken"), "Omega-3 is \(state.label)")
+        XCTAssertEqual(app.buttons["supplements.taken.Omega-3"].value as? String, state.label)
         Thread.sleep(forTimeInterval: 1.5)
         try capture("notification-supplement-logged")
         app.terminate()

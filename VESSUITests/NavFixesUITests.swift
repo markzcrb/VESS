@@ -144,4 +144,31 @@ final class NavFixesUITests: XCTestCase {
             }
         }
     }
+
+    /// You › Supplements shows today's state; the circle marks one taken
+    /// and, tapped again, not taken.
+    @MainActor
+    func testSupplementTakenToday() throws {
+        let app = launch()
+        tap(app.tabBars.buttons["You"], in: app)
+        tap(app.buttons["Supplements"].firstMatch, in: app)
+        // The sample day has Vitamin D taken at 08:10; Omega-3 isn't taken.
+        let vitaminD = app.staticTexts["supplements.state.Vitamin D"]
+        XCTAssertTrue(vitaminD.waitForExistence(timeout: 10))
+        XCTAssertTrue(vitaminD.label.hasPrefix("Taken"), vitaminD.label)
+        let omega = app.staticTexts["supplements.state.Omega-3"]
+        XCTAssertTrue(omega.label.hasPrefix("Not"), omega.label)
+        let check = app.buttons["supplements.taken.Omega-3"]
+        check.tap()
+        XCTAssertTrue(omega.waitForLabel(prefix: "Taken"), omega.label)
+        check.tap()
+        XCTAssertTrue(omega.waitForLabel(prefix: "Not"), omega.label)
+    }
+}
+
+private extension XCUIElement {
+    func waitForLabel(prefix: String, timeout: TimeInterval = 5) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH %@", prefix), object: self)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
 }
