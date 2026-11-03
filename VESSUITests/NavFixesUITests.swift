@@ -60,6 +60,15 @@ final class NavFixesUITests: XCTestCase {
     }
 
     @MainActor
+    func testBreakdownFibreOpensMacros() throws {
+        let app = launch()
+        let row = app.buttons["today.breakdown.fibre"].firstMatch
+        tap(row, in: app)
+        XCTAssertTrue(app.navigationBars["Macros"].waitForExistence(timeout: 10), "The Fibre row didn't open Macros")
+        back(app, to: row)
+    }
+
+    @MainActor
     func testFavouritesChipOpensFavourites() throws {
         let app = launch(["-savedFoodsDemo"])
         tap(app.tabBars.buttons["Nutrition"], in: app)

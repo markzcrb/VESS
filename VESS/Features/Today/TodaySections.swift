@@ -266,7 +266,14 @@ struct TodayBreakdown: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                VESSMetricRow(systemImage: "leaf", label: "Fibre", value: summary.consumed.fiberGrams.map { value("\(VESSFormat.grams($0))\u{00A0}g") } ?? "—", trend: mark(trends.fibre))
+                // Macros has no fibre focus, so it opens as from Protein.
+                NavigationLink(value: FuelRoute.macros) {
+                    VESSMetricRow(systemImage: "leaf", label: "Fibre", value: summary.consumed.fiberGrams.map { value("\(VESSFormat.grams($0))\u{00A0}g") } ?? "—", trend: mark(trends.fibre))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens Macros")
+                .accessibilityIdentifier("today.breakdown.fibre")
                 Button { onOpenHydration?() } label: {
                     VESSMetricRow(
                         systemImage: "drop",
