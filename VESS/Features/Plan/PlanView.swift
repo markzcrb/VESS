@@ -36,13 +36,15 @@ struct PlanView: View {
                         // One segment's content at a time: the new one comes in
                         // from the side it's on, the old one leaves the other way.
                         ZStack(alignment: .top) {
-                            Group {
+                            // Stacked as before: a segment's sections are siblings.
+                            VStack(alignment: .leading, spacing: VESSSpacing.section) {
                                 switch segment {
                                 case .week: week
                                 case .recipes: RecipesContent()
                                 case .grocery: GroceryContent(onPlanMeals: { select(.week) })
                                 }
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .id(segment)
                             .transition(segmentTransition)
                         }
