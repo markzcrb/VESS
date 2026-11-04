@@ -16,6 +16,8 @@ nonisolated enum CoachDisclosure {
         Item(label: "the date and time", keys: ["date", "time"]),
         Item(label: "your daily targets", keys: ["targets"]),
         Item(label: "today's totals, meals and planned meals", keys: ["today", "meals_today", "planned_meals_today"]),
+        Item(label: "steps, energy, protein and water for this week, today included, as the app's Week screens show them",
+             keys: ["this_week"]),
         Item(label: "energy, protein, water, carbs, fat, fiber and sugar for the last 7 and 30 days",
              keys: ["last_7_days", "energy_by_day", "energy_7d_total", "energy_7d_avg_known_days",
                     "protein_by_day", "protein_7d_total", "protein_7d_avg_known_days",

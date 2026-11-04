@@ -13,6 +13,7 @@ Publishable key (safe to ship in the app): `sb_publishable_vK6Sn8Pi2AIZsY0IEEjg2
 - Daily limits per plan: see "Plans and UMEVA+" below (a menu scan counts as a photo). Changed server-side only.
 - Global circuit breaker: at most 5 000 AI calls per UTC day for the whole project (`ai_global_daily_limit`, table `ai_usage_global`, migration `20261028000000`). Protects the API bill from mass sign-ups. Raise it in a migration when real traffic needs it.
 - Burst limit: at most 1 AI call per 5 s and 30 per hour per user (`consume_ai_quota`, table `ai_calls`, migrations `20261104000000` and `20261104000100`). `ai_calls` keeps the user ID and the time of each call, no kind, content or result; `consume_ai_quota` deletes a user's rows older than a day on that user's next call.
+- Cleanup (migration `20261104000400`, pg_cron job `umeva-ai-calls-cleanup`): every minute it removes `ai_calls` rows older than 24 hours and `price_rate` rows older than 2 minutes, so both hold even for people who stop using AI or prices (the privacy copy's "the times of your requests from the last 24 hours").
 - `consume_ai_quota` returns: remaining (≥ 0), `-1` the user's daily limit, `-2` the global cap, `-3` the burst limit.
 
 ## Edge functions (all require a signed-in, non-anonymous user's JWT)

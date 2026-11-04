@@ -164,7 +164,58 @@ struct CoachTests {
     /// The top-level context keys that change minute to minute: the Coach
     /// function sends them last, uncached (`LIVE_KEYS` in
     /// supabase/functions/coach/index.ts; checked against it below).
-    static let liveKeys: Set<String> = ["time", "today", "active_energy", "caffeine", "resting_hr", "hrv", "stress"]
+    static let liveKeys: Set<String> = ["time", "today", "this_week", "active_energy", "caffeine", "resting_hr", "hrv", "stress"]
+
+    /// The device report: the Steps Week screen showed Oct 29–Nov 4, 12,015
+    /// steps, 1,716 a day (as Apple Health), Coach said 12,240 and 1,749
+    /// (the 7 days before today). `this_week` now carries the screen's.
+    @Test("this_week matches the Week screens: steps as Steps › Week; energy and water averages leave today out, protein's doesn't")
+    func thisWeekMatchesTheWeekScreens() throws {
+        let now = try TestClock.date(2026, 11, 4, 16, 20)
+        // One hour a day carries the day's steps; today's so far.
+        let perDay: [(day: Int, month: Int, steps: Double)] = [
+            (28, 10, 1440), (29, 10, 1500), (30, 10, 2000), (31, 10, 1800),
+            (1, 11, 1600), (2, 11, 2200), (3, 11, 1700), (4, 11, 1215),
+        ]
+        let hourly = try perDay.map { HourlyValue(start: try TestClock.date(2026, $0.month, $0.day, 10), value: $0.steps) }
+        // Meals on three earlier days and today; water on three earlier days and today.
+        let entries = [
+            entry("Mon", .lunch, kcal: 2000, protein: 100, at: try TestClock.date(2026, 11, 2, 12)),
+            entry("Sun", .lunch, kcal: 1800, protein: 90, at: try TestClock.date(2026, 11, 1, 12)),
+            entry("Sat", .lunch, kcal: 2200, protein: 110, at: try TestClock.date(2026, 10, 31, 12)),
+            entry("Today", .breakfast, kcal: 500, protein: 40, at: try TestClock.date(2026, 11, 4, 8)),
+        ]
+        let drinks = [
+            water(2000, at: try TestClock.date(2026, 11, 2, 9)), water(1500, at: try TestClock.date(2026, 11, 1, 9)),
+            water(2500, at: try TestClock.date(2026, 10, 31, 9)), water(400, at: try TestClock.date(2026, 11, 4, 9)),
+        ]
+        let context = CoachContextBuilder.build(input(now: now, entries: entries, drinks: drinks, steps: hourly))
+        let week = try #require(context.thisWeek)
+        #expect(week.from == "2026-10-29" && week.to == "2026-11-04")
+
+        // Steps: what ActivityDetailViews' Week shows from the same Health data.
+        let screen = ActivityTrends.dailyTotals(hourly, days: 7, endingOn: now, calendar: calendar)
+        let known = screen.compactMap(\.value)
+        let steps = try #require(week.steps)
+        #expect(steps.total == Int(known.reduce(0, +).rounded()) && steps.total == 12_015)
+        #expect(steps.avgPerDay == ActivityTrends.average(screen).map { Int($0.rounded()) } && steps.avgPerDay == 1_716)
+        #expect(steps.daysWithData == 7)
+        // The 7 days before today stay as they were (and as cached): 12,240 and 1,749.
+        #expect(context.steps7dTotal == 12_240 && context.steps7dAvgKnownDays == 1_749)
+
+        // Energy: Energy's "Last 7 days" average leaves today out.
+        #expect(week.energyKcal.total == 6_500 && week.energyKcal.avgPerDay == 2_000)
+        #expect(week.energyKcal.avgDays == 3 && week.energyKcal.avgExcludesToday == true && week.energyKcal.daysWithData == 4)
+        // Protein: Macros' "Protein this week" averages every logged day, today too.
+        #expect(week.proteinG.total == 340 && week.proteinG.avgPerDay == 85 && week.proteinG.daysWithData == 4)
+        // Water: Hydration's "Last 7 days" average leaves today out.
+        #expect(week.waterMl.total == 6_400 && week.waterMl.avgPerDay == 2_000 && week.waterMl.avgDays == 3)
+
+        // Encoded with the rest: snake_case, sorted keys.
+        let json = String(decoding: CoachContextBuilder.json(context), as: UTF8.self)
+        #expect(json.contains(#""this_week":{"energy_kcal":{"#))
+        #expect(json.contains(#""steps":{"avg_per_day":1716,"days_with_data":7,"total":12015}"#))
+    }
 
     /// Coach's prompt cache (supabase/README.md, "Coach prompt caching"):
     /// the server parses the context, takes the live keys out and caches the

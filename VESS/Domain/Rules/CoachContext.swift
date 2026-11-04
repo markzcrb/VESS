@@ -137,6 +137,41 @@ nonisolated struct CoachContext: Codable, Equatable, Sendable {
     var water7dTotal: Int? = nil
     var water7dAvgKnownDays: Int? = nil
 
+    /// Today and the 6 days before, counted exactly as the app's Week
+    /// screens count them, so Coach's numbers match what the user sees:
+    /// steps as Activity › Steps › Week (each day's whole count, today's
+    /// so far; the average over days with data), energy as Energy's "Last 7
+    /// days", protein as Macros' "Protein this week", water as Hydration's
+    /// "Last 7 days". It includes today, so it changes minute to minute:
+    /// the Coach function sends it uncached (`LIVE_KEYS`). The `*_by_day`
+    /// and `*_7d_*` keys above stay the 7 days before today, for the cache.
+    var thisWeek: ThisWeek? = nil
+
+    struct ThisWeek: Codable, Equatable, Sendable {
+        struct Metric: Codable, Equatable, Sendable {
+            /// The week's sum, today so far included.
+            var total: Int
+            /// As the screen shows it; `nil` when it shows none ("Not
+            /// enough days yet").
+            var avgPerDay: Int?
+            /// Days in the week with any data, today included.
+            var daysWithData: Int
+            /// Energy and water only: the screen's average leaves today
+            /// out and needs 3 days; these are the days it counts.
+            var avgDays: Int? = nil
+            var avgExcludesToday: Bool? = nil
+        }
+
+        /// First and last day, "2026-10-29" to "2026-11-04".
+        var from: String
+        var to: String
+        /// Absent without Apple Health.
+        var steps: Metric?
+        var energyKcal: Metric
+        var proteinG: Metric
+        var waterMl: Metric
+    }
+
     /// One day's total; `value` is encoded as null when there's no data.
     struct DayValue: Codable, Equatable, Sendable {
         var date: String
@@ -182,6 +217,7 @@ nonisolated struct CoachContext: Codable, Equatable, Sendable {
         case proteinByDay = "protein_by_day", protein7dTotal = "protein_7d_total", protein7dAvgKnownDays = "protein_7d_avg_known_days"
         case waterByDay = "water_by_day", water7dTotal = "water_7d_total", water7dAvgKnownDays = "water_7d_avg_known_days"
         case last7Days = "last_7_days"
+        case thisWeek = "this_week"
         case mealsToday = "meals_today"
         case habitsToday = "habits_today"
         case workoutsLast7Days = "workouts_last_7_days"
@@ -373,6 +409,7 @@ nonisolated enum CoachContextBuilder {
             byDay[day].map { $0.map(\.nutrition).total.proteinGrams + (drinksByDay[day] ?? []).macroTotals.protein }
         }
         (result.proteinByDay, result.protein7dTotal, result.protein7dAvgKnownDays) = (protein.days, protein.total, protein.average)
+        result.thisWeek = thisWeek(input, today: today)
         let water = series { drinksByDay[$0].map { $0.reduce(0) { $0 + $1.hydrationMilliliters } } }
         (result.waterByDay, result.water7dTotal, result.water7dAvgKnownDays) = (water.days, water.total, water.average)
         addMetrics(&result, input: input)
@@ -431,6 +468,52 @@ nonisolated enum CoachContextBuilder {
             }
         }
         return context
+    }
+
+    /// Today and the 6 days before, with each Week screen's own functions:
+    /// Steps (`ActivityTrends.dailyTotals` / `average`), Energy and Macros
+    /// (`IntakeAnalysis.dailyTotals` with the drinks' energy; Energy's
+    /// `weekAverage`, Macros' `average`), Hydration (`HydrationBreakdown`).
+    static func thisWeek(_ input: CoachContextInput, today: Date) -> CoachContext.ThisWeek {
+        let calendar = input.calendar
+        let now = input.now
+        let first = calendar.date(byAdding: .day, value: -6, to: today) ?? today
+
+        let steps = input.hourlySteps.map { hourly -> CoachContext.ThisWeek.Metric in
+            let totals = ActivityTrends.dailyTotals(hourly, days: 7, endingOn: now, calendar: calendar)
+            let known = totals.compactMap(\.value)
+            return .init(total: round(known.reduce(0, +)), avgPerDay: ActivityTrends.average(totals).map(round), daysWithData: known.count)
+        }
+
+        let intake = IntakeAnalysis.dailyTotals(input.entries, extra: input.drinks.drinkEnergy, endingOn: now, days: 7, calendar: calendar)
+        let logged = intake.filter(\.hasEntries)
+        let energyAverage = IntakeAnalysis.weekAverage(intake, today: now, calendar: calendar)
+        let energy: CoachContext.ThisWeek.Metric = switch energyAverage {
+        case .average(let calories, let days):
+            .init(total: round(intake.reduce(0) { $0 + $1.nutrition.calories }), avgPerDay: round(calories),
+                  daysWithData: logged.count, avgDays: days, avgExcludesToday: true)
+        case .notEnough(let days):
+            .init(total: round(intake.reduce(0) { $0 + $1.nutrition.calories }), avgPerDay: nil,
+                  daysWithData: logged.count, avgDays: days, avgExcludesToday: true)
+        }
+        let protein = CoachContext.ThisWeek.Metric(
+            total: round(intake.reduce(0) { $0 + $1.nutrition.proteinGrams }),
+            avgPerDay: IntakeAnalysis.average(intake, \.proteinGrams).map(round),
+            daysWithData: logged.count
+        )
+
+        let hydration = HydrationBreakdown.dailyTotals(input.drinks, days: 7, endingOn: now, calendar: calendar)
+        let waterAverage = HydrationBreakdown.weekAverage(hydration, today: now, calendar: calendar)
+        let water = CoachContext.ThisWeek.Metric(
+            total: round(hydration.reduce(0) { $0 + $1.countedMilliliters }),
+            avgPerDay: waterAverage.map { round($0.milliliters) },
+            daysWithData: hydration.filter(\.hasDrinks).count,
+            avgDays: waterAverage?.days ?? hydration.filter { $0.hasDrinks && !calendar.isDate($0.day, inSameDayAs: now) }.count,
+            avgExcludesToday: true
+        )
+
+        return .init(from: day(first, calendar: calendar), to: day(today, calendar: calendar),
+                     steps: steps, energyKcal: energy, proteinG: protein, waterMl: water)
     }
 
     private static func round(_ value: Double) -> Int { Int(value.rounded()) }
