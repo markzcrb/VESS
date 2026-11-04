@@ -172,6 +172,7 @@ extension VESSListRow where Trailing == EmptyView {
 struct VESSRowIcon: View {
     let systemImage: String
     var tint: Color = VESSColor.secondaryText
+    var weight: Font.Weight = .regular
 
     @ScaledMetric(relativeTo: .body) private var width = VESSSize.rowIcon
 
@@ -180,7 +181,7 @@ struct VESSRowIcon: View {
         Image(systemName: systemImage)
             .resizable()
             .scaledToFit()
-            .fontWeight(.regular)
+            .fontWeight(weight)
             .foregroundStyle(tint)
             .frame(width: width, height: width)
             .accessibilityHidden(true)

@@ -167,6 +167,28 @@ final class FixCapturesUITests: XCTestCase {
         try capture("nutrients-b", "ax5-sleep-ring")
     }
 
+    /// Edit rings and Suggestions at AX5: each row's icon keeps its column.
+    @MainActor
+    func testIconFramesAX5() throws {
+        for appearance in Self.appearances {
+            let app = launch(appearance, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+            tap(app.buttons["today.editRings"].firstMatch, in: app)
+            Thread.sleep(forTimeInterval: 1)
+            try capture("audit-1104", "edit-rings-ax5-\(appearance)")
+            app.terminate()
+
+            let plan = launch(appearance, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+            tap(plan.tabBars.buttons["Plan"], in: plan)
+            tap(plan.buttons["plan.suggest"].firstMatch, in: plan)
+            XCTAssertTrue(plan.navigationBars["Suggestions"].waitForExistence(timeout: 10))
+            // Down to the first suggestions, past the intro.
+            plan.swipeUp(velocity: .slow)
+            plan.swipeUp(velocity: .slow)
+            try capture("audit-1104", "suggestions-ax5-\(appearance)")
+            plan.terminate()
+        }
+    }
+
     // MARK: C Where you shop
 
     @MainActor

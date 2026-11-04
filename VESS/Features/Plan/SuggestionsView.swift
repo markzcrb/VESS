@@ -49,10 +49,10 @@ struct SuggestionsView: View {
                                 subtitle: suggestion.reason.text,
                                 subtitleLineLimit: 2
                             ) {
-                                Image(systemName: deselected.contains(index) ? "circle" : "checkmark")
-                                    .font(.body.weight(.medium))
-                                    .foregroundStyle(deselected.contains(index) ? VESSColor.tertiaryText : VESSColor.text)
-                                    .frame(width: VESSSize.rowIcon)
+                                // Scales with the text, so at AX5 it keeps its column.
+                                VESSRowIcon(systemImage: deselected.contains(index) ? "circle" : "checkmark",
+                                            tint: deselected.contains(index) ? VESSColor.tertiaryText : VESSColor.text,
+                                            weight: .medium)
                             } trailing: {
                                 Text("\(VESSFormat.calories(suggestion.candidate.nutrition.calories))\u{00A0}kcal")
                                     .vessTextStyle(.bodyM)

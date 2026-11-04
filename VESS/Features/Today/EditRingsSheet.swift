@@ -100,10 +100,8 @@ struct EditRingsSheet: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.xxs))
             : AnyLayout(HStackLayout(spacing: VESSSpacing.sm))
         return layout {
-            Image(systemName: ring.symbol)
-                .foregroundStyle(ring.metric.tint)
-                .frame(width: VESSSize.rowIcon)
-                .accessibilityHidden(true)
+            // Scales with the text, so at AX5 it keeps the screen inset.
+            VESSRowIcon(systemImage: ring.symbol, tint: ring.metric.tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(ring.title)
                     .vessTextStyle(.bodyM)
