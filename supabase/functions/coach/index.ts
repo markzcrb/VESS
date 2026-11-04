@@ -6,7 +6,8 @@ import { logTokens } from "../_shared/ai_tokens.ts";
 // Nothing from the request (messages, context) is stored or logged by VESS.
 // Claude: prompt caching (5 min). The rules are one cached block, the same for every user;
 // the user's context is a second cached block, so follow-up questions in a conversation read it
-// at 0.1x. The clock time changes every minute, so it is taken out of the context and sent last, uncached.
+// at 0.1x. Keys that change from minute to minute (the clock, today's totals with live steps,
+// Apple Health vitals, caffeine still in the system) are taken out and sent last, uncached.
 
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 4000;
@@ -31,6 +32,8 @@ If asked who you are, say you're the UMEVA Coach, the assistant inside UMEVA.`;
 
 type Msg = { role: "user" | "assistant"; content: string };
 type SystemBlock = { type: "text"; text: string; cache_control?: { type: "ephemeral" } };
+// Top-level context keys that change between two questions a minute apart.
+const LIVE_KEYS = ["time", "today", "active_energy", "caffeine", "resting_hr", "hrv", "stress"];
 
 function provider(): "gemini" | "anthropic" | null {
   const p = (Deno.env.get("AI_PROVIDER") ?? "").toLowerCase();
@@ -109,20 +112,22 @@ Deno.serve(async (req) => {
   const context = JSON.stringify(body.context ?? {}).slice(0, MAX_CONTEXT);
   // Gemini: one system string, as before.
   const system = `${SYSTEM}\nLocale: ${locale}.\n<context>${context}</context>`;
-  // Claude: the same text in three blocks. Only "time" moves, from the context to the end.
-  let time = "";
+  // Claude: the same data in three blocks: rules, the stable part of the context, then the live keys.
   let stable = context;
+  let live = "";
   const raw = body.context;
-  if (raw && typeof raw === "object" && !Array.isArray(raw) && "time" in raw) {
-    const { time: t, ...rest } = raw as Record<string, unknown>;
-    time = String(t ?? "").slice(0, 16);
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    const rest: Record<string, unknown> = {};
+    const now: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) (LIVE_KEYS.includes(k) ? now : rest)[k] = v;
     stable = JSON.stringify(rest).slice(0, MAX_CONTEXT);
+    if (Object.keys(now).length) live = JSON.stringify(now).slice(0, MAX_CONTEXT);
   }
   const blocks: SystemBlock[] = [
     { type: "text", text: `${SYSTEM}\nLocale: ${locale}.`, cache_control: { type: "ephemeral" } },
     { type: "text", text: `<context>${stable}</context>`, cache_control: { type: "ephemeral" } },
   ];
-  if (time) blocks.push({ type: "text", text: `Local time now: ${time}.` });
+  if (live) blocks.push({ type: "text", text: `<context>${live}</context>` });
 
   const { data: remaining, error: qErr } = await admin.rpc("consume_ai_quota", { p_user: user.id, p_kind: "coach" });
   if (qErr) return json({ error: "quota_error" }, 500);

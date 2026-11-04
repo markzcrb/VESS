@@ -161,11 +161,17 @@ struct CoachTests {
         #expect(context["targets"] != nil && context["last_7_days"] != nil)
     }
 
+    /// The top-level context keys that change minute to minute: the Coach
+    /// function sends them last, uncached (`LIVE_KEYS` in
+    /// supabase/functions/coach/index.ts; checked against it below).
+    static let liveKeys: Set<String> = ["time", "today", "active_energy", "caffeine", "resting_hr", "hrv", "stress"]
+
     /// Coach's prompt cache (supabase/README.md, "Coach prompt caching"):
-    /// the server takes "time" out of the context and caches the rest, so it
-    /// only hits when everything else is byte-identical from one question to
-    /// the next.
-    @Test("The context JSON is the same a minute later, apart from \"time\"")
+    /// the server parses the context, takes the live keys out and caches the
+    /// rest as `JSON.stringify` writes it, in the order received (the app's
+    /// sorted keys). It only hits when that part is byte-identical from one
+    /// question to the next.
+    @Test("The context JSON without the live keys is the same a minute later")
     func contextStableAcrossAMinute() throws {
         let first = try TestClock.date(2026, 10, 6, 18, 40)
         let second = try TestClock.date(2026, 10, 6, 18, 41)
@@ -187,41 +193,43 @@ struct CoachTests {
             CoachMessage(id: UUID(), role: .assistant, text: "About 55 g so far.", createdAt: first),
             CoachMessage(id: UUID(), role: .user, text: "And dinner?", createdAt: second),
         ]
-        func context(_ now: Date, steps: [HourlyValue]?) -> CoachContext {
+        func context(_ now: Date) -> CoachContext {
             CoachContextBuilder.build(input(now: now, entries: entries, drinks: drinks, steps: steps))
         }
-        /// The bytes with the one `"time":"…"` pair blanked.
-        func withoutTime(_ data: Data, _ time: String) -> String {
-            let text = String(decoding: data, as: UTF8.self)
-            let pair = "\"time\":\"\(time)\""
-            #expect(text.components(separatedBy: pair).count == 2, "One \(pair) in the JSON")
-            return text.replacingOccurrences(of: pair, with: "\"time\":\"\"")
-        }
-        func expectSameApartFromTime(_ a: CoachContext, _ b: CoachContext, sourceLocation: SourceLocation = #_sourceLocation) {
-            // The context the app encodes…
-            #expect(withoutTime(CoachContextBuilder.json(a), a.time) == withoutTime(CoachContextBuilder.json(b), b.time),
-                    sourceLocation: sourceLocation)
-            // …and the request body it sends, which the server parses and strips of "time".
-            #expect(withoutTime(CoachRequest.body(history: history, context: a, locale: "en"), a.time)
-                    == withoutTime(CoachRequest.body(history: history, context: b, locale: "en"), b.time),
-                    sourceLocation: sourceLocation)
+        /// The cached block: the context from the request body the app
+        /// sends, parsed, without the live keys, written back in its order.
+        func stableBlock(_ context: CoachContext) throws -> Data {
+            let body = CoachRequest.body(history: history, context: context, locale: "en")
+            let object = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+            let sent = try #require(object["context"] as? [String: Any])
+            #expect(sent["time"] != nil && sent["today"] != nil, "The live keys are there to take out")
+            return try JSONSerialization.data(withJSONObject: sent.filter { !Self.liveKeys.contains($0.key) }, options: [.sortedKeys])
         }
 
-        // Without Apple Health steps: byte-identical apart from "time".
-        let a = context(first, steps: nil), b = context(second, steps: nil)
+        // A minute apart, with Apple Health steps: the cached block is byte-identical.
+        let a = context(first), b = context(second)
         #expect(a.time == "18:40" && b.time == "18:41")
-        expectSameApartFromTime(a, b)
+        let stableA = try stableBlock(a), stableB = try stableBlock(b)
+        #expect(stableA == stableB, "\(String(decoding: stableA, as: UTF8.self))\n≠\n\(String(decoding: stableB, as: UTF8.self))")
+        #expect(stableA.count > 200, "The cached block carries the day")
 
-        // With Apple Health steps, today's steps count the current hour in
-        // proportion to the minutes gone (ActivityTrends.total(upTo:)), so
-        // they change every minute, without a new step: everything else is
-        // the same, but the cached context misses on each question.
-        var withSteps = (context(first, steps: steps), context(second, steps: steps))
-        withKnownIssue("today.steps changes every minute (the current hour counts in proportion), so Coach's context cache misses") {
-            #expect(withSteps.0.today.steps == withSteps.1.today.steps)
+        // Today's steps are the actual count so far: the current hour's
+        // bucket counts in full (it only holds the steps up to now).
+        let actual = steps.reduce(0) { $0 + $1.value }
+        #expect(a.today.steps == Int(actual) && b.today.steps == Int(actual), "\(a.today.steps ?? -1), \(b.today.steps ?? -1)")
+        // An hour that hasn't started doesn't count.
+        let withLater = steps + [HourlyValue(start: try TestClock.date(2026, 10, 6, 19), value: 500)]
+        let early = CoachContextBuilder.build(input(now: first, entries: entries, drinks: drinks, steps: withLater))
+        #expect(early.today.steps == Int(actual))
+
+        // The live keys are the Coach function's (read from the repo, on the simulator).
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let coach = root.appending(path: "supabase/functions/coach/index.ts")
+        if let source = try? String(contentsOf: coach, encoding: .utf8) {
+            let line = try #require(source.split(separator: "\n").first { $0.hasPrefix("const LIVE_KEYS") })
+            let keys = Set(line.matches(of: try Regex("\"([a-z_]+)\"")).compactMap { $0.output[1].substring.map(String.init) })
+            #expect(keys == Self.liveKeys, "\(keys.sorted())")
         }
-        withSteps.1.today.steps = withSteps.0.today.steps
-        expectSameApartFromTime(withSteps.0, withSteps.1)
     }
 
     @Test("Replies decode with and without remaining")

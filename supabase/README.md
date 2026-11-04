@@ -34,10 +34,10 @@ After each successful upstream call, `coach`, `food-photo`, `menu`, `chef` and `
 ### Coach prompt caching (Claude, 5 minutes)
 Coach's system prompt goes to Claude as three blocks, in this order:
 1. **Rules** (the system prompt and the locale): the same for every user; cached.
-2. **Context** (`<context>…</context>`, the app's summary of the user's day) **without `time`**: the same for every question in a conversation; cached, so follow-up questions read it at 0.1×.
-3. **Time** (`Local time now: …`): sent last, not cached.
+2. **Stable context** (`<context>…</context>`, the app's summary of the user's day **without the `LIVE_KEYS`**): the same for every question in a conversation; cached, so follow-up questions read it at 0.1×.
+3. **Live context** (a second `<context>…</context>` with only the `LIVE_KEYS`): sent last, not cached.
 
-`time` moves out of the context because it changes every minute: left inside, every question would write a new cache entry for the whole context instead of reading it. The cache only hits when block 2 is byte-identical, so the app's encoding of `CoachContext` must not change between two questions except for `time` (`CoachTests`, "The context JSON is the same a minute later"). Known gap: with Apple Health steps, `today.steps` counts the current hour in proportion to the minutes gone, so it changes every minute and the context misses the cache (recorded in that test as a known issue). Gemini still gets one system string with the full context, as before.
+`LIVE_KEYS` (in `coach/index.ts`) are the top-level context keys that change minute to minute: `time`, `today`, `active_energy`, `caffeine`, `resting_hr`, `hrv`, `stress`. Left in block 2, any of them would make every question write a new cache entry for the whole context instead of reading it. The cache only hits when block 2 is byte-identical, so the app's encoding of `CoachContext` must not change between two questions once the `LIVE_KEYS` are removed (`CoachTests`, "The context JSON without the live keys is the same a minute later"). **A new top-level context key whose value changes minute to minute must be added to `LIVE_KEYS`** (and to that test's list), or Coach's context stops caching. Gemini still gets one system string with the full context, as before.
 
 Cost per kind per day (Haiku 5.5 $0.10 / $0.50, Gemini 3.8 Flash $0.75 / $3.75 per 1M input / output tokens; cache reads at 0.1× and cache writes at 1.25× the input price, for Haiku $0.01 and $0.125 per 1M; other models show no cost):
 ```sql

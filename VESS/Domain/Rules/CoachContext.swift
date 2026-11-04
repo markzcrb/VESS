@@ -271,7 +271,13 @@ nonisolated enum CoachContextBuilder {
         }
         let dayWater = drinksByDay.values.map { $0.reduce(0) { $0 + $1.hydrationMilliliters } }
 
-        let steps = input.hourlySteps.flatMap { ActivityTrends.total($0, on: input.now, upTo: input.now, calendar: calendar) }
+        // The actual count so far: HealthKit's current-hour bucket already
+        // holds only the steps up to now, so it counts in full, not in
+        // proportion to the minutes gone (that's `total(upTo:)`, for past
+        // days at the same time). Hours that haven't started don't count.
+        let steps = input.hourlySteps.flatMap { hourly in
+            ActivityTrends.total(hourly.filter { $0.start <= input.now }, on: input.now, calendar: calendar)
+        }
         let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
         let weekSteps = input.hourlySteps.flatMap {
             ActivityTrends.average(ActivityTrends.dailyTotals($0, days: 7, endingOn: yesterday, calendar: calendar))
