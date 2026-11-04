@@ -92,7 +92,6 @@ struct CycleDayForm: View {
             }
         }
         .toolbar(showsClose ? .hidden : .automatic, for: .navigationBar)
-        .vessKeyboardDoneButton()
         .vessErrorAlert(isPresented: $showError, retry: save)
         .onAppear(perform: load)
     }

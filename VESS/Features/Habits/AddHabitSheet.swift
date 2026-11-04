@@ -128,7 +128,6 @@ struct AddHabitSheet: View {
                 if !pickedCategory { category = HabitRules.guessCategory(new) }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .vessKeyboardDoneButton()
             .vessErrorAlert(isPresented: $showError)
             .confirmationDialog("Delete this habit?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete habit", role: .destructive, action: delete)

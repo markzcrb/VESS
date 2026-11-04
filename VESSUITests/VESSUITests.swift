@@ -280,6 +280,22 @@ final class VESSUITests: XCTestCase {
         XCTAssertTrue(failure.label.contains("Back tomorrow"))
     }
 
+    /// Typing a question: no "Done" toolbar over the keyboard, so the send
+    /// button stays free (it used to sit under the floating Done).
+    @MainActor
+    func testCoachKeyboardLeavesSendHittable() throws {
+        let app = launchAI([])
+        tapWhenReady(app.buttons["Coach"])
+        let input = app.textFields["coach.input"].exists ? app.textFields["coach.input"] : app.textViews["coach.input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 10))
+        input.tap()
+        input.typeText("What could I have for dinner")
+        let send = app.buttons["coach.send"]
+        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        XCTAssertTrue(send.isHittable, "Send is free to tap while typing")
+        XCTAssertFalse(app.buttons["keyboard.done"].exists, "No Done toolbar on a text field")
+    }
+
     /// 429 slow_down: a calm line, no UMEVA+ offer, and Try again works
     /// once the server's retry_after (5 s) has passed.
     @MainActor
@@ -377,11 +393,11 @@ final class VESSUITests: XCTestCase {
     @MainActor
     private func signInWithEmailCode(_ app: XCUIApplication) {
         type("mark@example.com", into: app.textFields["account.email"])
-        // Done first, as a person would: on the iPhone a synthesized tap on
-        // Send code with the keyboard up doesn't reach the button (by hand
-        // it does).
-        dismissKeyboard(in: app)
-        tapWhenReady(app.buttons["account.sendCode"])
+        // Return (labelled Send) sends the code, as a person would; there's
+        // no Done on a text field, and on the iPhone a synthesized tap on
+        // Send code with the keyboard up doesn't reach the button.
+        app.typeText("\n")
+        XCTAssertTrue(app.textFields["account.code"].waitForExistence(timeout: 10), "Return sent the code")
         type("123456", into: app.textFields["account.code"])
         tapWhenReady(app.buttons["account.verify"])
     }
@@ -570,11 +586,12 @@ final class VESSUITests: XCTestCase {
         waitFor(element, "isHittable == true")
     }
 
-    /// Closes the software keyboard with its Done button, if it is showing.
+    /// Closes the software keyboard: Done on a number pad, Return on a
+    /// text field (only number pads get Done).
     @MainActor
     private func dismissKeyboard(in app: XCUIApplication) {
         let done = app.buttons["keyboard.done"]
-        if done.exists && done.isHittable { done.tap() }
+        if done.exists && done.isHittable { done.tap() } else if app.keyboards.count > 0 { app.typeText("\n") }
     }
 
     /// Replaces a field's contents with `text` and verifies the result.
@@ -632,6 +649,8 @@ final class VESSUITests: XCTestCase {
         if done.exists {
             done.tap()
             waitFor(done, "exists == false")
+        } else if app.keyboards.count > 0 {
+            app.typeText("\n")   // a text field: Return ends editing
         }
         waitFor(submit, "isHittable == true")
         XCTAssertTrue(submit.isEnabled, "\(submit) is enabled once the form is complete")

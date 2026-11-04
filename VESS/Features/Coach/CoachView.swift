@@ -83,6 +83,11 @@ struct CoachView: View {
                 emptyHeight = max(0, height)
             }
             .scrollDismissesKeyboard(.interactively)
+            // A tap in the conversation closes the keyboard too (links and
+            // charts still open).
+            .simultaneousGesture(TapGesture().onEnded {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            })
             .defaultScrollAnchor(.bottom)
             .onChange(of: messages.count) {
                 // A new answer is read from its start; a question goes to the bottom.
@@ -114,9 +119,9 @@ struct CoachView: View {
             }
         }
         .onAppear { promptRotation += 1 }
-        // Dragging the chat closes the keyboard; Done above it does too.
+        // Dragging the chat closes the keyboard; there's no "Done" above it,
+        // which would sit over the send button.
         .scrollDismissesKeyboard(.interactively)
-        .vessKeyboardDoneButton()
         .sheet(isPresented: $showSettings) { CoachSettingsSheet() }
         .navigationDestination(item: $openChart) { metric in
             chartDetail(metric)

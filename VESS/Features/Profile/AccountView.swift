@@ -141,12 +141,11 @@ struct AccountSignInForm: View {
 
     private var emailStep: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            VESSTextField("Email", text: $email)
+            VESSTextField("Email", text: $email, submitLabel: .send)
                 .keyboardType(.emailAddress)
                 .textContentType(.emailAddress)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                .submitLabel(.send)
                 .onSubmit(sendCode)
                 .accessibilityIdentifier("account.email")
             Button(action: sendCode) {

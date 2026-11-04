@@ -21,6 +21,9 @@ struct VESSTextField: View {
     /// The title inside the empty field instead of above it ("Protein  g"),
     /// for a row of fields under one section label.
     var titleInside = false
+    /// The Return key's label; it ends editing (`.send` where Return
+    /// submits, as the email field). Number pads have none: they get Done.
+    var submitLabel: SubmitLabel = .done
 
     @FocusState private var isFocused: Bool
 
@@ -31,6 +34,7 @@ struct VESSTextField: View {
         unit: LocalizedStringKey? = nil,
         error: Text? = nil,
         titleInside: Bool = false,
+        submitLabel: SubmitLabel = .done,
         onFocus: (() -> Void)? = nil
     ) {
         self.title = title
@@ -39,6 +43,7 @@ struct VESSTextField: View {
         self.unit = unit
         self.error = error
         self.titleInside = titleInside
+        self.submitLabel = submitLabel
         self.onFocus = onFocus
     }
 
@@ -58,6 +63,8 @@ struct VESSTextField: View {
                 // No placeholder unless given: the label above already names the field.
                 TextField(title, text: $text, prompt: prompt ?? Text(verbatim: ""))
                     .focused($isFocused)
+                    // Return ends editing (number pads get "Done" instead).
+                    .submitLabel(submitLabel)
                     .font(.body)
                     .foregroundStyle(VESSColor.text)
                     // With a prompt, SwiftUI would otherwise use the prompt as the label.
@@ -107,20 +114,68 @@ struct VESSTextField: View {
 }
 
 extension View {
-    /// Adds a "Done" button above the keyboard. Number pads have no Return
-    /// key, so every screen with VESS fields applies this once (not per field,
-    /// which would duplicate the button).
+    /// "Done" above the keyboard, only while a number or decimal pad is
+    /// focused: those have no Return key. Text fields end with Return
+    /// (`.submitLabel`), and the floating toolbar would otherwise sit over
+    /// a field's own trailing button (Coach's send). Apply once per screen
+    /// or sheet that has a number field (not per field, which would
+    /// duplicate it); on any other field it never shows.
     func vessKeyboardDoneButton() -> some View {
-        toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") {
-                    #if canImport(UIKit)
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                    #endif
+        modifier(NumberPadDoneButton())
+    }
+}
+
+private struct NumberPadDoneButton: ViewModifier {
+    @State private var focus = NumberPadFocus.shared
+
+    func body(content: Content) -> some View {
+        content.toolbar {
+            if focus.isNumberPad {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        #if canImport(UIKit)
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                        #endif
+                    }
+                    .accessibilityIdentifier("keyboard.done")
                 }
-                .accessibilityIdentifier("keyboard.done")
             }
         }
     }
+}
+
+/// Whether the field being edited uses a number pad, from UIKit's begin
+/// and end editing notifications (they carry the field and its keyboard).
+@MainActor @Observable
+final class NumberPadFocus {
+    static let shared = NumberPadFocus()
+
+    private(set) var isNumberPad = false
+
+    #if canImport(UIKit)
+    /// The keyboards without a Return key.
+    nonisolated static func isNumberPad(_ type: UIKeyboardType) -> Bool {
+        [.numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad].contains(type)
+    }
+
+    private init() {
+        let center = NotificationCenter.default
+        for name in [UITextField.textDidBeginEditingNotification, UITextView.textDidBeginEditingNotification] {
+            center.addObserver(forName: name, object: nil, queue: .main) { note in
+                MainActor.assumeIsolated {
+                    let type = (note.object as? UITextField)?.keyboardType ?? (note.object as? UITextView)?.keyboardType
+                    NumberPadFocus.shared.isNumberPad = type.map(NumberPadFocus.isNumberPad) ?? false
+                }
+            }
+        }
+        for name in [UITextField.textDidEndEditingNotification, UITextView.textDidEndEditingNotification] {
+            center.addObserver(forName: name, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { NumberPadFocus.shared.isNumberPad = false }
+            }
+        }
+    }
+    #else
+    private init() {}
+    #endif
 }
