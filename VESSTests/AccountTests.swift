@@ -84,6 +84,21 @@ struct AccountTests {
         #expect(CreateWithAISheet.message(for: slow, now: .now) == "One moment — try again in a few seconds.", "AI Chef says the same")
     }
 
+    @Test("slow_down survives odd retry_after values and falls back to the Retry-After header; always 1–60 s")
+    func slowDownOddValues() {
+        func slow(_ body: String, header: String? = nil) -> BackendError {
+            .from(status: 429, data: Data(body.utf8), retryAfterHeader: header)
+        }
+        #expect(slow(#"{"error":"slow_down","retry_after":"7"}"#) == .slowDown(retryAfter: 7), "a string")
+        #expect(slow(#"{"error":"slow_down","retry_after":4.2}"#) == .slowDown(retryAfter: 5), "a fraction rounds up")
+        #expect(slow(#"{"error":"slow_down","retry_after":1e300}"#) == .slowDown(retryAfter: 60), "huge: at most 60 s")
+        #expect(slow(#"{"error":"slow_down","retry_after":-3}"#) == .slowDown(retryAfter: 1), "negative: at least 1 s")
+        #expect(slow(#"{"error":"slow_down","retry_after":null}"#, header: "9") == .slowDown(retryAfter: 9), "the header when the body has none")
+        #expect(slow(#"{"error":"slow_down","retry_after":[1]}"#, header: "x") == .slowDown(retryAfter: 5), "neither: 5 s")
+        #expect(slow(#"{"error":"slow_down","retry_after":3}"#, header: "30") == .slowDown(retryAfter: 3), "the body wins")
+        #expect(slow(#"{"error":"slow_down","remaining":"x","msg":7}"#) == .slowDown(retryAfter: 5), "other odd fields don't hide the code")
+    }
+
     @Test("Email code: /otp, then /verify type email; the session lands in the store")
     func emailSignIn() async throws {
         let transport = ScriptedTransport([(200, "{}"), (200, sessionJSON(expiresAt: Date().timeIntervalSince1970 + 3600))])

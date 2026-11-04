@@ -133,6 +133,25 @@ struct ResponseFuzzTests {
         }
     }
 
+    @Test("slow_down with Retry-After: always slow_down, 1–60 s")
+    func slowDown() throws {
+        let headers: [String?] = [nil, "5", "", "abc", "-1", "99999999999999999999"]
+        try each(#"{"error":"slow_down","retry_after":5}"#) { data in
+            for header in headers {
+                let error = BackendError.from(status: 429, data: data, retryAfterHeader: header)
+                guard case .slowDown(let seconds) = error else { continue }  // the error key itself mutated
+                #expect((1...60).contains(seconds))
+            }
+        }
+        // An intact code with any retry_after is never the daily limit.
+        for value in Self.odd {
+            let data = try JSONSerialization.data(withJSONObject: ["error": "slow_down", "retry_after": value])
+            if case .slowDown = BackendError.from(status: 429, data: data, retryAfterHeader: "5") {} else {
+                Issue.record("retry_after \(type(of: value)) turned slow_down into another error")
+            }
+        }
+    }
+
     @Test("Open Food Facts products")
     func openFoodFacts() throws {
         let json = #"{"code":"5449000000996","product_name":"Cola","brands":"X","quantity":"500 ml","serving_size":"250 ml","nutriments":{"energy-kcal_100g":42,"proteins_100g":0,"sugars_100g":10.6},"allergens_tags":["en:milk"],"countries_tags":["en:slovakia"]}"#

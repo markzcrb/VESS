@@ -62,6 +62,20 @@ nonisolated struct BackendErrorBody: Decodable, Sendable {
         case retryAfter = "retry_after"
     }
 
+    /// Lenient: a field of the wrong type is read as missing, so one odd
+    /// value (`"retry_after": "5"`) can't turn a `slow_down` into a daily
+    /// limit. `retry_after` may also come as a number with a fraction.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        error = try? container.decodeIfPresent(String.self, forKey: .error)
+        errorCode = try? container.decodeIfPresent(String.self, forKey: .errorCode)
+        msg = try? container.decodeIfPresent(String.self, forKey: .msg)
+        errorDescription = try? container.decodeIfPresent(String.self, forKey: .errorDescription)
+        let seconds = (try? container.decodeIfPresent(Double.self, forKey: .retryAfter))
+            ?? (try? container.decodeIfPresent(String.self, forKey: .retryAfter)).flatMap { $0.flatMap(Double.init) }
+        retryAfter = seconds.flatMap { $0.isFinite ? Int(min(max($0.rounded(.up), 0), 3_600)) : nil }
+    }
+
     var code: String { error ?? errorCode ?? msg ?? errorDescription ?? "unknown" }
 }
 
@@ -69,12 +83,16 @@ nonisolated extension BackendError {
     /// Maps a function's HTTP status and body to an error (README: 401, 429
     /// daily_limit / slow_down, 400 bad_*, 502, 503 not_configured /
     /// service_busy / model_unavailable).
-    static func from(status: Int, data: Data) -> BackendError {
+    /// `slow_down` waits the body's `retry_after`, else the `Retry-After`
+    /// header, else 5 s; always 1–60 s, so an odd value can't lock retry.
+    static func from(status: Int, data: Data, retryAfterHeader: String? = nil) -> BackendError {
         let body = try? JSONDecoder().decode(BackendErrorBody.self, from: data)
         let code = body?.code ?? ""
         switch status {
         case 401: return .notSignedIn
-        case 429 where code == "slow_down": return .slowDown(retryAfter: max(body?.retryAfter ?? 5, 1))
+        case 429 where code == "slow_down":
+            let seconds = body?.retryAfter ?? retryAfterHeader.flatMap { Int($0.trimmingCharacters(in: .whitespaces)) } ?? 5
+            return .slowDown(retryAfter: min(max(seconds, 1), 60))
         case 429: return .dailyLimit
         case 503 where code == "service_busy" || code == "model_unavailable": return .busy
         case 503: return .notConfigured

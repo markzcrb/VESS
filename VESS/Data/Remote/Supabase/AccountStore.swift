@@ -97,7 +97,8 @@ final class AccountStore {
                 continue
             }
             guard (200..<300).contains(response.statusCode) else {
-                let error = BackendError.from(status: response.statusCode, data: data)
+                let error = BackendError.from(status: response.statusCode, data: data,
+                                              retryAfterHeader: response.value(forHTTPHeaderField: "Retry-After"))
                 if error == .notSignedIn { forget() }
                 throw error
             }
