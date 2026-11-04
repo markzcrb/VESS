@@ -40,6 +40,26 @@ struct SecurityAuditTests {
         #expect(!FileManager.default.fileExists(atPath: swaps.directory.path), "Saved swap candidates are gone")
     }
 
+    @Test("Every purpose string the app's protected APIs need is in Info.plist (App Store validation asks for Health's update string too)")
+    func purposeStrings() {
+        let info = Bundle.main.infoDictionary ?? [:]
+        for key in ["NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription", "NSCameraUsageDescription", "NSFaceIDUsageDescription"] {
+            let value = info[key] as? String ?? ""
+            #expect(!value.isEmpty, "\(key) is missing")
+            #expect(!value.contains("VESS"), "\(key) names the old app")
+        }
+    }
+
+    @Test("Health is read-only: every authorization request shares nothing")
+    func healthReadOnly() throws {
+        // Read from the repo, so on the simulator only (the phone has no sources).
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        guard let source = try? String(contentsOf: root.appending(path: "VESS/Services/HealthKit/HealthService.swift"), encoding: .utf8) else { return }
+        let calls = source.components(separatedBy: "toShare:").dropFirst()
+        #expect(calls.count >= 2)
+        for call in calls { #expect(call.hasPrefix(" [],"), "toShare must be empty: \(call.prefix(40))") }
+    }
+
     @Test("AI Chef's request limits what was typed: names to 80 characters, at most 50 don't-eat entries")
     func chefLimits() {
         let long = String(repeating: "a", count: 500)
