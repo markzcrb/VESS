@@ -6047,7 +6047,7 @@
     "One standard drink" : {
 
     },
-    "Only for Coach, photo estimates and AI Chef: your email or Apple ID, a daily count of AI uses and the times of your requests from the last 24 hours, to stop abuse (never what you asked). Besides that, the server keeps anonymous daily totals of AI usage, with no link to you. Delete your account any time in Account." : {
+    "Only for Coach, photo estimates and AI Chef: your email or Apple ID, a daily count of AI uses and the times of your requests from the last 24 hours, to stop abuse (never what you asked), and with UMEVA+ your subscription. Besides that, the server keeps anonymous daily totals of AI usage, with no link to you. Delete your account any time in Account." : {
 
     },
     "Only for Coach, photo estimates and AI Chef. Your log stays on this iPhone." : {
@@ -6583,7 +6583,7 @@
     "Read from Health" : {
 
     },
-    "Read only: steps, workouts, active energy, weight, body fat, waist, sleep, heart rate, HRV, State of Mind and mindful minutes. UMEVA shows them but doesn't keep a copy. Only steps and recorded workouts go into Coach's summary, when you ask." : {
+    "Read only: steps, workouts, active energy, weight, body fat, waist, sleep, heart rate, HRV, State of Mind and mindful minutes. UMEVA shows them but doesn't keep a copy. Only steps, active energy, workouts, sleep, resting heart rate, HRV, the stress estimate and weight go into Coach's summary, when you ask." : {
 
     },
     "Read-only, on your terms." : {
@@ -8445,7 +8445,7 @@
     "When you ask Coach something, it gets each tracker's kind, the days in the streak, the goal and this week's check-ins, sent to %@ through UMEVA's server and not stored. Your reasons and craving notes never leave this iPhone. Turn it off here any time." : {
 
     },
-    "When you search or scan, the search words or the barcode go to Open Food Facts to find the product. Nothing else is sent." : {
+    "When you search or scan, the search words or the barcode go to Open Food Facts to find the product, and for Better swaps the product's category. Nothing else is sent." : {
 
     },
     "When your Apple Watch and another app both recorded the same time, the Watch is used." : {
@@ -8485,6 +8485,9 @@
 
     },
     "With a meal" : {
+
+    },
+    "With an account, when prices are shown: your shopping country's code and the foods to price go to UMEVA's server. Never your location." : {
 
     },
     "Without %@" : {
