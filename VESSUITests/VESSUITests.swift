@@ -296,6 +296,60 @@ final class VESSUITests: XCTestCase {
         XCTAssertFalse(app.buttons["keyboard.done"].exists, "No Done toolbar on a text field")
     }
 
+    /// A number pad keeps its Done, and it doesn't cover the field's own
+    /// buttons (Food's amount: − and +).
+    @MainActor
+    func testNumberPadDoneLeavesStepperFree() throws {
+        let app = launchAI([])
+        openFoodDetailAmount(in: app)
+        XCTAssertTrue(app.buttons["keyboard.done"].waitForExistence(timeout: 5), "Done over the decimal pad")
+        XCTAssertTrue(app.buttons["More"].isHittable, "+ beside the amount stays free")
+        XCTAssertTrue(app.buttons["Less"].isHittable, "− beside the amount stays free")
+        app.buttons["keyboard.done"].tap()
+        waitFor(app.keyboards.firstMatch, "exists == false")
+    }
+
+    /// Keyboard captures (Coach typing, Food's amount) as test attachments,
+    /// for the before/after comparison on the phone.
+    @MainActor
+    func testKeyboardCaptures() throws {
+        let app = launchAI([])
+        tapWhenReady(app.buttons["Coach"])
+        let input = app.textFields["coach.input"].exists ? app.textFields["coach.input"] : app.textViews["coach.input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 10))
+        input.tap()
+        input.typeText("What could I have for dinner")
+        attachScreenshot("keyboard-coach")
+        app.terminate()
+
+        let again = launchAI([])
+        openFoodDetailAmount(in: again)
+        attachScreenshot("keyboard-food-amount")
+    }
+
+    @MainActor
+    private func openFoodDetailAmount(in app: XCUIApplication) {
+        app.tabBars.buttons["Nutrition"].tap()
+        let addDinner = app.buttons["nutrition.add.dinner"]
+        scrollUntilHittable(addDinner, in: app)
+        addDinner.tap()
+        type("Lentils", into: app.textFields["foodSearch.query"])
+        tapWhenReady(app.buttons["foodRow.Lentils, cooked"])
+        let amount = app.textFields["foodDetail.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 10))
+        amount.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func attachScreenshot(_ name: String) {
+        Thread.sleep(forTimeInterval: 1.2)
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     /// 429 slow_down: a calm line, no UMEVA+ offer, and Try again works
     /// once the server's retry_after (5 s) has passed.
     @MainActor
