@@ -24,7 +24,7 @@ Everything UMEVA stores (profile, food log, drinks, workouts, pantry, plans, sup
 
 **Third-party processor:** Anthropic (Claude API, Claude Haiku 5.5), for Coach answers, photo and menu estimates and AI Chef recipes, through UMEVA's server (Supabase, EU, Frankfurt). Anthropic processes the requests under its API terms (commercial API: inputs aren't used to train models).
 
-> **TODO (Mark):** publish https://umeva.app/privacy and https://umeva.app/terms (`LegalLinks` in the app: B02 links both, the UMEVA+ paywall links the Privacy Policy and Apple's standard EULA as Terms of Use). Enter the Privacy Policy URL in App Store Connect.
+**Legal pages (live since 4 Nov):** https://umeva.app/privacy and https://umeva.app/terms (`LegalLinks`). Welcome and the UMEVA+ paywall link both; the Terms of Use include Apple's standard EULA. Enter the Privacy Policy URL in App Store Connect.
 
 **Privacy manifest:** `VESS/PrivacyInfo.xcprivacy` declares no tracking and no tracking domains, the collected types in the table above (email, user ID, photos, health, fitness, other user content, coarse location: linked, app functionality; search history: not linked), and one required-reason API, UserDefaults (CA92.1). `LaunchTiming` reads the process's own start time with `sysctl` (`KERN_PROC_PID`), not the boot time, so 35F9.1 isn't needed.
 

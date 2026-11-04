@@ -1,108 +1,237 @@
-# UMEVA 1.0 release-readiness audit
+# UMEVA 1.0 release audit (before TestFlight)
 
-Branch `redesign`, 31 Oct 2026 (updated the same evening: barcode drinks, fibre ring, sweep, offline run, prices doc, App Store set). From `UMEVA-release-audit-prompt.md`. Status: **pass** (checked, nothing to change) · **fixed** (changed this round) · **open** (needs Mark, a decision, or a tool I can't drive). Captures are in `Redesign/Captures/audit/` (gitignored).
+Branch `redesign`, 4 Nov 2026. This audit re-checks everything that changed since the last one (31 Oct, `ce1db34`; that version is in git history). It covers 84 commits, 106 files in `VESS/`.
 
-## Blockers for 1.0 (must fix before upload)
-1. **umeva.app is not live.** The paywall's Terms of Use and Privacy Policy, the App Privacy URL and the Support URL point to `https://umeva.app/{terms,privacy,support}` (`LegalLinks`). App Review opens them (3.1.2, 5.1.1). [Mark: buy the domain; the backend side publishes the pages.]
-2. **Sign in with Apple is not enabled in Supabase** (RELEASE-CHECKLIST "Supabase" step). The app offers it next to email (`AccountView.swift:116`); until the provider is on, Apple sign-in fails, and App Review uses it. [Mark]
-3. **App Store Connect setup:** Paid Apps agreement, app record, the UMEVA+ subscription group and both products, server notifications URL, and the Apple ID for `APP_APPLE_ID` (RELEASE-CHECKLIST 1–5). Without the products, the paywall shows "—" in Release. [Mark]
+Status:
+- **pass**: checked, nothing to change.
+- **fixed**: changed in this round.
+- **open**: needs Mark, a decision, or a tool I can't drive.
+
+Captures:
+- `Redesign/Captures/keyboard/{before,after}/`
+- `Redesign/Captures/audit-1104/`
+- the capture folders named in the tables
+
+All of these are gitignored. Nothing was pushed, nothing was deployed, and `supabase/` was not edited.
+
+## Blockers for 1.0 (before the upload is useful)
+1. **App Store Connect: subscriptions.** Without them, Release shows "—" on the paywall and TestFlight can't buy.
+   - Paid Apps agreement Active.
+   - App record `app.umeva.ios`.
+   - Group UMEVA+ with:
+     - **Monthly €9.99 with a 3-day free introductory offer**;
+     - **Annual €49.99 with a 1-week free introductory offer**.
+   - Server notifications URL.
+   - Steps: RELEASE-CHECKLIST §3. They were updated today; they still said €7.99 and no monthly trial.
+2. **`APP_APPLE_ID` secret** (server, open). Without it, only Sandbox and TestFlight purchases verify. That's enough for TestFlight, not for the App Store release.
+
+No longer blockers:
+- umeva.app: `/privacy`, `/terms`, `/support` and `/contact` all answer 200.
+- Sign in with Apple in Supabase: `/auth/v1/settings` reports `apple: true`, `email: true`.
 
 ## Should fix
-- **The profile on Mark's iPhone is not his** (no diet restriction, eggs and gluten): set Pescatarian and Nuts in You › Diet. Found while investigating the pork recipe (commit `6dd82e7` fixed the real gaps).
-- **Leaked-password protection** in Supabase Auth (server audit, open). [Mark]
-- **Warm launch, scrolling hitches, memory after 10 minutes and Leaks** on Coach, camera and AI Chef were not measured: they need Instruments on the phone. Cold launch is measured (below).
-- **VoiceOver and Reduce Motion** were checked in code and by the existing UI tests' labels, not by listening to every listed screen; the camera hints at AX5 need a real camera (phone).
-- **App size:** 80 MB Release bundle (unthinned, before App Store compression). No earlier figure to compare; record it at upload.
+- **Decision: paywall wording.** This prompt and the 4 Nov pricing spec differ, and the app follows the 4 Nov spec. Pick one and I'll change it (captures: `audit-1104/paywall-default-dark-after.png`, `paywall-ax5-*-after.png`).
 
-## Mark's steps: Instruments on the phone (about 5 minutes)
-1. Xcode › scheme **VESS** › **Edit Scheme…** › Profile › Build Configuration **Release** › Close. Run destination **Mark's iPhone 17 Pro**.
-2. **Product › Profile** (⌘I). Pick **App Launch** › Record. When Today shows, stop. Read *Time to first frame* (target < 400 ms). Then press the Home gesture, open UMEVA again from the Home Screen, and record once more: that is the warm launch (target < 200 ms).
-3. **Product › Profile** › **Animation Hitches** › Record. Scroll Today top to bottom twice, then Nutrition › Diary, Nutrition › Nutrients and Plan › Recipes (Discover), each top to bottom twice. Stop. Note any hitch over 33 ms and the screen it was on.
-4. **Product › Profile** › **Leaks** › Record. Open Coach and ask one question; open Add › Photo, take a photo, cancel; open Plan › Recipes › AI Chef › Create, then back. Repeat the three once. Stop. Note any red leak marks and the "Persistent" memory at the end (Allocations track).
-5. Send me the three numbers (cold, warm, worst hitch) and screenshots of any leak.
+  | | 4 Nov spec, as built | This prompt |
+  |---|---|---|
+  | Button after a used trial | "Subscribe" | "Subscribe for …" |
+  | Annual badge | "Save 58 %" | "−58 %" |
+
+  The terms line under the button gives the price and period in either case.
+- **The sign-in email may still say "VESS".** `supabase/README.md` lists the sender as `"VESS" <vess@mail.commiscuisine.com>`. That's the first email a reviewer using the email code sees. [backend side: check the Resend/SMTP sender name and the templates.]
+- **Leaked-password protection** in Supabase Auth (server, open). [Mark]
+- **Same fixed icon frame at AX5** in two screens outside this round: `EditRingsSheet.swift:105` and `SuggestionsView.swift:55`. The icon frame is fixed at 20 pt while the glyph grows, which is the bug just fixed on the paywall. Not checked visually; it's a one-line change each, with `VESSRowIcon`.
+- **Two UI tests failed once and passed on a rerun:**
+  - `NewScreensUITests/testSoberMilestonesAreNotControls` ("S02 didn't open", on the phone);
+  - `NotificationCapturesUITests/testEachType` (no banner within the wait, on the simulator).
+
+  Both are timing, not behaviour. Worth a longer wait if they recur.
+- **Not measured:** warm launch, scrolling hitches and leaks. They need Instruments on the phone (Mark's steps below).
+- **Not checked here:** a real airplane-mode run on the phone (the simulator offline run passes), and VoiceOver by ear.
 
 ## Mark's steps
-1. Blockers 1–3 above, then RELEASE-CHECKLIST 6–7 (sandbox tester and purchase run).
-2. On the iPhone: sign in, set You › Where you shop to Slovakia, set the diet to Pescatarian and Nuts. Then open a recipe, the grocery list and a scanned product; I'll read the live prices and timings.
-3. Turn on "Lock Sober with Face ID", open Sober, swipe to the app switcher: the lock must show; come back: Face ID asks once.
-4. Delete all data on a test install: onboarding opens and You › Account says "Not signed in".
-5. Export compliance, App Privacy answers, age rating, review notes, URLs and copyright as in RELEASE-CHECKLIST.
+1. **App Store Connect**: Blockers 1–2 (RELEASE-CHECKLIST §3, then the `APP_APPLE_ID` secret).
+2. **On the iPhone, with the TestFlight build:**
+   1. Open each link once. Each opens Safari on umeva.app. Support and Contact are listing URLs only: the app has no link to them, and I checked them with `curl`.
+      - Welcome (a fresh install) › Terms, then Privacy Policy;
+      - You › UMEVA+ › Terms of Use, then Privacy Policy.
+   2. You › Account › Sign in with Apple › Hide My Email. Then Sign out, sign in again, Delete account.
+   3. Turn on Airplane mode, then:
+      - launch;
+      - log a meal from search;
+      - open a recipe with prices (cached prices show);
+      - ask Coach (you should see "You're offline. Try again when you're connected." with Try again);
+      - take a photo estimate (the same offline line).
 
-## 0. Mark's screenshots (31 Oct)
+      Turn Airplane mode off.
+   4. Turn on "Lock Sober with Face ID", then open Sober and go to the app switcher. The lock must show; coming back, Face ID asks once.
+3. **Instruments** (about 5 minutes):
+   1. Scheme VESS › Edit Scheme › Profile › Release.
+   2. ⌘I › **App Launch**: record a cold launch, then a warm launch from the Home Screen.
+   3. **Animation Hitches**: scroll Today, Nutrition › Diary, Nutrients and Plan › Recipes, each top to bottom twice.
+   4. **Leaks**: Coach (one question), Add › Photo (take, cancel), AI Chef (Create, back), all twice.
+   5. Send me the cold, warm and worst-hitch numbers, plus any leak.
+4. **Upload and TestFlight**: see section E.
+5. Leaked-password protection in Supabase Auth.
+
+## A. What changed since ce1db34
+
+### A1. Name
 | Item | Status | Evidence | Commit |
 |---|---|---|---|
-| W01 ring caption touches the arc | fixed | two short lines ("of 2,2 L" / "last 5:20 PM"), width = chord at the caption's lower edge − 16 pt (`VESSScoreRing.chordWidth`); `audit/0-before-w01-ring.jpeg` → `0-after-w01-ring-{dark,light}.png`, AX5 `0-after-w01-ring-ax5.png` | 32c82c4 |
-| "HYDRATION" label inside the ring; value high, caption low | fixed | `.centered` layout: no label, the group centred | 32c82c4 |
-| Same rule on F01, S01, Energy, Sleep; Today untouched | fixed | `0-after-{f01,s01,energy,sleep}-*.png`, `0-after-sleep-ax5.png`; Today's hero keeps `.standard` | 32c82c4 |
-| Drink log rows on a near-black band | fixed | swipe rows paint a background only while open (`VESSSwipeToDelete`); `0-before-w01-log.png` → `0-after-w01-log-*.png` | c32ad3f |
-| One row layout, amount always right, "counts as" only when it differs | fixed | `DrinkLogRow` on the standard `VESSRow` | c32ad3f |
-| Timeline: 3 dots for 6 drinks | fixed | drinks within 15 min share a dot with their count; `HydrationTimelineTests/clusters` | c32ad3f |
-| Paywall: "UMEVA+" twice | fixed | eyebrow removed; `0-before-paywall.png` → `0-after-paywall-{annual,monthly}-*.png` | 05702c0 |
-| Restore font and centring | fixed | `VESSSheetHeaderAction` (caps link, 44 pt, centred with ✕) | 05702c0 |
-| What's included on the paywall (3.1.2) | fixed | rows from `UMEVAPlusLimits.plus` = `entitlement` (10 / 15 / 5) | 05702c0 |
-| Divider spans full width | fixed | inset to the 16 pt margins | 05702c0 |
-| CTA and terms follow the plan, animated | fixed | "Subscribe for 7,99 € a month" + monthly text; checked in `testAuditSection0` | 05702c0 |
-| Bottom links spread out | fixed | Compare under the cards; "Terms of Use · Privacy Policy" one line, 44 pt each | 05702c0 |
-| Tester line | fixed | small caption under the button, testers only | 05702c0 |
-| −48 % badge | pass | computed: 1 − 49,99 / (12 × 7,99) = 47,9 % → 48 (`savingPercent`) | — |
+| No user-facing "VESS" in Swift strings | pass | Every string literal with `VESS` in `VESS/` is an identifier, a key or a comment (`"Compare Free and VESS+"` and `"Notifications are off for VESS"` are doc comments) | — |
+| String catalog | pass | No key or value in any language contains the word VESS | — |
+| Info.plist, usage strings, display name | pass | `CFBundleDisplayName = UMEVA`; no usage description contains VESS; the archive's Info.plist reads UMEVA | — |
+| Notifications | pass | Title "UMEVA", the specifics in the body | 8a0fe56 |
+| Widgets | pass | No widget target | — |
+| Listing, screenshots | pass | `appstore/en.md` has no "VESS"; the screenshots come from the app, which has none | — |
+| Sign-in email sender | open | `supabase/README.md`: `"VESS" <vess@…>`; backend side (Should fix) | — |
 
-Barcode drinks: **fixed**, not covered by `fb85eb5` (photos only): a scanned coffee, tea, beer, wine, soda or energy drink (Open Food Facts `categories_tags`, `alcohol_100g`, `caffeine_100g`) is logged as a drink; `BarcodeDrinkTests`; `3e74cef`.
-
-Fibre ring: **fixed** (Mark approved), it reads the user's own fibre target (default 25 g) like Nutrients, Macros and Fuel; only the value changed; `TodayRingTests/fibreTarget`; `fb8ac92`.
-
-Photo drinks (Mark's addition, food-photo v11): **fixed**, drinks in a photo are logged as drinks (Hydration, Caffeine, Alcohol), `PhotoDrinkTests` against v11's exact JSON; `fb85eb5`. Server change committed as is: `a9c0b99`.
-
-## 1. Sources and methods
+### A2. Pricing and StoreKit
 | Item | Status | Evidence | Commit |
 |---|---|---|---|
-| You › About › Sources and methods, only sources the code uses | pass (built earlier) | `SourcesView.swift`, `SOURCES.md`; `SourcesTests` (https, matches constants), `SourcesUITests` (opens from each link) | 26b3d04, 831e343, aeaf69a |
+| Products | pass | `VESS.storekit` and `VESSTests/UMEVAPlusTests.storekit`: one group UMEVA+, with monthly 9.99 P1M plus a free P3D offer and annual 49.99 P1Y plus a free P1W offer; no other products | 585d222 |
+| Prices, periods, trials from StoreKit | pass | `displayPrice` (parsed for the arithmetic), `subscription.introductoryOffer`, `isEligibleForIntroOffer`; the DEBUG fallbacks only; Release shows "—" | ebb2f35 |
+| CTA and terms follow the plan and eligibility | pass / decision | "Start free trial" when eligible, otherwise "Subscribe" (4 Nov spec); the billing line and renewal terms change with the plan and the trial (`PlusPlanCopy`); "Subscribe for …" was asked for here (Should fix) | ebb2f35 |
+| Savings badge computed | pass / decision | 1 − 49,99 / (12 × 9,99) = 58,3 % → 58 (`PlusPricing.savingPercent`); shown as "Save 58 %" (4 Nov spec), "−58 %" asked for here | ebb2f35 |
+| Listing and checklist | fixed | The listing said only annual has a trial; the checklist still had €7.99 and no monthly offer | 509fb95 |
 
-## 2. Motion and UI sweep, round 2
+### A3. Limits
 | Item | Status | Evidence | Commit |
 |---|---|---|---|
-| Prices: no jump when the price arrives | fixed | reserved redacted line (`PricePlaceholder`); `PricesTests/store` pending check | d0024ee |
-| "Sign in to see prices", "+ N items without a price" | pass | `PricesTests`, `FixCapturesUITests/testPrices` (`audit` and `prices-d` captures) | f6fb822 |
-| Pushed screens hide the tab bar (Sources, Where you shop, Nutrients) | pass | `ProfilePage` / `vessHidesTabBar` on each | — |
-| W01, F01, S01 rings and rows | fixed | section 0 | 32c82c4, c32ad3f |
-| Every listed screen in dark, light and AX5 (W01, A01, F01, S01, S02, Nutrients, food and recipe Nutrition facts, product, recipe, grocery, Where you shop, country picker, onboarding step, pantry date sheet, USDA search, Sources) | pass / fixed | `FixCapturesUITests/testSweepRound2`, 51 captures `audit/2-*-{dark,light,ax5}.png`; reviewed as contact sheets: no truncation or overlap at AX5, both appearances correct | 57a1363 |
-| Sources page cut every explanation to one line | fixed | `audit/2-sources-*-before.png` → `2-sources-*.png`; `VESSListRow.subtitleLineLimit` (default 1, unchanged elsewhere) | 57a1363 |
-| Duplicate accessibility identifier `sober.start` (S01 button and S02 date row) | fixed | date row is `tracker.since` | 57a1363 |
-| Swipe back and cancelled swipe back on 5 screens; tab bar hidden on pushed views | pass | `FixCapturesUITests/testSwipeBack` (Hydration, Fuel, Energy, Sources, Where you shop) | 57a1363 |
-| Price that fails offline kept its loading placeholder | fixed | `PricesTests/errors` | 922178d |
-| VoiceOver read-through, Reduce Motion on each screen, camera hints at AX5 | open | code uses `reduceMotion` and labels throughout; a listen-through and the camera need the phone | — |
+| Free 1 / 3 / 1, UMEVA+ 30* / 30 / 10, testers 30 / 50 / 30 (photo / Coach / Chef) | pass | `UMEVAPlusLimits` = `entitlement/index.ts` (`plus: {coach: 30, photo: 30, chef: 10}`, `tester: {coach: 50, photo: 30, chef: 30}`) | 51fa6ef |
+| Paywall, comparison sheet, welcome | pass | All read `UMEVAPlusLimits` or the server's `limits`; photo is "Unlimited*" with "*Fair use: up to 30 photo and menu estimates a day." (`PlusLimitCopy`), on the paywall itself (3.1.2) | 51fa6ef |
+| Listing, review notes, entitlement answer | pass | Review notes give the exact limits and the fair use; the listing gives no numbers; the entitlement function's table is the one above | 9237043 |
 
-## 3. App security and privacy
+### A4. Errors
+| Item | Status | Evidence | Commit |
+|---|---|---|---|
+| slow_down: "One moment — try again in a few seconds.", retry disabled for retry_after | pass | `aiRetryCooldown` on Coach, Photo and AI Chef; `VESSUITests/testCoachSlowDownWaitsThenRetries` | 51fa6ef |
+| slow_down with an odd retry_after | fixed | A string, a fraction or an array failed the whole body, so the 429 read as the **daily limit** (for a free user, with Get UMEVA+). Now lenient decoding, the `Retry-After` header as a fallback, then 5 s, clamped to 1–60 s. `AccountTests/slowDownOddValues`, `ResponseFuzzTests/slowDown` | deb5dc1 |
+| daily_limit, service_busy, model_unavailable, upstream, offline | pass | One calm line each (`BackendError.message`, `ChefSheetRules`, `AILimitText`); "Get UMEVA+" only when `!plan.isPlus` (`AILimitText.offersPlus`); a UMEVA+ user reads "You've used today's 30." with the reset time | — |
+
+### A5. Coach
+| Item | Status | Evidence | Commit |
+|---|---|---|---|
+| this_week matches the Week screens | pass | `CoachTests/thisWeekMatchesTheWeekScreens` | e980cad |
+| Steps today are the actual count | pass | `CoachTests/contextStableAcrossAMinute` (hours not yet started don't count) | 21e0685 |
+| The test reads LIVE_KEYS from coach/index.ts | pass | On the simulator the set equals `["time","today","this_week","active_energy","caffeine","resting_hr","hrv","stress"]`; on the phone (no repo) it checks the app side only | e980cad |
+| "What Coach sees" matches the context | pass | `CoachDisclosure` has a this_week item; the existing test compares its keys with an encoded `CoachContext` | e980cad |
+
+### A6. Privacy copy
+| Item | Status | Evidence | Commit |
+|---|---|---|---|
+| Privacy screen: what the server keeps | fixed | It now names the account, the daily AI counts, request times for 24 h, the subscription and the anonymous totals; it added a Prices row and the Open Food Facts category | 9237043 |
+| Privacy screen: Apple Health | fixed | It said only steps and workouts go to Coach. It now lists the eight `CoachDisclosure` sends: steps, active energy, workouts, sleep, resting HR, HRV, the stress estimate, weight | 9237043 |
+| APP-STORE-PRIVACY.md | fixed | The policy's Account paragraph matches umeva.app/privacy ("In short" and §4). The App Privacy steps now tick **Coarse Location** (the label table and `PrivacyInfo.xcprivacy` declared it; the steps left it out). The review notes say Sandbox counts as UMEVA+ and explain slow_down. The legal-pages TODO now says the pages are live | 9237043, this commit |
+| umeva.app/privacy in substance | pass | Effective 4 Nov 2026: account, daily counts, request times 24 h, subscription, anonymous totals; Supabase, Anthropic, Resend, Cloudflare as processors | — |
+
+### A7. UX checks on recently changed screens (simulator, iPhone 17 Pro)
+| Screen | Status | Evidence | Commit |
+|---|---|---|---|
+| Water ring tap, Hydration row | pass | `NavFixesUITests/testWaterRingOpensHydration`, `testBreakdownHydrationOpensHydration` | b342a14 |
+| Favourites and My foods | pass | `testFavouritesChipOpensFavourites`, `testMyFoodsChipOpensMyFoods`, `testCaptureSavedFoods` (`nav-fixes/`) | a4607c1, 4c9c9d6 |
+| Plan meals, Grocery row, calendar | pass | `testPlanMealsSwitchesToWeek`, `testGroceryRowSwitchesToGrocery`; `PlanLayoutCapturesUITests` at default, XXXL and AX3 in both looks (`motion-fixes/after/plan-17pro-*`) | 06e3285, 1cd0bd7 |
+| Macros on Today (formerly Fibre) | pass | `testBreakdownFibreOpensMacros` | 0cf1019 |
+| Plan header | pass | `plan-17pro-ax3-week-dark.png`: the title, arrows, strip and Suggest wrap, nothing clipped | bbcabca, fe0b40d |
+| Notifications header | pass | `NotificationCapturesUITests` (each type, Taken, tap opens Supplements); "UMEVA" title | 8a0fe56 |
+| Add ingredient | pass | `MotionFixesCapturesUITests/testAddIngredientHeader`, `testNewRecipeContains` (Fish, then Add allergen) | b9d5845 |
+| Paywall, light and dark at AX5 | fixed | The included rows' icons ran into the margin and touched the text: `audit-1104/paywall-ax5-{dark,light}.png` → `…-after.png`; the default size didn't change | eccce05 |
+| Offline (mock) | pass | `FixCapturesUITests/testOfflineRun`: launch, logged meal, cached price, Coach's offline line (`audit/5-offline-*`) | — |
+
+## B. Security and privacy (checks 1–12 on the diff)
 | # | Item | Status | Evidence | Commit |
 |---|---|---|---|---|
-| 1 | Secrets | pass | Searched tracked files and full history (`git log --all -p -S`) for `sk-ant`, `sk-…`, `AIza`, `sb_secret`, `service_role`, `eyJhbGci`, `ANTHROPIC_API_KEY=`, `BEGIN PRIVATE KEY`. Only hits: the audit prompt naming the patterns, SQL grants and docs naming env vars. Release `Info.plist`: Supabase URL + `sb_publishable_…` only; binary `strings` has none of the patterns. | — |
-| 2 | Tokens | pass | `KeychainSessionStore` (`AuthClient.swift:205–233`): generic password, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`; never in UserDefaults or files. Sign-out and delete-account call `forget()`; Delete all data now too. | e208efe |
-| 3 | Data at rest | pass / fixed | Store: `completeUntilFirstUserAuthentication` (`LocalStore.swift:58`). Prices cache and settings: UserDefaults (default class). Photos: never written to disk (in memory from capture to request; the only write is DEBUG `-cameraShots`). Export: now written with `.completeFileProtectionUntilFirstUserAuthentication`. | e208efe |
-| 4 | Network | pass | No `NSAppTransportSecurity` key (no exceptions); `http://` only in XML namespaces. Hosts contacted: our Supabase project, `world.openfoodfacts.org`, `search.openfoodfacts.org` (Open Food Facts search API, not in the prompt's list), Apple (StoreKit, Sign in with Apple, HealthKit, iCloud KVS). Links opened in Safari only: doi.org, who.int, anthropic.com, umeva.app, dge.de, apple.com, prices.openfoodfacts.org, pacompendium.com, opendatacommons.org, findahelpline.com, fdc.nal.usda.gov, eur-lex.europa.eu. `mock.vess.invalid` DEBUG only. No Swift packages, no SDKs. | — |
-| 5 | Logging | pass | Every `privacy: .public` value is a timing, count, state or error code; no meal names, notes, Sober reasons, Health values, emails or tokens. Tab-bar trace and camera prints are `#if DEBUG`; `LaunchTiming` prints timings only with `-launchTiming`. | — |
-| 6 | Server responses | fixed | `ResponseFuzzTests`: photo, menu, chef, coach, entitlement, prices, auth, Open Food Facts; missing keys, wrong types, huge strings/numbers, 10 000-item arrays, garbage bytes, decoded and processed without a crash (8/8). Photo drink fields are read leniently. | e208efe, fb85eb5 |
-| 7 | Entitlements and trust | pass | UMEVA+ comes from `entitlement` + StoreKit (`PlanStore`); the cached answer in UserDefaults is display-only and the server enforces every AI use. Every launch argument except `-launchTiming` is read inside `#if DEBUG` (scripted check over all 35); the mock transport is DEBUG-only. | — |
-| 8 | Sober privacy | fixed | Coach gets Sober only with its own consent, never reason or notes (`CoachContextAssembler.swift:47`). With the Face ID lock on, Sober now locks again whenever the app leaves the foreground (app-switcher snapshot and return). Phone check: Mark's step 3. | e208efe |
-| 9 | Delete all data / account | fixed | Wipes the store (Sober included), consents, reminders, iCloud copy, where you shop, prices cache, and now the Keychain session, the cached plan and the URL cache; next launch is onboarding. `SecurityAuditTests/wipe`, `VESSUITests/testDeleteAccountAndAllDataReturnsToFirstLaunch`. | e208efe |
-| 10 | Health | pass | `requestAuthorization(toShare: [], …)`: read only. `NSHealthShareUsageDescription` (build setting) lists exactly what is read and what Coach sends. Health reaches the server only in the consented Coach context. | — |
-| 11 | Privacy manifest | pass | Required-reason APIs: UserDefaults (CA92.1), the only one used (no file timestamps, disk space or boot time; `sysctl` reads the process start). Collected types match APP-STORE-PRIVACY.md, Coarse Location included. | 16b5889 |
-| 12 | Links and input | pass / fixed | No URL schemes or universal links. Limits: Coach 2 000, food search 100, email 254, price names 62; AI Chef pantry, must-use and don't-eat names now 80 characters and 50 entries (`SecurityAuditTests/chefLimits`). | e208efe |
+| 1 | Secrets in the repo and its history | pass | See "What was searched" below. Only hits: this file and the prompt naming the patterns. The only key is `sb_publishable_…` in `Config/Supabase.xcconfig` | — |
+| 2 | Keychain session | pass | `KeychainSessionStore` unchanged since ce1db34 (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) | — |
+| 3 | File protection | pass | New files: `Caches/product-checks`, `Caches/product-swaps` (public product data, the default class `completeUntilFirstUserAuthentication`); no photo is written | — |
+| 4 | ATS and hosts | pass | No `NSAppTransportSecurity`; host list below | — |
+| 5 | Release logging | pass | New log lines: product check failure (an enum: offline, timedOut, notFound…), supplement reminder failure (`localizedDescription`); the barcode raw read is `#if DEBUG` | — |
+| 6 | Fuzz decoding, slow_down with Retry-After | fixed | `ResponseFuzzTests`: photo, menu, chef, coach, entitlement, prices, auth, Open Food Facts, and now slow_down × 6 headers; the bug is in A4 | deb5dc1 |
+| 7 | Entitlement trust | pass | Unchanged: the server enforces every use; the cached plan is display-only | — |
+| 8 | Debug-only code compiled out | pass | `scripts/check-release.py --app` on the archive: "Release check passed … Binary check passed: -siteCaptures, -pushDemo, -headerTrace not in VESS.app" | — |
+| 9a | Sober | pass | Unchanged; Coach gets kind, streak, goal and check-ins only with its own consent | — |
+| 9b | Delete all data / account | fixed | The wipe left `Caches/product-swaps` (named by the scanned category and the country); now cleared; `SecurityAuditTests/wipe` | 5390cee |
+| 10 | HealthKit read-only | pass | Both `requestAuthorization(toShare: [], …)`; no `HKHealthStore.save` anywhere | — |
+| 11 | PrivacyInfo.xcprivacy vs APP-STORE-PRIVACY.md | pass / fixed | Manifest: 9 collected types (Email, User ID, Photos, Health, Fitness, Other content, Coarse Location, Search History, Purchase History); one API category, UserDefaults CA92.1; no other required-reason API in code. The doc's App Privacy steps were missing Coarse Location | 9237043 |
+| 12 | Input length limits | pass | The only new field since ce1db34 is the email field's Return key; limits unchanged (Coach 2 000, search 100, email 254, Chef names 80 × 50) | — |
 
-## 4. App Store compliance
-| Item | Status | Evidence |
-|---|---|---|
-| 1.4.1 Sources page; no diagnosis or treatment claims | pass | copy search for cure, treat, diagnose, medical, doctor-approved, clinically: only disclaimers (and USDA's "HORMEL, Cure 81 Ham") |
-| 3.1.2 price and period from StoreKit, what's included, renewal and how to cancel, Terms and Privacy, Restore | pass in code / open | paywall fixed (05702c0); links need umeva.app (Blocker 1); products need App Store Connect (Blocker 3) |
-| 5.1.1(v) account deletion in the app | pass | You › Account › Delete account; `AccountTests/deleteAccount`, UI test |
-| Sign in with Apple next to email | pass in code / open | `AccountView.swift:116`, entitlement and `VESS_APPLE_SIGN_IN = YES`; Supabase provider off (Blocker 2) |
-| Listing, screenshots, age rating match the build | pass / open | 6.9-inch set re-shot from the current build on the iPhone 18 Pro Max simulator (`appstore/en/01–07`, 7a0bae8); paywall limits pinned to the server (`PlanLimitsTests`: UMEVA+ photo 10, Coach 15, AI Chef 5; Free 1 / 3 / 1); age rating is Mark's App Store Connect step |
-| Release checklist | open | RELEASE-CHECKLIST: Team ☑; all App Store Connect, Supabase, domain, sandbox and upload steps ☐ (see Mark's steps) |
+**What was searched (secrets):**
+- `git grep` over the tracked files.
+- `git log --all -p` (213 521 lines) for added lines matching:
+  - `sk-ant`, `sk-[A-Za-z0-9]{20,}`, `AIza[0-9A-Za-z_-]{20,}`
+  - `sb_secret`, `eyJhbGciOi`
+  - `ANTHROPIC_API_KEY=`, `GEMINI_API_KEY=`
+  - `PRIVATE KEY-----`
+  - `re_[A-Za-z0-9]{24,}` (Resend)
+  - service-role keys
 
-## 5. Stability and performance on the phone
-| Item | Status | Evidence |
-|---|---|---|
-| Full suite on Mark's iPhone 17 Pro | pass | 592 tests: 577 passed, 0 failed, 15 skipped (simulator-only captures and App Store screenshots) |
-| Cold launch to first frame < 400 ms (Release) | pass | 98, 60, 61 ms (`-launchTiming`, three cold launches); interactive ≈ 1.06 s, which includes the deliberate splash hold |
-| Warm launch < 200 ms; no hitches on Today, Diary, Nutrients, Discover | open | Instruments at the phone: Mark's 5-minute steps above |
-| Memory after 10 min; Leaks on Coach, camera, AI Chef | open | Instruments at the phone: Mark's 5-minute steps above |
-| Offline (airplane mode) | pass (simulator) | every server call "not connected" (`-aiMockScenario offline`): launch, log a meal, cached recipe prices, Coach's offline line with Try again; `FixCapturesUITests/testOfflineRun`, `audit/5-offline-*.png`; Open Food Facts offline is unit-tested (`OpenFoodFactsClientTests/networkErrors`); a real airplane-mode toggle needs the phone |
-| App size | recorded | 80 MB Release bundle (unthinned); no earlier figure |
+  Result: 0 secrets. The only hits are 2 lines quoting the pattern names.
+
+**Hosts the app contacts:**
+- `ysiuljqenyugxrwmajmo.supabase.co` (auth and functions);
+- `world.openfoodfacts.org` and `search.openfoodfacts.org`;
+- `images.openfoodfacts.org`: product photos, https only (`OpenFoodFactsMapper` drops anything else);
+- Apple: StoreKit, Sign in with Apple, HealthKit, iCloud KVS.
+
+**Opened in Safari only:**
+- umeva.app, apple.com (EULA), anthropic.com, findahelpline.com
+- doi.org, who.int, gov.uk, efsa.europa.eu, santepubliquefrance.fr
+- eur-lex.europa.eu, fdc.nal.usda.gov, pacompendium.com
+- opendatacommons.org, prices.openfoodfacts.org
+
+`mock.vess.invalid` is DEBUG only. No Swift packages, no SDKs.
+
+## C. App Store compliance
+| Item | Status | Evidence | Commit |
+|---|---|---|---|
+| 1.4.1 Sources and methods; no diagnosis or treatment claims | pass | You › About › Sources and methods (`SourcesTests`, `SourcesUITests`). Copy search for cure, treat, diagnose, heal, detox, clinically, prevent: only disclaimers ("not a health measurement", "not a treatment programme") | — |
+| 3.1.2 price, period, trial, renewal, cancel, Terms and Privacy, Restore | pass | From StoreKit: "Free for 7 days, then 49,99 € a year. Renews automatically unless you cancel at least 24 hours before the trial or the year ends." and "Cancel any time in Settings."; Terms of Use (umeva.app/terms, which includes Apple's standard EULA) · Privacy Policy under the button; Restore top right (`audit-1104/paywall-default-dark-after.png`) | ebb2f35 |
+| 5.1.1(v) account deletion | pass | You › Account › Delete account (and "…and all data"); `AccountTests/deleteAccount`, `VESSUITests/testDeleteAccountAndAllDataReturnsToFirstLaunch` | — |
+| Sign in with Apple next to email | pass / open | In the app (`AccountView`); provider on in Supabase (`/auth/v1/settings`); a real sign-in on the phone is Mark's step 2.2 | — |
+| Listing, screenshots, age rating, review notes | fixed / pass | Listing trial line fixed (509fb95); the review notes say Sandbox counts as UMEVA+ and give the limits (9237043); age rating answers in APP-STORE-PRIVACY.md unchanged (17+ or 18+ for alcohol and drug references); the screenshots (`appstore/en/01–07`, 7a0bae8) still show this design | 509fb95, 9237043 |
+| URLs live | pass / open | `curl -L`: privacy 200, terms 200, support 200, contact 200; opening Terms and Privacy from the app on the phone is Mark's step 2.1 | — |
+
+## D. Stability on the phone (Mark's iPhone 17 Pro)
+| Item | Status | Evidence | Commit |
+|---|---|---|---|
+| Run destination | pass | "Mark's iPhone 17 Pro" for the suite and the captures, then back to the simulator for A7 | — |
+| Full suite | pass (explained) | First run: 801 tests, 743 passed, 12 failed, 46 skipped. 11 failures were simulator-only capture tests writing to the Mac's folder (now skip on a device, 0b89a18); 1 (Sober) passed on rerun. Effective: 744 passed, 0 failed, 57 skipped. Unit tests: all passed. Do Not Disturb: I can't switch Focus on the phone; banners not showing is why NotificationCaptures now skips there | 0b89a18 |
+| Airplane mode | pass (simulator) / open | Mock offline run passes (A7); a real toggle is Mark's step 2.3 | — |
+| Cold launch (Release, `-launchTiming`) | pass | First frame: 153 ms (first launch after install), 68 ms, 70 ms; interactive 1,08–1,22 s (includes the splash hold) | — |
+| Warm launch, hitches, leaks | open | Instruments: Mark's step 3 | — |
+
+## E. TestFlight build (prepared, not uploaded)
+| Item | Status | Evidence | Commit |
+|---|---|---|---|
+| Version 1.0, build 3 | fixed | Build 2 was never uploaded; 3 is above anything sent since (`scripts/bump-build.sh`) | fb5b81c |
+| Release, automatic signing, team, bundle id | pass | `CODE_SIGN_STYLE = Automatic`, `DEVELOPMENT_TEAM = KRS3AM9G73`, `app.umeva.ios` | — |
+| Capabilities | pass | Exported entitlements: Sign in with Apple, HealthKit, iCloud KVS (`ubiquity-kvstore-identifier`), `beta-reports-active`, `get-task-allow` false; In-App Purchase needs no entitlement (on for the App ID) | — |
+| ITSAppUsesNonExemptEncryption = NO | pass | `Config/VESS-Info.plist`, in the archive's Info.plist | — |
+| Archive (from eccce05) | pass | `xcodebuild archive` (Release, generic iOS): ARCHIVE SUCCEEDED; 1 warning: "appintentsmetadataprocessor: Metadata extraction skipped, no AppIntents.framework dependency found" (harmless); app 44 MB | — |
+| Export for App Store Connect (`destination export`) | pass | EXPORT SUCCEEDED; `VESS.ipa` 42.7 MB, arm64, version 1.0 (3), Cloud Managed Apple Distribution, profile "iOS Team Store Provisioning Profile: app.umeva.ios", symbols included; Packaging.log 0 warnings. App Store Connect's own validation runs at upload (or Organizer › Validate App) | — |
+
+### Upload (Mark)
+1. Xcode › Product › Archive. The scheme VESS archives Release; the run destination is "Any iOS Device".
+2. Organizer opens. Select UMEVA 1.0 (3) › **Validate App** › App Store Connect › automatic signing › Validate. It should finish with no issues.
+3. **Distribute App** › **App Store Connect** › **Upload** › automatic signing › Upload.
+4. Wait for the "processing complete" email (10–30 min).
+
+### TestFlight (Mark)
+1. App Store Connect › UMEVA › TestFlight. Build 3 shows "Missing Compliance" until you answer.
+2. **Export compliance** (asked once per build; the plist answers it, so it may not ask):
+   - Uses encryption: Yes, only exempt (HTTPS through Apple's frameworks).
+   - Proprietary or non-standard encryption: **No**.
+   - Matches `ITSAppUsesNonExemptEncryption = NO`.
+3. **Internal Testing** › **+** › group "UMEVA team" › add yourself (and anyone on the team) › add build 3. Internal testers need no Beta App Review.
+4. **What to Test** draft:
+   > Thanks for testing UMEVA 1.0. Please try:
+   > - Log a day: search, barcode, a photo estimate and a drink. Check Today's rings and Nutrition.
+   > - Coach: ask about this week. Answers should match what the Week screens show.
+   > - Plan: suggest meals, open the grocery list, and change days in the calendar.
+   > - UMEVA+: buying is free in TestFlight (sandbox). Start the trial, then check that Coach shows 30 questions a day. Then Restore, and cancel in Settings › Apple Account › Subscriptions.
+   > - Typing: in Coach, the send button is never covered. In number fields, Done closes the keyboard.
+   > - Offline: turn on Airplane mode. Logging still works, and AI features say you're offline.
+   >
+   > Send feedback with a screenshot from TestFlight (take a screenshot, then Share Beta Feedback).
+5. Install TestFlight on the iPhone and accept the invite. Then do Mark's step 2.
