@@ -48,7 +48,7 @@ PRIVATE BY DESIGN
 • Export your data or delete it at any time.
 
 UMEVA+
-Free includes everything above, with a few AI uses a day. UMEVA+ gives more daily Coach answers, photo estimates and AI Chef recipes. Monthly, or annual with a 7-day free trial. Payment is charged to your Apple Account at confirmation; the subscription renews unless cancelled at least 24 hours before the end of the period. Manage or cancel in your Apple Account settings.
+Free includes everything above, with a few AI uses a day. UMEVA+ gives more daily Coach answers, photo estimates and AI Chef recipes. Monthly with a 3-day free trial, or annual with a 7-day free trial. Payment is charged to your Apple Account at confirmation; the subscription renews unless cancelled at least 24 hours before the end of the period. Manage or cancel in your Apple Account settings.
 
 UMEVA is not medical advice. Its estimates are estimates; talk to a doctor about your health.
 
