@@ -186,11 +186,8 @@ struct VESSPlusView: View {
     }
 
     private func includedRow(_ systemImage: String, _ text: Text) -> some View {
-        Label { text } icon: {
-            Image(systemName: systemImage)
-                .foregroundStyle(VESSColor.secondaryText)
-                .frame(width: VESSSize.rowIcon)
-        }
+        // The row icon scales with the text, so at AX5 it keeps its column.
+        Label { text } icon: { VESSRowIcon(systemImage: systemImage) }
         .vessTextStyle(.bodyM)
         .foregroundStyle(VESSColor.text)
     }
