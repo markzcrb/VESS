@@ -48,8 +48,14 @@ struct PlusPlanCopy: Equatable {
         trialLine ?? (billing == .yearly ? String(localized: "per year") : String(localized: "per month"))
     }
 
+    /// "Start free trial", or without one "Subscribe for 49,99 €/year"
+    /// (the price as StoreKit formats it).
     var buttonTitle: String {
-        trial == nil ? String(localized: "Subscribe") : String(localized: "Start free trial")
+        guard trial == nil else { return String(localized: "Start free trial") }
+        return switch billing {
+        case .yearly: String(localized: "Subscribe for \(price)/year")
+        case .monthly: String(localized: "Subscribe for \(price)/month")
+        }
     }
 
     /// "Billed yearly after the trial. Cancel any time in Settings."

@@ -63,19 +63,20 @@ struct PlusPricingTests {
         #expect(PlusPlanCopy(billing: .monthly, price: "9,99 €", trial: PlusPricing.Trial(days: 1)).trialLine == "1 day free, then 9,99 € a month")
     }
 
-    @Test("Not eligible (or no offer): no trial line, Subscribe, billed from the start")
+    @Test("Not eligible (or no offer): no trial line, Subscribe for the price and period, billed from the start")
     func notEligible() {
         #expect(PlusPricing.trial(offerDays: 7, isEligible: false) == nil)
         #expect(PlusPricing.trial(offerDays: nil, isEligible: true) == nil)
         let annual = PlusPlanCopy(billing: .yearly, price: "49,99 €", trial: PlusPricing.trial(offerDays: 7, isEligible: false))
         #expect(annual.trialLine == nil)
         #expect(annual.periodLine == "per year")
-        #expect(annual.buttonTitle == "Subscribe")
+        #expect(annual.buttonTitle == "Subscribe for 49,99 €/year")
         #expect(annual.billingLine == "Billed yearly. Cancel any time in Settings.")
         #expect(!annual.disclosure.contains("free"), "No trial promised")
         let monthly = PlusPlanCopy(billing: .monthly, price: "9,99 €", trial: nil)
         #expect(monthly.periodLine == "per month")
-        #expect(monthly.buttonTitle == "Subscribe")
+        #expect(monthly.buttonTitle == "Subscribe for 9,99 €/month")
+        #expect(PlusPlanCopy(billing: .yearly, price: "€49.99", trial: nil).buttonTitle == "Subscribe for €49.99/year", "the storefront's own price format")
     }
 
     @Test("The badge uses the storefront's percent format")

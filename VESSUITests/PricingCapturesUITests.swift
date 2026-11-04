@@ -41,4 +41,26 @@ final class PricingCapturesUITests: XCTestCase {
             app.terminate()
         }
     }
+
+    /// After a used trial: no trial line, and the button names the price
+    /// and period ("Subscribe for 49,99 €/year").
+    @MainActor
+    func testPaywallTrialUsed() throws {
+        for look in ["light", "dark"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-appearance", look, "-capturePaywall", "-plusTrialUsed"]
+            app.launch()
+            let subscribe = app.buttons["plus.subscribe"]
+            XCTAssertTrue(subscribe.waitForExistence(timeout: 15))
+            let annual = NSPredicate(format: "label BEGINSWITH 'Subscribe for ' AND label ENDSWITH '/year'")
+            wait(for: [expectation(for: annual, evaluatedWith: subscribe)], timeout: 10)
+            XCTAssertTrue(app.staticTexts["plus.disclosure"].label.hasPrefix("Billed yearly."))
+            try capture("paywall-trial-used-annual-\(look)")
+            app.buttons["plus.plan.monthly"].tap()
+            let monthly = NSPredicate(format: "label BEGINSWITH 'Subscribe for ' AND label ENDSWITH '/month'")
+            wait(for: [expectation(for: monthly, evaluatedWith: subscribe)], timeout: 10)
+            try capture("paywall-trial-used-monthly-\(look)")
+            app.terminate()
+        }
+    }
 }

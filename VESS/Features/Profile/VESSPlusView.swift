@@ -274,7 +274,7 @@ struct VESSPlusView: View {
                 } else if isSubscribed {
                     Text("You have UMEVA+")
                 } else {
-                    // "Start free trial", or "Subscribe" without one.
+                    // "Start free trial", or "Subscribe for 49,99 €/year" without one.
                     Text(verbatim: copy(plan).buttonTitle)
                 }
             }
@@ -430,6 +430,10 @@ struct VESSPlusView: View {
         if let subscription = (products[Plan.annual.productID] ?? products[Plan.monthly.productID])?.subscription {
             introEligible = await subscription.isEligibleForIntroOffer
         }
+        #if DEBUG
+        // Captures: someone who already used the free trial.
+        if ProcessInfo.processInfo.arguments.contains("-plusTrialUsed") { introEligible = false }
+        #endif
         await refreshEntitlement()
     }
 

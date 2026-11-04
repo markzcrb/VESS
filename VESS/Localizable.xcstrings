@@ -7349,7 +7349,10 @@
     "Stress estimate" : {
 
     },
-    "Subscribe" : {
+    "Subscribe for %@/month" : {
+
+    },
+    "Subscribe for %@/year" : {
 
     },
     "Sufficient" : {
