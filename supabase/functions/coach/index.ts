@@ -4,6 +4,9 @@ import { logTokens } from "../_shared/ai_tokens.ts";
 
 // UMEVA Coach. Stateless proxy to an AI provider (Gemini or Claude, set by AI_PROVIDER).
 // Nothing from the request (messages, context) is stored or logged by VESS.
+// Claude: prompt caching (5 min). The rules are one cached block, the same for every user;
+// the user's context is a second cached block, so follow-up questions in a conversation read it
+// at 0.1x. The clock time changes every minute, so it is taken out of the context and sent last, uncached.
 
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 4000;
@@ -27,6 +30,7 @@ Answer in the user's language.
 If asked who you are, say you're the UMEVA Coach, the assistant inside UMEVA.`;
 
 type Msg = { role: "user" | "assistant"; content: string };
+type SystemBlock = { type: "text"; text: string; cache_control?: { type: "ephemeral" } };
 
 function provider(): "gemini" | "anthropic" | null {
   const p = (Deno.env.get("AI_PROVIDER") ?? "").toLowerCase();
@@ -56,7 +60,7 @@ async function askGemini(system: string, msgs: Msg[]): Promise<string> {
     .map((p: { text: string }) => p.text).join("\n").trim();
 }
 
-async function askClaude(system: string, msgs: Msg[]): Promise<string> {
+async function askClaude(system: SystemBlock[], msgs: Msg[]): Promise<string> {
   const model = Deno.env.get("COACH_MODEL") ?? "claude-haiku-5-5";
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -101,8 +105,24 @@ Deno.serve(async (req) => {
     .map((m) => ({ role: m.role as Msg["role"], content: m.content.slice(0, MAX_CHARS) }));
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "bad_messages" }, 400);
+  const locale = String(body.locale ?? "en").slice(0, 10);
   const context = JSON.stringify(body.context ?? {}).slice(0, MAX_CONTEXT);
-  const system = `${SYSTEM}\nLocale: ${body.locale ?? "en"}.\n<context>${context}</context>`;
+  // Gemini: one system string, as before.
+  const system = `${SYSTEM}\nLocale: ${locale}.\n<context>${context}</context>`;
+  // Claude: the same text in three blocks. Only "time" moves, from the context to the end.
+  let time = "";
+  let stable = context;
+  const raw = body.context;
+  if (raw && typeof raw === "object" && !Array.isArray(raw) && "time" in raw) {
+    const { time: t, ...rest } = raw as Record<string, unknown>;
+    time = String(t ?? "").slice(0, 16);
+    stable = JSON.stringify(rest).slice(0, MAX_CONTEXT);
+  }
+  const blocks: SystemBlock[] = [
+    { type: "text", text: `${SYSTEM}\nLocale: ${locale}.`, cache_control: { type: "ephemeral" } },
+    { type: "text", text: `<context>${stable}</context>`, cache_control: { type: "ephemeral" } },
+  ];
+  if (time) blocks.push({ type: "text", text: `Local time now: ${time}.` });
 
   const { data: remaining, error: qErr } = await admin.rpc("consume_ai_quota", { p_user: user.id, p_kind: "coach" });
   if (qErr) return json({ error: "quota_error" }, 500);
@@ -117,7 +137,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const text = which === "gemini" ? await askGemini(system, msgs) : await askClaude(system, msgs);
+    const text = which === "gemini" ? await askGemini(system, msgs) : await askClaude(blocks, msgs);
     if (!text) throw new Error("empty");
     return json({ reply: text, remaining });
   } catch (e) {

@@ -28,13 +28,23 @@ Errors: `401 not_authenticated`, `429 daily_limit`, `429 slow_down` (`{ error, r
 Headers: `Authorization: Bearer <access_token>`, `apikey: <publishable key>`.
 
 
-## AI usage totals (migration 20261104000200, `_shared/ai_tokens.ts`)
-After each successful upstream call, `coach`, `food-photo`, `menu`, `chef` and `prices` add one call and its token counts to `ai_token_usage` (`log_ai_tokens`, fire and forget). One row per UTC day, kind, provider and model, counters only: nothing about the user, the messages, the photo or the answer. Anthropic: `usage.input_tokens` / `output_tokens`; Gemini: `usageMetadata.promptTokenCount` / `candidatesTokenCount + thoughtsTokenCount`.
+## AI usage totals (migrations 20261104000200 and 20261104000300, `_shared/ai_tokens.ts`)
+After each successful upstream call, `coach`, `food-photo`, `menu`, `chef` and `prices` add one call and its token counts to `ai_token_usage` (`log_ai_tokens`, fire and forget). One row per UTC day, kind, provider and model, counters only: nothing about the user, the messages, the photo or the answer. Anthropic: `usage.input_tokens` / `output_tokens`, plus `cache_read_input_tokens` / `cache_creation_input_tokens` (`cache_read_tokens` / `cache_write_tokens`; Anthropic's `input_tokens` doesn't include them); Gemini: `usageMetadata.promptTokenCount` / `candidatesTokenCount + thoughtsTokenCount`, no cache columns.
 
-Cost per kind per day (Haiku 5.5 $0.10 / $0.50, Gemini 3.8 Flash $0.75 / $3.75 per 1M input / output tokens; other models show no cost):
+### Coach prompt caching (Claude, 5 minutes)
+Coach's system prompt goes to Claude as three blocks, in this order:
+1. **Rules** (the system prompt and the locale): the same for every user; cached.
+2. **Context** (`<context>…</context>`, the app's summary of the user's day) **without `time`**: the same for every question in a conversation; cached, so follow-up questions read it at 0.1×.
+3. **Time** (`Local time now: …`): sent last, not cached.
+
+`time` moves out of the context because it changes every minute: left inside, every question would write a new cache entry for the whole context instead of reading it. The cache only hits when block 2 is byte-identical, so the app's encoding of `CoachContext` must not change between two questions except for `time` (`CoachTests`, "The context JSON is the same a minute later"). Known gap: with Apple Health steps, `today.steps` counts the current hour in proportion to the minutes gone, so it changes every minute and the context misses the cache (recorded in that test as a known issue). Gemini still gets one system string with the full context, as before.
+
+Cost per kind per day (Haiku 5.5 $0.10 / $0.50, Gemini 3.8 Flash $0.75 / $3.75 per 1M input / output tokens; cache reads at 0.1× and cache writes at 1.25× the input price, for Haiku $0.01 and $0.125 per 1M; other models show no cost):
 ```sql
-select day, kind, sum(calls) as calls, sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens,
-  round(sum(input_tokens * r.input + output_tokens * r.output) / 1e6, 4) as cost_usd,
+select day, kind, sum(calls) as calls, sum(input_tokens) as input_tokens,
+  sum(cache_read_tokens) as cache_read_tokens, sum(cache_write_tokens) as cache_write_tokens, sum(output_tokens) as output_tokens,
+  round(sum(input_tokens * r.input + cache_read_tokens * r.input * 0.1 + cache_write_tokens * r.input * 1.25
+            + output_tokens * r.output) / 1e6, 4) as cost_usd,
   bool_or(r.input is null) as has_unpriced_model
 from public.ai_token_usage u
 left join (values ('claude-haiku-5-5', 0.10, 0.50), ('gemini-3.8-flash', 0.75, 3.75)) r(model, input, output)

@@ -161,6 +161,69 @@ struct CoachTests {
         #expect(context["targets"] != nil && context["last_7_days"] != nil)
     }
 
+    /// Coach's prompt cache (supabase/README.md, "Coach prompt caching"):
+    /// the server takes "time" out of the context and caches the rest, so it
+    /// only hits when everything else is byte-identical from one question to
+    /// the next.
+    @Test("The context JSON is the same a minute later, apart from \"time\"")
+    func contextStableAcrossAMinute() throws {
+        let first = try TestClock.date(2026, 10, 6, 18, 40)
+        let second = try TestClock.date(2026, 10, 6, 18, 41)
+        let entries = [
+            entry("Oats", .breakfast, kcal: 400, protein: 15, at: try TestClock.date(2026, 10, 6, 7, 45)),
+            entry("Poke bowl", .lunch, kcal: 690, protein: 40, at: try TestClock.date(2026, 10, 6, 12, 30)),
+            entry("Mon", .lunch, kcal: 2000, protein: 120, at: try TestClock.date(2026, 10, 5, 12)),
+        ]
+        var coffee = water(250, at: try TestClock.date(2026, 10, 6, 15, 10))
+        coffee.drinkName = "Flat white"
+        coffee.drinkType = .coffee
+        coffee.caffeineMilligrams = 130
+        let drinks = [water(500, at: try TestClock.date(2026, 10, 6, 9)), coffee]
+        let steps = (6...18).map { hour in
+            HourlyValue(start: (try? TestClock.date(2026, 10, 6, hour)) ?? first, value: Double(hour * 100))
+        }
+        let history = [
+            CoachMessage(id: UUID(), role: .user, text: "How's my protein?", createdAt: first),
+            CoachMessage(id: UUID(), role: .assistant, text: "About 55 g so far.", createdAt: first),
+            CoachMessage(id: UUID(), role: .user, text: "And dinner?", createdAt: second),
+        ]
+        func context(_ now: Date, steps: [HourlyValue]?) -> CoachContext {
+            CoachContextBuilder.build(input(now: now, entries: entries, drinks: drinks, steps: steps))
+        }
+        /// The bytes with the one `"time":"…"` pair blanked.
+        func withoutTime(_ data: Data, _ time: String) -> String {
+            let text = String(decoding: data, as: UTF8.self)
+            let pair = "\"time\":\"\(time)\""
+            #expect(text.components(separatedBy: pair).count == 2, "One \(pair) in the JSON")
+            return text.replacingOccurrences(of: pair, with: "\"time\":\"\"")
+        }
+        func expectSameApartFromTime(_ a: CoachContext, _ b: CoachContext, sourceLocation: SourceLocation = #_sourceLocation) {
+            // The context the app encodes…
+            #expect(withoutTime(CoachContextBuilder.json(a), a.time) == withoutTime(CoachContextBuilder.json(b), b.time),
+                    sourceLocation: sourceLocation)
+            // …and the request body it sends, which the server parses and strips of "time".
+            #expect(withoutTime(CoachRequest.body(history: history, context: a, locale: "en"), a.time)
+                    == withoutTime(CoachRequest.body(history: history, context: b, locale: "en"), b.time),
+                    sourceLocation: sourceLocation)
+        }
+
+        // Without Apple Health steps: byte-identical apart from "time".
+        let a = context(first, steps: nil), b = context(second, steps: nil)
+        #expect(a.time == "18:40" && b.time == "18:41")
+        expectSameApartFromTime(a, b)
+
+        // With Apple Health steps, today's steps count the current hour in
+        // proportion to the minutes gone (ActivityTrends.total(upTo:)), so
+        // they change every minute, without a new step: everything else is
+        // the same, but the cached context misses on each question.
+        var withSteps = (context(first, steps: steps), context(second, steps: steps))
+        withKnownIssue("today.steps changes every minute (the current hour counts in proportion), so Coach's context cache misses") {
+            #expect(withSteps.0.today.steps == withSteps.1.today.steps)
+        }
+        withSteps.1.today.steps = withSteps.0.today.steps
+        expectSameApartFromTime(withSteps.0, withSteps.1)
+    }
+
     @Test("Replies decode with and without remaining")
     func replyDecoding() throws {
         let reply = try JSONDecoder().decode(CoachReply.self, from: Data(#"{"reply":"Hi","remaining":17}"#.utf8))
