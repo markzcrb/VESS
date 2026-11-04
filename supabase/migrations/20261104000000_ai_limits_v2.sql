@@ -1,7 +1,7 @@
 -- AI limits v2 (mirrors what was applied live on 2026-11-04; reconstructed from its description,
 -- compare with the live definitions before pushing: see README.md, "Check against live").
 -- Limits per day: free Coach 3 / photo+menu 1 / Chef 1 (unchanged); UMEVA+ 30 / 30 / 10; testers 50 / 30 / 30.
--- UMEVA+ counts only Production subscriptions (Sandbox and Xcode purchases are for testing).
+-- UMEVA+ counts Production and Sandbox subscriptions (App Review buys in Sandbox); Xcode and LocalTesting don't.
 -- Burst limit: at most 1 AI call per 5 s and 30 per hour per user; consume_ai_quota answers -2 then
 -- (20261104000100_ai_burst_code.sql changes that to -3).
 -- ai_calls keeps only the time of each call for a day, for the burst limit: no content, kind or result.
@@ -10,7 +10,7 @@ create table if not exists public.ai_calls (
   user_id uuid not null,
   at timestamptz not null default now()
 );
-create index if not exists ai_calls_user_at_idx on public.ai_calls (user_id, at desc);
+create index if not exists ai_calls_user_at on public.ai_calls (user_id, at desc);
 alter table public.ai_calls enable row level security;
 revoke all on public.ai_calls from public, anon, authenticated;
 
@@ -21,7 +21,7 @@ returns text language sql stable set search_path = '' as $$
     when exists (
       select 1 from public.subscriptions s
       where s.user_id = p_user and s.revoked_at is null and s.expires_at > now()
-        and s.environment = 'Production'
+        and s.environment in ('Production','Sandbox')
     ) then 'plus'
     else 'free'
   end;

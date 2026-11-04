@@ -62,7 +62,7 @@ Plans: Monthly 9,99 €/month with a 3-day free trial; Annual 49,99 €/year ("4
 | Insights history | 30 days | All |
 | Health patterns | — | ✓ |
 
-\*Fair use: up to 30 photo and menu estimates a day. Logging, recipes, pantry, grocery and Apple Health stay free. The server applies these limits (`ai_user_daily_limit`, migration `20261104000000`), plus a burst limit of 1 AI call per 5 s and 30 per hour (429 `slow_down`); UMEVA+ counts only Production subscriptions. The app shows them from `UMEVAPlusLimits`.
+\*Fair use: up to 30 photo and menu estimates a day. Logging, recipes, pantry, grocery and Apple Health stay free. The server applies these limits (`ai_user_daily_limit`, migration `20261104000000`), plus a burst limit of 1 AI call per 5 s and 30 per hour (429 `slow_down`); UMEVA+ counts Production and Sandbox subscriptions (App Review buys in Sandbox). The app shows them from `UMEVAPlusLimits`.
 - **Targets (E01):** UMEVA never changes targets on its own. Goals shows the `NutritionTargetCalculator` suggestion for the current body and direction, applied only after confirmation.
 - **Weight (11):** the latest Apple Health weight, or the profile's, and the change over 12 weeks. No "steady" verdict and no target range: those rules aren't defined.
 - **Contrast:** the optimal green as text (tags, kickers) uses `statusOptimalText`, Light #1B7349 (4.6:1 on its tint), Dark unchanged.
