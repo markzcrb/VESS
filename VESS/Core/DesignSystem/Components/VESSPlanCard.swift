@@ -33,8 +33,9 @@ struct VESSFeatureRow: View {
     }
 }
 
-/// PlanCard (P02): the plan's caps name with an optional pill ("−48%"),
-/// the price, the period ("per year") and a secondary price line; a check
+/// PlanCard (P02): the plan's caps name with an optional pill ("Save 58 %"),
+/// the price, the period or trial line ("per year", "7 days free, then
+/// 49,99 € a year") and a secondary price line; a check
 /// on the chosen card's corner. Both cards have the same structure: the
 /// pill's place and the secondary line are reserved when a card has none,
 /// and the name is measured against every plan's name (`peerTitles`), so
@@ -156,10 +157,10 @@ struct VESSPlanCard: View {
                        detail: Text(verbatim: "15 questions a day, with charts from your own data"))
         HStack(spacing: VESSSpacing.sm) {
             VESSPlanCard(title: "Annual", peerTitles: ["Annual", "Monthly"], price: Text(verbatim: "49,99 €"),
-                         period: Text(verbatim: "per year"), secondary: Text(verbatim: "4,17 € a month"),
-                         badge: Text(verbatim: "\u{2212}48%"), showsBadge: true, isSelected: true) {}
-            VESSPlanCard(title: "Monthly", peerTitles: ["Annual", "Monthly"], price: Text(verbatim: "7,99 €"),
-                         period: Text(verbatim: "per month"), badge: Text(verbatim: "\u{2212}48%"), isSelected: false) {}
+                         period: Text(verbatim: "7 days free, then 49,99 € a year"), secondary: Text(verbatim: "4,17 € a month"),
+                         badge: Text(verbatim: "Save 58 %"), showsBadge: true, isSelected: true) {}
+            VESSPlanCard(title: "Monthly", peerTitles: ["Annual", "Monthly"], price: Text(verbatim: "9,99 €"),
+                         period: Text(verbatim: "3 days free, then 9,99 € a month"), badge: Text(verbatim: "Save 58 %"), isSelected: false) {}
         }
         .fixedSize(horizontal: false, vertical: true)
     }

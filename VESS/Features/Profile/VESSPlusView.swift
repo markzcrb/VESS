@@ -29,7 +29,7 @@ struct VESSPlusView: View {
         /// DEBUG fallbacks when StoreKit has no product (Release shows "—").
         var fallbackPrice: Decimal {
             switch self {
-            case .monthly: 7.99
+            case .monthly: 9.99
             case .annual: 49.99
             }
         }
