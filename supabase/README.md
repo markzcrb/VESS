@@ -10,8 +10,10 @@ Publishable key (safe to ship in the app): `sb_publishable_vK6Sn8Pi2AIZsY0IEEjg2
 - The food log stays on the iPhone. The server keeps **only** auth users and a per-day AI usage counter (`ai_usage`).
 - `coach`, `food-photo`, `menu` and `chef` forward one request to the AI provider and return the answer. UMEVA stores and logs no prompts, context or photos. The provider processes them under its API terms.
 - Provider is switched on the server only (`AI_PROVIDER` = `gemini` or `anthropic`); the app doesn't change. With no `AI_PROVIDER` set, whichever key exists is used (Gemini first).
-- Daily limits (free beta): Coach 20, photo 10 (a menu scan counts as a photo), AI Chef 10 (`ai_daily_limit`). Changed server-side only.
+- Daily limits per plan: see "Plans and UMEVA+" below (a menu scan counts as a photo). Changed server-side only.
 - Global circuit breaker: at most 5 000 AI calls per UTC day for the whole project (`ai_global_daily_limit`, table `ai_usage_global`, migration `20261028000000`). Protects the API bill from mass sign-ups. Raise it in a migration when real traffic needs it.
+- Burst limit: at most 1 AI call per 5 s and 30 per hour per user (`consume_ai_quota`, table `ai_calls`, migrations `20261104000000` and `20261104000100`). `ai_calls` keeps only each call's time, for one day; no kind, content or result.
+- `consume_ai_quota` returns: remaining (≥ 0), `-1` the user's daily limit, `-2` the global cap, `-3` the burst limit.
 
 ## Edge functions (all require a signed-in, non-anonymous user's JWT)
 | Function | Request | Response |
@@ -26,8 +28,19 @@ Errors: `401 not_authenticated`, `429 daily_limit`, `400 bad_*`, `502 upstream` 
 Headers: `Authorization: Bearer <access_token>`, `apikey: <publishable key>`.
 
 
-## Plans and UMEVA+ (migration 20261029000000, functions `entitlement` and `appstore-notifications`)
-- Limits per day: free Coach 3 / photo+menu 1 / Chef 1; UMEVA+ 15 / 10 / 5; testers (`ai_testers`) 50 / 30 / 30. Only verified rows in `subscriptions` grant UMEVA+.
+## Plans and UMEVA+ (migrations 20261029000000 and 20261104000000, functions `entitlement` and `appstore-notifications`)
+- Limits per day: free Coach 3 / photo+menu 1 / Chef 1; UMEVA+ 30 / 30 / 10; testers (`ai_testers`) 50 / 30 / 30. Only verified rows in `subscriptions` with `environment = 'Production'` grant UMEVA+ (Sandbox and Xcode purchases don't; testers come from `ai_testers`).
+- The app and site show UMEVA+ photo and menu estimates as "Unlimited*", with "*Fair use: up to 30 photo and menu estimates a day."
+
+### Check against live
+`20261104000000_ai_limits_v2.sql` was written from the description of what was applied live on 2026-11-04, not dumped from the database. Before `supabase db push`, compare it with the live definitions in the SQL editor:
+```sql
+select pg_get_functiondef(p) from (values
+  ('public.ai_user_plan(uuid)'::regprocedure),
+  ('public.ai_user_daily_limit(uuid, text)'::regprocedure),
+  ('public.consume_ai_quota(uuid, text)'::regprocedure)) v(p);
+select indexdef from pg_indexes where tablename = 'ai_calls';
+```
 - `POST /functions/v1/entitlement` (JWT): `{ signed_transactions: [jws] }` → `{ plan, product_id, expires_at, limits, rejected }`. Verifies Apple's JWS with the App Store Server Library, bundle `APP_BUNDLE_ID` (default `app.umeva.ios`), products `PLUS_PRODUCT_IDS`, and `appAccountToken == user id`.
 - `POST /functions/v1/appstore-notifications` (no JWT, Apple calls it; only signed payloads are trusted): keeps renewals, expiry and refunds current. Set the URL in App Store Connect for Production and Sandbox.
 - Secrets: `APP_APPLE_ID` (the app's numeric Apple ID from App Store Connect; without it only Sandbox and TestFlight purchases verify), optional `APP_BUNDLE_ID`, `PLUS_PRODUCT_IDS`.
