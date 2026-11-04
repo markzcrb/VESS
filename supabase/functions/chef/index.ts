@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { logTokens } from "../_shared/ai_tokens.ts";
 
 // UMEVA AI Chef. Writes one recipe draft from the user's pantry and choices.
 // Provider (Gemini or Claude) set by AI_PROVIDER. Nothing is stored or logged by UMEVA.
@@ -91,6 +92,7 @@ async function viaGemini(prompt: string) {
   });
   if (!r.ok) throw new Error(`gemini ${r.status}`);
   const out = await r.json();
+  logTokens("chef", "gemini", model, out);
   const text = (out.candidates?.[0]?.content?.parts ?? [])
     .filter((p: { text?: string; thought?: boolean }) => p.text && !p.thought)
     .map((p: { text: string }) => p.text).join("");
@@ -112,6 +114,7 @@ async function viaClaude(prompt: string) {
   if (r.status === 404) throw new Error("model_unavailable");
   if (!r.ok) throw new Error(`anthropic ${r.status}`);
   const out = await r.json();
+  logTokens("chef", "anthropic", model, out);
   const use = (out.content ?? []).find((c: { type: string }) => c.type === "tool_use");
   if (!use) throw new Error("no tool output");
   return use.input;

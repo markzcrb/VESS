@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { logTokens } from "../_shared/ai_tokens.ts";
 
 // VESS menu scan. Reads a photo of a restaurant menu and estimates every dish.
 // Counts as one photo estimate. The photo is sent once and never stored or logged by VESS.
@@ -65,6 +66,7 @@ async function viaGemini(img: string, mediaType: string, prompt: string) {
   });
   if (!r.ok) throw new Error(`gemini ${r.status}`);
   const out = await r.json();
+  logTokens("menu", "gemini", model, out);
   const text = (out.candidates?.[0]?.content?.parts ?? [])
     .filter((p: { text?: string; thought?: boolean }) => p.text && !p.thought)
     .map((p: { text: string }) => p.text).join("");
@@ -89,6 +91,7 @@ async function viaClaude(img: string, mediaType: string, prompt: string) {
   if (r.status === 404) throw new Error("model_unavailable");
   if (!r.ok) throw new Error(`anthropic ${r.status}`);
   const out = await r.json();
+  logTokens("menu", "anthropic", model, out);
   const use = (out.content ?? []).find((c: { type: string }) => c.type === "tool_use");
   if (!use) throw new Error("no tool output");
   return use.input;

@@ -28,6 +28,21 @@ Errors: `401 not_authenticated`, `429 daily_limit`, `429 slow_down` (`{ error, r
 Headers: `Authorization: Bearer <access_token>`, `apikey: <publishable key>`.
 
 
+## AI usage totals (migration 20261104000200, `_shared/ai_tokens.ts`)
+After each successful upstream call, `coach`, `food-photo`, `menu`, `chef` and `prices` add one call and its token counts to `ai_token_usage` (`log_ai_tokens`, fire and forget). One row per UTC day, kind, provider and model, counters only: nothing about the user, the messages, the photo or the answer. Anthropic: `usage.input_tokens` / `output_tokens`; Gemini: `usageMetadata.promptTokenCount` / `candidatesTokenCount + thoughtsTokenCount`.
+
+Cost per kind per day (Haiku 5.5 $0.10 / $0.50, Gemini 3.8 Flash $0.75 / $3.75 per 1M input / output tokens; other models show no cost):
+```sql
+select day, kind, sum(calls) as calls, sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens,
+  round(sum(input_tokens * r.input + output_tokens * r.output) / 1e6, 4) as cost_usd,
+  bool_or(r.input is null) as has_unpriced_model
+from public.ai_token_usage u
+left join (values ('claude-haiku-5-5', 0.10, 0.50), ('gemini-3.8-flash', 0.75, 3.75)) r(model, input, output)
+  on u.model = r.model
+group by day, kind
+order by day desc, kind;
+```
+
 ## Plans and UMEVA+ (migrations 20261029000000 and 20261104000000, functions `entitlement` and `appstore-notifications`)
 - Limits per day: free Coach 3 / photo+menu 1 / Chef 1; UMEVA+ 30 / 30 / 10; testers (`ai_testers`) 50 / 30 / 30. Only verified rows in `subscriptions` with `environment = 'Production'` grant UMEVA+ (Sandbox and Xcode purchases don't; testers come from `ai_testers`).
 - The app and site show UMEVA+ photo and menu estimates as "Unlimited*", with "*Fair use: up to 30 photo and menu estimates a day."

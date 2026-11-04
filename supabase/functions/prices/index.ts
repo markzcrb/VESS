@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { logTokens } from "../_shared/ai_tokens.ts";
 
 // UMEVA approximate prices (Redesign/docs/PRICES-API.md).
 // Country only. Every price is an estimate, never a quote.
@@ -146,11 +147,12 @@ async function aiEstimate(country: string, currency: string, foods: { key: strin
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key || !foods.length) return out;
   const list = foods.map((f) => `${f.key}\t${f.label}`).join("\n");
+  const model = Deno.env.get("PRICES_MODEL") ?? "claude-haiku-5-5";
   const r = await timed("https://api.anthropic.com/v1/messages", 25000, {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model: Deno.env.get("PRICES_MODEL") ?? "claude-haiku-5-5",
+      model,
       max_tokens: 4000,
       system: "You estimate typical regular (non-discount) supermarket prices for groceries in one country. " +
         "Give the price per kilogram (for drinks per litre, as basis kg) or, for foods normally sold by the piece (eggs, avocados, lemons), per piece with its typical weight. " +
@@ -163,6 +165,7 @@ async function aiEstimate(country: string, currency: string, foods: { key: strin
   });
   if (!r.ok) throw new Error(`anthropic ${r.status}`);
   const res = await r.json();
+  logTokens("prices", "anthropic", model, res);
   const use = (res.content ?? []).find((c: { type: string }) => c.type === "tool_use");
   const wanted = new Set(foods.map((f) => f.key));
   for (const e of (use?.input?.items ?? []) as Record<string, unknown>[]) {

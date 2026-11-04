@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { logTokens } from "../_shared/ai_tokens.ts";
 
 // UMEVA Coach. Stateless proxy to an AI provider (Gemini or Claude, set by AI_PROVIDER).
 // Nothing from the request (messages, context) is stored or logged by VESS.
@@ -49,6 +50,7 @@ async function askGemini(system: string, msgs: Msg[]): Promise<string> {
   });
   if (!r.ok) throw new Error(`gemini ${r.status}`);
   const out = await r.json();
+  logTokens("coach", "gemini", model, out);
   return (out.candidates?.[0]?.content?.parts ?? [])
     .filter((p: { text?: string; thought?: boolean }) => p.text && !p.thought)
     .map((p: { text: string }) => p.text).join("\n").trim();
@@ -64,6 +66,7 @@ async function askClaude(system: string, msgs: Msg[]): Promise<string> {
   if (r.status === 404) throw new Error("model_unavailable");
   if (!r.ok) throw new Error(`anthropic ${r.status}`);
   const out = await r.json();
+  logTokens("coach", "anthropic", model, out);
   return (out.content ?? []).filter((c: { type: string }) => c.type === "text")
     .map((c: { text: string }) => c.text).join("\n").trim();
 }
