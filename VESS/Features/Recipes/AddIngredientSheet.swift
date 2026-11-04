@@ -252,7 +252,7 @@ struct AddIngredientSheet: View {
             }
             }
             .safeAreaInset(edge: .bottom) { addButton }
-            .background(VESSColor.card)
+            .background(VESSColor.background)
             .task(id: query) { await searchProducts() }
             .onChange(of: query) { moreGeneric = false; moreBrands = false }
             .task { await foods.load() }
@@ -262,7 +262,7 @@ struct AddIngredientSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(VESSRadius.sheet)
-        .presentationBackground(VESSColor.card)
+        .presentationBackground(VESSColor.background)
     }
 
     // MARK: Results
@@ -481,7 +481,7 @@ struct AddIngredientSheet: View {
             .accessibilityIdentifier("ingredient.add")
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.vertical, VESSSpacing.sm)
-            .background(VESSColor.card)
+            .background(VESSColor.background)
         }
     }
 
