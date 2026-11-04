@@ -81,9 +81,10 @@ struct PlanStoreTests {
         let store = PlanStore(account: account(.plus), defaults: defaults, signedTransactions: { ["jws"] })
         await store.sync(.launch)
         #expect(store.isPlus)
-        #expect(store.knownLimit(.coach) == 15 && store.knownLimit(.chef) == 5)
+        let plus = UMEVAPlusLimits.plus
+        #expect(store.knownLimit(.coach) == plus.coachQuestions && store.knownLimit(.chef) == plus.chefRecipes)
         let reopened = PlanStore(account: account(.plus), defaults: defaults, signedTransactions: { [] })
-        #expect(reopened.knownLimit(.photo) == 10, "Shown offline from the cache")
+        #expect(reopened.knownLimit(.photo) == plus.photoEstimates, "Shown offline from the cache")
     }
 
     @Test("A valid StoreKit purchase the server answers free for: activating, not an error")
@@ -109,7 +110,7 @@ struct PlanStoreTests {
         await store.syncForSession()
         await store.syncForSession()
         #expect(store.callCount == 1)
-        #expect(await store.limit(.photo) == 10 && store.callCount == 1, "Read from the answer")
+        #expect(await store.limit(.photo) == UMEVAPlusLimits.plus.photoEstimates && store.callCount == 1, "Read from the answer")
 
         // Purchase and Transaction.updates at the same moment: merged.
         async let purchase: Void = store.sync(.purchase)

@@ -3,7 +3,8 @@ import Foundation
 
 /// `-aiMock`: canned answers from "the server", so captures and UI tests never
 /// need the network or an account. `-aiMockScenario <name>` picks one:
-/// `ok` (default), `limit` (429), `offline`, `upstream` (502),
+/// `ok` (default), `limit` (429), `slowDown` (429 slow_down, the burst
+/// limit), `offline`, `upstream` (502),
 /// `notConfigured` (503), `empty` (photo finds no food), `lowConfidence`,
 /// `chefConflict` (the chef's draft uses soy sauce, for the on-device check),
 /// `plus` and `tester` (the entitlement's plan), `otpFails` (the email code
@@ -11,7 +12,7 @@ import Foundation
 /// `-aiMockSignedOut` starts signed out; any email code but 000000 works.
 nonisolated struct AIMockTransport: HTTPTransport {
     enum Scenario: String, Sendable {
-        case ok, limit, offline, upstream, notConfigured, busy, empty, lowConfidence, chefConflict, plus, tester, otpFails
+        case ok, limit, slowDown, offline, upstream, notConfigured, busy, empty, lowConfidence, chefConflict, plus, tester, otpFails
         /// As `ok`, without the "(Sample answer.)" line: App Store screenshots.
         case screenshots
         /// As `screenshots`, with a Coach answer that ends at its protein
@@ -62,7 +63,8 @@ nonisolated struct AIMockTransport: HTTPTransport {
         case path.hasSuffix("/functions/v1/entitlement"):
             if scenario == .plus {
                 return reply(200, ["plan": "plus", "product_id": "app.umeva.ios.plus.annual", "expires_at": "2026-11-04T10:00:00.000Z",
-                                   "limits": ["coach": 15, "photo": 10, "chef": 5], "rejected": [[String: String]]()])
+                                   "limits": ["coach": UMEVAPlusLimits.plus.coachQuestions, "photo": UMEVAPlusLimits.plus.photoEstimates,
+                                              "chef": UMEVAPlusLimits.plus.chefRecipes], "rejected": [[String: String]]()])
             }
             if scenario == .tester {
                 return reply(200, ["plan": "tester", "limits": ["coach": 50, "photo": 30, "chef": 30], "rejected": [[String: String]]()])
@@ -94,6 +96,7 @@ nonisolated struct AIMockTransport: HTTPTransport {
     private func functionReply(_ path: String) -> (Data, HTTPURLResponse) {
         switch scenario {
         case .limit: return reply(429, ["error": "daily_limit", "remaining": 0])
+        case .slowDown: return reply(429, ["error": "slow_down", "retry_after": 5])
         case .upstream: return reply(502, ["error": "upstream"])
         case .notConfigured: return reply(503, ["error": "not_configured"])
         case .busy: return reply(503, ["error": "service_busy"])

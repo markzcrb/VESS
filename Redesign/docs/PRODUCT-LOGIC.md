@@ -16,7 +16,7 @@ The screens show these features, but their logic is not specified. **Do not inve
 | 10 | Grocery list | Generation | From planned meals minus pantry stock; grouped by aisle or by meal; "Done shopping" moves checked items to Pantry |
 | 11 | Pantry expiry | Defaults | **Already in code:** `InventoryItem` + `ExpirationStatus` (3-day threshold). Reuse them |
 | 12 | Notifications | Rules | Meal reminder only if nothing is logged by the usual time; quiet hours 22:00–07:00 |
-| 13 | UMEVA+ | StoreKit 2 products | Monthly 7,99 €/month; Annual 49,99 €/year with a 7-day free trial (annual only); limits below |
+| 13 | UMEVA+ | StoreKit 2 products | Monthly 9,99 €/month with a 3-day free trial; Annual 49,99 €/year with a 7-day free trial; limits below |
 | 14 | Privacy | On-device processing | Photos processed on device first where possible; export and delete all data available |
 
 ## Decided with Mark
@@ -50,19 +50,19 @@ Approved 2026-10-20. Implemented in `StatusLevel` (`Domain/Rules/IntakeAnalysis.
 - **Privacy (#14, E07):** a plain statement of what is stored where, "Export my data" (one JSON document, ISO 8601 dates, via the share sheet; `LocalStore.exportData`) and Delete all data. No photo or analytics switches until those features exist.
 - **UMEVA+ (#13, E08):** DEBUG-only screen built on StoreKit 2; no row on You in Release until the products exist. Prices shown are `Product.displayPrice`; the euro values are DEBUG fallbacks.
 
-### UMEVA+ plans and limits (proposal, not live)
+### UMEVA+ plans and limits (live since 2026-11-04)
 
-Plans: Monthly 7,99 €/month; Annual 49,99 €/year ("4,17 €/month · save 48 %"), 7-day free trial on the annual plan only. Product IDs use the bundle ID as prefix: `<bundle id>.plus.monthly` and `<bundle id>.plus.annual` (today `com.markgerasimovpersonalteam.VESS.plus.monthly` / `.plus.annual`). Both sit in one subscription group, "UMEVA+"; the annual plan has a 1-week free introductory offer. `VESS.storekit` (repo root, set in the UMEVA scheme's Run options) mirrors them for local testing.
+Plans: Monthly 9,99 €/month with a 3-day free trial; Annual 49,99 €/year ("4,17 € a month · Save 58 %") with a 7-day free trial. One trial per subscription group. Product IDs use the bundle ID as prefix: `<bundle id>.plus.monthly` and `<bundle id>.plus.annual` (today `com.markgerasimovpersonalteam.VESS.plus.monthly` / `.plus.annual`). Both sit in one subscription group, "UMEVA+"; Monthly has a 3-day and Annual a 1-week free introductory offer. `VESS.storekit` (repo root, set in the UMEVA scheme's Run options) mirrors them for local testing.
 
 | Feature | Free | UMEVA+ |
 |---|---|---|
-| AI Coach questions | 3 a day | 15 a day |
-| Meal photo estimates | 1 a day | 10 a day |
-| AI Chef recipes | 1 a day | 5 a day |
+| AI Coach questions | 3 a day | 30 a day |
+| Photo and menu estimates | 1 a day | Unlimited* |
+| AI Chef recipes | 1 a day | 10 a day |
 | Insights history | 30 days | All |
 | Health patterns | — | ✓ |
 
-Logging, recipes, pantry, grocery and Apple Health stay free. The server limits (`ai_daily_limit`) are **not** changed yet: today they are Coach 20, photos 10, AI Chef 10 for everyone. They switch to the table above when subscriptions ship (Mark changes the server).
+\*Fair use: up to 30 photo and menu estimates a day. Logging, recipes, pantry, grocery and Apple Health stay free. The server applies these limits (`ai_user_daily_limit`, migration `20261104000000`), plus a burst limit of 1 AI call per 5 s and 30 per hour (429 `slow_down`); UMEVA+ counts only Production subscriptions. The app shows them from `UMEVAPlusLimits`.
 - **Targets (E01):** UMEVA never changes targets on its own. Goals shows the `NutritionTargetCalculator` suggestion for the current body and direction, applied only after confirmation.
 - **Weight (11):** the latest Apple Health weight, or the profile's, and the change over 12 weeks. No "steady" verdict and no target range: those rules aren't defined.
 - **Contrast:** the optimal green as text (tags, kickers) uses `statusOptimalText`, Light #1B7349 (4.6:1 on its tint), Dark unchanged.

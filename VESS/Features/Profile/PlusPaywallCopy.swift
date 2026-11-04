@@ -1,5 +1,28 @@
 import Foundation
 
+/// The daily AI limits in words, as on the site: "30 a day"; UMEVA+ photo
+/// and menu estimates "Unlimited*", with the fair-use line under them. The
+/// numbers come from `UMEVAPlusLimits` (or the server's, once known).
+enum PlusLimitCopy {
+    /// "30 a day".
+    static func perDay(_ count: Int) -> String {
+        String(localized: "\(count) a day")
+    }
+
+    /// UMEVA+ photo and menu estimates.
+    static var unlimited: String { String(localized: "Unlimited*") }
+
+    /// "*Fair use: up to 30 photo and menu estimates a day."
+    static func fairUse(_ cap: Int = UMEVAPlusLimits.plus.photoEstimates) -> String {
+        String(localized: "*Fair use: up to \(cap) photo and menu estimates a day.")
+    }
+
+    /// A tier's photo and menu estimates: "Unlimited*" with UMEVA+, "1 a day" free.
+    static func photo(_ tier: UMEVAPlusLimits.Tier) -> String {
+        tier == UMEVAPlusLimits.plus ? unlimited : perDay(tier.photoEstimates)
+    }
+}
+
 /// P02's words for one plan, from its price as StoreKit formats it and its
 /// trial (`nil` when the plan has none or the user isn't eligible), so no
 /// price or trial length is ever written into the copy.

@@ -73,8 +73,13 @@ struct PlusWelcomeView: View {
                     // The limits the server applies; until they're in, no numbers.
                     if let limits = welcome.limits {
                         check(Text("\(limits.coach) Coach questions a day, with charts"))
-                        check(Text("\(limits.photo) photo and menu estimates a day"))
+                        // "Unlimited*" as on the paywall; the server's cap is the fair-use line.
+                        check(Text("\(PlusLimitCopy.unlimited) photo and menu estimates"))
                         check(Text("\(limits.chef) AI Chef recipes a day"))
+                        Text(PlusLimitCopy.fairUse(limits.photo))
+                            .vessTextStyle(.caption)
+                            .foregroundStyle(VESSColor.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else {
                         check(Text("More Coach questions, photo and menu estimates and AI Chef recipes every day"))
                         Text("Updating your limits…")
@@ -144,7 +149,8 @@ struct PlusWelcomeView: View {
 
 #Preview("B04 Trial") {
     PlusWelcomeView(welcome: PlusWelcome(id: 1, isTrial: true, endsAt: .now.addingTimeInterval(7 * 86_400), willAutoRenew: true,
-                                         reminderAt: .now.addingTimeInterval(5 * 86_400), limits: .init(coach: 15, photo: 10, chef: 5)),
+                                         reminderAt: .now.addingTimeInterval(5 * 86_400), limits: .init(coach: UMEVAPlusLimits.plus.coachQuestions, photo: UMEVAPlusLimits.plus.photoEstimates,
+                                                                                                 chef: UMEVAPlusLimits.plus.chefRecipes)),
                     onAskCoach: {}, onDone: {})
 }
 

@@ -154,7 +154,7 @@ struct VESSPlanCard: View {
 #Preview("Plans") {
     VStack(spacing: VESSSpacing.lg) {
         VESSFeatureRow(systemImage: "bubble.left", title: Text(verbatim: "AI Coach"),
-                       detail: Text(verbatim: "15 questions a day, with charts from your own data"))
+                       detail: Text(verbatim: "\(UMEVAPlusLimits.plus.coachQuestions) questions a day, with charts from your own data"))
         HStack(spacing: VESSSpacing.sm) {
             VESSPlanCard(title: "Annual", peerTitles: ["Annual", "Monthly"], price: Text(verbatim: "49,99 €"),
                          period: Text(verbatim: "7 days free, then 49,99 € a year"), secondary: Text(verbatim: "4,17 € a month"),

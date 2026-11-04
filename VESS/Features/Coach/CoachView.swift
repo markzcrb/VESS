@@ -180,9 +180,11 @@ struct CoachView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("coach.failure")
             switch error {
-            case .offline, .upstream, .busy, .server, .invalidResponse, .badRequest:
+            case .offline, .upstream, .busy, .server, .invalidResponse, .badRequest, .slowDown:
                 Button("Try again", action: retry)
                     .buttonStyle(.vessQuick)
+                    // After slow_down, once the server's retry_after has passed.
+                    .aiRetryCooldown(error)
                     .accessibilityIdentifier("coach.retry")
             case .notSignedIn:
                 Button("Sign in") { showSignIn = true }

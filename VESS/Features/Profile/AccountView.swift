@@ -324,6 +324,8 @@ extension BackendError {
         switch self {
         case .notSignedIn: "Please sign in again."
         case .dailyLimit: "That's today's free uses. Back tomorrow."
+        // Too many requests at once: calm, nothing counted, no paywall.
+        case .slowDown: "One moment — try again in a few seconds."
         case .notConfigured: "This isn't available yet. Try again later."
         case .busy: "AI is busy right now. Try again in a little while. This didn't use an estimate."
         case .upstream: "That didn't go through. Try again in a moment."

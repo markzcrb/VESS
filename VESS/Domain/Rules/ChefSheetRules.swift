@@ -25,6 +25,7 @@ nonisolated enum ChefSheetRules {
         case .badRequest("bad_pantry"): String(localized: "Add a few things to your pantry, or turn off Only what I have.")
         case .badRequest: String(localized: "AI Chef couldn't use those choices. Change one and try again.")
         case .dailyLimit: String(localized: "No AI recipes left today. Back tomorrow. \(resetsAt)")
+        case .slowDown: String(localized: "One moment — try again in a few seconds.")
         case .upstream: String(localized: "AI Chef couldn't write a recipe just now. This one didn't count; try again.")
         case .notConfigured: String(localized: "AI Chef isn't available right now.")
         case .busy: String(localized: "AI is busy right now. Try again in a little while. This didn't use an estimate.")

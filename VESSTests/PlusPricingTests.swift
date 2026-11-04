@@ -84,6 +84,18 @@ struct PlusPricingTests {
         #expect(PlusPlanCopy.savingBadge(58, locale: Locale(identifier: "en_US")) == "Save 58%")
     }
 
+    // MARK: Limits
+
+    @Test("Limits in words, as on the site: UMEVA+ photo Unlimited* with the fair-use line, Coach 30 and Chef 10 a day; free 1 / 3 / 1")
+    func limitCopy() {
+        #expect(PlusLimitCopy.photo(UMEVAPlusLimits.plus) == "Unlimited*")
+        #expect(PlusLimitCopy.fairUse() == "*Fair use: up to 30 photo and menu estimates a day.")
+        #expect(PlusLimitCopy.perDay(UMEVAPlusLimits.plus.coachQuestions) == "30 a day")
+        #expect(PlusLimitCopy.perDay(UMEVAPlusLimits.plus.chefRecipes) == "10 a day")
+        #expect(PlusLimitCopy.photo(UMEVAPlusLimits.free) == "1 a day")
+        #expect(PlusLimitCopy.perDay(UMEVAPlusLimits.free.coachQuestions) == "3 a day")
+    }
+
     // MARK: Trial reminder
 
     @Test("Annual's week: the reminder on day 5 at 10:00, 2 days left")

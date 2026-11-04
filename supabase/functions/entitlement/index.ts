@@ -19,7 +19,7 @@ const ROOT_URLS = [
 ];
 const LIMITS = {
   free: { coach: 3, photo: 1, chef: 1 },
-  plus: { coach: 15, photo: 10, chef: 5 },
+  plus: { coach: 30, photo: 30, chef: 10 },
   tester: { coach: 50, photo: 30, chef: 30 },
 } as const;
 
@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
   const { data: sub } = await admin.from("subscriptions").select("product_id, expires_at, environment")
     .eq("user_id", user.id).is("revoked_at", null).order("expires_at", { ascending: false }).limit(1).maybeSingle();
 
-  const p = (plan === "plus" || plan === "tester") ? plan : "free";
+  const p: keyof typeof LIMITS = (plan === "plus" || plan === "tester") ? plan : "free";
   return json({
     plan: p,
     product_id: p === "free" ? null : sub?.product_id ?? null,

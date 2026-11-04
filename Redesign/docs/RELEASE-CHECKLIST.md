@@ -29,8 +29,8 @@ Do these in order; subscriptions can't be sold before 3.1 is active.
 5. ☐ **[Mark] Apple ID:** the app › **App Information** › General Information › **Apple ID** (a 10-digit number). Send it to the backend side, which sets `APP_APPLE_ID` on the server.
 6. ☐ **[Mark] Sandbox tester:** **Users and Access** › **Sandbox** › **Test Accounts** › **+** › a new email address you control (not your Apple Account), country **Austria**, password › **Create**. On the iPhone: **Settings** › **Developer** › **Sandbox Apple Account** › **Sign In** with it (Developer only appears with Developer Mode on, which Xcode already turned on).
 7. ⏸ **[Mark] Sandbox purchase run** (after 1–6, with a build from Xcode or TestFlight; I prepare the checks):
-   - You › Account › sign in (Sign in with Apple) › You › **UMEVA+** › **Start 7-day free trial** › confirm with the Sandbox account → the screen shows **Active**, Coach shows 15 a day.
-   - Tell me; I check `entitlement` answers `plus` with 15 / 10 / 5.
+   - You › Account › sign in (Sign in with Apple) › You › **UMEVA+** › **Start free trial** › confirm with the Sandbox account → the screen shows **Active**.
+   - Since 2026-11-04 the server counts only **Production** subscriptions: a Sandbox purchase records the subscription but `entitlement` answers `free` (or `tester` for accounts in `ai_testers`). Tell me; I check the `subscriptions` row and the answer. UMEVA+'s 30 / 30 / 10 only apply to App Store purchases.
    - Delete the app, install again, sign in › You › UMEVA+ › **Restore** → Active again.
    - **Settings** › **Developer** › **Sandbox Apple Account** › **Manage** › cancel UMEVA+ Annual. Sandbox time runs fast (a week ≈ 3 minutes, a year ≈ 1 hour); after it ends, reopen UMEVA → Free, 3 / 1 / 1.
 - ☑ Code: `VESS.storekit` and `VESSTests/UMEVAPlusTests.storekit` have exactly these two products, prices and the 1-week free trial, named UMEVA+ (3435743). The paywall shows StoreKit's `displayPrice` only; Release shows "—" rather than any price that isn't the App Store's.

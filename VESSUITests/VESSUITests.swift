@@ -280,6 +280,27 @@ final class VESSUITests: XCTestCase {
         XCTAssertTrue(failure.label.contains("Back tomorrow"))
     }
 
+    /// 429 slow_down: a calm line, no UMEVA+ offer, and Try again works
+    /// once the server's retry_after (5 s) has passed.
+    @MainActor
+    func testCoachSlowDownWaitsThenRetries() throws {
+        let app = launchAI(["-aiMockScenario", "slowDown"])
+        tapWhenReady(app.buttons["Coach"])
+        let input = app.textFields["coach.input"].exists ? app.textFields["coach.input"] : app.textViews["coach.input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 10))
+        input.tap()
+        input.typeText("Hello")
+        tapWhenReady(app.buttons["coach.send"])
+        let failure = app.staticTexts["coach.failure"]
+        XCTAssertTrue(failure.waitForExistence(timeout: 10))
+        XCTAssertEqual(failure.label, "One moment — try again in a few seconds.")
+        XCTAssertFalse(app.buttons["coach.getPlus"].exists, "Not the daily limit: no paywall")
+        let retry = app.buttons["coach.retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 5))
+        XCTAssertFalse(retry.isEnabled, "Waits for retry_after")
+        waitFor(retry, "isEnabled == true", timeout: 10)
+    }
+
     @MainActor
     func testPhotoEstimateNeedsConfirmationThenLogs() throws {
         // The Add sheet reopens on the type used last within the hour.

@@ -6,9 +6,9 @@ import Testing
 /// what the server's `entitlement` function grants.
 @Suite("Plan limits")
 struct PlanLimitsTests {
-    @Test("The paywall's limits are the server's: UMEVA+ photo 10, Coach 15, AI Chef 5; Free 1 / 3 / 1")
+    @Test("The paywall's limits are the server's: UMEVA+ photo 30, Coach 30, AI Chef 10; Free 1 / 3 / 1")
     func matchServer() throws {
-        #expect(UMEVAPlusLimits.plus == .init(coachQuestions: 15, photoEstimates: 10, chefRecipes: 5))
+        #expect(UMEVAPlusLimits.plus == .init(coachQuestions: 30, photoEstimates: 30, chefRecipes: 10))
         #expect(UMEVAPlusLimits.free == .init(coachQuestions: 3, photoEstimates: 1, chefRecipes: 1))
 
         // Read from supabase/functions/entitlement/index.ts itself.

@@ -26,6 +26,8 @@ struct CreateWithAISheet: View {
     @AppStorage("chef.remainingDay") private var remainingDay = ""
     @State private var isCreating = false
     @State private var failure: String?
+    /// The last request's error, for the retry wait after `slow_down`.
+    @State private var lastError: BackendError?
     @State private var asksConsent = false
     @State private var signsIn = false
 
@@ -159,6 +161,8 @@ struct CreateWithAISheet: View {
                     .buttonStyle(.vessPrimary)
                     // None left today: nothing to try until it resets.
                     .disabled(isCreating || !canCreate || (remaining == 0 && remainingDay == AIQuota.serverDay(AppClock.now)))
+                    // After slow_down, once the server's retry_after has passed.
+                    .aiRetryCooldown(lastError)
                     .accessibilityIdentifier("create.go")
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
@@ -222,6 +226,7 @@ struct CreateWithAISheet: View {
             proteinGapGrams: proteinGap, locale: CoachRequest.locale, now: now, calendar: calendar
         )
         failure = nil
+        lastError = nil
         limitReached = false
         isCreating = true
         Task {
@@ -242,6 +247,7 @@ struct CreateWithAISheet: View {
                 }
             } catch {
                 let backend = BackendError.from(error)
+                lastError = backend
                 failure = backend == .dailyLimit ? AILimitText.reached(.chef, plan: planStore, now: now) : Self.message(for: backend, now: now)
                 limitReached = backend == .dailyLimit
                 if backend == .dailyLimit { setRemaining(0) }
@@ -295,6 +301,32 @@ enum AIQuotaText {
     /// "resets 1:00", for a short line after "9 left today ·".
     static func resetsShort(after now: Date) -> String {
         String(localized: "resets \(VESSFormat.time(AIQuota.resetTime(after: now)))")
+    }
+}
+
+/// After a 429 `slow_down`, the screen's retry stays disabled for the
+/// server's `retry_after` seconds, then works; any other error leaves it as
+/// it is.
+private struct AIRetryCooldown: ViewModifier {
+    let seconds: Int?
+    @State private var isWaiting = false
+
+    func body(content: Content) -> some View {
+        content
+            .disabled(isWaiting)
+            .task(id: seconds) {
+                guard let seconds else { isWaiting = false; return }
+                isWaiting = true
+                try? await Task.sleep(for: .seconds(seconds))
+                isWaiting = false
+            }
+    }
+}
+
+extension View {
+    func aiRetryCooldown(_ error: BackendError?) -> some View {
+        let seconds: Int? = if case .slowDown(let after) = error { after } else { nil }
+        return modifier(AIRetryCooldown(seconds: seconds))
     }
 }
 

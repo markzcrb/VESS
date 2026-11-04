@@ -23,8 +23,11 @@ nonisolated struct AuthSession: Codable, Equatable, Sendable {
 nonisolated enum BackendError: Error, Equatable, Sendable {
     /// Not signed in, or the session couldn't be refreshed.
     case notSignedIn
-    /// 429: today's free uses are used up.
+    /// 429 `daily_limit`: today's uses are used up.
     case dailyLimit
+    /// 429 `slow_down`: too many requests in a short time (1 per 5 s, 30 an
+    /// hour). Nothing was counted; try again after `retryAfter` seconds.
+    case slowDown(retryAfter: Int)
     /// 503: the server has no AI provider configured.
     case notConfigured
     /// 503 `service_busy` (the global daily cap) or `model_unavailable`: the
@@ -49,23 +52,29 @@ nonisolated struct BackendErrorBody: Decodable, Sendable {
     let errorCode: String?
     let msg: String?
     let errorDescription: String?
+    /// `slow_down`: seconds until another request is allowed.
+    let retryAfter: Int?
 
     enum CodingKeys: String, CodingKey {
         case error, msg
         case errorCode = "error_code"
         case errorDescription = "error_description"
+        case retryAfter = "retry_after"
     }
 
     var code: String { error ?? errorCode ?? msg ?? errorDescription ?? "unknown" }
 }
 
 nonisolated extension BackendError {
-    /// Maps a function's HTTP status and body to an error (README: 401, 429,
-    /// 400 bad_*, 502, 503 not_configured / service_busy / model_unavailable).
+    /// Maps a function's HTTP status and body to an error (README: 401, 429
+    /// daily_limit / slow_down, 400 bad_*, 502, 503 not_configured /
+    /// service_busy / model_unavailable).
     static func from(status: Int, data: Data) -> BackendError {
-        let code = (try? JSONDecoder().decode(BackendErrorBody.self, from: data))?.code ?? ""
+        let body = try? JSONDecoder().decode(BackendErrorBody.self, from: data)
+        let code = body?.code ?? ""
         switch status {
         case 401: return .notSignedIn
+        case 429 where code == "slow_down": return .slowDown(retryAfter: max(body?.retryAfter ?? 5, 1))
         case 429: return .dailyLimit
         case 503 where code == "service_busy" || code == "model_unavailable": return .busy
         case 503: return .notConfigured

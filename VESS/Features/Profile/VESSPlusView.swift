@@ -166,14 +166,20 @@ struct VESSPlusView: View {
     }
 
     /// Short rows with the plan's daily limits, from the shared plan table
-    /// (the same values the server's `entitlement` returns for UMEVA+).
+    /// (the same values the server's `entitlement` returns for UMEVA+):
+    /// photo and menu estimates "Unlimited*", with the fair-use line.
     private var included: some View {
         let plus = UMEVAPlusLimits.plus
         return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            includedRow("camera", Text("Photo and menu estimates · \(plus.photoEstimates) a day"))
-            includedRow("bubble.left", Text("Coach · \(plus.coachQuestions) a day"))
-            includedRow("fork.knife", Text("AI Chef · \(plus.chefRecipes) a day"))
+            includedRow("camera", Text("Photo and menu estimates · \(PlusLimitCopy.unlimited)"))
+            includedRow("bubble.left", Text("Coach questions · \(PlusLimitCopy.perDay(plus.coachQuestions))"))
+            includedRow("fork.knife", Text("AI Chef recipes · \(PlusLimitCopy.perDay(plus.chefRecipes))"))
             includedRow("chart.bar", Text("Insights and Health patterns · all history"))
+            Text(PlusLimitCopy.fairUse())
+                .vessTextStyle(.caption)
+                .foregroundStyle(VESSColor.tertiaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("plus.fairUse")
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("plus.included")
@@ -602,7 +608,7 @@ private struct VESSPlusComparison: View {
     private var rows: [Row] {
         [
             Row(title: "AI Coach", free: perDay(\.coachQuestions, UMEVAPlusLimits.free), plus: perDay(\.coachQuestions, UMEVAPlusLimits.plus)),
-            Row(title: "Photo and menu estimates", free: perDay(\.photoEstimates, UMEVAPlusLimits.free), plus: perDay(\.photoEstimates, UMEVAPlusLimits.plus)),
+            Row(title: "Photo and menu estimates", free: PlusLimitCopy.photo(UMEVAPlusLimits.free), plus: PlusLimitCopy.photo(UMEVAPlusLimits.plus)),
             Row(title: "AI Chef recipes", free: perDay(\.chefRecipes, UMEVAPlusLimits.free), plus: perDay(\.chefRecipes, UMEVAPlusLimits.plus)),
             Row(title: "Insights history", free: String(localized: "\(UMEVAPlusLimits.freeInsightsDays) days"), plus: String(localized: "All")),
             Row(title: "Health patterns", free: Self.none, plus: Self.included),
@@ -615,7 +621,7 @@ private struct VESSPlusComparison: View {
     private static let none = "—"
 
     private func perDay(_ limit: KeyPath<UMEVAPlusLimits.Tier, Int>, _ tier: UMEVAPlusLimits.Tier) -> String {
-        String(localized: "\(tier[keyPath: limit]) a day")
+        PlusLimitCopy.perDay(tier[keyPath: limit])
     }
 
     /// Short values, never wrapped; ✓ as a symbol; flush with the
@@ -698,6 +704,15 @@ private struct VESSPlusComparison: View {
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .vessContentTop(VESSSpacing.md)
+                // What "Unlimited*" means, as on the site.
+                Text(PlusLimitCopy.fairUse())
+                    .vessTextStyle(.caption)
+                    .foregroundStyle(VESSColor.tertiaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, VESSSpacing.screenInset)
+                    .padding(.top, VESSSpacing.sm)
+                    .padding(.bottom, VESSSpacing.xl)
             }
             .background(VESSColor.card)
             .vessSheetHeader("Free and UMEVA+", leading: .close { dismiss() })

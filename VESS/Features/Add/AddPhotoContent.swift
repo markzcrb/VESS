@@ -664,9 +664,12 @@ struct AddPhotoContent: View {
                         .accessibilityIdentifier("photo.getPlus")
                 }
             } else if error != .notConfigured {
-                // The photo is already gone; a new one is taken for a retry.
+                // The photo is already gone; a new one is taken for a retry
+                // (after slow_down, once the server's retry_after has passed).
                 Button("Take another photo") { phase = .camera }
                     .buttonStyle(.vessPrimary)
+                    .aiRetryCooldown(error)
+                    .accessibilityIdentifier("photo.retry")
             }
             Button("Search instead", action: onSearchInstead)
                 .buttonStyle(.vessSecondary)

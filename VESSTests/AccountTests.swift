@@ -70,6 +70,20 @@ struct AccountTests {
         #expect(BackendError.from(URLError(.timedOut)) == .offline)
     }
 
+    @Test("429 slow_down is its own error, with retry_after; daily_limit and service_busy stay as they are")
+    func slowDownMapping() {
+        let slow = BackendError.from(status: 429, data: Data(#"{"error":"slow_down","retry_after":5}"#.utf8))
+        #expect(slow == .slowDown(retryAfter: 5))
+        #expect(slow != .dailyLimit, "Not the daily limit: no paywall, nothing set to 0")
+        #expect(BackendError.from(status: 429, data: Data(#"{"error":"slow_down"}"#.utf8)) == .slowDown(retryAfter: 5), "5 s without retry_after")
+        #expect(BackendError.from(status: 429, data: Data(#"{"error":"slow_down","retry_after":12}"#.utf8)) == .slowDown(retryAfter: 12))
+        #expect(BackendError.from(status: 429, data: Data(#"{"error":"daily_limit","remaining":0}"#.utf8)) == .dailyLimit)
+        #expect(BackendError.from(status: 429, data: Data()) == .dailyLimit, "An unknown 429 stays the daily limit")
+        #expect(BackendError.from(status: 503, data: Data(#"{"error":"service_busy"}"#.utf8)) == .busy)
+        #expect(String(localized: slow.message) == "One moment — try again in a few seconds.")
+        #expect(CreateWithAISheet.message(for: slow, now: .now) == "One moment — try again in a few seconds.", "AI Chef says the same")
+    }
+
     @Test("Email code: /otp, then /verify type email; the session lands in the store")
     func emailSignIn() async throws {
         let transport = ScriptedTransport([(200, "{}"), (200, sessionJSON(expiresAt: Date().timeIntervalSince1970 + 3600))])

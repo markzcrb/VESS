@@ -16,6 +16,9 @@
     ", partial: some foods have no data" : {
 
     },
+    "*Fair use: up to %lld photo and menu estimates a day." : {
+
+    },
     "% of the EU reference value for adults (NRV)." : {
 
     },
@@ -841,6 +844,9 @@
         }
       }
     },
+    "%@ photo and menu estimates" : {
+
+    },
     "%@ pieces" : {
       "comment" : "A fractional count of pieces, such as 1.5 pieces.",
       "localizations" : {
@@ -1443,9 +1449,6 @@
 
     },
     "%lld percent of target" : {
-
-    },
-    "%lld photo and menu estimates a day" : {
 
     },
     "%lld piece" : {
@@ -2419,9 +2422,6 @@
     "AI Chef" : {
 
     },
-    "AI Chef · %lld a day" : {
-
-    },
     "AI Chef couldn't use those choices. Change one and try again." : {
 
     },
@@ -2432,6 +2432,9 @@
 
     },
     "AI Chef recipes" : {
+
+    },
+    "AI Chef recipes · %@" : {
 
     },
     "AI Chef writes recipes with AI." : {
@@ -3074,9 +3077,6 @@
     "Coach" : {
 
     },
-    "Coach · %lld a day" : {
-
-    },
     "Coach answers with AI." : {
 
     },
@@ -3084,6 +3084,9 @@
 
     },
     "Coach is answering" : {
+
+    },
+    "Coach questions · %@" : {
 
     },
     "Coach settings" : {
@@ -6038,10 +6041,13 @@
     "One ingredient, such as coriander or blue cheese." : {
 
     },
+    "One moment — try again in a few seconds." : {
+
+    },
     "One standard drink" : {
 
     },
-    "Only for Coach, photo estimates and AI Chef: your email or Apple ID and a daily count of AI uses. Delete it any time in Account." : {
+    "Only for Coach, photo estimates and AI Chef: your email or Apple ID and a daily count of AI uses. Besides that, the server keeps anonymous daily totals of AI usage, with no link to you. Delete your account any time in Account." : {
 
     },
     "Only for Coach, photo estimates and AI Chef. Your log stays on this iPhone." : {
@@ -6297,7 +6303,7 @@
     "Photo and menu estimates" : {
 
     },
-    "Photo and menu estimates · %lld a day" : {
+    "Photo and menu estimates · %@" : {
 
     },
     "Photo and menu estimates use AI." : {
@@ -8032,6 +8038,9 @@
 
     },
     "Unit: %@" : {
+
+    },
+    "Unlimited*" : {
 
     },
     "Unlock" : {

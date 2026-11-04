@@ -26,6 +26,7 @@ struct ChefSheetTests {
         let known: [BackendError] = [
             .from(status: 400, data: Data(#"{"error":"bad_pantry"}"#.utf8)),
             .from(status: 429, data: Data(#"{"error":"daily_limit"}"#.utf8)),
+            .from(status: 429, data: Data(#"{"error":"slow_down","retry_after":5}"#.utf8)),
             .from(status: 503, data: Data(#"{"error":"service_busy"}"#.utf8)),
             .from(status: 503, data: Data(#"{"error":"model_unavailable"}"#.utf8)),
             .from(status: 401, data: Data(#"{"error":"not_authenticated"}"#.utf8)),
