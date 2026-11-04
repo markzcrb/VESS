@@ -32,6 +32,11 @@ nonisolated struct SwapCandidateCache: Sendable {
         try? data.write(to: fileURL(category: category, countryTag: countryTag), options: .atomic)
     }
 
+    /// Delete all data: the categories scanned and the country are in the names.
+    func clear() {
+        try? FileManager.default.removeItem(at: directory)
+    }
+
     private func fileURL(category: String, countryTag: String?) -> URL {
         let key = "\(category)|\(countryTag ?? "any")"
         let name = key.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? key.filter(\.isLetter)

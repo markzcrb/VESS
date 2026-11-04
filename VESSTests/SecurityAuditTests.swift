@@ -24,6 +24,9 @@ struct SecurityAuditTests {
         let prices = PriceStore(account: account, usda: GenericFoodDatabase(), defaults: defaults, country: { "SK" })
         UserDefaults.standard.set("SK", forKey: ShoppingLocation.countryKey)
         UserDefaults.standard.set(Data("{}".utf8), forKey: PlanStore.cacheKey)
+        let swaps = SwapCandidateCache()
+        swaps.store([], category: "en:breakfast-cereals", countryTag: "en:slovakia", now: .now)
+        #expect(swaps.products(category: "en:breakfast-cereals", countryTag: "en:slovakia", now: .now) != nil)
         #expect(account.isSignedIn)
 
         try LocalDataWipe.run(store: store, consent: AIConsentStore(defaults: defaults), reminders: ReminderService(center: nil, defaults: defaults),
@@ -34,6 +37,7 @@ struct SecurityAuditTests {
         #expect(UserDefaults.standard.string(forKey: ShoppingLocation.countryKey) == nil)
         #expect(UserDefaults.standard.data(forKey: PlanStore.cacheKey) == nil)
         #expect(prices.cache.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: swaps.directory.path), "Saved swap candidates are gone")
     }
 
     @Test("AI Chef's request limits what was typed: names to 80 characters, at most 50 don't-eat entries")

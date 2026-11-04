@@ -20,5 +20,6 @@ enum LocalDataWipe {
         URLCache.shared.removeAllCachedResponses()
         // Saved product checks are a record of what was scanned.
         ProductCheckCache().clear()
+        SwapCandidateCache().clear()
     }
 }
