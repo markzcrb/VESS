@@ -296,7 +296,8 @@ final class FixCapturesUITests: XCTestCase {
             try capture("audit", "0-after-paywall-annual-\(appearance)")
             paywall.buttons["plus.plan.monthly"].tap()
             try capture("audit", "0-after-paywall-monthly-\(appearance)")
-            XCTAssertTrue(paywall.buttons["plus.subscribe"].label.contains("a month"))
+            // The button says Start free trial; the fine print says how it's billed.
+            XCTAssertTrue(paywall.staticTexts["plus.disclosure"].label.hasPrefix("Billed monthly"))
             paywall.terminate()
         }
         let large = launch("dark", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])

@@ -39,7 +39,7 @@ enum NotificationDemo {
         case "checkIn":
             content = ReminderContent.content(.checkIn, body: ReminderContent.checkInBody)
         case "plus":
-            content = ReminderContent.content(.plus, body: ReminderContent.trialBody)
+            content = ReminderContent.content(.plus, body: ReminderContent.trialBody(daysLeft: 2))
         default:
             return
         }

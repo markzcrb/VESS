@@ -46,9 +46,13 @@ struct ReminderContentTests {
         for word in ["sober", "alcohol", "drink", "smok", "streak", "cycle", "period"] {
             #expect(!ReminderContent.checkInBody.lowercased().contains(word))
         }
-        #expect(ReminderContent.trialBody.hasPrefix("Your UMEVA+ trial ends in 2 days."))
-        // Two banner lines on iPhone SE at xxxLarge, before it's expanded.
-        #expect(ReminderContent.trialBody.count <= 54)
+        #expect(ReminderContent.trialBody(daysLeft: 2) == "Your UMEVA+ trial ends in 2 days. Manage it in Settings.")
+        #expect(ReminderContent.trialBody(daysLeft: 1) == "Your UMEVA+ trial ends in 1 day. Manage it in Settings.")
+        // Two banner lines on iPhone SE at xxxLarge, before it's expanded
+        // (56 characters measured there, notification-plus-se-xxxl.png).
+        for days in [1, 2] {
+            #expect(ReminderContent.trialBody(daysLeft: days).count <= 56)
+        }
     }
 
     @Test("Every type: title UMEVA, its own thread and category, the hidden-preview text")

@@ -61,22 +61,24 @@ final class ReminderService {
         [.authorized, .provisional, .ephemeral].contains(authorization)
     }
 
-    /// P02's promise: on day 5 of the VESS+ trial, at 10:00, a reminder that
-    /// it ends in two days. Only when reminders are already allowed (the
-    /// paywall promises it only then); never asks.
+    /// P02's promise: a reminder before the UMEVA+ trial ends, 1 day before
+    /// Monthly's 3 days and 2 before Annual's week (`trialDays`, from the
+    /// offer bought), at 10:00 (`PlusPricing.trialReminder`). Only when
+    /// reminders are already allowed (the paywall promises it only then);
+    /// never asks.
     /// Returns when the reminder is scheduled, or `nil` when it isn't (no
     /// permission, already past, or the system refused it).
     @discardableResult
-    func scheduleTrialReminder(trialStartedAt start: Date, quiet: QuietHours = .standard, calendar: Calendar = .current) async -> Date? {
+    func scheduleTrialReminder(trialStartedAt start: Date, trialDays: Int, quiet: QuietHours = .standard,
+                               calendar: Calendar = .current) async -> Date? {
         guard let center else { return nil }
         await refreshAuthorization()
-        guard canRemind else { return nil }
-        let day5 = calendar.date(byAdding: .day, value: 5, to: calendar.startOfDay(for: start)) ?? start
-        // 10:00, or when quiet hours end if they cover it.
-        guard let ten = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: day5) else { return nil }
-        let date = quiet.firstAllowed(atOrAfter: ten, calendar: calendar)
+        guard canRemind,
+              let reminder = PlusPricing.trialReminder(trialStartedAt: start, trialDays: trialDays, quiet: quiet, calendar: calendar)
+        else { return nil }
+        let date = reminder.date
         guard date > AppClock.now else { return nil }
-        let content = ReminderContent.content(.plus, body: ReminderContent.trialBody)
+        let content = ReminderContent.content(.plus, body: ReminderContent.trialBody(daysLeft: reminder.daysLeft))
         let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         do {
             try await center.add(UNNotificationRequest(identifier: Self.trialReminderID, content: content,

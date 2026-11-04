@@ -354,13 +354,16 @@
     "%@ a month" : {
 
     },
-    "%@ a month. Renews automatically unless you cancel at least 24 hours before the month ends. Cancel in Settings › Apple Account › Subscriptions." : {
+    "%@ a month starts, unless you cancel" : {
+
+    },
+    "%@ a month. Renews automatically unless you cancel at least 24 hours before the month ends." : {
 
     },
     "%@ a year starts, unless you cancel" : {
 
     },
-    "%@ a year. Renews automatically unless you cancel at least 24 hours before the year ends. Cancel in Settings › Apple Account › Subscriptions." : {
+    "%@ a year. Renews automatically unless you cancel at least 24 hours before the year ends." : {
 
     },
     "%@ above" : {
@@ -1626,6 +1629,26 @@
     "^[%lld day](inflect: true)" : {
 
     },
+    "^[%lld day](inflect: true) free, then %@ a month" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld day](inflect: true) free, then %2$@ a month"
+          }
+        }
+      }
+    },
+    "^[%lld day](inflect: true) free, then %@ a year" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld day](inflect: true) free, then %2$@ a year"
+          }
+        }
+      }
+    },
     "^[%lld day](inflect: true) with a drink in the last 7, and %lld without." : {
       "localizations" : {
         "en" : {
@@ -2753,6 +2776,18 @@
     "Better swaps are part of UMEVA+" : {
 
     },
+    "Billed monthly after the trial. Cancel any time in Settings." : {
+
+    },
+    "Billed monthly. Cancel any time in Settings." : {
+
+    },
+    "Billed yearly after the trial. Cancel any time in Settings." : {
+
+    },
+    "Billed yearly. Cancel any time in Settings." : {
+
+    },
     "Black" : {
 
     },
@@ -2892,7 +2927,7 @@
     "Cancel" : {
 
     },
-    "Cancel anytime in Settings before day 7" : {
+    "Cancel anytime in Settings before day %lld" : {
 
     },
     "Cannabis" : {
@@ -3310,12 +3345,6 @@
 
     },
     "Day %lld" : {
-
-    },
-    "Day 5" : {
-
-    },
-    "Day 7" : {
 
     },
     "day of your cycle" : {
@@ -3818,17 +3847,17 @@
     "Everything is unlocked. It renews on %@." : {
 
     },
-    "Everything is unlocked. Your free week runs until %@; we'll remind you on %@." : {
+    "Everything is unlocked. Your free trial runs until %@; we'll remind you on %@." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Everything is unlocked. Your free week runs until %1$@; we'll remind you on %2$@."
+            "value" : "Everything is unlocked. Your free trial runs until %1$@; we'll remind you on %2$@."
           }
         }
       }
     },
-    "Everything is unlocked. Your free week runs until %@." : {
+    "Everything is unlocked. Your free trial runs until %@." : {
 
     },
     "Everything stored on this iPhone, as a JSON file. Includes your Sober trackers and notes." : {
@@ -4068,8 +4097,25 @@
     "Free and UMEVA+" : {
 
     },
-    "Free for 7 days, then %@ a year. Renews automatically unless you cancel at least 24 hours before the trial or the year ends. Cancel in Settings › Apple Account › Subscriptions." : {
-
+    "Free for ^[%lld day](inflect: true), then %@ a month. Renews automatically unless you cancel at least 24 hours before the trial or the month ends." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Free for ^[%1$lld day](inflect: true), then %2$@ a month. Renews automatically unless you cancel at least 24 hours before the trial or the month ends."
+          }
+        }
+      }
+    },
+    "Free for ^[%lld day](inflect: true), then %@ a year. Renews automatically unless you cancel at least 24 hours before the trial or the year ends." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Free for ^[%1$lld day](inflect: true), then %2$@ a year. Renews automatically unless you cancel at least 24 hours before the trial or the year ends."
+          }
+        }
+      }
     },
     "Free: %@. UMEVA+: %@" : {
       "localizations" : {
@@ -7200,13 +7246,13 @@
     "Standard drink: 10 g of alcohol" : {
 
     },
-    "Start 7-day free trial" : {
-
-    },
     "Start a tracker" : {
 
     },
     "Start an alcohol-free streak" : {
+
+    },
+    "Start free trial" : {
 
     },
     "Start tracking" : {
@@ -7294,10 +7340,7 @@
     "Stress estimate" : {
 
     },
-    "Subscribe for %@ a month" : {
-
-    },
-    "Subscribe for %@ a year" : {
+    "Subscribe" : {
 
     },
     "Sufficient" : {
@@ -8700,7 +8743,7 @@
     "Your trackers, check-ins, cravings and slips stay on this iPhone. Coach gets the kind, streak, goal and this week's check-ins only if you turn on Share Sober with Coach, never your reasons or notes. Check-in reminders never name the habit." : {
 
     },
-    "Your UMEVA+ trial ends in 2 days. Cancel in Settings." : {
+    "Your UMEVA+ trial ends in ^[%lld day](inflect: true). Manage it in Settings." : {
 
     },
     "your usual %@" : {

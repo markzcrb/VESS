@@ -21,8 +21,8 @@ struct PlusEntitlementRuleTests {
     }
 }
 
-/// Against UMEVAPlusTests.storekit, a copy of VESS.storekit (the 7-day free
-/// week on Annual, Monthly without).
+/// Against UMEVAPlusTests.storekit, a copy of VESS.storekit (Annual 49.99
+/// with a free week, Monthly 9.99 with 3 free days).
 @MainActor
 @Suite("UMEVA+ with StoreKit Test", .serialized)
 struct PlusStoreKitTests {
@@ -60,6 +60,50 @@ struct PlusStoreKitTests {
         #expect(transaction.offer?.type == Transaction.OfferType.introductory)
         #expect(transaction.appAccountToken == token, "Tied to the UMEVA account the server checks")
         #expect(await PlusStore.isEntitled())
+    }
+
+    @Test("The products: 49,99 € a year with a free week, 9,99 € a month with 3 free days", arguments: [
+        (VESSPlusView.Plan.annual, Decimal(string: "49.99")!, PlusPricing.Period(value: 1, unit: .week), 7),
+        (VESSPlusView.Plan.monthly, Decimal(string: "9.99")!, PlusPricing.Period(value: 3, unit: .day), 3),
+    ])
+    func products(plan: VESSPlusView.Plan, price: Decimal, period: PlusPricing.Period, days: Int) async throws {
+        let session = try session()
+        defer { session.clearTransactions() }
+        let product = try await product(plan)
+        // What the paywall reads: the display price, parsed in its own
+        // format (StoreKit Test's `price` drops the cents in the AUT
+        // storefront: 49, not 49.99).
+        #expect(try Decimal(product.displayPrice, format: product.priceFormatStyle) == price, "\(product.displayPrice)")
+        #expect(product.freeTrialPeriod == period)
+        #expect(product.freeTrialPeriod?.days(from: .now, calendar: .current) == days)
+    }
+
+    @Test("Each plan: the free trial first, then a renewal that's paid, on the same subscription", arguments: VESSPlusView.Plan.allCases)
+    func trialThenRenewal(plan: VESSPlusView.Plan) async throws {
+        let session = try session()
+        defer { session.clearTransactions() }
+        let product = try await product(plan)
+        #expect(await product.subscription?.isEligibleForIntroOffer == true, "Eligible before any purchase")
+        guard case .purchased(let trial) = try await PlusStore.purchase(product, accountToken: token) else {
+            Issue.record("Not purchased"); return
+        }
+        #expect(trial.offer?.type == Transaction.OfferType.introductory, "Starts with the free trial")
+        #expect(await PlusStore.isEntitled())
+
+        try session.forceRenewalOfSubscription(productIdentifier: plan.productID)
+        let renewed = try await latestTransaction(plan, after: trial.id)
+        #expect(renewed.offer == nil, "The renewal is the paid period, not the trial")
+        #expect(renewed.originalID == trial.originalID)
+        #expect(await PlusStore.isEntitled())
+    }
+
+    @Test("After one trial, neither plan offers another (one trial per subscription group)")
+    func oneTrial() async throws {
+        let session = try session()
+        defer { session.clearTransactions() }
+        _ = try await PlusStore.purchase(try await product(.monthly), accountToken: token)
+        #expect(await waitUntil { await (try? await product(.annual))?.subscription?.isEligibleForIntroOffer == false })
+        #expect(await (try? await product(.monthly))?.subscription?.isEligibleForIntroOffer == false)
     }
 
     @Test("A renewal keeps the same original transaction and stays active")

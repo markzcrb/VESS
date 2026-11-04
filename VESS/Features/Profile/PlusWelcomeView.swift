@@ -115,9 +115,9 @@ struct PlusWelcomeView: View {
         let date = welcome.endsAt.map { $0.formatted(.dateTime.day().month(.wide)) }
         if welcome.isTrial, let date {
             if let reminder = welcome.reminderAt {
-                return Text("Everything is unlocked. Your free week runs until \(date); we'll remind you on \(reminder.formatted(.dateTime.day().month(.wide))).")
+                return Text("Everything is unlocked. Your free trial runs until \(date); we'll remind you on \(reminder.formatted(.dateTime.day().month(.wide))).")
             }
-            return Text("Everything is unlocked. Your free week runs until \(date).")
+            return Text("Everything is unlocked. Your free trial runs until \(date).")
         }
         if let date {
             return welcome.willAutoRenew

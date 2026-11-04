@@ -48,10 +48,10 @@ enum ReminderContent {
     /// Sober check-ins: never the habit, nothing personal.
     static var checkInBody: String { String(localized: "How did today go?") }
 
-    /// Fits the banner's two lines before it's expanded (iPhone SE at
-    /// xxxLarge holds about 54 characters).
-    static var trialBody: String {
-        String(localized: "Your UMEVA+ trial ends in 2 days. Cancel in Settings.")
+    /// "Your UMEVA+ trial ends in 2 days." / "in 1 day.": fits the banner's
+    /// two lines before it's expanded on iPhone SE at xxxLarge.
+    static func trialBody(daysLeft: Int) -> String {
+        PlusPlanCopy.inflected("Your UMEVA+ trial ends in ^[\(daysLeft) day](inflect: true). Manage it in Settings.")
     }
 
     /// The title, body, group and category for `kind`.

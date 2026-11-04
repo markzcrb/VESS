@@ -1,10 +1,11 @@
 import StoreKit
 import SwiftUI
 
-/// P02 UMEVA+: what it adds, two plans side by side (Annual preselected
-/// with its 7-day trial and the trial timeline; Monthly without a trial),
-/// the required subscription text, and Free vs UMEVA+ in a sheet. Prices
-/// come from StoreKit (`displayPrice`); the euro values are DEBUG
+/// P02 UMEVA+: what it adds, two plans side by side (Annual preselected),
+/// each with its free trial while the user is eligible and the chosen
+/// plan's trial timeline, the required subscription text, and Free vs
+/// UMEVA+ in a sheet. Prices and trial lengths come from StoreKit
+/// (`displayPrice`, the introductory offer); the values here are DEBUG
 /// fallbacks only. Buying needs an account (the purchase is tied to it);
 /// signed out, the button signs in first and then continues. The plan and
 /// limits come from the server (`PlanStore`). The button and its text are
@@ -33,6 +34,18 @@ struct VESSPlusView: View {
             case .annual: 49.99
             }
         }
+
+        /// DEBUG fallbacks for the free trial (VESS.storekit's P3D and P1W).
+        var fallbackTrialDays: Int {
+            switch self {
+            case .monthly: 3
+            case .annual: 7
+            }
+        }
+
+        var billing: PlusPlanCopy.Billing {
+            self == .annual ? .yearly : .monthly
+        }
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -52,8 +65,9 @@ struct VESSPlusView: View {
     /// B04, after a verified purchase (never after Restore).
     @State private var welcome: PlusWelcome?
     @State private var products: [String: Product] = [:]
-    /// Whether the annual trial can still be offered (StoreKit says).
-    @State private var trialEligible = true
+    /// Whether a free trial can still be offered (StoreKit says; one answer
+    /// for the subscription group, so for both plans).
+    @State private var introEligible = true
     @State private var isSubscribed = false
     @State private var isWorking = false
     @State private var showManage = false
@@ -64,7 +78,7 @@ struct VESSPlusView: View {
     /// UMEVA's Terms of Use (which link Apple's standard EULA).
     private static let termsURL = LegalLinks.terms
 
-    private var hasTrial: Bool { plan == .annual && trialEligible }
+    private var hasTrial: Bool { trial(plan) != nil }
     /// The button, its text and links are pinned under the page except at
     /// accessibility sizes, where they'd fill the screen and end the page.
     private var pinsButton: Bool { !dynamicTypeSize.isAccessibilitySize }
@@ -81,7 +95,7 @@ struct VESSPlusView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.top, -VESSSpacing.md)
                         .accessibilityIdentifier("plus.compare")
-                    if hasTrial { timeline }
+                    if let trial = trial(plan) { timeline(trial) }
                     if !pinsButton { action }
                 }
                 .padding(.horizontal, VESSSpacing.md)
@@ -181,19 +195,19 @@ struct VESSPlusView: View {
             ? AnyLayout(VStackLayout(spacing: VESSSpacing.sm))
             : AnyLayout(HStackLayout(alignment: .top, spacing: VESSSpacing.sm))
         return layout {
-            // One structure in both: price, period, a secondary line.
+            // One structure in both: price, the trial (or period), a secondary line.
             let titles: [LocalizedStringResource] = ["Annual", "Monthly"]
-            let badge = Text(verbatim: "\u{2212}\(savingPercent)%")
+            let badge = Text(verbatim: PlusPlanCopy.savingBadge(savingPercent, locale: priceLocale))
             VESSPlanCard(
                 title: "Annual", peerTitles: titles, price: Text(verbatim: price(.annual)),
-                period: Text("per year"), secondary: Text("\(monthlyEquivalent) a month"),
+                period: Text(verbatim: copy(.annual).periodLine), secondary: Text("\(monthlyEquivalent) a month"),
                 badge: badge, showsBadge: true,
                 isSelected: plan == .annual
             ) { select(.annual) }
             .accessibilityIdentifier("plus.plan.annual")
             VESSPlanCard(
                 title: "Monthly", peerTitles: titles, price: Text(verbatim: price(.monthly)),
-                period: Text("per month"), badge: badge,
+                period: Text(verbatim: copy(.monthly).periodLine), badge: badge,
                 isSelected: plan == .monthly
             ) { select(.monthly) }
             .accessibilityIdentifier("plus.plan.monthly")
@@ -202,14 +216,19 @@ struct VESSPlusView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Today · Day 5 · Day 7, annual trial only.
-    private var timeline: some View {
-        VStack(alignment: .leading, spacing: 0) {
+    /// The chosen plan's trial: Today · Day 5 · Day 7 for Annual's week,
+    /// Today · Day 2 · Day 3 for Monthly (the reminder's day from
+    /// `PlusPricing.reminderLeadDays`).
+    private func timeline(_ trial: PlusPricing.Trial) -> some View {
+        let reminderDay = trial.days - PlusPricing.reminderLeadDays(trialDays: trial.days)
+        return VStack(alignment: .leading, spacing: 0) {
             step(Text("Today"), Text("Full UMEVA+, nothing charged"), isFirst: true, isLast: false)
             // The reminder is promised only when VESS may send one.
-            step(Text("Day 5"), reminders.canRemind ? Text("We remind you the trial is ending") : Text("Cancel anytime in Settings before day 7"),
+            step(Text("Day \(reminderDay)"), reminders.canRemind ? Text("We remind you the trial is ending") : Text("Cancel anytime in Settings before day \(trial.days)"),
                  isFirst: false, isLast: false)
-            step(Text("Day 7"), Text("\(price(.annual)) a year starts, unless you cancel"), isFirst: false, isLast: true)
+            step(Text("Day \(trial.days)"),
+                 plan == .annual ? Text("\(price(.annual)) a year starts, unless you cancel") : Text("\(price(.monthly)) a month starts, unless you cancel"),
+                 isFirst: false, isLast: true)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("plus.timeline")
@@ -251,12 +270,9 @@ struct VESSPlusView: View {
                     Text("Activating…")
                 } else if isSubscribed {
                     Text("You have UMEVA+")
-                } else if hasTrial {
-                    Text("Start 7-day free trial")
-                } else if plan == .annual {
-                    Text("Subscribe for \(price(.annual)) a year")
                 } else {
-                    Text("Subscribe for \(price(.monthly)) a month")
+                    // "Start free trial", or "Subscribe" without one.
+                    Text(verbatim: copy(plan).buttonTitle)
                 }
             }
             .buttonStyle(.vessPrimary)
@@ -272,7 +288,9 @@ struct VESSPlusView: View {
                     .accessibilityIdentifier("plus.tester")
             }
             if !isSubscribed {
-                Text(disclosure)
+                // "Billed yearly after the trial. Cancel any time in
+                // Settings." and the renewal terms.
+                Text(verbatim: copy(plan).disclosure)
                     .vessTextStyle(.caption)
                     .foregroundStyle(VESSColor.tertiaryText)
                     .multilineTextAlignment(.center)
@@ -290,15 +308,6 @@ struct VESSPlusView: View {
         }
         .animation(reduceMotion ? nil : VESSMotion.selection, value: plan)
         .frame(maxWidth: .infinity)
-    }
-
-    private var disclosure: LocalizedStringResource {
-        if hasTrial {
-            return "Free for 7 days, then \(price(.annual)) a year. Renews automatically unless you cancel at least 24 hours before the trial or the year ends. Cancel in Settings › Apple Account › Subscriptions."
-        }
-        return plan == .annual
-            ? "\(price(.annual)) a year. Renews automatically unless you cancel at least 24 hours before the year ends. Cancel in Settings › Apple Account › Subscriptions."
-            : "\(price(.monthly)) a month. Renews automatically unless you cancel at least 24 hours before the month ends. Cancel in Settings › Apple Account › Subscriptions."
     }
 
     /// "Terms of Use · Privacy Policy" on one small line, 44 pt each;
@@ -368,19 +377,44 @@ struct VESSPlusView: View {
 
     /// "4,17 €": the annual price over 12 months, in the product's currency.
     private var monthlyEquivalent: String {
-        let perMonth = amount(.annual) / 12
+        let perMonth = PlusPricing.perMonth(annual: amount(.annual))
         if let product = products[Plan.annual.productID] {
             return perMonth.formatted(product.priceFormatStyle)
         }
         return perMonth.formatted(.currency(code: "EUR"))
     }
 
-    /// "48": the saving against 12 monthly payments, rounded.
-    private var savingPercent: String {
-        let year = amount(.monthly) * 12
-        guard year > 0 else { return "0" }
-        let saving = (1 - NSDecimalNumber(decimal: amount(.annual) / year).doubleValue) * 100
-        return saving.formatted(.number.precision(.fractionLength(0)))
+    /// 58: the saving against 12 monthly payments, rounded down.
+    private var savingPercent: Int {
+        PlusPricing.savingPercent(monthly: amount(.monthly), annual: amount(.annual))
+    }
+
+    /// The storefront's locale, so "58 %" is written like "49,99 €".
+    private var priceLocale: Locale {
+        products[Plan.annual.productID]?.priceFormatStyle.locale ?? .current
+    }
+
+    /// The plan's free trial: its introductory offer, while the user is
+    /// eligible (`PlusPricing.trial`).
+    private func trial(_ option: Plan) -> PlusPricing.Trial? {
+        PlusPricing.trial(offerDays: offerDays(option), isEligible: introEligible)
+    }
+
+    /// The free introductory offer's length in days, from StoreKit.
+    private func offerDays(_ option: Plan) -> Int? {
+        if let product = products[option.productID] {
+            return product.freeTrialPeriod?.days(from: AppClock.now, calendar: .current)
+        }
+        #if DEBUG
+        return option.fallbackTrialDays
+        #else
+        // Never a trial the App Store doesn't offer.
+        return nil
+        #endif
+    }
+
+    private func copy(_ option: Plan) -> PlusPlanCopy {
+        PlusPlanCopy(billing: option.billing, price: price(option), trial: trial(option))
     }
 
     // MARK: StoreKit
@@ -389,8 +423,9 @@ struct VESSPlusView: View {
         if let loaded = try? await Product.products(for: Plan.allCases.map(\.productID)) {
             products = Dictionary(loaded.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         }
-        if let subscription = products[Plan.annual.productID]?.subscription {
-            trialEligible = await subscription.isEligibleForIntroOffer
+        // Eligibility is for the subscription group: one trial, either plan.
+        if let subscription = (products[Plan.annual.productID] ?? products[Plan.monthly.productID])?.subscription {
+            introEligible = await subscription.isEligibleForIntroOffer
         }
         await refreshEntitlement()
     }
@@ -445,8 +480,10 @@ struct VESSPlusView: View {
                 case .purchased(let transaction):
                     let isTrial = transaction.offer?.type == .introductory
                     var reminderAt: Date?
-                    if isTrial {
-                        reminderAt = await reminders.scheduleTrialReminder(trialStartedAt: transaction.purchaseDate,
+                    // The reminder follows the offer actually bought: 1 day
+                    // before Monthly's 3 days end, 2 before Annual's week.
+                    if isTrial, let days = product.freeTrialPeriod?.days(from: transaction.purchaseDate, calendar: .current) {
+                        reminderAt = await reminders.scheduleTrialReminder(trialStartedAt: transaction.purchaseDate, trialDays: days,
                                                                            quiet: store.profile?.quietHours ?? .standard)
                     }
                     // "Activating…" until the server confirms, at most 5 s;
@@ -512,9 +549,26 @@ struct VESSPlusView: View {
     }
 }
 
-/// Keeps the day-5 reminder only while the annual trial is running and set
-/// to renew: it's removed once the trial has converted (the latest
+/// The product's free introductory offer, as a `PlusPricing.Period`.
+extension Product {
+    var freeTrialPeriod: PlusPricing.Period? {
+        guard let offer = subscription?.introductoryOffer, offer.paymentMode == .freeTrial else { return nil }
+        let unit: PlusPricing.Period.Unit = switch offer.period.unit {
+        case .day: .day
+        case .week: .week
+        case .month: .month
+        case .year: .year
+        @unknown default: .day
+        }
+        return PlusPricing.Period(value: offer.period.value, unit: unit)
+    }
+}
+
+/// Keeps the trial reminder only while a trial (either plan's) is running
+/// and set to renew: it's removed once the trial has converted (the latest
 /// transaction is no longer the introductory offer) or auto-renew is off.
+/// The statuses are the subscription group's, so the annual product's
+/// cover Monthly too.
 enum VESSPlusTrial {
     static func reconcileReminder(_ reminders: ReminderService) async {
         if await !isTrialRenewing() { reminders.cancelTrialReminder() }
