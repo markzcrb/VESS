@@ -166,6 +166,13 @@ Deno.serve(async (req) => {
   if (qErr) return json({ error: "quota_error" }, 500);
   if (remaining === -1) return json({ error: "daily_limit", remaining: 0 }, 429);
   if (remaining === -2) return json({ error: "service_busy" }, 503);
+  // Burst limit (1 call per 5 s, 30 per hour per user): nothing was counted; the app tries again.
+  if (remaining === -3) {
+    return new Response(JSON.stringify({ error: "slow_down", retry_after: 5 }), {
+      status: 429,
+      headers: { ...cors, "Content-Type": "application/json", "Retry-After": "5" },
+    });
+  }
 
   try {
     const raw = which === "gemini" ? await viaGemini(prompt) : await viaClaude(prompt);

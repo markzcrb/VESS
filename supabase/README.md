@@ -24,7 +24,7 @@ Publishable key (safe to ship in the app): `sb_publishable_vK6Sn8Pi2AIZsY0IEEjg2
 | `POST /functions/v1/chef` | `{ pantry: [{name, use_soon}], must_use, meal, goal, servings, only_what_i_have, diet, avoid, allergens, protein_gap_g, locale }` | `200 { recipe: {name, minutes, servings, ingredients: [{name, amount, unit, grams, from_pantry, usda_hint}], steps, tip}, remaining, estimated: true }` (no nutrition: the app calculates it) |
 | `POST /functions/v1/delete-account` | — | `200 { deleted: true }` |
 
-Errors: `401 not_authenticated`, `429 daily_limit`, `400 bad_*`, `502 upstream` (quota refunded), `503 not_configured` (API key secret missing), `503 service_busy` (global daily cap reached), `503 model_unavailable` (the configured Claude model id returned 404; quota refunded; no silent fallback to another model).
+Errors: `401 not_authenticated`, `429 daily_limit`, `429 slow_down` (`{ error, retry_after: 5 }` and a `Retry-After: 5` header: the burst limit; nothing was counted), `400 bad_*`, `502 upstream` (quota refunded), `503 not_configured` (API key secret missing), `503 service_busy` (global daily cap reached), `503 model_unavailable` (the configured Claude model id returned 404; quota refunded; no silent fallback to another model).
 Headers: `Authorization: Bearer <access_token>`, `apikey: <publishable key>`.
 
 
