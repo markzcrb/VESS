@@ -6,6 +6,9 @@ import XCTest
 final class PushFixUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("Reads the app's header trace from the Mac's /tmp and writes captures: simulator only")
+        #endif
     }
 
     private var now: String { String(Date().timeIntervalSince1970) }

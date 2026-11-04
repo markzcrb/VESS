@@ -7,6 +7,9 @@ import XCTest
 final class PricingCapturesUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("Captures are written to the Mac's repo folder: simulator only")
+        #endif
     }
 
     private static let folder = URL(fileURLWithPath: #filePath)

@@ -132,6 +132,9 @@ final class NavFixesUITests: XCTestCase {
 
     @MainActor
     func testCaptureSavedFoods() throws {
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("Captures are written to the Mac's repo folder: simulator only")
+        #endif
         for look in ["light", "dark"] {
             for filled in [true, false] {
                 for (chip, list, name) in [("nutrition.favorites", "favourites.list", "favourites"), ("nutrition.myFoods", "myFoods.list", "my-foods")] {

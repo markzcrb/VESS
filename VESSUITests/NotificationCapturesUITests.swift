@@ -9,6 +9,9 @@ final class NotificationCapturesUITests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("Banners and captures need the simulator (a phone's Focus hides banners; captures go to the Mac)")
+        #endif
     }
 
     private static let folder = URL(fileURLWithPath: #filePath)

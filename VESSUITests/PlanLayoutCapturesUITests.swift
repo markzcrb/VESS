@@ -7,6 +7,9 @@ import XCTest
 final class PlanLayoutCapturesUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("Captures are written to the Mac's repo folder: simulator only")
+        #endif
     }
 
     private static var folder: URL {
