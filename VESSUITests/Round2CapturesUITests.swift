@@ -121,11 +121,13 @@ final class Round2CapturesUITests: XCTestCase {
             app.buttons["foodSearch.createFood"].tap()
             XCTAssertTrue(app.textFields["customFood.name"].waitForExistence(timeout: 10))
             Thread.sleep(forTimeInterval: 1.5)
-            app.navigationBars.buttons.firstMatch.tap()
+            // Pushed in the Add sheet: the sheet header's ‹, not a nav bar.
+            app.buttons["sheet.back"].firstMatch.tap()
             Thread.sleep(forTimeInterval: 1.5)
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'foodRow.'")).firstMatch.tap()
             Thread.sleep(forTimeInterval: 1.5)
-            app.navigationBars.buttons.firstMatch.tap()
+            // Pushed in the Add sheet: the sheet header's ‹, not a nav bar.
+            app.buttons["sheet.back"].firstMatch.tap()
             Thread.sleep(forTimeInterval: 1.5)
         }
     }
