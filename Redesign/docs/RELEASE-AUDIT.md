@@ -23,7 +23,7 @@ All of these are gitignored. Nothing was pushed, nothing was deployed, and `supa
      - **Annual €49.99 with a 1-week free introductory offer**.
    - Server notifications URL.
    - Steps: RELEASE-CHECKLIST §3. They were updated today; they still said €7.99 and no monthly trial.
-2. **`APP_APPLE_ID` secret** (server, open). Without it, only Sandbox and TestFlight purchases verify. That's enough for TestFlight, not for the App Store release.
+2. **`APP_APPLE_ID` secret** (server, open). Since `entitlement` v5 (section F), Production purchases verify without it. It is still worth setting: `appstore-notifications` v4 then also checks Production notifications' `appAppleId`.
 
 No longer blockers:
 - umeva.app: `/privacy`, `/terms`, `/support` and `/contact` all answer 200.
@@ -235,3 +235,18 @@ No longer blockers:
    >
    > Send feedback with a screenshot from TestFlight (take a screenshot, then Share Beta Feedback).
 5. Install TestFlight on the iPhone and accept the invite. Then do Mark's step 2.
+
+## F. Server: Apple JWS verification (4 Nov, deployed outside the repo)
+
+The backend side fixed and deployed `entitlement` **v5** and `appstore-notifications` **v4**. The cause: `@apple/app-store-server-library`'s certificate-chain check fails on Deno (VERIFICATION_FAILURE) for every real Sandbox and Production transaction.
+
+The repo now mirrors the deployed code. It was fetched with `supabase functions download` (CLI 3.0.0 via npx), byte-identical, **not redeployed**.
+
+| Item | Status | Evidence | Commit |
+|---|---|---|---|
+| `_shared/apple_jws.ts` (new) | mirrored | Own WebCrypto check of Apple's JWS:<br>- ES256;<br>- a 3-certificate x5c chain whose root is byte-identical to Apple Root CA G3 or G2 (fetched from apple.com);<br>- the leaf signed by the intermediate, the intermediate by the root;<br>- Apple's marker OIDs on the leaf (…6.11.1) and the intermediate (…6.2.1);<br>- every certificate valid at `signedDate`;<br>- the JWS signature with the leaf key.<br><br>Not done: Apple's online revocation (OCSP) check | this commit |
+| `entitlement` v5 | mirrored | Verifies with `apple_jws.ts`, then requires environment Production or Sandbox.<br>- Xcode StoreKit test transactions still go through the library, for `ai_testers` only.<br>- Logs why a transaction was rejected (unverified, wrong_product, other_account).<br>- Returns `product_id` and `expires_at` from the newest active, unexpired Production or Sandbox row, plus a new `subscription` object.<br>- Limits unchanged (free 3/1/1, plus 30/30/10, tester 50/30/30).<br>- No longer needs `APP_APPLE_ID` for Production. | this commit |
+| `appstore-notifications` v4 | mirrored | Verifies the notification and its `signedTransactionInfo` with `apple_jws.ts`.<br>- Checks the bundle and the environment, and the `appAppleId` for Production when `APP_APPLE_ID` is set.<br>- Answers 503 when Apple's roots can't be fetched, so Apple retries; answers 200 for anything unverified, so nothing changes.<br>- Logs why a payload was ignored. | this commit |
+| App side | pass | The app reads only `plan`, `product_id`, `expires_at`, `limits` and `rejected` (`EntitlementRules`); unknown keys like `subscription` are ignored when decoding. `PlanLimitsTests` (reads the limits from `entitlement/index.ts`), `EntitlementTests` and `ResponseFuzzTests/entitlement` pass, 6/6 on the simulator | — |
+| `deno check` | open | Deno 2.9.8 reports one type error, TS2769 at `apple_jws.ts:63`: `new x509.X509Certificate(d)` is given a `Uint8Array` where the TypeScript lib expects a `BufferSource`. It's a typing issue only; the deployed code runs. Left as deployed; the backend side can cast or wrap the array (`new Uint8Array(d)`) next time it deploys | — |
+| `supabase/README.md` | open | Still says `entitlement` "verifies Apple's JWS with the App Store Server Library". Not changed here (outside this round's scope); it should now name `_shared/apple_jws.ts` | — |

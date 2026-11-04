@@ -2,59 +2,44 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { Buffer } from "node:buffer";
 import { Environment, SignedDataVerifier } from "npm:@apple/app-store-server-library@1";
+import { appleRootDER, verifyAppleJWS } from "../_shared/apple_jws.ts";
 
 // UMEVA entitlement sync.
 // The app sends the StoreKit 2 `jwsRepresentation` of each current UMEVA+ entitlement
 // (Transaction.currentEntitlements, after a purchase, on launch and on Transaction.updates).
-// The server verifies Apple's signature and certificate chain, checks bundle, product and that the
-// purchase was made for this account (appAccountToken == user id), then records it.
-// The AI limits come only from these verified rows, never from the app.
+// The server verifies Apple's signature and certificate chain (_shared/apple_jws.ts), checks bundle,
+// product, environment and that the purchase was made for this account (appAccountToken == user id),
+// then records it. The AI limits come only from these verified rows, never from the app.
+// v5: own WebCrypto chain check (the Apple library's check can't run on Deno), logged reasons,
+// subscription returned for testers too. Xcode StoreKit test transactions (testers only) still go
+// through the library, which doesn't check a chain for them.
 
 const BUNDLE_ID = Deno.env.get("APP_BUNDLE_ID") ?? "app.umeva.ios";
-const APP_APPLE_ID = Deno.env.get("APP_APPLE_ID") ? Number(Deno.env.get("APP_APPLE_ID")) : undefined;
 const PRODUCTS = (Deno.env.get("PLUS_PRODUCT_IDS") ?? `${BUNDLE_ID}.plus.monthly,${BUNDLE_ID}.plus.annual`).split(",");
-const ROOT_URLS = [
-  "https://www.apple.com/certificateauthority/AppleRootCA-G3.cer",
-  "https://www.apple.com/certificateauthority/AppleRootCA-G2.cer",
-];
 const LIMITS = {
   free: { coach: 3, photo: 1, chef: 1 },
   plus: { coach: 30, photo: 30, chef: 10 },
   tester: { coach: 50, photo: 30, chef: 30 },
 } as const;
 
-let roots: Buffer[] | null = null;
-async function appleRoots(): Promise<Buffer[]> {
-  if (roots) return roots;
-  const out: Buffer[] = [];
-  for (const u of ROOT_URLS) {
-    const r = await fetch(u);
-    if (r.ok) out.push(Buffer.from(new Uint8Array(await r.arrayBuffer())));
-  }
-  if (!out.length) throw new Error("apple_roots_unavailable");
-  roots = out;
-  return out;
-}
-
 type Decoded = {
   originalTransactionId?: string; productId?: string; bundleId?: string; appAccountToken?: string;
   expiresDate?: number; revocationDate?: number; environment?: string;
 };
 
-// Tries Production, then Sandbox (TestFlight and sandbox testers). Xcode StoreKit testing only for testers.
 async function verify(jws: string, allowXcode: boolean): Promise<Decoded> {
-  const certs = await appleRoots();
-  const envs: Environment[] = [Environment.PRODUCTION, Environment.SANDBOX];
-  if (allowXcode) envs.push(Environment.XCODE);
-  let last: unknown;
-  for (const env of envs) {
-    if (env === Environment.PRODUCTION && !APP_APPLE_ID) continue; // needs the App Store app id
+  try {
+    const t = await verifyAppleJWS(jws) as Decoded;
+    if (t.environment !== "Production" && t.environment !== "Sandbox") throw new Error(`environment_${t.environment}`);
+    return t;
+  } catch (e) {
+    if (!allowXcode) throw e;
     try {
-      const v = new SignedDataVerifier(certs, true, env, BUNDLE_ID, env === Environment.PRODUCTION ? APP_APPLE_ID : undefined);
+      const certs = (await appleRootDER()).map((d) => Buffer.from(d));
+      const v = new SignedDataVerifier(certs, false, Environment.XCODE, BUNDLE_ID);
       return await v.verifyAndDecodeTransaction(jws) as Decoded;
-    } catch (e) { last = e; }
+    } catch { throw e; }
   }
-  throw last ?? new Error("unverified");
 }
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -76,16 +61,27 @@ Deno.serve(async (req) => {
 
   const { data: tester } = await admin.from("ai_testers").select("user_id").eq("user_id", user.id).maybeSingle();
   const rejected: { reason: string }[] = [];
+  let accepted = 0;
 
   for (const jws of list) {
     let t: Decoded;
-    try { t = await verify(jws, !!tester); } catch { rejected.push({ reason: "unverified" }); continue; }
-    if (t.bundleId !== BUNDLE_ID || !t.productId || !PRODUCTS.includes(t.productId) || !t.originalTransactionId) { rejected.push({ reason: "wrong_product" }); continue; }
-    if (!t.appAccountToken || t.appAccountToken.toLowerCase() !== user.id.toLowerCase()) { rejected.push({ reason: "other_account" }); continue; }
-
+    try { t = await verify(jws, !!tester); } catch (e) {
+      console.error("entitlement rejected: unverified", (e as Error).message);
+      rejected.push({ reason: "unverified" }); continue;
+    }
+    if (t.bundleId !== BUNDLE_ID || !t.productId || !PRODUCTS.includes(t.productId) || !t.originalTransactionId) {
+      console.error("entitlement rejected: wrong_product", t.bundleId ?? "", t.productId ?? "");
+      rejected.push({ reason: "wrong_product" }); continue;
+    }
+    if (!t.appAccountToken || t.appAccountToken.toLowerCase() !== user.id.toLowerCase()) {
+      console.error("entitlement rejected: other_account", t.appAccountToken ? "token_mismatch" : "no_token", t.environment ?? "");
+      rejected.push({ reason: "other_account" }); continue;
+    }
     const { data: existing } = await admin.from("subscriptions").select("user_id").eq("original_transaction_id", t.originalTransactionId).maybeSingle();
-    if (existing && existing.user_id !== user.id) { rejected.push({ reason: "other_account" }); continue; }
-
+    if (existing && existing.user_id !== user.id) {
+      console.error("entitlement rejected: other_account", "bound_elsewhere");
+      rejected.push({ reason: "other_account" }); continue;
+    }
     const { error } = await admin.from("subscriptions").upsert({
       original_transaction_id: t.originalTransactionId,
       user_id: user.id,
@@ -96,18 +92,23 @@ Deno.serve(async (req) => {
       updated_at: new Date().toISOString(),
     });
     if (error) { console.error("entitlement upsert failed", error.code); rejected.push({ reason: "store_error" }); }
+    else accepted++;
   }
+  if (list.length) console.log("entitlement sync", `sent=${list.length}`, `accepted=${accepted}`, `rejected=${rejected.length}`, tester ? "tester" : "");
 
   const { data: plan, error: pErr } = await admin.rpc("ai_user_plan", { p_user: user.id });
   if (pErr) return json({ error: "plan_error" }, 500);
   const { data: sub } = await admin.from("subscriptions").select("product_id, expires_at, environment")
-    .eq("user_id", user.id).is("revoked_at", null).order("expires_at", { ascending: false }).limit(1).maybeSingle();
+    .eq("user_id", user.id).is("revoked_at", null).in("environment", ["Production", "Sandbox"])
+    .gt("expires_at", new Date().toISOString())
+    .order("expires_at", { ascending: false }).limit(1).maybeSingle();
 
   const p: keyof typeof LIMITS = (plan === "plus" || plan === "tester") ? plan : "free";
   return json({
     plan: p,
-    product_id: p === "free" ? null : sub?.product_id ?? null,
-    expires_at: p === "free" ? null : sub?.expires_at ?? null,
+    product_id: sub?.product_id ?? null,
+    expires_at: sub?.expires_at ?? null,
+    subscription: sub ? { product_id: sub.product_id, expires_at: sub.expires_at, environment: sub.environment, active: true } : null,
     limits: LIMITS[p],
     rejected,
   });
