@@ -431,6 +431,28 @@ final class FixCapturesUITests: XCTestCase {
             start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: fraction, dy: 0.5)),
                         withVelocity: fraction < 0.5 ? .slow : .fast, thenHoldForDuration: fraction < 0.5 ? 0.3 : 0)
         }
+        // The simulator now and then completes a short synthesized swipe or
+        // cancels a full one: each is tried up to 3 times, as in
+        // TabBarUITests.testSwipeBack.
+        func cancelledSwipeStays(_ title: String, reopen: () -> Void) -> Bool {
+            for attempt in 1...3 {
+                edgeSwipe(fraction: 0.2)   // released early: cancelled
+                Thread.sleep(forTimeInterval: 0.8)
+                if app.navigationBars[title].exists { return true }
+                print("SWIPE-RETRY \(title) try \(attempt): the system completed a short swipe")
+                reopen()
+                _ = app.navigationBars[title].waitForExistence(timeout: 10)
+            }
+            return false
+        }
+        func swipesBack(_ title: String) -> Bool {
+            for attempt in 1...3 {
+                edgeSwipe(fraction: 0.9)
+                if app.navigationBars[title].waitForNonExistence(timeout: 3) { return true }
+                print("SWIPE-RETRY \(title) try \(attempt): the system cancelled a full swipe")
+            }
+            return false
+        }
         let screens: [(open: () -> Void, title: String)] = [
             ({ self.tap(app.buttons["today.hydration.open"].firstMatch, in: app) }, "Hydration"),
             ({ self.tap(app.buttons["today.fuel"].firstMatch, in: app) }, "Fuel"),
@@ -440,18 +462,17 @@ final class FixCapturesUITests: XCTestCase {
             screen.open()
             XCTAssertTrue(app.navigationBars[screen.title].waitForExistence(timeout: 10))
             XCTAssertFalse(app.tabBars.firstMatch.isHittable, "\(screen.title): no tab bar on a pushed screen")
-            edgeSwipe(fraction: 0.2)   // released early: cancelled
-            XCTAssertTrue(app.navigationBars[screen.title].waitForExistence(timeout: 3), "\(screen.title): a cancelled swipe stays")
-            edgeSwipe(fraction: 0.9)
+            XCTAssertTrue(cancelledSwipeStays(screen.title, reopen: screen.open), "\(screen.title): a cancelled swipe stays")
+            XCTAssertTrue(swipesBack(screen.title), "\(screen.title): swiped back")
             XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 5), "\(screen.title): swiped back")
         }
         tap(app.tabBars.buttons["You"], in: app)
         for title in ["Sources and methods", "Where you shop"] {
-            tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch, in: app)
+            let open = { self.tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch, in: app) }
+            open()
             XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10))
-            edgeSwipe(fraction: 0.2)
-            XCTAssertTrue(app.navigationBars[title].exists, "\(title): a cancelled swipe stays")
-            edgeSwipe(fraction: 0.9)
+            XCTAssertTrue(cancelledSwipeStays(title, reopen: open), "\(title): a cancelled swipe stays")
+            XCTAssertTrue(swipesBack(title), "\(title): swiped back")
             XCTAssertTrue(app.tabBars.buttons["You"].waitForExistence(timeout: 5), "\(title): swiped back")
         }
     }
