@@ -241,7 +241,7 @@ struct AddPhotoContent: View {
                         if dynamicTypeSize.isAccessibilitySize { footer.padding(.horizontal, -VESSSpacing.screenInset) }
 
                         #if DEBUG
-                        if ProcessInfo.processInfo.arguments.contains("-aiMock"), mode != .barcode, !isOutOfEstimates {
+                        if ProcessInfo.processInfo.arguments.contains("-aiMock"), mode != .barcode, !isOutOfEstimates, CameraStill.data == nil {
                             Button("Use a sample photo (debug)") { use(Self.samplePhoto()) }
                                 .buttonStyle(.vessSecondary)
                                 .accessibilityIdentifier("photo.sample")
@@ -354,6 +354,17 @@ struct AddPhotoContent: View {
                         .padding(.horizontal, VESSSpacing.lg)
                         .environment(\.colorScheme, .dark)
                 #if DEBUG
+                // `-cameraStill <path>`: that photo in place of the feed (the
+                // simulator has no camera); the shutter takes it.
+                case .unavailable where CameraStill.image != nil && mode != .barcode:
+                    if let still = CameraStill.image {
+                        Image(uiImage: still)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: frameSize.width, height: frameSize.height)
+                            .clipped()
+                            .accessibilityHidden(true)
+                    }
                 // `-siteCaptures`: a still of a shelf, out of focus, instead of
                 // the simulator's "camera isn't available".
                 case .unavailable where SiteCaptures.isOn:
@@ -444,8 +455,8 @@ struct AddPhotoContent: View {
                     .overlay(Circle().strokeBorder(VESSColor.borderStrong, lineWidth: 4).padding(-6))
             }
             .buttonStyle(.plain)
-            .disabled(camera.state != .running || isOutOfEstimates || mode == .barcode)
-            .opacity(mode == .barcode ? 0 : (camera.state == .running && !isOutOfEstimates ? 1 : 0.4))
+            .disabled(!canShoot || isOutOfEstimates || mode == .barcode)
+            .opacity(mode == .barcode ? 0 : (canShoot && !isOutOfEstimates ? 1 : 0.4))
             .accessibilityHidden(mode == .barcode)
             .accessibilityLabel("Take photo")
             .accessibilityIdentifier("photo.shutter")
@@ -685,7 +696,19 @@ struct AddPhotoContent: View {
         remaining >= 0 && remainingDay == CoachView.serverDay(AppClock.now) ? remaining : nil
     }
 
+    /// The shutter can take a photo: the camera runs, or (DEBUG
+    /// `-cameraStill`) the still stands in for it.
+    private var canShoot: Bool {
+        #if DEBUG
+        if CameraStill.data != nil, camera.state == .unavailable { return true }
+        #endif
+        return camera.state == .running
+    }
+
     private func shoot() {
+        #if DEBUG
+        if let still = CameraStill.data, camera.state == .unavailable { use(still); return }
+        #endif
         Task {
             guard let data = await camera.capture() else { showError = true; return }
             #if DEBUG
@@ -865,6 +888,18 @@ struct AddPhotoContent: View {
     }
 
     #if DEBUG
+    /// `-cameraStill <path>`: a photo file (the marketing captures' plate,
+    /// shipped in the UI-test bundle) that stands in for the camera on the
+    /// simulator. DEBUG only.
+    enum CameraStill {
+        static let data: Data? = {
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "-cameraStill"), arguments.indices.contains(index + 1) else { return nil }
+            return try? Data(contentsOf: URL(fileURLWithPath: arguments[index + 1]))
+        }()
+        static let image: UIImage? = data.flatMap(UIImage.init(data:))
+    }
+
     /// A plain plate-coloured image for `-aiMock` captures (no camera in the simulator).
     static func samplePhoto() -> Data {
         // `-siteCaptures`: a real plate (the salmon poke bowl from Discover),

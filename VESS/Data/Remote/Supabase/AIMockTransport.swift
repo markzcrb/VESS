@@ -18,6 +18,9 @@ nonisolated struct AIMockTransport: HTTPTransport {
         /// As `screenshots`, with a Coach answer that ends at its protein
         /// chart, so the website's capture shows the whole answer (SiteCaptures).
         case site
+        /// As `screenshots`, with the marketing captures' plate (salmon, rice,
+        /// green salad, sesame dressing) as the photo estimate.
+        case marketing
     }
 
     let scenario: Scenario
@@ -176,6 +179,19 @@ nonisolated struct AIMockTransport: HTTPTransport {
         if path.hasSuffix("/food-photo") {
             if scenario == .empty {
                 return reply(200, ["items": [Any](), "note": "No food visible.", "remaining": 8, "estimated": true])
+            }
+            if scenario == .marketing {
+                return reply(200, [
+                    "items": [
+                        ["name": "Grilled salmon", "amount": 140, "unit": "g", "kcal": 291, "protein_g": 31, "carbs_g": 0, "fat_g": 18, "confidence": "high", "drink_kind": "none", "caffeine_mg": 0, "abv_percent": 0],
+                        ["name": "White rice, cooked", "amount": 180, "unit": "g", "kcal": 234, "protein_g": 4.9, "carbs_g": 51, "fat_g": 0.5, "confidence": "high", "drink_kind": "none", "caffeine_mg": 0, "abv_percent": 0],
+                        ["name": "Green salad", "amount": 90, "unit": "g", "kcal": 16, "protein_g": 1.2, "carbs_g": 2.8, "fat_g": 0.2, "confidence": "high", "drink_kind": "none", "caffeine_mg": 0, "abv_percent": 0],
+                        ["name": "Sesame dressing", "amount": 15, "unit": "g", "kcal": 68, "protein_g": 0.5, "carbs_g": 2.1, "fat_g": 6.4, "confidence": "medium", "drink_kind": "none", "caffeine_mg": 0, "abv_percent": 0],
+                    ],
+                    "note": "",
+                    "remaining": 9,
+                    "estimated": true,
+                ])
             }
             let low = scenario == .lowConfidence
             return reply(200, [
