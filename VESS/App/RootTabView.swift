@@ -67,9 +67,20 @@ struct RootTabView: View {
             } label: {
                 tabLabel("You", icon: .symbol("person"), tab: .you)
             }
-            // The pinned trailing slot draws Add as its own circle.
-            Tab("Add", systemImage: "plus", value: .add, role: .prominent) {
-                Color.clear
+            if #available(iOS 27.0, *) {
+                // The pinned trailing slot draws Add as its own circle.
+                Tab("Add", systemImage: "plus", value: .add, role: .prominent) {
+                    Color.clear
+                }
+            } else {
+                // Before iOS 27: a plain last tab. Selecting it opens the
+                // sheet and keeps the current tab (`tabSelection`).
+                Tab(value: .add) {
+                    Color.clear
+                } label: {
+                    Label("Add", systemImage: "plus")
+                        .accessibilityAddTraits(.isButton)
+                }
             }
         }
         .tint(VESSColor.text)
