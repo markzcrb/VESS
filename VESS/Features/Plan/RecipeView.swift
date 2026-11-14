@@ -408,9 +408,9 @@ struct RecipeTopFadeIfPhoto: ViewModifier {
             content
                 .recipeTopFade(isScrolled: isScrolled)
                 // The system's own soft edge would tint the photo at rest.
-                .scrollEdgeEffectHidden(true, for: .top)
+                .vessScrollEdgeEffectHidden(for: .top)
         } else {
-            content.scrollEdgeEffectStyle(.soft, for: .top)
+            content.vessScrollEdgeEffect(.soft, for: .top)
         }
     }
 }

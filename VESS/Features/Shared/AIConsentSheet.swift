@@ -39,7 +39,7 @@ struct AIConsentSheet: View {
                 .padding(.bottom, VESSSpacing.xl)
             }
             .background(VESSColor.card)
-            .scrollEdgeEffectStyle(.soft, for: .top)
+            .vessScrollEdgeEffect(.soft, for: .top)
             // The footer and buttons sit on the sheet's background below a
             // hairline; the rows scroll above them, never under.
             .safeAreaInset(edge: .bottom, spacing: 0) {

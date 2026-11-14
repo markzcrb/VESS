@@ -519,7 +519,7 @@ struct AIRecipeReviewView: View {
                         .frame(width: VESSHitTarget.minimum + VESSSpacing.xs, height: VESSHitTarget.minimum)
                         .accessibilityHidden(true)
                 }
-                .sharedBackgroundVisibility(.hidden)
+                .vessSharedBackgroundHidden()
             }
             .safeAreaInset(edge: .bottom) {
                 if !dynamicTypeSize.isAccessibilitySize {

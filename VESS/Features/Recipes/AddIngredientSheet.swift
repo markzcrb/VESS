@@ -576,7 +576,7 @@ private struct IngredientBarcodeSheet: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         VESSSheetCloseButton { dismiss() }
                     }
-                    .sharedBackgroundVisibility(.hidden)
+                    .vessSharedBackgroundHidden()
                 }
         }
     }

@@ -564,7 +564,7 @@ private struct MealTimesSheet: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     VESSSheetCloseButton { dismiss() }
                 }
-                .sharedBackgroundVisibility(.hidden)
+                .vessSharedBackgroundHidden()
             }
         }
         // Full height: a medium sheet is drawn scaled down, below 44 pt targets.

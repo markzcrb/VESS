@@ -268,7 +268,7 @@ private struct VESSStatusBarBackdrop: ViewModifier {
 /// The one ✕ for sheets: the Add sheet's circle, glyph and weight, a 44 pt
 /// target, and it stops growing at accessibility sizes like the header it
 /// sits in. In a toolbar, hide the item's shared glass background
-/// (`.sharedBackgroundVisibility(.hidden)`) so it isn't drawn twice.
+/// (`.vessSharedBackgroundHidden()`) so it isn't drawn twice.
 struct VESSSheetCloseButton: View {
     var label: LocalizedStringResource = "Close"
     let action: () -> Void

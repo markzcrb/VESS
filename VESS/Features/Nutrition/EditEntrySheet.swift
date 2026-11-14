@@ -78,7 +78,7 @@ struct EditEntrySheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     VESSSheetCloseButton { dismiss() }
                 }
-                .sharedBackgroundVisibility(.hidden)
+                .vessSharedBackgroundHidden()
             }
             .vessErrorAlert(isPresented: $showError)
             .vessKeyboardDoneButton()

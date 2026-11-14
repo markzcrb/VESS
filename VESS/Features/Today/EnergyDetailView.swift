@@ -20,7 +20,7 @@ struct EnergyDetailView: View {
         }
         .vessScreenBackground(.energy, clipsUnderBar: false)
         // Content scrolls softly under the glass buttons, not to a hard edge.
-        .scrollEdgeEffectStyle(.soft, for: .top)
+        .vessScrollEdgeEffect(.soft, for: .top)
         .vessDetailTitle("Energy")
         .vessHidesTabBar()
         .toolbar {
@@ -475,7 +475,7 @@ struct EnergyInfoSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     VESSSheetCloseButton { dismiss() }
                 }
-                .sharedBackgroundVisibility(.hidden)
+                .vessSharedBackgroundHidden()
             }
         }
         .presentationDetents([.medium, .large])

@@ -289,7 +289,7 @@ struct SupplementEditSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     VESSSheetCloseButton { dismiss() }
                 }
-                .sharedBackgroundVisibility(.hidden)
+                .vessSharedBackgroundHidden()
             }
             .vessBottomAction {
                 Button("Save", action: save)

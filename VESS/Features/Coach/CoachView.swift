@@ -722,7 +722,7 @@ struct AISignInSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     VESSSheetCloseButton { dismiss() }
                 }
-                .sharedBackgroundVisibility(.hidden)
+                .vessSharedBackgroundHidden()
             }
             .onChange(of: account.isSignedIn) { _, signedIn in if signedIn { dismiss() } }
         }

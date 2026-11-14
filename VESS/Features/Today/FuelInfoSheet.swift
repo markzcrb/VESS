@@ -44,7 +44,7 @@ struct FuelInfoSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     VESSSheetCloseButton { dismiss() }
                 }
-                .sharedBackgroundVisibility(.hidden)
+                .vessSharedBackgroundHidden()
             }
         }
         .presentationDetents([.medium, .large])

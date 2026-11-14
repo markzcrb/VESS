@@ -69,7 +69,7 @@ struct PlanView: View {
             .vessHaptic(.selection, trigger: selectedDay)
             // Content fades under the title and segments instead of a hard cut.
             .vessScreenBackground(clipsUnderBar: false)
-            .scrollEdgeEffectStyle(.soft, for: .top)
+            .vessScrollEdgeEffect(.soft, for: .top)
             .vessScrollsToTopOnReselect()
             .vessTabBarFade()
             .vessStatusBarBackdrop()

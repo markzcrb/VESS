@@ -140,7 +140,7 @@ extension View {
         navigationBarTitleDisplayMode(.inline)
             .navigationTitle(Text(title))
             // Content scrolling under the bar gets a solid edge, never a ghost.
-            .scrollEdgeEffectStyle(.hard, for: .top)
+            .vessScrollEdgeEffect(.hard, for: .top)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 2) {
@@ -181,7 +181,7 @@ extension View {
     /// Tab roots: content scrolling under the glass tab bar fades into the
     /// canvas, so the bar's mirrored lensing never makes labels hard to read.
     func vessTabBarFade() -> some View {
-        scrollEdgeEffectStyle(.soft, for: .bottom)
+        vessScrollEdgeEffect(.soft, for: .bottom)
             .overlay(alignment: .bottom) {
                 LinearGradient(colors: [VESSColor.background.opacity(0), VESSColor.background], startPoint: .top, endPoint: .bottom)
                     .frame(height: VESSSize.tabBarFade)
@@ -340,5 +340,48 @@ struct VESSToolbarInfoButton: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(Text(label))
+    }
+}
+
+// MARK: - iOS 26 bar and scroll-edge modifiers, no-ops before
+
+/// The scroll-edge styles the app uses (`ScrollEdgeEffectStyle` exists from iOS 26).
+enum VESSScrollEdge {
+    case soft, hard
+}
+
+extension View {
+    /// `scrollEdgeEffectStyle` on iOS 26 and later; before, the system draws
+    /// no scroll-edge effect, so there's nothing to change.
+    @ViewBuilder
+    func vessScrollEdgeEffect(_ style: VESSScrollEdge, for edges: Edge.Set) -> some View {
+        if #available(iOS 26.0, *) {
+            scrollEdgeEffectStyle(style == .soft ? .soft : .hard, for: edges)
+        } else {
+            self
+        }
+    }
+
+    /// `scrollEdgeEffectHidden(true, for:)` on iOS 26 and later; nothing before.
+    @ViewBuilder
+    func vessScrollEdgeEffectHidden(for edges: Edge.Set) -> some View {
+        if #available(iOS 26.0, *) {
+            scrollEdgeEffectHidden(true, for: edges)
+        } else {
+            self
+        }
+    }
+}
+
+extension ToolbarContent {
+    /// No shared glass behind this item (it draws its own circle), on iOS 26
+    /// and later; before, toolbar items have no shared background.
+    @ToolbarContentBuilder
+    func vessSharedBackgroundHidden() -> some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            sharedBackgroundVisibility(.hidden)
+        } else {
+            self
+        }
     }
 }

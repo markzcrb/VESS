@@ -212,7 +212,7 @@ struct ProductCheckSourcesLink: View {
                         ToolbarItem(placement: .cancellationAction) {
                             VESSSheetCloseButton { isShown = false }
                         }
-                        .sharedBackgroundVisibility(.hidden)
+                        .vessSharedBackgroundHidden()
                     }
             }
         }
