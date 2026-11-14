@@ -214,10 +214,16 @@ final class VESSUITests: XCTestCase {
         let types = app.otherElements["add.types"]
         XCTAssertTrue(types.waitForExistence(timeout: 10), "Add opens the Add sheet")
         XCTAssertTrue(app.buttons["foodSearch.barcode"].exists, "on Food")
+        // Never a blank, selected Add tab (iOS 27's circle and the plain tab
+        // before iOS 27 alike): the previous tab stays selected.
+        XCTAssertTrue(tabs.buttons["Nutrition"].isSelected, "Nutrition stays selected under the sheet")
+        XCTAssertFalse(tabs.buttons["Add"].isSelected, "Add is never the selected tab")
 
         app.buttons["Close"].firstMatch.tap()
         waitFor(types, "exists == false")
         XCTAssertTrue(app.navigationBars["Nutrition"].waitForExistence(timeout: 10), "The tab stays where it was")
+        XCTAssertTrue(tabs.buttons["Nutrition"].isSelected)
+        XCTAssertFalse(tabs.buttons["Add"].isSelected)
     }
 
     /// Regression: the first + after launch showed the empty Add tab (a blank

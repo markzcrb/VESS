@@ -120,6 +120,32 @@ final class MarketingCapturesUITests: XCTestCase {
     @MainActor
     func test4Body() throws { try healthSection("Body", title: "Body", name: "body") }
 
+    /// The iOS-version comparison set (1.0.1, minimum iOS 18): Today, the Add
+    /// sheet opened from the Add tab, and the paywall, dark only, into
+    /// Redesign/Captures/compat-1114/ios<version>/.
+    @MainActor
+    func test6CompatSet() throws {
+        let folder = Self.folder.deletingLastPathComponent()
+            .appending(path: "compat-1114/ios\(UIDevice.current.systemVersion)")
+        func save(_ name: String) throws {
+            Thread.sleep(forTimeInterval: 1.5)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
+        }
+        let app = launch("dark")
+        XCTAssertTrue(app.descendants(matching: .any)["today.dayWord"].waitForExistence(timeout: 15))
+        try save("today")
+        tap(app.tabBars.buttons["Add"], in: app)
+        XCTAssertTrue(app.otherElements["add.types"].waitForExistence(timeout: 10), "The Add sheet")
+        XCTAssertTrue(app.tabBars.buttons["Today"].isSelected, "Today stays selected under the sheet")
+        try save("add")
+        app.terminate()
+
+        let paywall = launch("dark", ["-capturePaywall"])
+        XCTAssertTrue(paywall.buttons["plus.subscribe"].waitForExistence(timeout: 15))
+        try save("paywall")
+    }
+
     /// Add › Photo › Meal with the plate in the viewfinder; the shutter;
     /// the estimate to review, top and scrolled to its Add button.
     @MainActor
