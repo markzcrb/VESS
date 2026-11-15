@@ -35,6 +35,8 @@ struct AppRootView: View {
     /// as the next screen comes in; the overlay goes once that has finished.
     @State private var splashUndrawProgress: CGFloat = 0
     @State private var splashOpacity: Double = 1
+    /// Before B02 only the launch colour fades; the wordmark stays.
+    @State private var splashBackgroundOpacity: Double = 1
     /// The `splashMaximum` timer starts once, at the first frame.
     @State private var splashCapStarted = false
     /// B03, once, between the last onboarding answer and Today.
@@ -155,7 +157,7 @@ struct AppRootView: View {
         // (or failed to open), with no wait of its own.
         .overlay {
             if showsSplash {
-                LaunchSplash(undrawProgress: splashUndrawProgress)
+                LaunchSplash(undrawProgress: splashUndrawProgress, backgroundOpacity: splashBackgroundOpacity)
                     .opacity(splashOpacity)
             }
         }
@@ -203,15 +205,28 @@ struct AppRootView: View {
     }
 
     /// B01 leaves: the letters un-draw (Λ to U), then the next screen fades
-    /// in as U finishes, so the wordmark never sits over it. Reduce Motion:
-    /// a plain crossfade. Called once the store is ready and by the
+    /// in as U finishes, so the wordmark never sits over it. Before
+    /// onboarding (B02 next) the wordmark stays and B02 fades in around it.
+    /// Reduce Motion: a plain crossfade. Called once the store is ready and by the
     /// `splashMaximum` timer; whichever comes first wins.
     private func hideSplash() {
-        guard showsSplash, splashOpacity == 1 else { return }
+        guard showsSplash, splashOpacity == 1, splashBackgroundOpacity == 1 else { return }
         #if DEBUG
         // Captures: B01 stays.
         if ProcessInfo.processInfo.arguments.contains("-captureSplash") { return }
         #endif
+        // B02 has its wordmark on the same pixels: only the launch colour
+        // fades, so B02 comes in around a wordmark that never dims, and the
+        // splash goes once B02 is fully drawn under it.
+        if !reduceMotion, store != nil, store?.profile == nil {
+            withAnimation(VESSMotion.splashReveal, completionCriteria: .removed) {
+                splashBackgroundOpacity = 0
+            } completion: {
+                LaunchTiming.interactive()
+                showsSplash = false
+            }
+            return
+        }
         if reduceMotion {
             withAnimation(VESSMotion.reducedCrossfade, completionCriteria: .removed) {
                 splashOpacity = 0

@@ -17,12 +17,15 @@ struct LaunchSplash: View {
     static let wordmarkWidth: CGFloat = 192
 
     var undrawProgress: CGFloat = 0
+    /// The launch colour only (before B02, the wordmark stays opaque).
+    var backgroundOpacity: Double = 1
 
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let scheme = systemColorScheme ?? colorScheme
         VESSColor.launchBackground
+            .opacity(backgroundOpacity)
             .overlay {
                 UndrawingWordmark(progress: undrawProgress)
                     .frame(width: Self.wordmarkWidth,
