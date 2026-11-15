@@ -79,13 +79,22 @@ enum VESSMotion {
     static let selection = Animation.snappy(duration: 0.25)
     /// The Undo toast after logging.
     static let toast = Animation.spring(response: 0.38, dampingFraction: 0.86)
-    /// B01: the wordmark holds at least `splashHold` from the first frame
-    /// (longer only while the store opens, never past `splashMaximum`),
-    /// then a calm crossfade; with Reduce Motion a shorter plain fade.
-    static let splashHold: TimeInterval = 0.9
+    /// B01, cold launch only: the wordmark stays still only while the store
+    /// opens (never past `splashMaximum` from the first frame), then un-draws
+    /// in `splashUndraw`: each letter retracts right to left in
+    /// `splashLetterDuration` (`splashLetterCurve`), Λ first and U last,
+    /// `splashLetterStagger` apart. One linear `splashUndrawProgress` drives
+    /// all five; B01 then fades out (`splashReveal`, delayed by
+    /// `splashUndraw` in the same transaction) over the next screen.
+    /// Reduce Motion: no un-draw, just `reducedCrossfade`.
     static let splashMaximum: TimeInterval = 1.5
-    static let splashFade = Animation.easeInOut(duration: 0.5)
-    static let splashFadeReduced = Animation.linear(duration: 0.25)
+    static let splashLetterDuration: TimeInterval = 0.26
+    static let splashLetterStagger: TimeInterval = 0.06
+    static let splashLetterCurve = UnitCurve.easeIn
+    /// Five letters: the last starts four staggers after the first.
+    static let splashUndraw: TimeInterval = splashLetterDuration + 4 * splashLetterStagger
+    static let splashUndrawProgress = Animation.linear(duration: splashUndraw)
+    static let splashReveal = Animation.easeOut(duration: 0.25)
     /// What replaces movement under Reduce Motion.
     static let reducedCrossfade = Animation.easeInOut(duration: 0.2)
     /// Add sheet (21): content pages by the full width when the selection

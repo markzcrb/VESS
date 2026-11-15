@@ -26,11 +26,17 @@ struct AppRootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The on-disk store is opening off the main thread.
     @State private var isOpening: Bool
-    /// B01 at a cold launch, until the store is ready and the wordmark has
-    /// held for `VESSMotion.splashHold`. DEBUG in-memory stores skip it; a
-    /// warm resume never shows it (this view stays alive).
+    /// B01 at a cold launch, until the store is ready (at most
+    /// `VESSMotion.splashMaximum`) and the wordmark has un-drawn. DEBUG
+    /// in-memory stores skip it; a warm resume never shows it (this view
+    /// stays alive).
     @State private var showsSplash: Bool
-    @State private var splashShownAt: Date?
+    /// B01's un-draw, 0 (whole) to 1 (gone), then its fade (`splashOpacity`)
+    /// as the next screen comes in; the overlay goes once that has finished.
+    @State private var splashUndrawProgress: CGFloat = 0
+    @State private var splashOpacity: Double = 1
+    /// The `splashMaximum` timer starts once, at the first frame.
+    @State private var splashCapStarted = false
     /// B03, once, between the last onboarding answer and Today.
     @State private var showsAllSet = false
     /// B03 as "Welcome back": restored from iCloud.
@@ -145,24 +151,24 @@ struct AppRootView: View {
                 }
             }
         }
-        // B01 over the first frame; fades as soon as the store is ready (or
-        // failed to open), with no wait of its own.
+        // B01 over the first frame; un-draws as soon as the store is ready
+        // (or failed to open), with no wait of its own.
         .overlay {
             if showsSplash {
-                LaunchSplash()
-                    .transition(.opacity)
+                LaunchSplash(undrawProgress: splashUndrawProgress)
+                    .opacity(splashOpacity)
             }
         }
         .onChange(of: isOpening, initial: true) { _, opening in
-            if !opening { hideSplashAfterHold() }
+            if !opening { hideSplash() }
         }
         .vessHapticsHost(haptics)
         // Chrome is greyscale; links and CTAs set the link accent themselves.
         .tint(VESSColor.text)
         .onAppear {
             LaunchTiming.firstFrame()
-            guard showsSplash, splashShownAt == nil else { return }
-            splashShownAt = .now
+            guard showsSplash, !splashCapStarted else { return }
+            splashCapStarted = true
             // Never held past the maximum, even if the store is still opening.
             Task {
                 try? await Task.sleep(for: .seconds(VESSMotion.splashMaximum))
@@ -196,32 +202,33 @@ struct AppRootView: View {
         }
     }
 
-    /// The live on-device store. Debug builds also accept two launch arguments:
-    /// - `-uiTesting`: start with an empty in-memory store (UI tests).
-    /// - `-seedProfileOnly`: a profile with history but nothing logged today (S1).
-    /// - `-seedSampleData`: start with clearly labeled sample data, in memory,
-    ///   never written to the real store.
-    /// The wordmark stays at least `splashHold` from the first frame, so the
-    /// splash never flickers; then it fades and the next screen comes in
-    /// under it (B02's wordmark is in the same place).
-    private func hideSplashAfterHold() {
-        guard showsSplash else { return }
-        let shown = splashShownAt ?? .now
-        let wait = max(0, VESSMotion.splashHold - Date.now.timeIntervalSince(shown))
-        Task {
-            try? await Task.sleep(for: .seconds(wait))
-            hideSplash()
-        }
-    }
-
+    /// B01 leaves: the letters un-draw (Λ to U), then the next screen fades
+    /// in as U finishes, so the wordmark never sits over it. Reduce Motion:
+    /// a plain crossfade. Called once the store is ready and by the
+    /// `splashMaximum` timer; whichever comes first wins.
     private func hideSplash() {
-        guard showsSplash else { return }
+        guard showsSplash, splashOpacity == 1 else { return }
         #if DEBUG
         // Captures: B01 stays.
         if ProcessInfo.processInfo.arguments.contains("-captureSplash") { return }
         #endif
-        LaunchTiming.interactive()
-        withAnimation(reduceMotion ? VESSMotion.splashFadeReduced : VESSMotion.splashFade) {
+        if reduceMotion {
+            withAnimation(VESSMotion.reducedCrossfade, completionCriteria: .removed) {
+                splashOpacity = 0
+            } completion: {
+                LaunchTiming.interactive()
+                showsSplash = false
+            }
+            return
+        }
+        // Both start in this one transaction, so they stay in step even when
+        // a busy main thread delays the first frame of either: the fade
+        // begins as U finishes, never mid un-draw.
+        withAnimation(VESSMotion.splashUndrawProgress) { splashUndrawProgress = 1 }
+        withAnimation(VESSMotion.splashReveal.delay(VESSMotion.splashUndraw), completionCriteria: .removed) {
+            splashOpacity = 0
+        } completion: {
+            LaunchTiming.interactive()
             showsSplash = false
         }
     }
@@ -262,6 +269,11 @@ struct AppRootView: View {
         isOpening = false
     }
 
+    /// The live on-device store. Debug builds also accept two launch arguments:
+    /// - `-uiTesting`: start with an empty in-memory store (UI tests).
+    /// - `-seedProfileOnly`: a profile with history but nothing logged today (S1).
+    /// - `-seedSampleData`: start with clearly labeled sample data, in memory,
+    ///   never written to the real store.
     /// With DEBUG launch flags, an in-memory store with sample data; otherwise
     /// `nil`, and the real store opens in the background.
     private static func makeDebugStore() -> LocalStore? {

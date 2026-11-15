@@ -10,30 +10,50 @@ import UIKit
 struct UMEVAWordmarkShape: Shape {
     static let viewBox = CGSize(width: 592, height: 100)
     static let lineWidth: CGFloat = 5
+    nonisolated static let strokeStyle = StrokeStyle(lineWidth: lineWidth, lineCap: .butt, lineJoin: .miter)
+
+    /// Each letter's centre line in the view box, U, M, E, V, Λ. Every one
+    /// is drawn left to right, so trimming its end retracts it right to left
+    /// (the launch un-draw, `letter(_:drawnTo:in:)`).
+    nonisolated static let letters: [Path] = {
+        var u = Path()
+        u.move(to: CGPoint(x: 2.5, y: 0))
+        u.addLine(to: CGPoint(x: 2.5, y: 65))
+        u.addArc(center: CGPoint(x: 35, y: 65), radius: 32.5, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: true)
+        u.addLine(to: CGPoint(x: 67.5, y: 0))
+        var m = Path()
+        m.move(to: CGPoint(x: 127.5, y: 100))
+        m.addLine(to: CGPoint(x: 127.5, y: 2.5))
+        m.addLine(to: CGPoint(x: 170, y: 70))
+        m.addLine(to: CGPoint(x: 212.5, y: 2.5))
+        m.addLine(to: CGPoint(x: 212.5, y: 100))
+        // E: stem and three bars
+        var e = Path()
+        e.move(to: CGPoint(x: 272.5, y: 0)); e.addLine(to: CGPoint(x: 272.5, y: 100))
+        e.move(to: CGPoint(x: 270, y: 2.5)); e.addLine(to: CGPoint(x: 330, y: 2.5))
+        e.move(to: CGPoint(x: 270, y: 50)); e.addLine(to: CGPoint(x: 325, y: 50))
+        e.move(to: CGPoint(x: 270, y: 97.5)); e.addLine(to: CGPoint(x: 330, y: 97.5))
+        var v = Path()
+        v.move(to: CGPoint(x: 385, y: 0)); v.addLine(to: CGPoint(x: 423, y: 97.5)); v.addLine(to: CGPoint(x: 461, y: 0))
+        var lambda = Path()
+        lambda.move(to: CGPoint(x: 516, y: 100)); lambda.addLine(to: CGPoint(x: 554, y: 2.5)); lambda.addLine(to: CGPoint(x: 592, y: 100))
+        return [u, m, e, v, lambda]
+    }()
+
+    /// One letter at its place in `rect` (the whole wordmark's frame),
+    /// drawn from its start up to `end` (0…1) along its centre line. At 1 it
+    /// is exactly that letter of this shape; towards 0 it retracts right to
+    /// left (the launch un-draw).
+    static func letter(_ index: Int, drawnTo end: CGFloat, in rect: CGRect) -> Path {
+        let letter = letters[index]
+        let drawn = end >= 1 ? letter : letter.trimmedPath(from: 0, to: max(0, end))
+        return drawn.strokedPath(strokeStyle).applying(UMEVABrandGeometry.fit(viewBox, in: rect))
+    }
 
     func path(in rect: CGRect) -> Path {
         var letters = Path()
-        // U
-        letters.move(to: CGPoint(x: 2.5, y: 0))
-        letters.addLine(to: CGPoint(x: 2.5, y: 65))
-        letters.addArc(center: CGPoint(x: 35, y: 65), radius: 32.5, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: true)
-        letters.addLine(to: CGPoint(x: 67.5, y: 0))
-        // M
-        letters.move(to: CGPoint(x: 127.5, y: 100))
-        letters.addLine(to: CGPoint(x: 127.5, y: 2.5))
-        letters.addLine(to: CGPoint(x: 170, y: 70))
-        letters.addLine(to: CGPoint(x: 212.5, y: 2.5))
-        letters.addLine(to: CGPoint(x: 212.5, y: 100))
-        // E: stem and three bars
-        letters.move(to: CGPoint(x: 272.5, y: 0)); letters.addLine(to: CGPoint(x: 272.5, y: 100))
-        letters.move(to: CGPoint(x: 270, y: 2.5)); letters.addLine(to: CGPoint(x: 330, y: 2.5))
-        letters.move(to: CGPoint(x: 270, y: 50)); letters.addLine(to: CGPoint(x: 325, y: 50))
-        letters.move(to: CGPoint(x: 270, y: 97.5)); letters.addLine(to: CGPoint(x: 330, y: 97.5))
-        // V
-        letters.move(to: CGPoint(x: 385, y: 0)); letters.addLine(to: CGPoint(x: 423, y: 97.5)); letters.addLine(to: CGPoint(x: 461, y: 0))
-        // Λ
-        letters.move(to: CGPoint(x: 516, y: 100)); letters.addLine(to: CGPoint(x: 554, y: 2.5)); letters.addLine(to: CGPoint(x: 592, y: 100))
-        let stroked = letters.strokedPath(StrokeStyle(lineWidth: Self.lineWidth, lineCap: .butt, lineJoin: .miter))
+        for letter in Self.letters { letters.addPath(letter) }
+        let stroked = letters.strokedPath(Self.strokeStyle)
         return stroked.applying(UMEVABrandGeometry.fit(Self.viewBox, in: rect))
     }
 }

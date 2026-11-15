@@ -57,7 +57,7 @@ enum LaunchTiming {
         print("LaunchTiming first frame \(total) ms (init \(sinceInit) ms)")
     }
 
-    /// The splash has started to fade: the app takes taps from here.
+    /// The splash is gone: the app takes taps from here.
     static func interactive() {
         guard isOn else { return }
         let total = ms(processStart)
