@@ -39,6 +39,9 @@ struct AppRootView: View {
     @State private var splashBackgroundOpacity: Double = 1
     /// The `splashMaximum` timer starts once, at the first frame.
     @State private var splashCapStarted = false
+    /// The whole wordmark has been on screen `splashMinimumHold` since the
+    /// first frame; only then may it un-draw.
+    @State private var splashHeld = false
     /// B03, once, between the last onboarding answer and Today.
     @State private var showsAllSet = false
     /// B03 as "Welcome back": restored from iCloud.
@@ -153,8 +156,8 @@ struct AppRootView: View {
                 }
             }
         }
-        // B01 over the first frame; un-draws as soon as the store is ready
-        // (or failed to open), with no wait of its own.
+        // B01 over the first frame; leaves once the store is ready (or failed
+        // to open). Before Today it is held `splashMinimumHold` first.
         .overlay {
             if showsSplash {
                 LaunchSplash(undrawProgress: splashUndrawProgress, backgroundOpacity: splashBackgroundOpacity)
@@ -171,6 +174,12 @@ struct AppRootView: View {
             LaunchTiming.firstFrame()
             guard showsSplash, !splashCapStarted else { return }
             splashCapStarted = true
+            // Held at least the minimum; a store that is already open leaves now.
+            Task {
+                try? await Task.sleep(for: .seconds(VESSMotion.splashMinimumHold))
+                splashHeld = true
+                if !isOpening { hideSplash() }
+            }
             // Never held past the maximum, even if the store is still opening.
             Task {
                 try? await Task.sleep(for: .seconds(VESSMotion.splashMaximum))
@@ -208,7 +217,8 @@ struct AppRootView: View {
     /// in as U finishes, so the wordmark never sits over it. Before
     /// onboarding (B02 next) the wordmark stays and B02 fades in around it.
     /// Reduce Motion: a plain crossfade. Called once the store is ready and by the
-    /// `splashMaximum` timer; whichever comes first wins.
+    /// `splashMinimumHold` and `splashMaximum` timers; the first call that may
+    /// leave wins.
     private func hideSplash() {
         guard showsSplash, splashOpacity == 1, splashBackgroundOpacity == 1 else { return }
         #if DEBUG
@@ -236,6 +246,9 @@ struct AppRootView: View {
             }
             return
         }
+        // The whole wordmark first stays `splashMinimumHold`; the hold timer
+        // calls this again then.
+        guard splashHeld else { return }
         // Both start in this one transaction, so they stay in step even when
         // a busy main thread delays the first frame of either: the fade
         // begins as U finishes, never mid un-draw.

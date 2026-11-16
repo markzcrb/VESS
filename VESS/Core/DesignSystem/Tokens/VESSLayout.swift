@@ -79,8 +79,10 @@ enum VESSMotion {
     static let selection = Animation.snappy(duration: 0.25)
     /// The Undo toast after logging.
     static let toast = Animation.spring(response: 0.38, dampingFraction: 0.86)
-    /// B01, cold launch only: the wordmark stays still only while the store
-    /// opens (never past `splashMaximum` from the first frame), then un-draws
+    /// B01, cold launch only: the wordmark stays still while the store opens,
+    /// at least `splashMinimumHold` and never past `splashMaximum` from the
+    /// first frame (before Today; B02 next and Reduce Motion don't wait for
+    /// the hold), then un-draws
     /// in `splashUndraw`: each letter retracts right to left in
     /// `splashLetterDuration` (`splashLetterCurve`), Λ first and U last,
     /// `splashLetterStagger` apart. One linear `splashUndrawProgress` drives
@@ -88,6 +90,10 @@ enum VESSMotion {
     /// `splashUndraw` in the same transaction) over the next screen.
     /// Reduce Motion: no un-draw, just `reducedCrossfade`.
     static let splashMaximum: TimeInterval = 1.5
+    /// The whole wordmark is seen for at least this long after the first
+    /// frame before it un-draws, so a store that opens at once doesn't make
+    /// it flicker right as the system's icon zoom ends.
+    static let splashMinimumHold: TimeInterval = 0.3
     static let splashLetterDuration: TimeInterval = 0.26
     static let splashLetterStagger: TimeInterval = 0.06
     static let splashLetterCurve = UnitCurve.easeIn
