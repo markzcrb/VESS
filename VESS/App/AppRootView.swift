@@ -42,6 +42,8 @@ struct AppRootView: View {
     /// The whole wordmark has been on screen `splashMinimumHold` since the
     /// first frame; only then may it un-draw.
     @State private var splashHeld = false
+    /// Where B02 put its wordmark (`WelcomeWordmarkCentredKey`).
+    @State private var welcomeWordmarkCentred: Bool?
     /// B03, once, between the last onboarding answer and Today.
     @State private var showsAllSet = false
     /// B03 as "Welcome back": restored from iCloud.
@@ -167,6 +169,12 @@ struct AppRootView: View {
         .onChange(of: isOpening, initial: true) { _, opening in
             if !opening { hideSplash() }
         }
+        // B02 measured: the splash may leave now that it knows where B02's
+        // wordmark is.
+        .onPreferenceChange(WelcomeWordmarkCentredKey.self) { centred in
+            welcomeWordmarkCentred = centred
+            if !isOpening { hideSplash() }
+        }
         .vessHapticsHost(haptics)
         // Chrome is greyscale; links and CTAs set the link accent themselves.
         .tint(VESSColor.text)
@@ -183,7 +191,7 @@ struct AppRootView: View {
             // Never held past the maximum, even if the store is still opening.
             Task {
                 try? await Task.sleep(for: .seconds(VESSMotion.splashMaximum))
-                hideSplash()
+                hideSplash(atMaximum: true)
             }
         }
         .preferredColorScheme(appearance.colorScheme)
@@ -218,17 +226,21 @@ struct AppRootView: View {
     /// onboarding (B02 next) the wordmark stays and B02 fades in around it.
     /// Reduce Motion: a plain crossfade. Called once the store is ready and by the
     /// `splashMinimumHold` and `splashMaximum` timers; the first call that may
-    /// leave wins.
-    private func hideSplash() {
+    /// leave wins. If B02 puts its wordmark at the top (small screens, large
+    /// text), the wordmark un-draws as before Today.
+    private func hideSplash(atMaximum: Bool = false) {
         guard showsSplash, splashOpacity == 1, splashBackgroundOpacity == 1 else { return }
         #if DEBUG
         // Captures: B01 stays.
         if ProcessInfo.processInfo.arguments.contains("-captureSplash") { return }
         #endif
-        // B02 has its wordmark on the same pixels: only the launch colour
+        // B02 with its wordmark on the same pixels: only the launch colour
         // fades, so B02 comes in around a wordmark that never dims, and the
-        // splash goes once B02 is fully drawn under it.
-        if !reduceMotion, store != nil, store?.profile == nil {
+        // splash goes once B02 is fully drawn under it. Until B02 has been
+        // measured, wait for its preference (at the maximum, un-draw).
+        if !reduceMotion, store != nil, store?.profile == nil,
+           welcomeWordmarkCentred ?? !atMaximum {
+            guard welcomeWordmarkCentred != nil else { return }
             withAnimation(VESSMotion.splashReveal, completionCriteria: .removed) {
                 splashBackgroundOpacity = 0
             } completion: {

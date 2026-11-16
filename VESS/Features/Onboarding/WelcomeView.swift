@@ -12,6 +12,7 @@ struct WelcomeView: View {
     let onSignIn: () -> Void
 
     @State private var contentHeight: CGFloat = 0
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         GeometryReader { screen in
@@ -22,25 +23,34 @@ struct WelcomeView: View {
             if fits {
                 ZStack(alignment: .bottom) {
                     UMEVAWordmark(width: LaunchSplash.wordmarkWidth)
-                        .foregroundStyle(VESSColor.text)
+                        .foregroundStyle(wordmarkColor)
                         .position(x: screen.size.width / 2, y: centreY)
                     content
                         .padding(.horizontal, VESSSpacing.screenInset)
                         .padding(.bottom, VESSSpacing.md)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
                 }
+                // Known once the content has been measured.
+                .preference(key: WelcomeWordmarkCentredKey.self, value: contentHeight > 0 ? true : nil)
             } else {
                 BrandScreenLayout {
                     UMEVAWordmark(width: UMEVAWordmark.headerWidth)
-                        .foregroundStyle(VESSColor.text)
+                        .foregroundStyle(wordmarkColor)
                         .padding(.top, VESSSpacing.xxl)
                 } bottom: {
                     content
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
                 }
+                .preference(key: WelcomeWordmarkCentredKey.self, value: false)
             }
         }
         .background { BrandBackground() }
+    }
+
+    /// The launch screen's and B01's wordmark colour, so the handoff from
+    /// B01 doesn't shift tone.
+    private var wordmarkColor: Color {
+        colorScheme == .dark ? VESSColor.brandPearl : VESSColor.brandInk
     }
 
     private var content: some View {
@@ -95,4 +105,14 @@ struct WelcomeView: View {
 #Preview("B02 Dark") {
     WelcomeView(onStart: {}, onSignIn: {})
         .preferredColorScheme(.dark)
+}
+
+/// Where B02 put its wordmark, for B01's exit: on the launch screen's pixels
+/// (`true`), at the top (`false`, small screens and large text), or not
+/// measured yet (`nil`).
+struct WelcomeWordmarkCentredKey: PreferenceKey {
+    static var defaultValue: Bool? { nil }
+    static func reduce(value: inout Bool?, nextValue: () -> Bool?) {
+        value = nextValue() ?? value
+    }
 }
