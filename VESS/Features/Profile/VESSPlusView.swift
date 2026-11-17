@@ -167,7 +167,8 @@ struct VESSPlusView: View {
 
     /// Short rows with the plan's daily limits, from the shared plan table
     /// (the same values the server's `entitlement` returns for UMEVA+):
-    /// photo and menu estimates "Unlimited*", with the fair-use line.
+    /// photo and menu estimates "Unlimited*" (the fair-use line is at the
+    /// bottom, above the billing terms, as on the welcome screen).
     private var included: some View {
         let plus = UMEVAPlusLimits.plus
         return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
@@ -175,11 +176,6 @@ struct VESSPlusView: View {
             includedRow("bubble.left", Text("Coach questions · \(PlusLimitCopy.perDay(plus.coachQuestions))"))
             includedRow("fork.knife", Text("AI Chef recipes · \(PlusLimitCopy.perDay(plus.chefRecipes))"))
             includedRow("chart.bar", Text("Insights and Health patterns · all history"))
-            Text(PlusLimitCopy.fairUse())
-                .vessTextStyle(.caption)
-                .foregroundStyle(VESSColor.tertiaryText)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("plus.fairUse")
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("plus.included")
@@ -290,6 +286,13 @@ struct VESSPlusView: View {
                     .foregroundStyle(VESSColor.tertiaryText)
                     .accessibilityIdentifier("plus.tester")
             }
+            // What "Unlimited*" means, at the bottom as on the welcome screen.
+            Text(PlusLimitCopy.fairUse())
+                .vessTextStyle(.caption)
+                .foregroundStyle(VESSColor.tertiaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("plus.fairUse")
             if !isSubscribed {
                 // "Billed yearly after the trial. Cancel any time in
                 // Settings." and the renewal terms.

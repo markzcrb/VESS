@@ -58,7 +58,7 @@ struct PlusWelcomeView: View {
                     Text(welcome.isTrial ? "UMEVA+ · Trial active" : "UMEVA+ · Active")
                         .vessTextStyle(.labelCaps)
                         .foregroundStyle(VESSColor.secondaryText)
-                    Text("Welcome to UMEVA+.")
+                    Text("Welcome to UMEVA+")
                         .vessTextStyle(.editorialL)
                         .foregroundStyle(VESSColor.text)
                         .accessibilityAddTraits(.isHeader)
@@ -76,10 +76,6 @@ struct PlusWelcomeView: View {
                         // "Unlimited*" as on the paywall; the server's cap is the fair-use line.
                         check(Text("\(PlusLimitCopy.unlimited) photo and menu estimates"))
                         check(Text("\(limits.chef) AI Chef recipes a day"))
-                        Text(PlusLimitCopy.fairUse(limits.photo))
-                            .vessTextStyle(.caption)
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
                     } else {
                         check(Text("More Coach questions, photo and menu estimates and AI Chef recipes every day"))
                         Text("Updating your limits…")
@@ -96,6 +92,16 @@ struct PlusWelcomeView: View {
                     Button("Done", action: onDone)
                         .buttonStyle(.brandText)
                         .accessibilityIdentifier("plusWelcome.done")
+                    // What "Unlimited*" means, at the bottom as on the paywall.
+                    if let limits = welcome.limits {
+                        Text(PlusLimitCopy.fairUse(limits.photo))
+                            .vessTextStyle(.caption)
+                            .foregroundStyle(VESSColor.secondaryText)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityIdentifier("plusWelcome.fairUse")
+                    }
                     Button { showManage = true } label: {
                         Text("Manage or cancel any time in Settings.")
                             .vessTextStyle(.caption)
