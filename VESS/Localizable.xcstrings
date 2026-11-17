@@ -6685,6 +6685,12 @@
     "Remove step %lld" : {
 
     },
+    "Removed %@" : {
+
+    },
+    "Removed %@ from Favourites" : {
+
+    },
     "Replace meal" : {
 
     },

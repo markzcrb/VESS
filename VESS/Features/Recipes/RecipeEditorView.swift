@@ -15,12 +15,18 @@ struct RecipeEditorView: View {
     @Environment(LocalStore.self) private var store
     @Environment(GenericFoodDatabase.self) private var foods
     @Environment(\.dismiss) private var dismiss
+    @Environment(FoodLogUndo.self) private var undo
 
     @State private var name: String
     @State private var category: RecipeCategory
     @State private var servings: Int
     @State private var minutes: Int
     @State private var ingredients: [Recipe.Ingredient]
+    /// One per ingredient, in step with `ingredients`: the rows' identity,
+    /// so a swiped row's state never moves to the next ingredient.
+    @State private var ingredientIDs: [UUID]
+    /// The open "Removed …" toast, taken down when the editor closes.
+    @State private var ingredientUndo: FoodLogUndo.Item.ID?
     @State private var steps: [String]
     /// The step number's circle grows with the text.
     @ScaledMetric(relativeTo: .subheadline) private var stepCircle: CGFloat = 28
@@ -48,6 +54,7 @@ struct RecipeEditorView: View {
         _servings = State(initialValue: recipe?.servings ?? 2)
         _minutes = State(initialValue: recipe?.minutes ?? 20)
         _ingredients = State(initialValue: recipe?.ingredients ?? [])
+        _ingredientIDs = State(initialValue: (recipe?.ingredients ?? []).map { _ in UUID() })
         _steps = State(initialValue: recipe?.steps ?? [""])
     }
 
@@ -103,6 +110,9 @@ struct RecipeEditorView: View {
                 if hasChanges { confirmsDiscard = true } else { dismiss() }
             })
             .vessScreenBackground(nil, clipsUnderBar: false)
+            .vessSwipeActionsGroup()
+            // Above Save: a removed ingredient can be put back for 4 s.
+            .vessFoodUndoToast()
             .safeAreaInset(edge: .bottom) {
                 // Hidden while typing, so it never covers what's being edited.
                 if !keyboardShown {
@@ -122,7 +132,10 @@ struct RecipeEditorView: View {
                 Button("Keep editing", role: .cancel) {}
             }
             .sheet(isPresented: $addsIngredient) {
-                AddIngredientSheet { ingredients.append($0) }
+                AddIngredientSheet {
+                    ingredients.append($0)
+                    ingredientIDs.append(UUID())
+                }
             }
             .sheet(item: Binding(get: { editingIndex.map(EditingIndex.init) }, set: { editingIndex = $0?.index })) { editing in
                 AddIngredientSheet(existing: ingredients[editing.index]) { changed in
@@ -151,6 +164,8 @@ struct RecipeEditorView: View {
                 }
             }
             .task { await foods.load() }
+            // The draft goes with the editor: its Undo can't fire after.
+            .onDisappear { withdrawIngredientUndo() }
             .vessErrorAlert(isPresented: $showError)
         }
     }
@@ -240,8 +255,9 @@ struct RecipeEditorView: View {
                 .foregroundStyle(VESSColor.secondaryText)
                 .padding(.bottom, VESSSpacing.xs)
             VESSRowGroup {
-                ForEach(Array(ingredients.enumerated()), id: \.offset) { index, ingredient in
-                    VESSSwipeToDelete(onTap: { editingIndex = index }, onDelete: { ingredients.remove(at: index) }) {
+                ForEach(Array(zip(ingredientIDs, ingredients).enumerated()), id: \.element.0) { index, row in
+                    let ingredient = row.1
+                    VESSSwipeActions(onTap: { editingIndex = index }, actions: [.delete { removeIngredient(at: index) }]) {
                         VESSListRow(title: Text(ingredient.name), subtitle: sourceLine(ingredient), value: Text(ingredient.amountText() ?? ""))
                     }
                     .accessibilityHint("Change, or delete")
@@ -265,6 +281,24 @@ struct RecipeEditorView: View {
             .vessListChanges(ingredients.count)
             .vessHairlineBottom()
         }
+    }
+
+    /// Removes it from the draft, with Undo putting it back at the same
+    /// index. Only the draft changes; nothing is saved until Save.
+    private func removeIngredient(at index: Int) {
+        guard ingredients.indices.contains(index) else { return }
+        let ingredient = ingredients.remove(at: index)
+        let id = ingredientIDs.remove(at: index)
+        ingredientUndo = undo.showDeleted(Text("Removed \(ingredient.name)")) { _ in
+            let at = min(index, ingredients.count)
+            ingredients.insert(ingredient, at: at)
+            ingredientIDs.insert(id, at: at)
+        }
+    }
+
+    private func withdrawIngredientUndo() {
+        if let ingredientUndo { undo.withdraw(ingredientUndo) }
+        ingredientUndo = nil
     }
 
     /// "USDA · generic", "From your pantry · use by Thu", "Open Food Facts".
@@ -496,6 +530,7 @@ struct RecipeEditorView: View {
     }
 
     private func save(_ recipe: Recipe) {
+        withdrawIngredientUndo()
         if let onDone {
             onDone(recipe)
             dismiss()
