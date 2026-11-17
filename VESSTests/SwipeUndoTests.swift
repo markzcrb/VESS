@@ -46,7 +46,9 @@ struct SwipeUndoTests {
 
         try store.deleteHydrationLog(id: log.id)
         undo.showDeleted(Text("Deleted")) { try $0.restore(log) }
-        try await Task.sleep(for: .milliseconds(400))
+        // The main actor is shared with the other suites: wait for the
+        // timeout to land rather than a fixed time.
+        for _ in 0..<100 where undo.item != nil { try await Task.sleep(for: .milliseconds(50)) }
 
         #expect(undo.item == nil)
         try undo.undo(in: store)
