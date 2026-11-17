@@ -20,11 +20,13 @@ extension View {
 
 /// Nutrition › Favourites: the foods with a heart, as the Add sheet lists
 /// them. Tapping one opens it in the Add sheet for the likely meal of now on
-/// `day`; swipe left to take it out of Favourites (the heart does the same).
+/// `day`; swipe left to take it out of Favourites (the heart does the same),
+/// with Undo.
 struct FavouritesView: View {
     let day: Date
 
     @Environment(LocalStore.self) private var store
+    @Environment(FoodLogUndo.self) private var undo
     @State private var showError = false
 
     var body: some View {
@@ -32,7 +34,9 @@ struct FavouritesView: View {
                        count: { Text("\($0) saved. Tap one to log it.") },
                        empty: Text("Tap the heart on a food to keep it here."), listIdentifier: "favourites.list",
                        emptyAction: (title: "Search foods", route: nil)) { food, open in
-            VESSSwipeToDelete(onTap: open, actionTitle: "Remove", onDelete: { unfavourite(food) }) {
+            VESSSwipeActions(onTap: open, actions: [
+                VESSSwipeAction(title: "Remove", systemImage: "heart.slash", removesRow: true) { unfavourite(food) },
+            ]) {
                 SavedFoodRowLabel(food: food)
             }
             .accessibilityIdentifier("favourites.row.\(food.name)")
@@ -41,8 +45,17 @@ struct FavouritesView: View {
         .vessErrorAlert(isPresented: $showError)
     }
 
+    /// Nothing is deleted: the food keeps its data, and Undo puts the heart
+    /// back (Favourites sort by name, so it returns to its place).
     private func unfavourite(_ food: Food) {
-        do { try store.setFavorite(false, for: food) } catch { showError = true }
+        do {
+            try store.setFavorite(false, for: food)
+            undo.showDeleted(Text("Removed \(food.name) from Favourites")) { store in
+                try store.setFavorite(true, for: food)
+            }
+        } catch {
+            showError = true
+        }
     }
 }
 
@@ -149,6 +162,7 @@ private struct SavedFoodsList<Row: View>: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(listIdentifier)
         }
+        .vessSwipeActionsGroup()
         .vessScreenBackground()
         .vessHidesTabBar()
         .sheet(item: $addFood) { request in
