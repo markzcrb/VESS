@@ -121,7 +121,9 @@ final class LocalStore {
         _ = revision
         let descriptor = FetchDescriptor<StoredFoodLogEntry>(
             predicate: #Predicate { $0.loggedAt >= start && $0.loggedAt < end },
-            sortBy: [SortDescriptor(\.loggedAt)]
+            // The ID breaks ties (items logged together), so the order is
+            // the same on every read and after an Undo.
+            sortBy: [SortDescriptor(\.loggedAt), SortDescriptor(\.id)]
         )
         return fetchDecoded(descriptor, as: FoodLogEntry.self) { $0.payload }
     }
@@ -248,7 +250,9 @@ final class LocalStore {
         _ = revision
         let descriptor = FetchDescriptor<StoredHydrationLog>(
             predicate: #Predicate { $0.loggedAt >= start && $0.loggedAt < end },
-            sortBy: [SortDescriptor(\.loggedAt)]
+            // The ID breaks ties (items logged together), so the order is
+            // the same on every read and after an Undo.
+            sortBy: [SortDescriptor(\.loggedAt), SortDescriptor(\.id)]
         )
         return fetchDecoded(descriptor, as: HydrationLog.self) { $0.payload }
     }
@@ -553,7 +557,8 @@ final class LocalStore {
     /// The user's habits, in the order they were added.
     var habits: [Habit] {
         _ = revision
-        return fetchDecoded(FetchDescriptor<StoredHabit>(sortBy: [SortDescriptor(\.createdAt)]), as: Habit.self) { $0.payload }
+        // The ID breaks ties (habits added at once), so Undo keeps the order.
+        return fetchDecoded(FetchDescriptor<StoredHabit>(sortBy: [SortDescriptor(\.createdAt), SortDescriptor(\.id)]), as: Habit.self) { $0.payload }
     }
 
     /// Adds or updates a habit.
