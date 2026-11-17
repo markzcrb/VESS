@@ -50,6 +50,49 @@ enum ActivityRoute: Hashable {
 
 /// "Sun · Run · 5.2 km [RECORDED] · 32 min · Apple Watch · 368 kcal". Entered
 /// workouts show "≈" and their effort; the tag carries the meaning.
+/// A workout in a list, to its detail screen. Workouts entered in UMEVA
+/// swipe to delete (what the detail screen's Delete does, without its
+/// confirmation, with Undo); recorded ones come from Apple Health, which
+/// UMEVA only reads, so they don't swipe.
+struct ActivityWorkoutLink: View {
+    let workout: Workout
+    var day: Text?
+
+    @Environment(LocalStore.self) private var store
+    @Environment(FoodLogUndo.self) private var undo
+    @Environment(\.vessHaptics) private var haptics
+    @Environment(\.vessPush) private var push
+    @State private var showError = false
+
+    var body: some View {
+        if !workout.isRecorded, let push {
+            VESSSwipeActions(onTap: { push(ActivityRoute.workout(workout.id)) }, actions: [.delete(action: delete)]) {
+                ActivityWorkoutRow(workout: workout, day: day)
+            }
+            .accessibilityHint("Open, or delete")
+            .vessErrorAlert(isPresented: $showError)
+        } else {
+            NavigationLink(value: ActivityRoute.workout(workout.id)) {
+                ActivityWorkoutRow(workout: workout, day: day)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func delete() {
+        let workout = workout
+        do {
+            try store.deleteWorkout(id: workout.id)
+            haptics.play(.warning)
+            undo.showDeleted(Text("Deleted \(Text(workout.type.title))")) { store in
+                try store.restore(workout)
+            }
+        } catch {
+            showError = true
+        }
+    }
+}
+
 struct ActivityWorkoutRow: View {
     let workout: Workout
     /// The short day on the left; `nil` in lists already grouped by day.

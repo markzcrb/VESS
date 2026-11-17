@@ -35,6 +35,7 @@ struct ActivityView: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
         }
+        .vessSwipeActionsGroup()
         .vessScreenBackground(.activity)
         .vessDetailTitle("Activity")
         .vessHidesTabBar()
@@ -322,10 +323,7 @@ struct ActivityView: View {
     private func workoutRows(_ workouts: [Workout], data: ActivityData) -> some View {
         VESSRowGroup {
             ForEach(workouts) { workout in
-                NavigationLink(value: ActivityRoute.workout(workout.id)) {
-                    ActivityWorkoutRow(workout: workout, day: workout.completedAt.map { data.shortDay($0) })
-                }
-                .buttonStyle(.plain)
+                ActivityWorkoutLink(workout: workout, day: workout.completedAt.map { data.shortDay($0) })
             }
         }
         .vessHairlineBottom()

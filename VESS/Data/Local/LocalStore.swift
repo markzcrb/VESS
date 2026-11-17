@@ -702,6 +702,14 @@ final class LocalStore {
         try save(item)
     }
 
+    /// A deleted entered workout. Recorded ones come from Apple Health,
+    /// which UMEVA only reads: they're never deleted, so never restored.
+    func restore(_ workout: Workout) throws {
+        let id = workout.id
+        guard try context.fetchCount(FetchDescriptor<StoredWorkout>(predicate: #Predicate { $0.id == id })) == 0 else { return }
+        try save(workout)
+    }
+
     /// Every tick of one habit, for putting it back after a delete.
     func habitChecks(for habitID: UUID) -> [HabitCheck] {
         _ = revision

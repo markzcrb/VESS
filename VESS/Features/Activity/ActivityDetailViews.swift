@@ -340,6 +340,7 @@ struct ActivityHistoryView: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
         }
+        .vessSwipeActionsGroup()
         .vessScreenBackground(.activity)
         .vessDetailTitle("History")
         .vessHidesTabBar()
@@ -375,10 +376,7 @@ struct ActivityHistoryView: View {
                     VESSRow(title: Text("No workout")) { EmptyView() } trailing: { EmptyView() }
                 } else {
                     ForEach(workouts) { workout in
-                        NavigationLink(value: ActivityRoute.workout(workout.id)) {
-                            ActivityWorkoutRow(workout: workout)
-                        }
-                        .buttonStyle(.plain)
+                        ActivityWorkoutLink(workout: workout)
                     }
                 }
             }
