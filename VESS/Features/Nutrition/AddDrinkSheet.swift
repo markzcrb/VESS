@@ -323,11 +323,23 @@ struct AddDrinkSheet: View {
         strength = .regular
     }
 
+    /// Swipe or context menu: deleted at once; Undo (4 s) puts it back in
+    /// the same place in Your drinks.
     private func deleteSaved(_ drink: SavedDrink) {
         guard var profile = store.profile else { return }
-        profile.savedDrinks = (profile.savedDrinks ?? []).filter { $0.id != drink.id }
+        let drinks = profile.savedDrinks ?? []
+        guard let index = drinks.firstIndex(where: { $0.id == drink.id }) else { return }
+        profile.savedDrinks = drinks.filter { $0.id != drink.id }
         if saved?.id == drink.id { select(.water) }
-        do { try store.saveProfile(profile) } catch { showError = true }
+        do {
+            try store.saveProfile(profile)
+            haptics.play(.warning)
+            undo.showDeleted(Text("Deleted \(drink.name)")) { store in
+                try store.restore(drink, at: index)
+            }
+        } catch {
+            showError = true
+        }
     }
 
     private func select(_ option: DrinkPreset) {
@@ -417,18 +429,17 @@ private struct MoreDrinksView: View {
                 if !saved.isEmpty {
                     group("Your drinks") {
                         ForEach(saved) { drink in
-                            Button { onSelectSaved(drink) } label: {
+                            VESSSwipeActions(background: VESSColor.card, onTap: { onSelectSaved(drink) },
+                                             actions: [.delete { onDeleteSaved(drink) }]) {
                                 row(symbol: drink.basedOn.symbol, title: Text(verbatim: drink.name),
                                     subtitle: Text("\(VESSFormat.milliliters(drink.volumeMilliliters))\u{00A0}ml"),
                                     isSelected: drink.id == savedSelection)
                             }
-                            .buttonStyle(.plain)
                             .contextMenu {
                                 Button("Edit", systemImage: "pencil") { onEditSaved(drink) }
                                 Button("Delete", systemImage: "trash", role: .destructive) { onDeleteSaved(drink) }
                             }
                             .accessibilityAction(named: "Edit") { onEditSaved(drink) }
-                            .accessibilityAction(named: "Delete") { onDeleteSaved(drink) }
                             .accessibilityIdentifier("addDrink.saved")
                         }
                     }
@@ -457,7 +468,10 @@ private struct MoreDrinksView: View {
             .vessContentTop(VESSSpacing.md)
             .padding(.bottom, VESSSpacing.huge)
         }
+        .vessSwipeActionsGroup()
         .background(VESSColor.card)
+        // Pushed on the sheet's stack, so it shows its own Undo.
+        .vessFoodUndoToast()
         .vessDetailTitle("Drinks")
     }
 

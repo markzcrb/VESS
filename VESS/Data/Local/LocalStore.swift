@@ -695,6 +695,16 @@ final class LocalStore {
         try add(log)
     }
 
+    /// A deleted saved drink, back at `index` in the profile's list.
+    func restore(_ drink: SavedDrink, at index: Int) throws {
+        guard var profile else { return }
+        var drinks = profile.savedDrinks ?? []
+        guard !drinks.contains(where: { $0.id == drink.id }) else { return }
+        drinks.insert(drink, at: min(max(0, index), drinks.count))
+        profile.savedDrinks = drinks
+        try saveProfile(profile)
+    }
+
     // MARK: Export
 
     /// Everything VESS stores on this iPhone, as one JSON document (E07).
