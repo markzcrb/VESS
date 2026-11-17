@@ -748,6 +748,29 @@ final class LocalStore {
         try save()
     }
 
+    /// A user or AI recipe as stored: the recipe, its photo's bytes and
+    /// when it last changed, so a restore is exact.
+    struct RecipeSnapshot {
+        let recipe: Recipe
+        let photo: Data?
+        let updatedAt: Date
+    }
+
+    func recipeSnapshot(id: String) -> RecipeSnapshot? {
+        guard let record = try? context.fetch(FetchDescriptor<StoredRecipe>(predicate: #Predicate { $0.id == id })).first,
+              let recipe = try? decoder.decode(Recipe.self, from: record.payload) else { return nil }
+        return RecipeSnapshot(recipe: recipe, photo: record.photo, updatedAt: record.updatedAt)
+    }
+
+    /// A deleted recipe: the same ID (planned meals and logged entries keep
+    /// pointing at it), data, photo and dates.
+    func restore(_ snapshot: RecipeSnapshot) throws {
+        let id = snapshot.recipe.id
+        guard try context.fetchCount(FetchDescriptor<StoredRecipe>(predicate: #Predicate { $0.id == id })) == 0 else { return }
+        context.insert(StoredRecipe(id: id, updatedAt: snapshot.updatedAt, payload: try encoder.encode(snapshot.recipe), photo: snapshot.photo))
+        try save()
+    }
+
     /// A deleted saved drink, back at `index` in the profile's list.
     func restore(_ drink: SavedDrink, at index: Int) throws {
         guard var profile else { return }

@@ -4,6 +4,8 @@ import SwiftUI
 /// cooked first, then the rest in the chosen order. Stays on this iPhone.
 struct MyRecipesContent: View {
     @Environment(LocalStore.self) private var store
+    @Environment(FoodLogUndo.self) private var undo
+    @Environment(\.vessHaptics) private var haptics
 
     enum Sort: CaseIterable {
         case name, recentlyAdded, quickest
@@ -19,6 +21,9 @@ struct MyRecipesContent: View {
 
     @State private var sort: Sort = .name
     @State private var showsEditor = false
+    /// The recipe opened from its row (R04).
+    @State private var opened: Recipe?
+    @State private var showError = false
 
     /// How many recently cooked recipes are shown first.
     static let recentCount = 3
@@ -92,7 +97,25 @@ struct MyRecipesContent: View {
                 .foregroundStyle(VESSColor.tertiaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .vessSwipeActionsGroup()
         .fullScreenCover(isPresented: $showsEditor) { RecipeEditorView(recipe: nil) }
+        .navigationDestination(item: $opened) { RecipeView(recipe: $0) }
+        .vessErrorAlert(isPresented: $showError)
+    }
+
+    /// What the recipe's Delete does, without its confirmation: Undo (4 s)
+    /// restores it exactly, photo included. Meals logged from it stay either way.
+    private func delete(_ recipe: Recipe) {
+        guard let snapshot = store.recipeSnapshot(id: recipe.id) else { return }
+        do {
+            try store.deleteRecipe(id: recipe.id)
+            haptics.play(.warning)
+            undo.showDeleted(Text("Deleted \(recipe.name)")) { store in
+                try store.restore(snapshot)
+            }
+        } catch {
+            showError = true
+        }
     }
 
     private func sorted(_ recipes: [Recipe]) -> [Recipe] {
@@ -106,7 +129,7 @@ struct MyRecipesContent: View {
     private func rows(_ recipes: [Recipe], cooked: [String: (count: Int, last: Date)], showsCooked: Bool) -> some View {
         VESSRowGroup {
             ForEach(recipes) { recipe in
-                NavigationLink { RecipeView(recipe: recipe) } label: {
+                VESSSwipeActions(onTap: { opened = recipe }, actions: [.delete { delete(recipe) }]) {
                     VESSRecipeCard(
                         size: .row,
                         photo: recipe.photoImage(store: store),
@@ -116,7 +139,6 @@ struct MyRecipesContent: View {
                         badges: badges(recipe, cookedCount: showsCooked ? cooked[recipe.id]?.count ?? 0 : 0, showsProtein: showsCooked)
                     )
                 }
-                .buttonStyle(.plain)
                 .accessibilityIdentifier("myRecipes.row.\(recipe.id)")
             }
         }
