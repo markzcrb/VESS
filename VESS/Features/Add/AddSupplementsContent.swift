@@ -73,6 +73,8 @@ struct AddSupplementsContent: View {
                 if !store.supplements.isEmpty {
                     NavigationLink {
                         SupplementsView()
+                            // Pushed on the sheet's stack, so it shows its own Undo.
+                            .vessFoodUndoToast()
                             .vessSheetPush("Supplements", onClose: { dismiss() })
                     } label: {
                         HStack(spacing: 2) {
