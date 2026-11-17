@@ -88,7 +88,13 @@ final class FoodLogUndo {
         dismissal?.cancel()
         let item = Item(message: message, undo: undo)
         self.item = item
-        let duration = isVoiceOverRunning() ? voiceOverDuration : duration
+        let voiceOver = isVoiceOverRunning()
+        let duration = voiceOver ? voiceOverDuration : duration
+        // Once per toast, from here rather than the views: a toast can be
+        // drawn on a sheet and on the screen behind it at the same time.
+        if voiceOver {
+            AccessibilityNotification.Announcement(String(localized: "Undo available")).post()
+        }
         dismissal = Task { [weak self] in
             try? await Task.sleep(for: duration)
             guard !Task.isCancelled else { return }
@@ -128,7 +134,10 @@ private struct FoodUndoToastModifier: ViewModifier {
                 }
             }
             .animation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.toast, value: undo.item?.id)
-            .vessErrorAlert(isPresented: $showError)
+            // A failed Undo is offered again; Try again retries it.
+            .vessErrorAlert(isPresented: $showError, retry: undo.item == nil ? nil : {
+                do { try undo.undo(in: store) } catch { showError = true }
+            })
             #if DEBUG
             // The swipe clip (`-swipeDemo`): Undo, two seconds in.
             .task(id: undo.item?.id) {
