@@ -71,20 +71,21 @@ final class FoodLogUndo {
     }
 
     /// Reverses the last log or delete, once. If it fails (nothing was
-    /// changed), the toast comes back so Undo can be tried again.
+    /// changed), the toast comes back without a timeout, so Undo can be
+    /// tried again after the error alert, however long that takes.
     func undo(in store: LocalStore) throws {
         guard let item else { return }
         clear()
         do {
             try item.undo(store)
         } catch {
-            present(item.message, undo: item.undo)
+            present(item.message, undo: item.undo, expires: false)
             throw error
         }
     }
 
     @discardableResult
-    private func present(_ message: Text, undo: @escaping (LocalStore) throws -> Void) -> Item.ID {
+    private func present(_ message: Text, undo: @escaping (LocalStore) throws -> Void, expires: Bool = true) -> Item.ID {
         dismissal?.cancel()
         let item = Item(message: message, undo: undo)
         self.item = item
@@ -94,6 +95,10 @@ final class FoodLogUndo {
         // drawn on a sheet and on the screen behind it at the same time.
         if voiceOver {
             AccessibilityNotification.Announcement(String(localized: "Undo available")).post()
+        }
+        guard expires else {
+            dismissal = nil
+            return item.id
         }
         dismissal = Task { [weak self] in
             try? await Task.sleep(for: duration)

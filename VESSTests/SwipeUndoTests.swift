@@ -75,17 +75,19 @@ struct SwipeUndoTests {
     }
 
     @Test("An Undo that fails comes back, so it can be tried again; then it runs once")
-    func failedUndoRetries() throws {
+    func failedUndoRetries() async throws {
         struct SaveFailed: Error {}
         let store = try LocalStore.inMemory()
-        let undo = FoodLogUndo()
+        let undo = FoodLogUndo(duration: .milliseconds(1))
         var attempts = 0
         undo.showDeleted(Text("Deleted")) { _ in
             attempts += 1
             if attempts == 1 { throw SaveFailed() }
         }
         #expect(throws: SaveFailed.self) { try undo.undo(in: store) }
-        #expect(undo.item != nil, "Offered again after the failure")
+        // Longer than the toast's own timeout: the re-offered one doesn't expire.
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(undo.item != nil, "Offered again after the failure, without a timeout")
         try undo.undo(in: store)
         try undo.undo(in: store)
         #expect(attempts == 2)
