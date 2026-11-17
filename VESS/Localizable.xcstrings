@@ -6309,6 +6309,9 @@
     "Photo and menu estimates use AI." : {
 
     },
+    "Photo and menu estimates, unlimited, fair use up to %lld a day" : {
+
+    },
     "Photo estimate" : {
 
     },

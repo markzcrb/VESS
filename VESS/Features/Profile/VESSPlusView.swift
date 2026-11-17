@@ -173,12 +173,25 @@ struct VESSPlusView: View {
         let plus = UMEVAPlusLimits.plus
         return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             includedRow("camera", Text("Photo and menu estimates · \(PlusLimitCopy.unlimited)"))
+                .accessibilityLabel(Text("Photo and menu estimates, unlimited, fair use up to \(plus.photoEstimates) a day"))
             includedRow("bubble.left", Text("Coach questions · \(PlusLimitCopy.perDay(plus.coachQuestions))"))
             includedRow("fork.knife", Text("AI Chef recipes · \(PlusLimitCopy.perDay(plus.chefRecipes))"))
             includedRow("chart.bar", Text("Insights and Health patterns · all history"))
+            // Large text: the button isn't pinned and comes far below, so
+            // the footnote stays with the list.
+            if !pinsButton { fairUse }
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("plus.included")
+    }
+
+    /// "*Fair use: up to 30 photo and menu estimates a day."
+    private var fairUse: some View {
+        Text(PlusLimitCopy.fairUse())
+            .vessTextStyle(.caption)
+            .foregroundStyle(VESSColor.tertiaryText)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("plus.fairUse")
     }
 
     private func includedRow(_ systemImage: String, _ text: Text) -> some View {
@@ -287,12 +300,9 @@ struct VESSPlusView: View {
                     .accessibilityIdentifier("plus.tester")
             }
             // What "Unlimited*" means, at the bottom as on the welcome screen.
-            Text(PlusLimitCopy.fairUse())
-                .vessTextStyle(.caption)
-                .foregroundStyle(VESSColor.tertiaryText)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("plus.fairUse")
+            if pinsButton {
+                fairUse.multilineTextAlignment(.center)
+            }
             if !isSubscribed {
                 // "Billed yearly after the trial. Cancel any time in
                 // Settings." and the renewal terms.
