@@ -489,6 +489,7 @@ private struct DrinksDayView: View {
 
     @Environment(LocalStore.self) private var store
     @Environment(FoodLogUndo.self) private var undo
+    @Environment(\.vessHaptics) private var haptics
     @Environment(\.vessSheetPushContext) private var sheetPush
     @State private var editing: HydrationLog?
     @State private var showCaffeine = false
@@ -514,7 +515,7 @@ private struct DrinksDayView: View {
                     HydrationTimeline(logs: logs, now: isToday ? AppClock.now : nil, calendar: calendar)
                     VESSRowGroup {
                         ForEach(logs.sorted { $0.loggedAt > $1.loggedAt }) { log in
-                            VESSSwipeToDelete(background: VESSColor.card, onTap: { editing = log }, onDelete: { delete(log) }) {
+                            VESSSwipeActions(background: VESSColor.card, onTap: { editing = log }, actions: [.delete { delete(log) }]) {
                                 DrinkLogRow(log: log)
                             }
                             .accessibilityHint("Edit, or delete")
@@ -533,6 +534,7 @@ private struct DrinksDayView: View {
             .vessContentTop(VESSSpacing.md)
             .padding(.bottom, VESSSpacing.huge)
         }
+        .vessSwipeActionsGroup()
         .background(VESSColor.card)
         .vessFoodUndoToast()
         .navigationDestination(isPresented: $showCaffeine) {
@@ -545,8 +547,9 @@ private struct DrinksDayView: View {
     private func delete(_ log: HydrationLog) {
         do {
             try store.deleteHydrationLog(id: log.id)
-            undo.show(Text("Deleted \(log.drinkName)")) { store in
-                try store.add(log)
+            haptics.play(.warning)
+            undo.showDeleted(Text("Deleted \(log.drinkName)")) { store in
+                try store.restore(log)
             }
         } catch {
             showError = true
