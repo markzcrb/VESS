@@ -82,7 +82,9 @@ struct OnboardingFlow: View {
                         .padding(.top, VESSSpacing.xl)
                         .padding(.bottom, VESSSpacing.xl)
                 }
-                .scrollDismissesKeyboard(.interactively)
+                // Dragging closes the keyboard right away: while the keyboard follows
+                // the finger, the Done bar rides over the docked Continue.
+                .scrollDismissesKeyboard(.immediately)
                 .id(step)
                 .transition(stepTransition)
             }

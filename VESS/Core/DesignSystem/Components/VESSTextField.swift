@@ -129,31 +129,59 @@ private struct NumberPadDoneButton: ViewModifier {
     @State private var focus = NumberPadFocus.shared
 
     func body(content: Content) -> some View {
-        content.toolbar {
-            if focus.isNumberPad {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") {
-                        #if canImport(UIKit)
-                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                        #endif
+        content
+            // The screen shrank for the Done bar: keep the field in view.
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _ in
+                #if canImport(UIKit)
+                if focus.isNumberPad { DispatchQueue.main.async { focus.revealField() } }
+                #endif
+            }
+            .toolbar {
+                if focus.isNumberPad {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("Done") {
+                            #if canImport(UIKit)
+                            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                            #endif
+                        }
+                        .accessibilityIdentifier("keyboard.done")
                     }
-                    .accessibilityIdentifier("keyboard.done")
                 }
             }
-        }
     }
 }
 
 /// Whether the field being edited uses a number pad, from UIKit's begin
 /// and end editing notifications (they carry the field and its keyboard).
+///
+/// With the keyboard down, Done waits until the keyboard is up. Added
+/// together with the field, iOS 27's floating bar flew in ahead of the
+/// keyboard, and SwiftUI's keyboard avoidance then settled 82 pt short of
+/// it, leaving Done over a button docked above the keyboard (onboarding's
+/// Continue) until focus moved. Added to a keyboard that is already up, as
+/// when focus moves between fields, the layout makes room for it. That
+/// room arrives after the field was scrolled into view, so the screen
+/// brings the field back into view when it shrinks for the bar (Height sat
+/// behind Continue).
 @MainActor @Observable
 final class NumberPadFocus {
     static let shared = NumberPadFocus()
 
     private(set) var isNumberPad = false
+    /// The field being edited has a number pad (Done may still be waiting).
+    @ObservationIgnored private var editsNumberPad = false
+    @ObservationIgnored private var isKeyboardUp = false
+    /// keyboardWillShow arrived: a keyboard is on its way, wait for it.
+    @ObservationIgnored private var isKeyboardComing = false
+    #if canImport(UIKit)
+    @ObservationIgnored private weak var field: UIView?
+    #endif
 
     #if canImport(UIKit)
+    /// How long Done waits for the keyboard before it is added anyway.
+    nonisolated static let keyboardShowFallback: TimeInterval = 0.6
+
     /// The keyboards without a Return key.
     nonisolated static func isNumberPad(_ type: UIKeyboardType) -> Bool {
         [.numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad].contains(type)
@@ -165,15 +193,77 @@ final class NumberPadFocus {
             center.addObserver(forName: name, object: nil, queue: .main) { note in
                 MainActor.assumeIsolated {
                     let type = (note.object as? UITextField)?.keyboardType ?? (note.object as? UITextView)?.keyboardType
-                    NumberPadFocus.shared.isNumberPad = type.map(NumberPadFocus.isNumberPad) ?? false
+                    let focus = NumberPadFocus.shared
+                    focus.field = note.object as? UIView
+                    focus.editsNumberPad = type.map(NumberPadFocus.isNumberPad) ?? false
+                    if !focus.editsNumberPad {
+                        focus.isNumberPad = false
+                    } else if focus.isKeyboardUp || focus.isNumberPad {
+                        // Keyboard up, or from one number field to the next
+                        // (Done still shown): at once, without a flicker.
+                        focus.isNumberPad = true
+                    } else {
+                        // No keyboard comes up with a hardware keyboard, so
+                        // no keyboardDidShow: Done is added anyway.
+                        let field = focus.field
+                        DispatchQueue.main.asyncAfter(deadline: .now() + NumberPadFocus.keyboardShowFallback) {
+                            MainActor.assumeIsolated {
+                                let focus = NumberPadFocus.shared
+                                if focus.editsNumberPad, !focus.isNumberPad, !focus.isKeyboardComing, focus.field === field {
+                                    focus.isNumberPad = true
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
         for name in [UITextField.textDidEndEditingNotification, UITextView.textDidEndEditingNotification] {
-            center.addObserver(forName: name, object: nil, queue: .main) { _ in
-                MainActor.assumeIsolated { NumberPadFocus.shared.isNumberPad = false }
+            center.addObserver(forName: name, object: nil, queue: .main) { note in
+                MainActor.assumeIsolated {
+                    let focus = NumberPadFocus.shared
+                    // A late end for a field that is no longer edited changes nothing.
+                    guard focus.field == nil || note.object as? UIView === focus.field else { return }
+                    focus.field = nil
+                    focus.editsNumberPad = false
+                    // Cleared on the next turn unless another field begins
+                    // editing (focus moving between number fields keeps Done).
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated {
+                            if NumberPadFocus.shared.field == nil { NumberPadFocus.shared.isNumberPad = false }
+                        }
+                    }
+                }
             }
         }
+        center.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { NumberPadFocus.shared.isKeyboardComing = true }
+        }
+        center.addObserver(forName: UIResponder.keyboardDidShowNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                let focus = NumberPadFocus.shared
+                focus.isKeyboardComing = false
+                focus.isKeyboardUp = true
+                if focus.isNumberPad != focus.editsNumberPad { focus.isNumberPad = focus.editsNumberPad }
+            }
+        }
+        center.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                NumberPadFocus.shared.isKeyboardUp = false
+                NumberPadFocus.shared.isKeyboardComing = false
+            }
+        }
+    }
+
+    /// Scrolls the number field being edited into view in its scroll view,
+    /// with a field's spacing around it (a no-op when it is in view).
+    func revealField() {
+        guard isNumberPad, let field else { return }
+        var ancestor = field.superview
+        while let view = ancestor, !(view is UIScrollView) { ancestor = view.superview }
+        guard let scrollView = ancestor as? UIScrollView else { return }
+        let rect = field.convert(field.bounds, to: scrollView).insetBy(dx: 0, dy: -VESSSpacing.md)
+        scrollView.scrollRectToVisible(rect, animated: true)
     }
     #else
     private init() {}
