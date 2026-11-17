@@ -675,6 +675,26 @@ final class LocalStore {
             .count { $0.recipeID == recipeID }
     }
 
+    // MARK: Restore (Undo)
+
+    // Each puts a deleted record back exactly: the same ID, so references
+    // stay valid, and the same data, so it sorts where it was. A record that
+    // is already there is left alone, so a restore never duplicates.
+
+    /// A deleted food log entry: same meal, time and data.
+    func restore(_ entry: FoodLogEntry) throws {
+        let id = entry.id
+        guard try context.fetchCount(FetchDescriptor<StoredFoodLogEntry>(predicate: #Predicate { $0.id == id })) == 0 else { return }
+        try add(entry)
+    }
+
+    /// A deleted drink.
+    func restore(_ log: HydrationLog) throws {
+        let id = log.id
+        guard try context.fetchCount(FetchDescriptor<StoredHydrationLog>(predicate: #Predicate { $0.id == id })) == 0 else { return }
+        try add(log)
+    }
+
     // MARK: Export
 
     /// Everything VESS stores on this iPhone, as one JSON document (E07).

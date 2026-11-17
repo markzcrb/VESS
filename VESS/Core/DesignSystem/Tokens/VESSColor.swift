@@ -94,6 +94,16 @@ enum VESSColor {
     static let criticalText = Color(.vessCriticalText)
     static let criticalTint = Color(.vessCriticalTint)
 
+    // MARK: Swipe actions
+
+    /// The round Delete button behind a swiped row (`VESSSwipeActions`).
+    /// Symbols on it use `onActionFill` (at least 4:1 in both modes).
+    static let criticalFill = Color(.vessCriticalFill)
+    /// Any other swipe action that deletes nothing ("Remove" from Favourites).
+    static let actionFill = Color(.vessActionFill)
+    /// Symbols on `criticalFill` and `actionFill`: white in both modes.
+    static let onActionFill = Color(.vessOnActionFill)
+
     // MARK: Charts
 
     static let chartTrack = Color(.vessChartTrack)

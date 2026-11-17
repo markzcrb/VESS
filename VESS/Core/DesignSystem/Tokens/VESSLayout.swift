@@ -49,6 +49,44 @@ enum VESSSize {
     static let tabBarFade: CGFloat = 120
 }
 
+/// `VESSSwipeActions` geometry (iOS 26 Notes: round buttons with a label
+/// under each, to the right of a row that slides left).
+enum VESSSwipeLayout {
+    /// The round button, scaled with Dynamic Type (`@ScaledMetric`) and never
+    /// taller than the row leaves room for.
+    static let buttonDiameter: CGFloat = 52
+    /// The smallest a button gets in a short row.
+    static let minimumButtonDiameter: CGFloat = 30
+    /// The symbol on a button, as a share of its diameter.
+    static let symbolScale: CGFloat = 0.38
+    /// Between two buttons, and from the last one to the row's trailing edge.
+    static let buttonSpacing: CGFloat = VESSSpacing.xs
+    static let edgeInset: CGFloat = VESSSpacing.xs
+    /// Between a button and its label.
+    static let labelGap: CGFloat = VESSSpacing.xxs / 2
+    /// Above and below the button and label, inside the row.
+    static let verticalInset: CGFloat = VESSSpacing.xxs / 2
+    /// One label line (caption2), for fitting the button in the row.
+    static let labelLineHeight: CGFloat = 13
+    /// The swiped row's corners, reached after `cornerRampDistance` of travel.
+    static let rowCornerRadius: CGFloat = VESSRadius.thumbnail
+    static let cornerRampDistance: CGFloat = 24
+    /// A button arrives `scaleFrom` → 1 and fades in over one slot of travel;
+    /// each one starts `stagger` of a slot after the one to its right.
+    static let scaleFrom: CGFloat = 0.6
+    static let stagger: CGFloat = 0.5
+    /// Past the open width without a full-swipe action, travel slows to this.
+    static let rubberBand: CGFloat = 0.3
+    /// A full swipe commits past this share of the row's width (and never
+    /// before the buttons are fully out plus `fullSwipeMinimumExtra`).
+    static let fullSwipeFraction: CGFloat = 0.55
+    static let fullSwipeMinimumExtra: CGFloat = 56
+    /// Horizontal travel before a drag counts as a swipe; less is a tap or a scroll.
+    static let minimumDragDistance: CGFloat = 20
+    /// A row that moves this far on screen while open (a scroll) closes.
+    static let scrollCloseDistance: CGFloat = 2
+}
+
 /// Ring geometry. The stroke is 9.5 % of the radius, flat caps, starting at
 /// 12 o'clock: 11.8 pt on the 248 pt hero ring.
 enum VESSRing {
@@ -79,6 +117,14 @@ enum VESSMotion {
     static let selection = Animation.snappy(duration: 0.25)
     /// The Undo toast after logging.
     static let toast = Animation.spring(response: 0.38, dampingFraction: 0.86)
+    /// How long every Undo toast stays ("Added …", "Deleted …").
+    static let undoDuration: Duration = .seconds(4)
+    /// A swiped row settling open or closed when the finger lifts, and the
+    /// Delete button stretching across at the full-swipe point.
+    static let swipeSettle = Animation.spring(response: 0.34, dampingFraction: 0.86)
+    /// A full swipe: the row slides out, then collapses to no height.
+    static let swipeExit = Animation.easeOut(duration: 0.18)
+    static let swipeCollapse = Animation.easeInOut(duration: 0.24)
     /// B01, cold launch only: the wordmark stays still while the store opens,
     /// at least `splashMinimumHold` and never past `splashMaximum` from the
     /// first frame (before Today; B02 next and Reduce Motion don't wait for

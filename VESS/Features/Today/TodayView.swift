@@ -41,6 +41,10 @@ struct TodayView: View {
             }
         }
         .environment(\.vessPush, VESSPushAction { path.append($0) })
+        #if DEBUG
+        // The swipe clip opens on Hydration's drinks.
+        .onAppear { if SwipeDemo.isOn, path.isEmpty { path.append(HydrationRoute.hydration) } }
+        #endif
     }
 
     private func content(profile: UserProfile, now: Date) -> some View {
@@ -280,7 +284,7 @@ struct TodayView: View {
         undoDismissal?.cancel()
         undoLog = log
         undoDismissal = Task {
-            try? await Task.sleep(for: .seconds(5))
+            try? await Task.sleep(for: VESSMotion.undoDuration)
             guard !Task.isCancelled else { return }
             undoLog = nil
         }

@@ -1,0 +1,466 @@
+import SwiftUI
+
+/// One action behind a swiped row: a round button with a symbol and a short
+/// label under it.
+struct VESSSwipeAction: Identifiable {
+    enum Role {
+        /// Deletes something: `criticalFill`.
+        case destructive
+        /// Anything else ("Remove" from Favourites deletes nothing): `actionFill`.
+        case neutral
+    }
+
+    /// The label under the button, and the row's VoiceOver action.
+    let title: LocalizedStringResource
+    let systemImage: String
+    var role: Role = .neutral
+    /// The row goes away when this runs (Delete, Remove): the row collapses
+    /// first, and as the trailing action a full swipe runs it.
+    var removesRow = false
+    let action: () -> Void
+
+    var id: String { title.key }
+
+    /// Delete, in red, with a full swipe.
+    static func delete(_ title: LocalizedStringResource = "Delete", action: @escaping () -> Void) -> Self {
+        Self(title: title, systemImage: "trash", role: .destructive, removesRow: true, action: action)
+    }
+}
+
+/// Swipe a row left to reveal up to three round actions, for rows in a
+/// hairline list (not a `List`), as in iOS 26 Notes. It draws the same on
+/// iOS 18, 26 and 27: no `.swipeActions`, nothing version-dependent.
+///
+/// - The buttons follow the finger: each scales 0.6 → 1 and fades in with
+///   the drag, the trailing one first. On release the row springs open or
+///   closed.
+/// - When the trailing action removes the row (Delete), a full swipe past
+///   `VESSSwipeLayout.fullSwipeFraction` stretches it across the row with a
+///   light haptic and a bounce of its symbol; on release the row slides out,
+///   collapses to no height, and the action runs. No confirmation: callers
+///   offer Undo (`FoodLogUndo.showDeleted`).
+/// - Horizontal drags only, so the page still scrolls. Scrolling, or a tap
+///   on the row or (inside `vessSwipeActionsGroup()`) anywhere else, closes
+///   an open row; in a group only one row is open at a time.
+/// - VoiceOver gets every action as a named action on the row; the revealed
+///   buttons are hidden from it. Hints set by the caller stay.
+/// - Reduce Motion: no springs and no scaling; the buttons only fade, the row
+///   settles at once, and a full swipe fades the row out.
+///
+/// Tapping the row calls `onTap`. The row must not be a `Button`: a button
+/// takes the touch before the drag can, so the swipe never starts. A tap
+/// gesture fails as soon as the finger moves, and the drag runs alongside
+/// the scroll view's own pan.
+struct VESSSwipeActions<Content: View>: View {
+    /// Painted only while the row is swiped, so the buttons stay behind it;
+    /// at rest the row sits on the page's own background.
+    var background: Color = VESSColor.background
+    var onTap: (() -> Void)?
+    /// Leading to trailing; at most three.
+    let actions: [VESSSwipeAction]
+    @ViewBuilder let content: Content
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(VESSSwipeGroup.self) private var group: VESSSwipeGroup?
+    @ScaledMetric(relativeTo: .body) private var scaledDiameter = VESSSwipeLayout.buttonDiameter
+    @ScaledMetric(relativeTo: .caption2) private var labelLine = VESSSwipeLayout.labelLineHeight
+
+    @State private var rowID = UUID()
+    @State private var offset: CGFloat = 0
+    @State private var isOpen = false
+    @State private var axis: Axis?
+    @State private var isPastCommit = false
+    @State private var committing: VESSSwipeAction.ID?
+    @State private var isFaded = false
+    @State private var isCollapsed = false
+    @State private var size: CGSize = .zero
+    @State private var bounce = 0
+    /// Where the row is on screen, without re-rendering on every scroll.
+    @State private var position = Position()
+
+    var body: some View {
+        ZStack(alignment: .trailing) {
+            if reveal > 0 {
+                buttons
+                    .accessibilityHidden(true)
+            }
+            content
+                .background(reveal > 0 ? background : .clear)
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .contentShape(Rectangle())
+                .offset(x: offset)
+                .onTapGesture(perform: tapRow)
+                .simultaneousGesture(drag)
+        }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { new in
+            if committing == nil { size = new }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
+            moved(to: y)
+        }
+        .frame(height: isCollapsed ? 0 : nil, alignment: .top)
+        .opacity(isFaded || isCollapsed ? 0 : 1)
+        // Vertically only: the row slides into the page margin, as a
+        // full-width row would, instead of being cut at the text inset.
+        .clipShape(VerticalClip())
+        .vessHaptic(.threshold, trigger: isPastCommit) { old, new in new && !old }
+        .onChange(of: group?.openRow) { _, open in
+            // Another row opened, or a tap elsewhere closed them all.
+            if open != rowID, isOpen || offset != 0, axis == nil, committing == nil { close() }
+        }
+        #if DEBUG
+        .onAppear(perform: playDemoIfFirst)
+        #endif
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(onTap == nil ? [] : .isButton)
+        .accessibilityAction { onTap?() }
+        .accessibilityActions {
+            ForEach(actions) { action in
+                Button { action.action() } label: { Text(action.title) }
+            }
+        }
+    }
+
+    // MARK: Buttons
+
+    private var buttons: some View {
+        HStack(spacing: VESSSwipeLayout.buttonSpacing) {
+            ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
+                let isStretched = committing == action.id || (isPastCommit && index == actions.count - 1)
+                button(action, progress: progress(fromTrailing: actions.count - 1 - index), isStretched: isStretched)
+                    .opacity(isStretching && !isStretched ? 0 : 1)
+            }
+        }
+        .padding(.horizontal, VESSSwipeLayout.edgeInset)
+    }
+
+    private func button(_ action: VESSSwipeAction, progress: CGFloat, isStretched: Bool) -> some View {
+        let width = isStretched ? max(diameter, reveal - 2 * VESSSwipeLayout.edgeInset) : diameter
+        let scale = reduceMotion || isStretched ? 1 : VESSSwipeLayout.scaleFrom + (1 - VESSSwipeLayout.scaleFrom) * progress
+        return Button { tap(action) } label: {
+            VStack(alignment: .leading, spacing: VESSSwipeLayout.labelGap) {
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(action.role == .destructive ? VESSColor.criticalFill : VESSColor.actionFill)
+                        .frame(width: width, height: diameter)
+                    Image(systemName: action.systemImage)
+                        .font(.system(size: diameter * VESSSwipeLayout.symbolScale, weight: .semibold))
+                        .foregroundStyle(VESSColor.onActionFill)
+                        .symbolEffect(.bounce, value: bounce)
+                        .frame(width: diameter, height: diameter)
+                }
+                Text(action.title)
+                    .font(.caption2)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(width: diameter)
+            }
+            .scaleEffect(scale)
+            .opacity(progress)
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Geometry
+
+    private var reveal: CGFloat { -offset }
+
+    /// The buttons fit the row: never more than the scaled 52 pt, and smaller
+    /// in a short row, leaving room for the label.
+    private var diameter: CGFloat {
+        let room = size.height - labelLine - VESSSwipeLayout.labelGap - 2 * VESSSwipeLayout.verticalInset
+        return min(scaledDiameter, max(VESSSwipeLayout.minimumButtonDiameter, room))
+    }
+
+    private var revealWidth: CGFloat {
+        let count = CGFloat(actions.count)
+        return 2 * VESSSwipeLayout.edgeInset + count * diameter + max(0, count - 1) * VESSSwipeLayout.buttonSpacing
+    }
+
+    /// The trailing action, when it removes the row.
+    private var fullSwipeAction: VESSSwipeAction? {
+        actions.last.flatMap { $0.removesRow ? $0 : nil }
+    }
+
+    private var commitDistance: CGFloat {
+        max(size.width * VESSSwipeLayout.fullSwipeFraction, revealWidth + VESSSwipeLayout.fullSwipeMinimumExtra)
+    }
+
+    private var isStretching: Bool { isPastCommit || committing != nil }
+
+    private var cornerRadius: CGFloat {
+        VESSSwipeLayout.rowCornerRadius * min(1, reveal / VESSSwipeLayout.cornerRampDistance)
+    }
+
+    /// 0 to 1 over one slot of travel, each button `stagger` of a slot after
+    /// the one to its right.
+    private func progress(fromTrailing index: Int) -> CGFloat {
+        let slot = diameter + VESSSwipeLayout.buttonSpacing
+        let start = VESSSwipeLayout.edgeInset + CGFloat(index) * slot * VESSSwipeLayout.stagger
+        return min(1, max(0, (reveal - start) / slot))
+    }
+
+    // MARK: Gestures
+
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: VESSSwipeLayout.minimumDragDistance)
+            .onChanged { dragChanged($0.translation) }
+            .onEnded { dragEnded(predictedWidth: $0.predictedEndTranslation.width) }
+    }
+
+    private func dragChanged(_ translation: CGSize) {
+        guard committing == nil else { return }
+        if axis == nil {
+            axis = abs(translation.width) > abs(translation.height) ? .horizontal : .vertical
+            if axis == .horizontal { group?.opening(rowID) }
+        }
+        guard axis == .horizontal else { return }
+        let start: CGFloat = isOpen ? -revealWidth : 0
+        var x = min(0, start + translation.width)
+        if fullSwipeAction == nil, x < -revealWidth {
+            x = -revealWidth + (x + revealWidth) * VESSSwipeLayout.rubberBand
+        }
+        offset = max(x, -size.width)
+        let past = fullSwipeAction != nil && reveal > commitDistance
+        if past != isPastCommit {
+            withAnimation(reduceMotion ? nil : VESSMotion.swipeSettle) { isPastCommit = past }
+            if past, !reduceMotion { bounce += 1 }
+        }
+    }
+
+    private func dragEnded(predictedWidth: CGFloat) {
+        defer { axis = nil }
+        guard committing == nil, axis == .horizontal else { return }
+        if isPastCommit, let action = fullSwipeAction {
+            commit(action)
+            return
+        }
+        let start: CGFloat = isOpen ? -revealWidth : 0
+        settle(open: start + predictedWidth < -revealWidth / 2)
+    }
+
+    private func tapRow() {
+        if isOpen || offset != 0 {
+            close()
+        } else if let group, group.openRow != nil {
+            // Another row is open: this tap only closes it.
+            group.closeAll()
+        } else {
+            onTap?()
+        }
+    }
+
+    private func tap(_ action: VESSSwipeAction) {
+        if action.removesRow {
+            commit(action)
+        } else {
+            close()
+            action.action()
+        }
+    }
+
+    /// A scroll (or anything else that moves the row) closes it.
+    private func moved(to y: CGFloat) {
+        defer { position.y = y }
+        guard isOpen, axis == nil, committing == nil, let openY = position.openY else { return }
+        if abs(y - openY) > VESSSwipeLayout.scrollCloseDistance { close() }
+    }
+
+    // MARK: States
+
+    private func settle(open: Bool) {
+        withAnimation(reduceMotion ? nil : VESSMotion.swipeSettle) {
+            isOpen = open
+            offset = open ? -revealWidth : 0
+            isPastCommit = false
+        }
+        if open {
+            position.openY = position.y
+            group?.opening(rowID)
+        } else {
+            position.openY = nil
+            group?.closed(rowID)
+        }
+    }
+
+    private func close() { settle(open: false) }
+
+    /// Slides the row out and collapses it (Reduce Motion: fades it), then
+    /// runs the action.
+    private func commit(_ action: VESSSwipeAction) {
+        committing = action.id
+        position.openY = nil
+        group?.closed(rowID)
+        if reduceMotion {
+            withAnimation(VESSMotion.reducedCrossfade) {
+                isFaded = true
+            } completion: {
+                isCollapsed = true
+                finish(action)
+            }
+            return
+        }
+        withAnimation(VESSMotion.swipeExit) {
+            offset = -size.width
+        } completion: {
+            withAnimation(VESSMotion.swipeCollapse) {
+                isCollapsed = true
+            } completion: {
+                finish(action)
+            }
+        }
+    }
+
+    private func finish(_ action: VESSSwipeAction) {
+        action.action()
+        // The row is usually gone now. If it stays (the action failed), it
+        // comes back closed on the next turn, without animation.
+        Task {
+            var reset = Transaction()
+            reset.disablesAnimations = true
+            withTransaction(reset) {
+                committing = nil
+                isFaded = false
+                isCollapsed = false
+                isPastCommit = false
+                isOpen = false
+                offset = 0
+            }
+        }
+    }
+
+    #if DEBUG
+    /// `-swipeDemo`, for the clip: the first row on screen plays a partial
+    /// swipe and its release, then a full-swipe delete, through the same
+    /// code as a finger (the toast then undoes itself, `FoodUndoToastModifier`).
+    private func playDemoIfFirst() {
+        guard SwipeDemo.isOn, !SwipeDemo.claimed else { return }
+        SwipeDemo.claimed = true
+        // Unstructured: the row goes away before the sequence ends.
+        Task {
+            await SwipeDemo.wait(2.5)
+            await drive(to: -revealWidth * 1.1, over: 0.7)
+            await SwipeDemo.wait(0.5)
+            dragEnded(predictedWidth: -revealWidth * 1.1)
+            await SwipeDemo.wait(1.4)
+            tapRow()
+            await SwipeDemo.wait(1.2)
+            await drive(to: -size.width * 0.82, over: 1.0)
+            await SwipeDemo.wait(0.5)
+            dragEnded(predictedWidth: -size.width * 0.82)
+        }
+    }
+
+    /// A finger moving left at 60 Hz, easing out.
+    private func drive(to width: CGFloat, over seconds: Double) async {
+        let frames = Int(seconds * 60)
+        for frame in 1...frames {
+            let t = Double(frame) / Double(frames)
+            dragChanged(CGSize(width: width * (1 - pow(1 - t, 2)), height: 0))
+            await SwipeDemo.wait(1.0 / 60)
+        }
+    }
+    #endif
+
+    /// Not observed: updated on every scroll frame.
+    private final class Position {
+        var y: CGFloat = 0
+        var openY: CGFloat?
+    }
+}
+
+/// Clips above and below, never at the sides.
+private struct VerticalClip: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(rect.insetBy(dx: -rect.width, dy: 0))
+    }
+}
+
+/// The swipe rows on one screen: only one open at a time, and a tap
+/// anywhere closes it. Provided by `vessSwipeActionsGroup()`.
+@Observable
+final class VESSSwipeGroup {
+    fileprivate(set) var openRow: UUID?
+
+    fileprivate func opening(_ row: UUID) { openRow = row }
+
+    fileprivate func closed(_ row: UUID) {
+        if openRow == row { openRow = nil }
+    }
+
+    func closeAll() { openRow = nil }
+}
+
+extension View {
+    /// Groups the `VESSSwipeActions` rows inside (one screen's list): one
+    /// open at a time, and a tap anywhere else closes the open one. Without
+    /// it, rows still close on a scroll or a tap on themselves.
+    func vessSwipeActionsGroup() -> some View {
+        modifier(VESSSwipeGroupModifier())
+    }
+}
+
+private struct VESSSwipeGroupModifier: ViewModifier {
+    @State private var group = VESSSwipeGroup()
+
+    func body(content: Content) -> some View {
+        content
+            .environment(group)
+            // Only while a row is open, and alongside every other gesture,
+            // so buttons and the scroll view work as usual. Closing waits a
+            // turn, so a tap on another row only closes the open one.
+            .simultaneousGesture(
+                TapGesture().onEnded { Task { group.closeAll() } },
+                including: group.openRow == nil ? .subviews : .all
+            )
+    }
+}
+
+#if DEBUG
+/// `-swipeDemo` (DEBUG only): see `VESSSwipeActions.playDemoIfFirst`.
+enum SwipeDemo {
+    static let isOn = ProcessInfo.processInfo.arguments.contains("-swipeDemo")
+    static var claimed = false
+
+    static func wait(_ seconds: Double) async {
+        try? await Task.sleep(for: .seconds(seconds))
+    }
+}
+
+private struct VESSSwipeActionsPreview: View {
+    @State private var drinks = ["Water", "Green tea", "Sparkling water"]
+
+    var body: some View {
+        ScrollView {
+            VESSRowGroup {
+                ForEach(drinks, id: \.self) { name in
+                    VESSSwipeActions(actions: [.delete { drinks.removeAll { $0 == name } }]) {
+                        VESSListRow(title: Text(verbatim: name), subtitle: Text(verbatim: "08:40 · 250 ml"))
+                    }
+                }
+                VESSSwipeActions(actions: [
+                    VESSSwipeAction(title: "Remove", systemImage: "heart.slash", removesRow: true) {},
+                ]) {
+                    VESSListRow(title: Text(verbatim: "Salmon fillet"), subtitle: Text(verbatim: "150 g · 312 kcal"))
+                }
+            }
+            .vessHairlineBottom()
+            .padding(.horizontal, VESSSpacing.screenInset)
+        }
+        .vessSwipeActionsGroup()
+        .background(VESSColor.background)
+    }
+}
+
+#Preview("Swipe actions") {
+    VESSSwipeActionsPreview()
+}
+
+#Preview("Swipe actions, dark") {
+    VESSSwipeActionsPreview()
+        .preferredColorScheme(.dark)
+}
+#endif

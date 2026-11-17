@@ -1,8 +1,12 @@
 import SwiftUI
 
-/// The last thing logged (foods from the Add sheet, a drink, a workout), so
-/// the screen behind can offer Undo for five seconds after the sheet or
-/// push closes (MOTION.md: logging).
+/// The last thing logged (foods from the Add sheet, a drink, a workout) or
+/// deleted (a swiped row), so the screen behind can offer Undo for four
+/// seconds (`VESSMotion.undoDuration`) after the sheet or push closes
+/// (MOTION.md: logging).
+///
+/// Undo runs at most once: the toast is cleared before its closure runs, so
+/// a second tap, or a tap after it timed out or was replaced, does nothing.
 @Observable
 final class FoodLogUndo {
     struct Item: Identifiable {
@@ -12,9 +16,15 @@ final class FoodLogUndo {
     }
 
     private(set) var item: Item?
-    /// Counts every log, so the light haptic fires each time.
+    /// Counts every log, so the light haptic fires each time. Deletes don't
+    /// count: they play their own warning.
     private(set) var loggedCount = 0
     private var dismissal: Task<Void, Never>?
+    private let duration: Duration
+
+    init(duration: Duration = VESSMotion.undoDuration) {
+        self.duration = duration
+    }
 
     /// "Added 2 items to Dinner", undone by deleting the entries.
     func show(_ entries: [FoodLogEntry], meal: MealType) {
@@ -25,23 +35,51 @@ final class FoodLogUndo {
         }
     }
 
-    /// Offers Undo for five seconds.
-    func show(_ message: Text, undo: @escaping (LocalStore) throws -> Void) {
-        dismissal?.cancel()
-        item = Item(message: message, undo: undo)
-        loggedCount += 1
-        dismissal = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(5))
-            guard !Task.isCancelled else { return }
-            self?.clear()
+    /// "Deleted Oat porridge", undone by putting the entry back as it was:
+    /// same ID, meal, time and data.
+    func showDeleted(_ entry: FoodLogEntry) {
+        showDeleted(Text("Deleted \(entry.foodName)")) { store in
+            try store.restore(entry)
         }
     }
 
-    /// Reverses the last log.
+    /// Offers Undo after something was logged.
+    @discardableResult
+    func show(_ message: Text, undo: @escaping (LocalStore) throws -> Void) -> Item.ID {
+        loggedCount += 1
+        return present(message, undo: undo)
+    }
+
+    /// Offers Undo after something was deleted; no success haptic.
+    @discardableResult
+    func showDeleted(_ message: Text, undo: @escaping (LocalStore) throws -> Void) -> Item.ID {
+        present(message, undo: undo)
+    }
+
+    /// Takes the toast down early if it's still `id`'s: for an Undo whose
+    /// target goes away (a draft in an editor that closed or saved).
+    func withdraw(_ id: Item.ID) {
+        if item?.id == id { clear() }
+    }
+
+    /// Reverses the last log or delete, once.
     func undo(in store: LocalStore) throws {
         guard let item else { return }
         clear()
         try item.undo(store)
+    }
+
+    private func present(_ message: Text, undo: @escaping (LocalStore) throws -> Void) -> Item.ID {
+        dismissal?.cancel()
+        let item = Item(message: message, undo: undo)
+        self.item = item
+        let duration = duration
+        dismissal = Task { [weak self] in
+            try? await Task.sleep(for: duration)
+            guard !Task.isCancelled else { return }
+            self?.withdraw(item.id)
+        }
+        return item.id
     }
 
     private func clear() {
@@ -51,8 +89,8 @@ final class FoodLogUndo {
 }
 
 extension View {
-    /// Shows "Added 2 items to Dinner · Undo" above the bottom edge after
-    /// something is logged.
+    /// Shows "Added 2 items to Dinner · Undo" (or "Deleted …") above the
+    /// bottom edge after something is logged or deleted.
     func vessFoodUndoToast() -> some View {
         modifier(FoodUndoToastModifier())
     }
@@ -76,5 +114,14 @@ private struct FoodUndoToastModifier: ViewModifier {
             }
             .animation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.toast, value: undo.item?.id)
             .vessErrorAlert(isPresented: $showError)
+            #if DEBUG
+            // The swipe clip (`-swipeDemo`): Undo, two seconds in.
+            .task(id: undo.item?.id) {
+                guard SwipeDemo.isOn, undo.item != nil else { return }
+                await SwipeDemo.wait(2)
+                guard !Task.isCancelled else { return }
+                try? undo.undo(in: store)
+            }
+            #endif
     }
 }

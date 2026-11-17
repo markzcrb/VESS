@@ -9,7 +9,7 @@ Motion should feel calm and confident. When **Reduce Motion** is on, every anima
 | MetricRow / StatusRow lists | Rows fade and rise 6 pt, staggered | 40 ms per row, `easeOut(0.35)` |
 | InsightCard | Border brightens once, about 0.9 s after appear | `easeInOut(0.6)`, then stays |
 | Charts | Line draws left to right; bars grow from the baseline | `easeOut(0.6)`, bars staggered 20 ms |
-| Logging (add food, add drink, add workout, Cook & log) | Success haptic, toast slides up with **Undo** for 5 s | `vessHaptic(.success)` (see Haptics); toast uses a spring (0.38, 0.86) |
+| Logging (add food, add drink, add workout, Cook & log) | Success haptic, toast slides up with **Undo** for 4 s (`VESSMotion.undoDuration`; deletes too) | `vessHaptic(.success)` (see Haptics); toast uses a spring (0.38, 0.86) |
 | Sheets | Native detents, dimmed background | `.presentationDetents`, `.presentationCornerRadius(32)` |
 | Segmented control / tab selection | Selected pill slides | `matchedGeometryEffect`, `snappy(0.25)` |
 | Photo recognizing (I03) | Frame outline pulses slowly while estimating | opacity 0.4 → 1, 1.2 s, repeating; no spinner |
@@ -29,11 +29,25 @@ Motion should feel calm and confident. When **Reduce Motion** is on, every anima
 
 Tokens: `VESSMotion.addTileScroll`, `addSwap`, `addSwapReduced`, `addFadeOut`, `addFadeIn`, `addLabelOut`, `addLabelIn`.
 
+## Swipe actions (`VESSSwipeActions`)
+
+Rows in hairline lists swipe left to show round buttons with a short label under each (iOS 26 Notes). The same on iOS 18, 26 and 27: no `.swipeActions`.
+
+| What | Spec | Reduce Motion |
+|---|---|---|
+| Drag | The row follows the finger and its corners round to 12 pt over the first 24 pt. Each button scales 0.6 → 1 and fades in over one slot of travel, the trailing one first and each next half a slot later | The buttons only fade; no scaling |
+| Release | Opens or closes by where the flick would end, `spring(response: 0.34, dampingFraction: 0.86)` (`VESSMotion.swipeSettle`) | Settles at once |
+| Full swipe (Delete, Remove) | Past 55 % of the row (at least 56 pt past the buttons) the button stretches across the row, its symbol bounces and the Threshold haptic plays. Letting go slides the row out (`swipeExit`, 0.18 s), collapses it to no height (`swipeCollapse`, 0.24 s), then deletes; the Undo toast shows for 4 s. No confirmation | No stretch spring or bounce; the row fades out (0.2 s), then goes at once |
+| Closing | A scroll, a tap on the row, or (in `vessSwipeActionsGroup()`) a tap anywhere else; one open row per screen | Same |
+
+Tokens: `VESSSwipeLayout`, `VESSMotion.swipeSettle`, `swipeExit`, `swipeCollapse`, `undoDuration`; colours `criticalFill`, `actionFill`, `onActionFill`.
+
 ## Haptics
 
-All haptics go through `VESSHaptic` (`VESS/Core/DesignSystem/Tokens/VESSHaptics.swift`). There are five kinds and no others:
+All haptics go through `VESSHaptic` (`VESS/Core/DesignSystem/Tokens/VESSHaptics.swift`). There are six kinds and no others:
 
 - **Add:** a soft impact.
+- **Threshold:** a light impact, when a full swipe reaches the point where letting go deletes.
 - **Selection:** played by chips, tabs, segments, cards and calendar days.
 - **Success:** played when something is saved or added.
 - **Warning:** played when something is deleted.
@@ -66,5 +80,6 @@ A view plays a haptic on a state change with `vessHaptic(_:trigger:)`. An action
 | Drink deleted (swipe, Nutrition or drinks sheet) | Warning | Delete | `NutritionView`, `AddDrinkSheet` |
 | Workout, habit, pantry item or supplement deleted | Warning | Delete | `ActivityDetailViews`, `AddHabitSheet`, `PantryItemView`, `SupplementsView` |
 | Cycle data or all data deleted | Warning | Delete confirmed | `ProfileView`, `SettingsViews` |
+| Swiped row passes the full-swipe point | Threshold (light impact) | Once per crossing | `VESSSwipeActions` |
 | Error alert ("Something went wrong") | Error | Alert appears | `vessErrorAlert` |
 
