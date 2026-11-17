@@ -29,6 +29,7 @@ extension View {
 struct HydrationView: View {
     @Environment(LocalStore.self) private var store
     @Environment(FoodLogUndo.self) private var undo
+    @Environment(\.vessHaptics) private var haptics
     @Environment(\.vessOpenAdd) private var openAdd
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var editing: HydrationLog?
@@ -75,6 +76,11 @@ struct HydrationView: View {
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.bottom, VESSSpacing.huge)
             }
+            #if DEBUG
+            // The swipe clip (`-swipeDemo`) starts with today's drinks in view.
+            .defaultScrollAnchor(SwipeDemo.isOn ? UnitPoint(x: 0.5, y: 0.62) : nil)
+            #endif
+            .vessSwipeActionsGroup()
             .vessScreenBackground(.water)
             .vessDetailTitle("Hydration")
             .vessHidesTabBar()
@@ -216,10 +222,11 @@ struct HydrationView: View {
             HydrationTimeline(logs: logs, now: now, calendar: calendar)
             VESSRowGroup {
                 ForEach(logs.reversed()) { log in
-                    VESSSwipeToDelete(onTap: { editing = log }, onDelete: { delete(log) }) {
+                    VESSSwipeActions(onTap: { editing = log }, actions: [.delete { delete(log) }]) {
                         DrinkLogRow(log: log)
                     }
                     .accessibilityHint("Edit, or delete")
+                    .accessibilityIdentifier("hydration.log")
                     .transition(.opacity)
                 }
             }
@@ -313,8 +320,9 @@ struct HydrationView: View {
     private func delete(_ log: HydrationLog) {
         do {
             try store.deleteHydrationLog(id: log.id)
-            undo.show(Text("Deleted \(log.drinkName)")) { store in
-                try store.add(log)
+            haptics.play(.warning)
+            undo.showDeleted(Text("Deleted \(log.drinkName)")) { store in
+                try store.restore(log)
             }
         } catch {
             showError = true
