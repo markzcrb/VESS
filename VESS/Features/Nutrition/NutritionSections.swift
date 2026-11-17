@@ -191,10 +191,9 @@ struct MealDiarySection: View {
         }
     }
 
+    /// Tap to edit; swipe left (or the context menu) to delete, with Undo.
     private func row(for entry: FoodLogEntry) -> some View {
-        Button {
-            onEdit(entry)
-        } label: {
+        VESSSwipeActions(onTap: { onEdit(entry) }, actions: [.delete { onDelete(entry) }]) {
             VESSRow(title: Text(entry.foodName), subtitle: subtitle(for: entry)) {
                 Text("\(VESSFormat.calories(entry.nutrition.calories))\u{00A0}kcal")
                     .vessTextStyle(.bodyM)
@@ -202,15 +201,12 @@ struct MealDiarySection: View {
                     .foregroundStyle(VESSColor.secondaryText)
             }
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
         .accessibilityHint(Text("Edit or delete"))
         .accessibilityIdentifier("entry.\(entry.foodName)")
         .contextMenu {
             Button("Edit", systemImage: "pencil") { onEdit(entry) }
             Button("Delete", systemImage: "trash", role: .destructive) { onDelete(entry) }
         }
-        .accessibilityAction(named: "Delete") { onDelete(entry) }
     }
 
     private var detail: Text? {
@@ -315,13 +311,17 @@ struct DrinksDiarySection: View {
 
     private func row(for group: DrinkGroup) -> some View {
         let deleteTitle: LocalizedStringResource = group.logs.count > 1 ? "Delete last glass" : "Delete"
-        return VESSRow(title: Text(group.name), subtitle: subtitle(for: group)) {
-            Text(value(for: group))
-                .vessTextStyle(.bodyM)
-                .monospacedDigit()
-                .foregroundStyle(VESSColor.secondaryText)
+        // A group keeps its row when its last glass goes, so no full swipe there.
+        let delete = VESSSwipeAction(title: deleteTitle, systemImage: "trash", role: .destructive,
+                                     removesRow: group.logs.count == 1) { onDelete(group.latest) }
+        return VESSSwipeActions(actions: [delete]) {
+            VESSRow(title: Text(group.name), subtitle: subtitle(for: group)) {
+                Text(value(for: group))
+                    .vessTextStyle(.bodyM)
+                    .monospacedDigit()
+                    .foregroundStyle(VESSColor.secondaryText)
+            }
         }
-        .accessibilityElement(children: .combine)
         .contextMenu {
             Button(role: .destructive) {
                 onDelete(group.latest)
@@ -329,7 +329,6 @@ struct DrinksDiarySection: View {
                 Label { Text(deleteTitle) } icon: { Image(systemName: "trash") }
             }
         }
-        .accessibilityAction(named: Text(deleteTitle)) { onDelete(group.latest) }
     }
 
     /// The time, then what the drink carries besides its volume (the value

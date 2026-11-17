@@ -7,6 +7,7 @@ struct NutritionView: View {
 
     @Environment(LocalStore.self) private var store
     @Environment(\.vessHaptics) private var haptics
+    @Environment(FoodLogUndo.self) private var undo
     @State private var selectedDay = AppClock.now
     @State private var addFood: AddFoodRequest?
     @State private var editing: FoodLogEntry?
@@ -103,6 +104,7 @@ struct NutritionView: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
         }
+        .vessSwipeActionsGroup()
         .vessScreenBackground()
         .vessScrollsToTopOnReselect()
         .vessTabBarFade()
@@ -153,12 +155,28 @@ struct NutritionView: View {
         return Set(foodDays + drinkDays)
     }
 
+    /// Swipe or context menu: deleted at once, with Undo (4 s) putting the
+    /// entry back in the same meal, at the same time, with the same data.
     private func delete(entry: FoodLogEntry) {
-        do { try store.deleteFoodEntry(id: entry.id); haptics.play(.warning) } catch { showError = true }
+        do {
+            try store.deleteFoodEntry(id: entry.id)
+            haptics.play(.warning)
+            undo.showDeleted(entry)
+        } catch {
+            showError = true
+        }
     }
 
     private func delete(log: HydrationLog) {
-        do { try store.deleteHydrationLog(id: log.id); haptics.play(.warning) } catch { showError = true }
+        do {
+            try store.deleteHydrationLog(id: log.id)
+            haptics.play(.warning)
+            undo.showDeleted(Text("Deleted \(log.drinkName)")) { store in
+                try store.restore(log)
+            }
+        } catch {
+            showError = true
+        }
     }
 }
 
