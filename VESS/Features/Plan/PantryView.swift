@@ -4,8 +4,13 @@ import SwiftUI
 /// rest by where it's kept. C04 when empty.
 struct PantryView: View {
     @Environment(LocalStore.self) private var store
+    @Environment(FoodLogUndo.self) private var undo
+    @Environment(\.vessHaptics) private var haptics
 
     @State private var addRequest: AddPantryRequest?
+    /// The item opened from its row (C02).
+    @State private var openedItem: UUID?
+    @State private var showError = false
     @State private var showScanner = false
     @State private var scanned: Food?
 
@@ -28,9 +33,12 @@ struct PantryView: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
         }
+        .vessSwipeActionsGroup()
         .vessScreenBackground()
         .vessDetailTitle("Pantry")
         .vessHidesTabBar()
+        .navigationDestination(item: $openedItem) { PantryItemView(itemID: $0) }
+        .vessErrorAlert(isPresented: $showError)
         .sheet(item: $addRequest) { request in
             AddPantryItemSheet(product: request.product)
         }
@@ -98,9 +106,7 @@ struct PantryView: View {
                 .accessibilityAddTraits(.isHeader)
             VESSRowGroup {
                 ForEach(items) { item in
-                    NavigationLink {
-                        PantryItemView(itemID: item.id)
-                    } label: {
+                    VESSSwipeActions(onTap: { openedItem = item.id }, actions: [.delete { delete(item) }]) {
                         VESSRow(
                             title: Text(item.name),
                             subtitle: showsLocation ? item.placeAndQuantity : Text(item.quantityText)
@@ -110,11 +116,24 @@ struct PantryView: View {
                                 .foregroundStyle(VESSColor.secondaryText)
                         }
                     }
-                    .buttonStyle(.plain)
                     .accessibilityIdentifier("pantry.\(item.name)")
                 }
             }
             .vessHairlineBottom()
+        }
+    }
+
+    /// What C02's Delete does (not counted as used or thrown away), without
+    /// its confirmation: Undo (4 s) puts the item back as it was.
+    private func delete(_ item: InventoryItem) {
+        do {
+            try store.deleteInventoryItem(id: item.id)
+            haptics.play(.warning)
+            undo.showDeleted(Text("Deleted \(item.name)")) { store in
+                try store.restore(item)
+            }
+        } catch {
+            showError = true
         }
     }
 

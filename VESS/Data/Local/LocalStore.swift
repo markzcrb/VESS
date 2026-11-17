@@ -695,6 +695,13 @@ final class LocalStore {
         try add(log)
     }
 
+    /// A deleted pantry item: quantity, expiry, place and food as they were.
+    func restore(_ item: InventoryItem) throws {
+        let id = item.id
+        guard try context.fetchCount(FetchDescriptor<StoredInventoryItem>(predicate: #Predicate { $0.id == id })) == 0 else { return }
+        try save(item)
+    }
+
     /// A deleted saved drink, back at `index` in the profile's list.
     func restore(_ drink: SavedDrink, at index: Int) throws {
         guard var profile else { return }
