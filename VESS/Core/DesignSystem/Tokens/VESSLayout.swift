@@ -119,6 +119,8 @@ enum VESSMotion {
     static let toast = Animation.spring(response: 0.38, dampingFraction: 0.86)
     /// How long every Undo toast stays ("Added …", "Deleted …").
     static let undoDuration: Duration = .seconds(4)
+    /// With VoiceOver on: time to hear the toast and reach Undo.
+    static let undoDurationVoiceOver: Duration = .seconds(20)
     /// A swiped row settling open or closed when the finger lifts, and the
     /// Delete button stretching across at the full-swipe point.
     static let swipeSettle = Animation.spring(response: 0.34, dampingFraction: 0.86)

@@ -60,6 +60,38 @@ struct SwipeUndoTests {
         #expect(VESSMotion.undoDuration == .seconds(4))
     }
 
+    @Test("With VoiceOver on the toast stays long enough to reach Undo; off, four seconds")
+    func voiceOverDuration() async throws {
+        let (store, data, _) = try seeded()
+        let log = try #require(data.hydrationLog.first)
+        let spoken = FoodLogUndo(duration: .milliseconds(50), voiceOverDuration: .seconds(60), isVoiceOverRunning: { true })
+        try store.deleteHydrationLog(id: log.id)
+        spoken.showDeleted(Text("Deleted")) { try $0.restore(log) }
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(spoken.item != nil, "Still offered with VoiceOver")
+        try spoken.undo(in: store)
+        #expect(store.hydrationLogs(from: .distantPast, to: .distantFuture).contains { $0.id == log.id })
+        #expect(VESSMotion.undoDurationVoiceOver > VESSMotion.undoDuration)
+    }
+
+    @Test("An Undo that fails comes back, so it can be tried again; then it runs once")
+    func failedUndoRetries() throws {
+        struct SaveFailed: Error {}
+        let store = try LocalStore.inMemory()
+        let undo = FoodLogUndo()
+        var attempts = 0
+        undo.showDeleted(Text("Deleted")) { _ in
+            attempts += 1
+            if attempts == 1 { throw SaveFailed() }
+        }
+        #expect(throws: SaveFailed.self) { try undo.undo(in: store) }
+        #expect(undo.item != nil, "Offered again after the failure")
+        try undo.undo(in: store)
+        try undo.undo(in: store)
+        #expect(attempts == 2)
+        #expect(undo.item == nil)
+    }
+
     @Test("Deletes don't count as logs (no success haptic); logs do")
     func haptics() {
         let undo = FoodLogUndo()

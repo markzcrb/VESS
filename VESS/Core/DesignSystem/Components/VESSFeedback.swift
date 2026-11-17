@@ -6,6 +6,9 @@ struct VESSUndoToast: View {
     let message: Text
     let undo: () -> Void
 
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @AccessibilityFocusState private var focusesUndo: Bool
+
     var body: some View {
         HStack(spacing: VESSSpacing.md) {
             message
@@ -20,7 +23,12 @@ struct VESSUndoToast: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-                .accessibilityIdentifier("undoToast.undo")
+            // VoiceOver reads what Undo reverses after the button.
+            .accessibilityHint(message)
+            .accessibilityIdentifier("undoToast.undo")
+            // VoiceOver goes to Undo as the toast appears ("Undo, Deleted Water").
+            .accessibilityFocused($focusesUndo)
+            .onAppear { if voiceOver { focusesUndo = true } }
         }
         .padding(.horizontal, VESSSpacing.lg)
         .background(VESSColor.card, in: Capsule())

@@ -21,9 +21,17 @@ final class FoodLogUndo {
     private(set) var loggedCount = 0
     private var dismissal: Task<Void, Never>?
     private let duration: Duration
+    private let voiceOverDuration: Duration
+    private let isVoiceOverRunning: () -> Bool
 
-    init(duration: Duration = VESSMotion.undoDuration) {
+    /// With VoiceOver on, the toast stays `voiceOverDuration`, so there is
+    /// time to hear it and reach Undo.
+    init(duration: Duration = VESSMotion.undoDuration,
+         voiceOverDuration: Duration = VESSMotion.undoDurationVoiceOver,
+         isVoiceOverRunning: @escaping () -> Bool = { UIAccessibility.isVoiceOverRunning }) {
         self.duration = duration
+        self.voiceOverDuration = voiceOverDuration
+        self.isVoiceOverRunning = isVoiceOverRunning
     }
 
     /// "Added 2 items to Dinner", undone by deleting the entries.
@@ -62,18 +70,25 @@ final class FoodLogUndo {
         if item?.id == id { clear() }
     }
 
-    /// Reverses the last log or delete, once.
+    /// Reverses the last log or delete, once. If it fails (nothing was
+    /// changed), the toast comes back so Undo can be tried again.
     func undo(in store: LocalStore) throws {
         guard let item else { return }
         clear()
-        try item.undo(store)
+        do {
+            try item.undo(store)
+        } catch {
+            present(item.message, undo: item.undo)
+            throw error
+        }
     }
 
+    @discardableResult
     private func present(_ message: Text, undo: @escaping (LocalStore) throws -> Void) -> Item.ID {
         dismissal?.cancel()
         let item = Item(message: message, undo: undo)
         self.item = item
-        let duration = duration
+        let duration = isVoiceOverRunning() ? voiceOverDuration : duration
         dismissal = Task { [weak self] in
             try? await Task.sleep(for: duration)
             guard !Task.isCancelled else { return }
