@@ -64,6 +64,7 @@ struct HabitsView: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
         }
+        .vessSwipeActionsGroup()
         .vessScreenBackground(.fuel)
         .vessDetailTitle("Habits")
         .vessHidesTabBar()
@@ -157,7 +158,7 @@ struct HabitsView: View {
     }
 
     private func todayList(_ habits: [Habit], now: Date, log: HabitRules.Log) -> some View {
-        HabitTodayList(habits: habits, now: now, log: log, onEdit: { showEdit = true })
+        HabitTodayList(habits: habits, now: now, log: log, onEdit: { showEdit = true }, swipesToDelete: true)
     }
 }
 
@@ -165,11 +166,16 @@ struct HabitsView: View {
 struct HabitTodayList: View {
     @Environment(LocalStore.self) private var store
     @Environment(ReminderService.self) private var reminders
+    @Environment(FoodLogUndo.self) private var undo
+    @Environment(\.vessHaptics) private var haptics
 
     let habits: [Habit]
     let now: Date
     let log: HabitRules.Log
     var onEdit: (() -> Void)?
+    /// Rows swipe to delete (Habits). Off in the Add sheet, where a
+    /// sideways swipe changes the type.
+    var swipesToDelete = false
 
     @State private var showError = false
 
@@ -200,7 +206,40 @@ struct HabitTodayList: View {
         .vessErrorAlert(isPresented: $showError)
     }
 
+    @ViewBuilder
     private func row(_ habit: Habit, now: Date, log: HabitRules.Log) -> some View {
+        if swipesToDelete {
+            // One element for VoiceOver: double-tap ticks, as the toggle did.
+            VESSSwipeActions(actions: [.delete { delete(habit) }],
+                             accessibilityActivate: habit.auto == nil ? { tick(habit, log: log, now: now) } : nil) {
+                habitRow(habit, now: now, log: log)
+            }
+                .accessibilityIdentifier("habits.row.\(habit.name)")
+        } else {
+            habitRow(habit, now: now, log: log)
+                .accessibilityIdentifier("habits.row.\(habit.name)")
+        }
+    }
+
+    /// What Edit habit's Delete does, without its confirmation: Undo (4 s)
+    /// puts the habit back with every tick and its place in the list.
+    private func delete(_ habit: Habit) {
+        let checks = store.habitChecks(for: habit.id)
+        do {
+            try store.deleteHabit(id: habit.id)
+            haptics.play(.warning)
+            Task { await reminders.sync(store: store) }
+            let reminders = reminders
+            undo.showDeleted(Text("Deleted \(habit.name)")) { store in
+                try store.restore(habit, checks: checks)
+                Task { await reminders.sync(store: store) }
+            }
+        } catch {
+            showError = true
+        }
+    }
+
+    private func habitRow(_ habit: Habit, now: Date, log: HabitRules.Log) -> some View {
         let isDone = HabitRules.isComplete(habit, on: now, log: log, calendar: calendar)
         return VESSHabitRow(
             title: Text(verbatim: habit.name),
@@ -214,7 +253,6 @@ struct HabitTodayList: View {
                 return Text("\(HabitRules.weekCount(habit, through: now, log: log, calendar: calendar)) of \(times) this week")
             }()
         )
-        .accessibilityIdentifier("habits.row.\(habit.name)")
     }
 
     /// "Daily · 08:00", "1 of 2 this week", "1.6 of 2.2 L · from your log".

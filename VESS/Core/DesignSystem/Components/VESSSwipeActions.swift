@@ -58,6 +58,13 @@ struct VESSSwipeActions<Content: View>: View {
     var onTap: (() -> Void)?
     /// Leading to trailing; at most three.
     let actions: [VESSSwipeAction]
+    /// What VoiceOver's double-tap does, when it isn't `onTap` (a habit
+    /// row ticks with its toggle, but a tap on the row does nothing).
+    var accessibilityActivate: (() -> Void)?
+    /// `false` for rows with several controls of their own (supplements):
+    /// they stay separate for VoiceOver, and the caller puts the actions on
+    /// one of them.
+    var combinesForAccessibility = true
     @ViewBuilder let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -111,14 +118,7 @@ struct VESSSwipeActions<Content: View>: View {
         #if DEBUG
         .onAppear(perform: playDemoIfFirst)
         #endif
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(onTap == nil ? [] : .isButton)
-        .accessibilityAction { onTap?() }
-        .accessibilityActions {
-            ForEach(actions) { action in
-                Button { action.action() } label: { Text(action.title) }
-            }
-        }
+        .modifier(SwipeAccessibility(combines: combinesForAccessibility, activate: accessibilityActivate ?? onTap, actions: actions))
     }
 
     // MARK: Buttons
@@ -369,6 +369,30 @@ struct VESSSwipeActions<Content: View>: View {
     private final class Position {
         var y: CGFloat = 0
         var openY: CGFloat?
+    }
+}
+
+/// One VoiceOver element with every action, or (not combined) the content's
+/// own elements untouched.
+private struct SwipeAccessibility: ViewModifier {
+    let combines: Bool
+    let activate: (() -> Void)?
+    let actions: [VESSSwipeAction]
+
+    func body(content: Content) -> some View {
+        if combines {
+            content
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(activate == nil ? [] : .isButton)
+                .accessibilityAction { activate?() }
+                .accessibilityActions {
+                    ForEach(actions) { action in
+                        Button { action.action() } label: { Text(action.title) }
+                    }
+                }
+        } else {
+            content.accessibilityElement(children: .contain)
+        }
     }
 }
 

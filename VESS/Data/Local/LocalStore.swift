@@ -702,6 +702,25 @@ final class LocalStore {
         try save(item)
     }
 
+    /// Every tick of one habit, for putting it back after a delete.
+    func habitChecks(for habitID: UUID) -> [HabitCheck] {
+        _ = revision
+        let descriptor = FetchDescriptor<StoredHabitCheck>(predicate: #Predicate { $0.habitID == habitID })
+        return fetchDecoded(descriptor, as: HabitCheck.self) { $0.payload }
+    }
+
+    /// A deleted habit with its ticks: same IDs, days and added date (the
+    /// list's order), in one save.
+    func restore(_ habit: Habit, checks: [HabitCheck]) throws {
+        let id = habit.id
+        guard try context.fetchCount(FetchDescriptor<StoredHabit>(predicate: #Predicate { $0.id == id })) == 0 else { return }
+        context.insert(StoredHabit(id: id, createdAt: habit.createdAt, payload: try encoder.encode(habit)))
+        for check in checks where check.habitID == id {
+            context.insert(StoredHabitCheck(id: check.id, habitID: id, day: check.day, payload: try encoder.encode(check)))
+        }
+        try save()
+    }
+
     /// A deleted saved drink, back at `index` in the profile's list.
     func restore(_ drink: SavedDrink, at index: Int) throws {
         guard var profile else { return }
