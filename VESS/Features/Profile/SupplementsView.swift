@@ -7,6 +7,8 @@ struct SupplementsView: View {
     @Environment(ReminderService.self) private var reminders
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(FoodLogUndo.self) private var undo
+    @Environment(\.vessHaptics) private var haptics
 
     @State private var editing: Supplement?
     @State private var adding = false
@@ -34,7 +36,12 @@ struct SupplementsView: View {
                     VESSRowGroup {
                         ForEach(supplements) { supplement in
                             let item = today.items.first { $0.supplement.id == supplement.id }
-                            row(supplement, takenAt: item?.takenAt, isDue: item != nil)
+                            // The circle and the switch stay their own
+                            // controls; tapping the rest opens the editor.
+                            VESSSwipeActions(onTap: { editing = supplement }, actions: [.delete { delete(supplement) }],
+                                             combinesForAccessibility: false) {
+                                row(supplement, takenAt: item?.takenAt, isDue: item != nil)
+                            }
                         }
                     }
                     .vessHairlineBottom()
@@ -50,6 +57,7 @@ struct SupplementsView: View {
                 .buttonStyle(.vessSecondary)
                 .accessibilityIdentifier("supplements.add")
         }
+        .vessSwipeActionsGroup()
         .sheet(item: $editing) { SupplementEditSheet(supplement: $0) }
         .sheet(isPresented: $adding) { SupplementEditSheet(supplement: nil) }
         .vessErrorAlert(isPresented: $showError)
@@ -70,24 +78,26 @@ struct SupplementsView: View {
             .accessibilityHint(takenAt == nil ? Text("Logs it as taken now") : Text("Marks it as not taken"))
             .accessibilityIdentifier("supplements.taken.\(supplement.name)")
 
-            Button { editing = supplement } label: {
-                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                    Text(supplement.name)
-                        .vessTextStyle(.bodyM)
-                        .foregroundStyle(VESSColor.text)
-                    supplement.summary
-                        .vessTextStyle(.bodyS)
-                        .foregroundStyle(VESSColor.secondaryText)
-                    state
-                        .vessTextStyle(.bodyS)
-                        .foregroundStyle(takenAt == nil ? VESSColor.tertiaryText : VESSColor.secondaryText)
-                        .accessibilityIdentifier("supplements.state.\(supplement.name)")
-                }
-                .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum, alignment: .leading)
-                .contentShape(Rectangle())
+            // Not a button, so a swipe can start here (the row's tap edits).
+            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                Text(supplement.name)
+                    .vessTextStyle(.bodyM)
+                    .foregroundStyle(VESSColor.text)
+                supplement.summary
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(VESSColor.secondaryText)
+                state
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(takenAt == nil ? VESSColor.tertiaryText : VESSColor.secondaryText)
+                    .accessibilityIdentifier("supplements.state.\(supplement.name)")
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Edit")
+            .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum, alignment: .leading)
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { editing = supplement }
+            .accessibilityAction(named: "Delete") { delete(supplement) }
+            .accessibilityHint("Edit, or delete")
 
             // The switch has no visible label; VoiceOver hears the one below.
             Toggle(isOn: Binding(
@@ -145,6 +155,24 @@ struct SupplementsView: View {
         do {
             try store.save(updated)
             Task { await reminders.sync(store: store) }
+        } catch {
+            showError = true
+        }
+    }
+
+    /// What the edit sheet's Delete does, without its confirmation: Undo
+    /// (4 s) puts the supplement back with every time it was taken.
+    private func delete(_ supplement: Supplement) {
+        let logs = store.supplementLogs(for: supplement.id)
+        do {
+            try store.deleteSupplement(id: supplement.id)
+            haptics.play(.warning)
+            Task { await reminders.sync(store: store) }
+            let reminders = reminders
+            undo.showDeleted(Text("Deleted \(supplement.name)")) { store in
+                try store.restore(supplement, logs: logs)
+                Task { await reminders.sync(store: store) }
+            }
         } catch {
             showError = true
         }

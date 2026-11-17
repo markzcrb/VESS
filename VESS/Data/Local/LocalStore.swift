@@ -710,6 +710,25 @@ final class LocalStore {
         try save(workout)
     }
 
+    /// Every time one supplement was taken, for putting it back after a delete.
+    func supplementLogs(for supplementID: UUID) -> [SupplementLog] {
+        _ = revision
+        let descriptor = FetchDescriptor<StoredSupplementLog>(predicate: #Predicate { $0.supplementID == supplementID })
+        return fetchDecoded(descriptor, as: SupplementLog.self) { $0.payload }
+    }
+
+    /// A deleted supplement with the record of taking it: same IDs and
+    /// times, in one save.
+    func restore(_ supplement: Supplement, logs: [SupplementLog]) throws {
+        let id = supplement.id
+        guard try context.fetchCount(FetchDescriptor<StoredSupplement>(predicate: #Predicate { $0.id == id })) == 0 else { return }
+        context.insert(StoredSupplement(id: id, payload: try encoder.encode(supplement)))
+        for log in logs where log.supplementID == id {
+            context.insert(StoredSupplementLog(id: log.id, supplementID: id, takenAt: log.takenAt, payload: try encoder.encode(log)))
+        }
+        try save()
+    }
+
     /// Every tick of one habit, for putting it back after a delete.
     func habitChecks(for habitID: UUID) -> [HabitCheck] {
         _ = revision
