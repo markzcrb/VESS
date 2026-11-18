@@ -173,7 +173,7 @@ struct VESSSwipeActions<Content: View>: View {
     private var drag: some Gesture {
         DragGesture(minimumDistance: VESSSwipeLayout.minimumDragDistance)
             .onChanged { dragChanged($0.translation) }
-            .onEnded { dragEnded(predictedWidth: $0.predictedEndTranslation.width) }
+            .onEnded { dragEnded(predictedWidth: $0.predictedEndTranslation.width, velocity: $0.velocity.width) }
     }
 
     private func dragChanged(_ translation: CGSize) {
@@ -213,7 +213,7 @@ struct VESSSwipeActions<Content: View>: View {
         }
     }
 
-    private func dragEnded(predictedWidth: CGFloat) {
+    private func dragEnded(predictedWidth: CGFloat, velocity: CGFloat) {
         defer { axis = nil }
         guard committing == nil, axis == .horizontal else { return }
         if isPastCommit, let action = fullSwipeAction {
@@ -221,7 +221,7 @@ struct VESSSwipeActions<Content: View>: View {
             return
         }
         let start: CGFloat = isOpen ? -revealWidth : 0
-        settle(open: start + predictedWidth - position.activation < -revealWidth / 2)
+        settle(open: start + predictedWidth - position.activation < -revealWidth / 2, velocity: velocity)
     }
 
     private func tapRow() {
@@ -255,10 +255,17 @@ struct VESSSwipeActions<Content: View>: View {
 
     // MARK: States
 
-    private func settle(open: Bool) {
-        withAnimation(reduceMotion ? nil : VESSMotion.swipeSettle) {
+    /// Springs open or closed from where the row is, carrying on at the
+    /// finger's `velocity` (pt/s) rather than starting from rest.
+    private func settle(open: Bool, velocity: CGFloat = 0) {
+        let target = open ? -revealWidth : 0
+        let distance = target - offset
+        // The spring's initial velocity is relative to the distance left;
+        // capped, so a flick right at the end doesn't overshoot wildly.
+        let relative = abs(distance) < 1 ? 0 : min(max(velocity / distance, -VESSMotion.swipeMaximumSnapVelocity), VESSMotion.swipeMaximumSnapVelocity)
+        withAnimation(reduceMotion ? nil : VESSMotion.swipeSnap(initialVelocity: relative)) {
             isOpen = open
-            offset = open ? -revealWidth : 0
+            offset = target
             isPastCommit = false
         }
         if open {
@@ -322,37 +329,50 @@ struct VESSSwipeActions<Content: View>: View {
     }
 
     #if DEBUG
-    /// `-swipeDemo`, for the clip: the first row on screen plays a partial
-    /// swipe and its release, then a full-swipe delete, through the same
-    /// code as a finger (the toast then undoes itself, `FoodUndoToastModifier`).
+    /// `-swipeDemo`, for the clip: the first row on screen plays a slow
+    /// partial swipe released with some speed, a tap that closes it, then a
+    /// full swipe that arms, disarms, arms again and deletes, through the
+    /// same code as a finger (the toast then undoes itself,
+    /// `FoodUndoToastModifier`). `-swipeDemo food` plays it on the
+    /// Nutrition diary instead of Hydration.
     private func playDemoIfFirst() {
         guard SwipeDemo.isOn, !SwipeDemo.claimed else { return }
         SwipeDemo.claimed = true
         // Unstructured: the row goes away before the sequence ends.
         Task {
+            var finger = SwipeDemo.Finger()
             await SwipeDemo.wait(2.5)
-            await drive(to: -revealWidth * 1.1, over: 0.7)
-            await SwipeDemo.wait(0.5)
-            dragEnded(predictedWidth: -revealWidth * 1.1)
+            // Slow, then a quick flick, released while moving.
+            await drive(&finger, to: -revealWidth * 0.5, over: 0.7)
+            await drive(&finger, to: -revealWidth * 0.8, over: 0.1, easing: false)
+            dragEnded(predictedWidth: finger.predicted, velocity: finger.velocity)
             await SwipeDemo.wait(1.4)
             tapRow()
             await SwipeDemo.wait(1.2)
-            await drive(to: -size.width * 0.82, over: 1.0)
-            await SwipeDemo.wait(0.5)
-            dragEnded(predictedWidth: -size.width * 0.82)
+            finger = SwipeDemo.Finger()
+            await drive(&finger, to: -size.width * 0.75, over: 0.9)
+            await SwipeDemo.wait(0.3)
+            await drive(&finger, to: -size.width * 0.45, over: 0.35)
+            await SwipeDemo.wait(0.3)
+            await drive(&finger, to: -size.width * 0.85, over: 0.4, easing: false)
+            dragEnded(predictedWidth: finger.predicted, velocity: finger.velocity)
         }
     }
 
-    /// A finger moving left at 60 Hz, easing out. The gesture only
-    /// reports once the finger is `minimumDragDistance` in, as a real one.
-    private func drive(to width: CGFloat, over seconds: Double) async {
-        let frames = Int(seconds * 60)
-        let activation = -VESSSwipeLayout.minimumDragDistance
-        for frame in 1...frames {
-            let t = Double(frame) / Double(frames)
-            dragChanged(CGSize(width: activation + (width - activation) * (1 - pow(1 - t, 2)), height: 0))
-            await SwipeDemo.wait(1.0 / 60)
+    /// The finger moving to `width` (the gesture's translation), one step
+    /// per display frame. The gesture reports only once the finger is
+    /// `minimumDragDistance` in, as a real one.
+    private func drive(_ finger: inout SwipeDemo.Finger, to width: CGFloat, over seconds: Double, easing: Bool = true) async {
+        let from = finger.translation
+        var steps: [(CGFloat, CFTimeInterval)] = []
+        await SwipeDemo.frames(over: seconds) { t, time in
+            // Ease in and out, or constant speed for a flick.
+            let eased = easing ? t * t * (3 - 2 * t) : t
+            let x = from + (width - from) * eased
+            steps.append((x, time))
+            dragChanged(CGSize(width: x, height: 0))
         }
+        for (x, time) in steps { finger.move(to: x, at: time) }
     }
     #endif
 
@@ -573,6 +593,63 @@ enum SwipeDemo {
 
     static func wait(_ seconds: Double) async {
         try? await Task.sleep(for: .seconds(seconds))
+    }
+
+    /// Where the demo's finger is and how fast it moves (pt/s).
+    struct Finger {
+        var translation: CGFloat = -VESSSwipeLayout.minimumDragDistance
+        var velocity: CGFloat = 0
+        private var time: CFTimeInterval?
+
+        /// Roughly where `DragGesture` predicts the finger stops.
+        var predicted: CGFloat { translation + velocity * 0.2 }
+
+        mutating func move(to x: CGFloat, at now: CFTimeInterval) {
+            if let time, now > time { velocity = (x - translation) / (now - time) }
+            translation = x
+            time = now
+        }
+    }
+
+    /// Calls `step` once per display frame for `seconds`, with the progress
+    /// (0...1) and the time the frame will be shown.
+    static func frames(over seconds: Double, _ step: @escaping (Double, CFTimeInterval) -> Void) async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            FrameDriver(seconds: seconds, step: step) { done.resume() }.start()
+        }
+    }
+
+    private final class FrameDriver: NSObject {
+        let seconds: Double
+        let step: (Double, CFTimeInterval) -> Void
+        let done: () -> Void
+        var began: CFTimeInterval?
+        var link: CADisplayLink?
+
+        init(seconds: Double, step: @escaping (Double, CFTimeInterval) -> Void, done: @escaping () -> Void) {
+            self.seconds = seconds
+            self.step = step
+            self.done = done
+        }
+
+        func start() {
+            let link = CADisplayLink(target: self, selector: #selector(tick))
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 60, preferred: 60)
+            link.add(to: .main, forMode: .common)
+            self.link = link
+        }
+
+        @objc private func tick(_ link: CADisplayLink) {
+            let begin = began ?? link.timestamp
+            began = begin
+            let t = min(1, (link.targetTimestamp - begin) / seconds)
+            step(t, link.targetTimestamp)
+            if t >= 1 {
+                link.invalidate()
+                self.link = nil
+                done()
+            }
+        }
     }
 }
 

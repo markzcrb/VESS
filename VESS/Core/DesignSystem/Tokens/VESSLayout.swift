@@ -121,9 +121,6 @@ enum VESSMotion {
     static let undoDuration: Duration = .seconds(4)
     /// With VoiceOver on: time to hear the toast and reach Undo.
     static let undoDurationVoiceOver: Duration = .seconds(20)
-    /// A swiped row settling open or closed when the finger lifts, and the
-    /// Delete button stretching across at the full-swipe point.
-    static let swipeSettle = Animation.spring(response: 0.34, dampingFraction: 0.86)
     /// A full swipe: the row slides off the screen with the pill, then its
     /// height collapses and the rows below move up in the same animation
     /// (numbers the delete changes count down in it too).
@@ -141,6 +138,9 @@ enum VESSMotion {
     static func swipeSnap(initialVelocity: Double) -> Animation {
         .interpolatingSpring(swipeSpring, initialVelocity: initialVelocity)
     }
+    /// That relative speed is capped (1/s), so a flick that ends close to
+    /// the target doesn't overshoot wildly.
+    static let swipeMaximumSnapVelocity: CGFloat = 12
     /// A button's caption fades in once the button is this far revealed.
     static let swipeCaptionThreshold: CGFloat = 0.7
     /// Each button starts revealing this share of a slot after the one to
