@@ -29,8 +29,15 @@ enum VESSHaptic {
 final class VESSThresholdHaptic {
     private let generator = UIImpactFeedbackGenerator(style: .light)
 
+    // The simulator has no Taptic Engine, and there the generator can
+    // stall the main thread for seconds: the swipe clips would measure that.
+    #if targetEnvironment(simulator)
+    func prepare() {}
+    func play() {}
+    #else
     func prepare() { generator.prepare() }
     func play() { generator.impactOccurred() }
+    #endif
 }
 
 /// Plays haptics for actions whose view may go away at once (a sheet that
