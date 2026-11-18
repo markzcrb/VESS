@@ -371,9 +371,10 @@ struct VESSSwipeActions<Content: View>: View {
             guard !SwipeDemo.claimed, SwipeDemo.band.contains(position.y) else { return }
             SwipeDemo.claimed = true
             SwipeDemo.startFrameLog()
-            // Slow, then a quick flick, released while moving.
+            // Slow, then a quick flick past the open width (about
+            // 800 pt/s, as a real quick swipe), released while moving.
             await drive(&finger, to: -revealWidth * 0.5, over: 0.7)
-            await drive(&finger, to: -revealWidth * 0.8, over: 0.1, easing: false)
+            await drive(&finger, to: -revealWidth * 1.5, over: 0.08, easing: false)
             dragEnded(predictedWidth: finger.predicted, velocity: finger.velocity)
             await SwipeDemo.wait(1.4)
             tapRow()
