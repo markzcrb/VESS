@@ -215,9 +215,8 @@ struct AppRootView: View {
             if phase == .active { Task { await planStore.syncIfStale() } }
         }
         // A meal logged today drops its reminder.
-        .onChange(of: store?.foodEntries(on: AppClock.now, calendar: .current).count) {
-            guard let store else { return }
-            Task { await reminders.sync(store: store) }
+        .background {
+            if let store { MealReminderSync(store: store, reminders: reminders) }
         }
     }
 
@@ -479,5 +478,20 @@ private struct StoreUnavailableView: View {
                 .frame(maxWidth: 240)
         }
         .background(VESSColor.background)
+    }
+}
+
+/// A meal logged today drops its reminder. A leaf of its own: each store
+/// write re-reads today's entries here instead of re-rendering the whole
+/// root (that cost the frame after every swipe-delete).
+private struct MealReminderSync: View {
+    let store: LocalStore
+    let reminders: ReminderService
+
+    var body: some View {
+        // Initially too: the live store opens after the first frame.
+        Color.clear.onChange(of: store.foodEntries(on: AppClock.now, calendar: .current).count, initial: true) {
+            Task { await reminders.sync(store: store) }
+        }
     }
 }

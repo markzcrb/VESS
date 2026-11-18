@@ -82,8 +82,20 @@ extension View {
     /// At the app root: plays what `VESSHaptics` is asked to play.
     func vessHapticsHost(_ haptics: VESSHaptics) -> some View {
         environment(\.vessHaptics, haptics)
+            // A leaf of its own: a haptic re-renders only it, not the
+            // view hosting it (the app root, after every swipe-delete).
+            .background { VESSHapticsPlayer(haptics: haptics) }
+    }
+}
+
+private struct VESSHapticsPlayer: View {
+    let haptics: VESSHaptics
+
+    var body: some View {
+        Color.clear
             .vessHaptic(.add, trigger: haptics.addCount)
             .vessHaptic(.success, trigger: haptics.successCount)
             .vessHaptic(.warning, trigger: haptics.warningCount)
+            .accessibilityHidden(true)
     }
 }
