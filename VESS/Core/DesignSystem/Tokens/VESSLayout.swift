@@ -124,9 +124,11 @@ enum VESSMotion {
     /// A swiped row settling open or closed when the finger lifts, and the
     /// Delete button stretching across at the full-swipe point.
     static let swipeSettle = Animation.spring(response: 0.34, dampingFraction: 0.86)
-    /// A full swipe: the row slides out, then collapses to no height.
-    static let swipeExit = Animation.easeOut(duration: 0.18)
-    static let swipeCollapse = Animation.easeInOut(duration: 0.24)
+    /// A full swipe: the row slides off the screen with the pill, then its
+    /// height collapses and the rows below move up in the same animation
+    /// (numbers the delete changes count down in it too).
+    static let swipeExit = Animation.easeOut(duration: 0.2)
+    static let swipeCollapse = Animation.smooth(duration: 0.3)
     /// Swipe actions (`VESSSwipeActions`), every timing in one place.
     /// One spring arms the full swipe (the round button morphs into the
     /// pill, its symbol moves to the pill's leading edge, the caption fades)

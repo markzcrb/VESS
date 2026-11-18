@@ -80,6 +80,8 @@ struct VESSSwipeActions<Content: View>: View {
     @State private var committing: VESSSwipeAction.ID?
     @State private var isFaded = false
     @State private var isCollapsed = false
+    /// A full swipe's slide off the screen: moves the row and its pill together.
+    @State private var exit: CGFloat = 0
     @State private var size: CGSize = .zero
     @State private var bounce = 0
     /// Where the row is on screen, without re-rendering on every scroll.
@@ -90,24 +92,25 @@ struct VESSSwipeActions<Content: View>: View {
             // Always in the hierarchy, invisible at rest: nothing is inserted
             // on the drag's first frame.
             buttons
-                .allowsHitTesting(reveal > 0)
+                .offset(x: exit)
+                .allowsHitTesting(reveal > 0 && committing == nil)
                 .accessibilityHidden(true)
             content
                 .background(reveal > 0 ? background : .clear)
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .contentShape(Rectangle())
-                .offset(x: offset)
+                .offset(x: offset + exit)
                 .onTapGesture(perform: tapRow)
                 .simultaneousGesture(drag)
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { new in
             if committing == nil { size = new }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
-            moved(to: y)
+        .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin in
+            moved(to: origin)
         }
         .frame(height: isCollapsed ? 0 : nil, alignment: .top)
-        .opacity(isFaded || isCollapsed ? 0 : 1)
+        .opacity(isFaded ? 0 : 1)
         // Vertically only: the row slides into the page margin, as a
         // full-width row would, instead of being cut at the text inset.
         .clipShape(VerticalClip())
@@ -242,7 +245,9 @@ struct VESSSwipeActions<Content: View>: View {
     }
 
     /// A scroll (or anything else that moves the row) closes it.
-    private func moved(to y: CGFloat) {
+    private func moved(to origin: CGPoint) {
+        let y = origin.y
+        position.x = origin.x
         defer { position.y = y }
         guard isOpen, axis == nil, committing == nil, let openY = position.openY else { return }
         if abs(y - openY) > VESSSwipeLayout.scrollCloseDistance { close() }
@@ -267,47 +272,52 @@ struct VESSSwipeActions<Content: View>: View {
 
     private func close() { settle(open: false) }
 
-    /// Slides the row out and collapses it (Reduce Motion: fades it), then
-    /// runs the action.
+    /// Slides the row and its pill off the screen, then collapses its height
+    /// and runs the action in the same animation, so the rows below and any
+    /// number the action changes move together. Reduce Motion: the row fades,
+    /// then goes and the action runs at once. Runs the action once.
     private func commit(_ action: VESSSwipeAction) {
-        committing = action.id
+        guard committing == nil else { return }
+        // From a tap on an open row: the other buttons make way on the arm spring.
+        withAnimation(reduceMotion ? nil : VESSMotion.swipeArm) { committing = action.id }
         position.openY = nil
         group?.closed(rowID)
         if reduceMotion {
-            withAnimation(VESSMotion.reducedCrossfade) {
+            withAnimation(VESSMotion.swipeReduced) {
                 isFaded = true
             } completion: {
                 isCollapsed = true
-                finish(action)
+                action.action()
+                reset()
             }
             return
         }
         withAnimation(VESSMotion.swipeExit) {
-            offset = -size.width
+            // Past the screen's leading edge, from wherever the row sits.
+            exit = -(position.x + size.width)
         } completion: {
             withAnimation(VESSMotion.swipeCollapse) {
                 isCollapsed = true
+                action.action()
             } completion: {
-                finish(action)
+                reset()
             }
         }
     }
 
-    private func finish(_ action: VESSSwipeAction) {
-        action.action()
-        // The row is usually gone now. If it stays (the action failed), it
-        // comes back closed on the next turn, without animation.
-        Task {
-            var reset = Transaction()
-            reset.disablesAnimations = true
-            withTransaction(reset) {
-                committing = nil
-                isFaded = false
-                isCollapsed = false
-                isPastCommit = false
-                isOpen = false
-                offset = 0
-            }
+    /// The row is usually gone by now. If it stays (the action failed), it
+    /// comes back closed, at rest, without animation.
+    private func reset() {
+        var instant = Transaction()
+        instant.disablesAnimations = true
+        withTransaction(instant) {
+            committing = nil
+            isFaded = false
+            isCollapsed = false
+            isPastCommit = false
+            isOpen = false
+            offset = 0
+            exit = 0
         }
     }
 
@@ -349,6 +359,7 @@ struct VESSSwipeActions<Content: View>: View {
     /// Not observed: updated on every scroll frame, and per drag.
     private final class Position {
         var y: CGFloat = 0
+        var x: CGFloat = 0
         var openY: CGFloat?
         /// The translation when the drag activated.
         var activation: CGFloat = 0
