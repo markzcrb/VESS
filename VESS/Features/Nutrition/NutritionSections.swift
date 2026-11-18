@@ -230,12 +230,28 @@ struct MealDiarySection: View {
         }
         if let label = entry.portionLabel, entry.portionAmount != nil {
             let count = entry.portionCount
-            let total = Text(verbatim: entry.servingUnit.amountText(entry.quantity))
+            let amount = entry.servingUnit.amountText(entry.quantity)
+            let total = Text(verbatim: amount)
+            // A portion named by its amount ("180 g") is said once, not "180 g · 180 g".
+            if count == 1, Self.sameAmount(label, amount) {
+                return total
+            }
             return count == 1
                 ? Text("\(label) · \(total)")
                 : Text("\(VESSFormat.quantity(count)) × \(label) · \(total)")
         }
         return Text(verbatim: entry.servingUnit.amountText(entry.quantity))
+    }
+
+    /// "180 g" and "180\u{00A0}G" read the same.
+    private static func sameAmount(_ label: String, _ amount: String) -> Bool {
+        func normalized(_ text: String) -> String {
+            text.replacingOccurrences(of: "\u{00A0}", with: " ")
+                .split(whereSeparator: \.isWhitespace)
+                .joined(separator: " ")
+                .lowercased()
+        }
+        return normalized(label) == normalized(amount)
     }
 }
 
