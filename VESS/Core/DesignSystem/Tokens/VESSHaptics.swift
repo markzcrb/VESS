@@ -22,6 +22,17 @@ enum VESSHaptic {
     }
 }
 
+/// `threshold`, played straight from a gesture rather than a view's state:
+/// prepared when the drag starts, so the impact lands on the frame the
+/// swipe arms (`VESSSwipeActions`).
+@MainActor
+final class VESSThresholdHaptic {
+    private let generator = UIImpactFeedbackGenerator(style: .light)
+
+    func prepare() { generator.prepare() }
+    func play() { generator.impactOccurred() }
+}
+
 /// Plays haptics for actions whose view may go away at once (a sheet that
 /// closes on Save or Delete). The app root plays them, so they're never lost.
 @Observable

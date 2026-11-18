@@ -87,10 +87,11 @@ struct VESSSwipeActions<Content: View>: View {
 
     var body: some View {
         ZStack(alignment: .trailing) {
-            if reveal > 0 {
-                buttons
-                    .accessibilityHidden(true)
-            }
+            // Always in the hierarchy, invisible at rest: nothing is inserted
+            // on the drag's first frame.
+            buttons
+                .allowsHitTesting(reveal > 0)
+                .accessibilityHidden(true)
             content
                 .background(reveal > 0 ? background : .clear)
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
@@ -110,7 +111,6 @@ struct VESSSwipeActions<Content: View>: View {
         // Vertically only: the row slides into the page margin, as a
         // full-width row would, instead of being cut at the text inset.
         .clipShape(VerticalClip())
-        .vessHaptic(.threshold, trigger: isPastCommit) { old, new in new && !old }
         .onChange(of: group?.openRow) { _, open in
             // Another row opened, or a tap elsewhere closed them all.
             if open != rowID, isOpen || offset != 0, axis == nil, committing == nil { close() }
@@ -215,11 +215,19 @@ struct VESSSwipeActions<Content: View>: View {
         guard committing == nil else { return }
         if axis == nil {
             axis = abs(translation.width) > abs(translation.height) ? .horizontal : .vertical
-            if axis == .horizontal { group?.opening(rowID) }
+            guard axis == .horizontal else { return }
+            // The gesture starts `minimumDragDistance` in: the row moves from
+            // where it is, not with a jump.
+            position.activation = translation.width
+            position.haptic.prepare()
+            // Only if another row is open (it closes now); this one joins
+            // the group when it settles open, so the first frame changes
+            // nothing else on screen.
+            if let group, group.openRow != nil, group.openRow != rowID { group.opening(rowID) }
         }
         guard axis == .horizontal else { return }
         let start: CGFloat = isOpen ? -revealWidth : 0
-        var x = min(0, start + translation.width)
+        var x = min(0, start + translation.width - position.activation)
         if fullSwipeAction == nil, x < -revealWidth {
             x = -revealWidth + (x + revealWidth) * VESSSwipeLayout.rubberBand
         }
@@ -227,7 +235,10 @@ struct VESSSwipeActions<Content: View>: View {
         let past = fullSwipeAction != nil && reveal > commitDistance
         if past != isPastCommit {
             withAnimation(reduceMotion ? nil : VESSMotion.swipeSettle) { isPastCommit = past }
-            if past, !reduceMotion { bounce += 1 }
+            if past {
+                position.haptic.play()
+                if !reduceMotion { bounce += 1 }
+            }
         }
     }
 
@@ -239,7 +250,7 @@ struct VESSSwipeActions<Content: View>: View {
             return
         }
         let start: CGFloat = isOpen ? -revealWidth : 0
-        settle(open: start + predictedWidth < -revealWidth / 2)
+        settle(open: start + predictedWidth - position.activation < -revealWidth / 2)
     }
 
     private func tapRow() {
@@ -354,21 +365,26 @@ struct VESSSwipeActions<Content: View>: View {
         }
     }
 
-    /// A finger moving left at 60 Hz, easing out.
+    /// A finger moving left at 60 Hz, easing out. The gesture only
+    /// reports once the finger is `minimumDragDistance` in, as a real one.
     private func drive(to width: CGFloat, over seconds: Double) async {
         let frames = Int(seconds * 60)
+        let activation = -VESSSwipeLayout.minimumDragDistance
         for frame in 1...frames {
             let t = Double(frame) / Double(frames)
-            dragChanged(CGSize(width: width * (1 - pow(1 - t, 2)), height: 0))
+            dragChanged(CGSize(width: activation + (width - activation) * (1 - pow(1 - t, 2)), height: 0))
             await SwipeDemo.wait(1.0 / 60)
         }
     }
     #endif
 
-    /// Not observed: updated on every scroll frame.
+    /// Not observed: updated on every scroll frame, and per drag.
     private final class Position {
         var y: CGFloat = 0
         var openY: CGFloat?
+        /// The translation when the drag activated.
+        var activation: CGFloat = 0
+        let haptic = VESSThresholdHaptic()
     }
 }
 
