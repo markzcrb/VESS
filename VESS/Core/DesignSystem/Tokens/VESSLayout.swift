@@ -123,11 +123,14 @@ enum VESSMotion {
     static let undoDuration: Duration = .seconds(4)
     /// With VoiceOver on: time to hear the toast and reach Undo.
     static let undoDurationVoiceOver: Duration = .seconds(20)
-    /// A full swipe: the row slides off the screen with the pill, then its
-    /// height collapses and the rows below move up in the same animation
-    /// (numbers the delete changes count down in it too).
-    static let swipeExit = Animation.easeOut(duration: 0.2)
-    static let swipeCollapse = Animation.smooth(duration: 0.3)
+    /// A full swipe: the row slides off the screen with the pill, and its
+    /// height collapses (the rows below move up) from `swipeCollapseOverlap`
+    /// before the slide ends. Then the delete runs in `swipeCollapse` too, so
+    /// the numbers it changes count down.
+    static let swipeExitDuration: TimeInterval = 0.2
+    static let swipeExit = Animation.easeOut(duration: swipeExitDuration)
+    static let swipeCollapseOverlap: TimeInterval = 0.08
+    static let swipeCollapse = Animation.easeOut(duration: 0.3)
     /// Swipe actions (`VESSSwipeActions`), every timing in one place.
     /// One spring arms the full swipe (the round button morphs into the
     /// pill, its symbol moves to the pill's leading edge, the caption fades)

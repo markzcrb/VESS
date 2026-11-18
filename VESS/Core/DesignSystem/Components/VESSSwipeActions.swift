@@ -114,7 +114,7 @@ struct VESSSwipeActions<Content: View>: View {
         .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin in
             moved(to: origin)
         }
-        .frame(height: isCollapsed ? 0 : nil, alignment: .top)
+        .modifier(SwipeCollapse(progress: isCollapsed ? 1 : 0, height: size.height))
         .opacity(isFaded ? 0 : 1)
         // Vertically only: the row slides into the page margin, as a
         // full-width row would, instead of being cut at the text inset.
@@ -299,10 +299,14 @@ struct VESSSwipeActions<Content: View>: View {
 
     private func close() { settle(open: false) }
 
-    /// Slides the row and its pill off the screen, then collapses its height
-    /// and runs the action in the same animation, so the rows below and any
-    /// number the action changes move together. Reduce Motion: the row fades,
-    /// then goes and the action runs at once. Runs the action once.
+    /// Slides the row and its pill off the screen and, before that ends,
+    /// collapses its height so the rows below move up: view state only,
+    /// nothing is written yet. Once the collapse has finished, the action
+    /// runs (the store delete, the Undo toast) in the collapse's curve, so
+    /// the numbers it changes count down. Reduce Motion: the row fades, then
+    /// the action runs. Runs the action exactly once
+    /// (`VESSSwipePendingActions`), also if the app leaves the foreground
+    /// or the row goes away first.
     private func commit(_ action: VESSSwipeAction) {
         guard committing == nil else { return }
         #if DEBUG
@@ -312,27 +316,38 @@ struct VESSSwipeActions<Content: View>: View {
         withAnimation(reduceMotion ? nil : VESSMotion.swipeArm) { committing = action.id }
         position.openY = nil
         group?.closed(rowID)
+        let pending = VESSSwipePendingActions.shared.add(action.action)
         if reduceMotion {
             withAnimation(VESSMotion.swipeReduced) {
                 isFaded = true
             } completion: {
                 isCollapsed = true
-                action.action()
-                reset()
+                finish(pending)
             }
             return
         }
         withAnimation(VESSMotion.swipeExit) {
             // Past the screen's leading edge, from wherever the row sits.
             exit = -(position.x + size.width)
-        } completion: {
-            withAnimation(VESSMotion.swipeCollapse) {
-                isCollapsed = true
-                action.action()
-            } completion: {
-                reset()
-            }
         }
+        withAnimation(VESSMotion.swipeCollapse.delay(VESSMotion.swipeExitDuration - VESSMotion.swipeCollapseOverlap)) {
+            isCollapsed = true
+        } completion: {
+            finish(pending)
+        }
+    }
+
+    /// Runs the committed action, unless it already ran. The row goes with
+    /// its data; if it stays (the action failed), it comes back on the next
+    /// turn, once the action's own changes are on screen.
+    private func finish(_ pending: VESSSwipePendingActions.ID) {
+        #if DEBUG
+        SwipeDemo.mark("action")
+        #endif
+        withAnimation(reduceMotion ? nil : VESSMotion.swipeCollapse) {
+            VESSSwipePendingActions.shared.run(pending)
+        }
+        Task { reset() }
     }
 
     /// The row is usually gone by now. If it stays (the action failed), it
@@ -551,6 +566,23 @@ private struct ArmedSwipeButtons: View, Animatable {
     }
 }
 
+/// A committed row's height, from its own to none, frame by frame: an
+/// explicit height every frame, so the rows below follow the curve. (From
+/// no fixed height to 0, SwiftUI moved them most of the way in one frame.)
+private struct SwipeCollapse: ViewModifier, Animatable {
+    var progress: CGFloat
+    let height: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.frame(height: progress > 0 ? height * (1 - progress) : nil, alignment: .top)
+    }
+}
+
 /// One VoiceOver element with every action, or (not combined) the content's
 /// own elements untouched.
 private struct SwipeAccessibility: ViewModifier {
@@ -595,6 +627,70 @@ final class VESSSwipeGroup {
     }
 
     func closeAll() { openRow = nil }
+}
+
+/// Full-swipe actions whose row is sliding off and collapsing: the row is
+/// hidden in view state first, and the action (a store delete) runs once
+/// the motion has finished, so nothing heavy runs while it moves.
+///
+/// Each action runs exactly once: when its row's collapse ends (`run`),
+/// after `deadline` if that never comes (the row went away mid-animation),
+/// or, with every other pending one in the order they were added, when the
+/// app is about to leave the foreground (`flush`), so a delete is never
+/// lost to a suspended app. If the app is killed before then, nothing was
+/// written: the row is still there at the next launch.
+@MainActor
+final class VESSSwipePendingActions {
+    typealias ID = UUID
+
+    static let shared = VESSSwipePendingActions()
+
+    /// Well past the slide and collapse (about 0.45 s).
+    static let deadline: Duration = .seconds(1.5)
+
+    private var pending: [(id: ID, action: () -> Void)] = []
+    private let deadline: Duration
+    nonisolated(unsafe) private var observer: NSObjectProtocol?
+    private let notificationCenter: NotificationCenter
+
+    init(notificationCenter: NotificationCenter = .default, deadline: Duration = VESSSwipePendingActions.deadline) {
+        self.notificationCenter = notificationCenter
+        self.deadline = deadline
+        observer = notificationCenter.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.flush() }
+        }
+    }
+
+    deinit {
+        if let observer { notificationCenter.removeObserver(observer) }
+    }
+
+    /// How many are waiting.
+    var count: Int { pending.count }
+
+    /// Holds `action` until `run(_:)`, the deadline or `flush()`.
+    func add(_ action: @escaping () -> Void) -> ID {
+        let id = ID()
+        pending.append((id, action))
+        Task { [weak self, deadline] in
+            try? await Task.sleep(for: deadline)
+            self?.run(id)
+        }
+        return id
+    }
+
+    /// Runs it now, unless it already ran.
+    func run(_ id: ID) {
+        guard let index = pending.firstIndex(where: { $0.id == id }) else { return }
+        pending.remove(at: index).action()
+    }
+
+    /// Runs every waiting action, oldest first.
+    func flush() {
+        while !pending.isEmpty {
+            pending.removeFirst().action()
+        }
+    }
 }
 
 extension View {
