@@ -10,8 +10,12 @@ struct VESSSwipeAction: Identifiable {
         case neutral
     }
 
-    /// The label under the button, and the row's VoiceOver action.
+    /// The row's VoiceOver action, and the label under the button unless
+    /// `caption` is set.
     let title: LocalizedStringResource
+    /// A shorter label under the button, when `title` doesn't fit the
+    /// button's width ("Last glass" for "Delete last glass").
+    var caption: LocalizedStringResource?
     let systemImage: String
     var role: Role = .neutral
     /// The row goes away when this runs (Delete, Remove): the row collapses
@@ -70,7 +74,8 @@ struct VESSSwipeActions<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(VESSSwipeGroup.self) private var group: VESSSwipeGroup?
     @ScaledMetric(relativeTo: .body) private var scaledDiameter = VESSSwipeLayout.buttonDiameter
-    @ScaledMetric(relativeTo: .caption2) private var labelLine = VESSSwipeLayout.labelLineHeight
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .caption2) private var scaledLabelLine = VESSSwipeLayout.labelLineHeight
 
     @State private var rowID = UUID()
     @State private var offset: CGFloat = 0
@@ -131,6 +136,7 @@ struct VESSSwipeActions<Content: View>: View {
             reveal: reveal,
             actions: actions,
             diameter: diameter,
+            showsCaptions: showsCaptions,
             pill: committing ?? fullSwipeAction?.id,
             arm: isPastCommit || committing != nil ? 1 : 0,
             reduceMotion: reduceMotion,
@@ -146,9 +152,13 @@ struct VESSSwipeActions<Content: View>: View {
     /// The buttons fit the row: never more than the scaled 52 pt, and smaller
     /// in a short row, leaving room for the label.
     private var diameter: CGFloat {
-        let room = size.height - labelLine - VESSSwipeLayout.labelGap - 2 * VESSSwipeLayout.verticalInset
+        let label = showsCaptions ? scaledLabelLine + VESSSwipeLayout.labelGap : 0
+        let room = size.height - label - 2 * VESSSwipeLayout.verticalInset
         return min(scaledDiameter, max(VESSSwipeLayout.minimumButtonDiameter, room))
     }
+
+    /// At accessibility sizes the captions go; VoiceOver has the titles.
+    private var showsCaptions: Bool { !dynamicTypeSize.isAccessibilitySize }
 
     private var revealWidth: CGFloat {
         let count = CGFloat(actions.count)
@@ -397,6 +407,7 @@ private struct SwipeButtons: View, Animatable {
     var reveal: CGFloat
     let actions: [VESSSwipeAction]
     let diameter: CGFloat
+    let showsCaptions: Bool
     /// The action that becomes the pill on a full swipe (or a commit).
     let pill: VESSSwipeAction.ID?
     /// 1 when armed or committing: animated on its own (`ArmedSwipeButtons`).
@@ -411,7 +422,7 @@ private struct SwipeButtons: View, Animatable {
     }
 
     var body: some View {
-        ArmedSwipeButtons(reveal: reveal, arm: arm, actions: actions, diameter: diameter, pill: pill,
+        ArmedSwipeButtons(reveal: reveal, arm: arm, actions: actions, diameter: diameter, showsCaptions: showsCaptions, pill: pill,
                           reduceMotion: reduceMotion, bounce: bounce, tap: tap)
     }
 }
@@ -423,6 +434,7 @@ private struct ArmedSwipeButtons: View, Animatable {
     var arm: CGFloat
     let actions: [VESSSwipeAction]
     let diameter: CGFloat
+    let showsCaptions: Bool
     let pill: VESSSwipeAction.ID?
     let reduceMotion: Bool
     let bounce: Int
@@ -485,13 +497,18 @@ private struct ArmedSwipeButtons: View, Animatable {
                 }
                 .scaleEffect(scale)
                 .opacity(max(progress, arm))
-                Text(action.title)
-                    .font(.caption2)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .frame(width: diameter)
-                    .opacity(caption)
+                if showsCaptions {
+                    // Never wider than the button's column, so it can't run
+                    // past the screen edge: shrinks a little, then truncates.
+                    Text(action.caption ?? action.title)
+                        .font(.caption2)
+                        .foregroundStyle(VESSColor.secondaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(VESSSwipeLayout.captionMinimumScale)
+                        .truncationMode(.tail)
+                        .frame(width: diameter)
+                        .opacity(caption)
+                }
             }
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())

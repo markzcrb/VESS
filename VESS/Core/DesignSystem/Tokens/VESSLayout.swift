@@ -68,6 +68,8 @@ enum VESSSwipeLayout {
     static let verticalInset: CGFloat = VESSSpacing.xxs / 2
     /// One label line (caption2), for fitting the button in the row.
     static let labelLineHeight: CGFloat = 13
+    /// A label longer than its button shrinks to this before it truncates.
+    static let captionMinimumScale: CGFloat = 0.8
     /// The swiped row's corners, reached after `cornerRampDistance` of travel.
     static let rowCornerRadius: CGFloat = VESSRadius.thumbnail
     static let cornerRampDistance: CGFloat = 24

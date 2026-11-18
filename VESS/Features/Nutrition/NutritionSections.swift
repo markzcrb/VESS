@@ -312,7 +312,9 @@ struct DrinksDiarySection: View {
     private func row(for group: DrinkGroup) -> some View {
         let deleteTitle: LocalizedStringResource = group.logs.count > 1 ? "Delete last glass" : "Delete"
         // A group keeps its row when its last glass goes, so no full swipe there.
-        let delete = VESSSwipeAction(title: deleteTitle, systemImage: "trash", role: .destructive,
+        // "Delete last glass" for VoiceOver; under the button, "Last glass" fits.
+        let delete = VESSSwipeAction(title: deleteTitle, caption: group.logs.count > 1 ? "Last glass" : nil,
+                                     systemImage: "trash", role: .destructive,
                                      removesRow: group.logs.count == 1) { onDelete(group.latest) }
         return VESSSwipeActions(actions: [delete]) {
             VESSRow(title: Text(group.name), subtitle: subtitle(for: group)) {
