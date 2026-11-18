@@ -359,6 +359,7 @@ struct VESSSwipeActions<Content: View>: View {
             // The first row that is well on screen by then plays it.
             guard !SwipeDemo.claimed, SwipeDemo.band.contains(position.y) else { return }
             SwipeDemo.claimed = true
+            SwipeDemo.startFrameLog()
             // Slow, then a quick flick, released while moving.
             await drive(&finger, to: -revealWidth * 0.5, over: 0.7)
             await drive(&finger, to: -revealWidth * 0.8, over: 0.1, easing: false)
@@ -646,6 +647,19 @@ enum SwipeDemo {
 
     /// Calls `step` once per display frame for `seconds`, with the progress
     /// (0...1) and the time the frame will be shown.
+    /// Every display frame's time for 12 s from the clip's start, to
+    /// `tmp/swipe-frames.txt` in the app's container: missed frames there
+    /// are the app's, not the screen recorder's.
+    static func startFrameLog() {
+        let start = CACurrentMediaTime()
+        var times: [CFTimeInterval] = []
+        Task {
+            await frames(over: 12) { _, time in times.append(time - start) }
+            let text = times.map { String(format: "%.4f", $0) }.joined(separator: "\n")
+            try? text.write(to: URL.temporaryDirectory.appending(path: "swipe-frames.txt"), atomically: true, encoding: .utf8)
+        }
+    }
+
     static func frames(over seconds: Double, _ step: @escaping (Double, CFTimeInterval) -> Void) async {
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             FrameDriver(seconds: seconds, step: step) { done.resume() }.start()
