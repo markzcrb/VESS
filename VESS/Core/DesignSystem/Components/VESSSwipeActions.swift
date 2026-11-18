@@ -276,9 +276,11 @@ struct VESSSwipeActions<Content: View>: View {
     private func settle(open: Bool, velocity: CGFloat = 0) {
         let target = open ? -revealWidth : 0
         let distance = target - offset
-        // The spring's initial velocity is relative to the distance left;
-        // capped, so a flick right at the end doesn't overshoot wildly.
-        let relative = abs(distance) < 1 ? 0 : min(max(velocity / distance, -VESSMotion.swipeMaximumSnapVelocity), VESSMotion.swipeMaximumSnapVelocity)
+        // The spring's initial velocity is relative to the distance left.
+        // Only towards the target, and capped: a row released past the
+        // open position while still moving out doesn't carry on further,
+        // and a flick that ends close to the target doesn't overshoot it.
+        let relative = abs(distance) < 1 ? 0 : min(max(velocity / distance, 0), VESSMotion.swipeMaximumSnapVelocity)
         withAnimation(reduceMotion ? nil : VESSMotion.swipeSnap(initialVelocity: relative)) {
             isOpen = open
             offset = target

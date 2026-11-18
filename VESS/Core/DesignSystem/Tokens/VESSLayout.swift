@@ -133,19 +133,22 @@ enum VESSMotion {
     static let swipeCollapse = Animation.easeOut(duration: 0.3)
     /// Swipe actions (`VESSSwipeActions`), every timing in one place.
     /// One spring arms the full swipe (the round button morphs into the
-    /// pill, its symbol moves to the pill's leading edge, the caption fades)
-    /// and snaps the row open or closed on release, starting at the
-    /// finger's speed (`swipeSnap(initialVelocity:)`).
+    /// pill, its symbol moves to the pill's leading edge, the caption
+    /// fades); `swipeSnap(initialVelocity:)` snaps the row open or closed
+    /// on release, on a more damped spring.
     static let swipeSpring = Spring(response: 0.3, dampingRatio: 0.8)
     static let swipeArm = Animation.spring(swipeSpring)
     /// `initialVelocity` is the finger's speed over the distance left to
-    /// travel (1/s), so the row carries on as fast as it was moving.
+    /// travel (1/s), so the row carries on as fast as it was moving. More
+    /// damped than the arm spring: open and close settle within about
+    /// 1 pt of their position (0.8 let a quick swipe swing past it).
+    static let swipeSnapSpring = Spring(response: 0.3, dampingRatio: 0.9)
     static func swipeSnap(initialVelocity: Double) -> Animation {
-        .interpolatingSpring(swipeSpring, initialVelocity: initialVelocity)
+        .interpolatingSpring(swipeSnapSpring, initialVelocity: initialVelocity)
     }
     /// That relative speed is capped (1/s), so a flick that ends close to
-    /// the target doesn't overshoot wildly.
-    static let swipeMaximumSnapVelocity: CGFloat = 12
+    /// the target doesn't overshoot it.
+    static let swipeMaximumSnapVelocity: CGFloat = 4
     /// A button's caption fades in once the button is this far revealed.
     static let swipeCaptionThreshold: CGFloat = 0.7
     /// Each button starts revealing this share of a slot after the one to
