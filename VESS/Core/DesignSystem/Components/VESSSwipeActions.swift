@@ -128,7 +128,8 @@ struct VESSSwipeActions<Content: View>: View {
             reveal: reveal,
             actions: actions,
             diameter: diameter,
-            stretched: committing ?? (isPastCommit ? actions.last?.id : nil),
+            pill: committing ?? fullSwipeAction?.id,
+            arm: isPastCommit || committing != nil ? 1 : 0,
             reduceMotion: reduceMotion,
             bounce: bounce,
             tap: tap
@@ -198,7 +199,10 @@ struct VESSSwipeActions<Content: View>: View {
         withTransaction(direct) { offset = max(x, -size.width) }
         let past = fullSwipeAction != nil && reveal > commitDistance
         if past != isPastCommit {
-            withAnimation(reduceMotion ? nil : VESSMotion.swipeSettle) { isPastCommit = past }
+            // Armed or not, on a spring (the button morphs, its symbol moves
+            // to the pill's leading edge, the caption fades); the pill's width
+            // keeps following the finger meanwhile.
+            withAnimation(reduceMotion ? VESSMotion.swipeReduced : VESSMotion.swipeArm) { isPastCommit = past }
             if past {
                 position.haptic.play()
                 if !reduceMotion { bounce += 1 }
@@ -359,8 +363,10 @@ private struct SwipeButtons: View, Animatable {
     var reveal: CGFloat
     let actions: [VESSSwipeAction]
     let diameter: CGFloat
-    /// The action drawn as the pill: armed by a full swipe, or committing.
-    let stretched: VESSSwipeAction.ID?
+    /// The action that becomes the pill on a full swipe (or a commit).
+    let pill: VESSSwipeAction.ID?
+    /// 1 when armed or committing: animated on its own (`ArmedSwipeButtons`).
+    let arm: CGFloat
     let reduceMotion: Bool
     let bounce: Int
     let tap: (VESSSwipeAction) -> Void
@@ -371,36 +377,80 @@ private struct SwipeButtons: View, Animatable {
     }
 
     var body: some View {
+        ArmedSwipeButtons(reveal: reveal, arm: arm, actions: actions, diameter: diameter, pill: pill,
+                          reduceMotion: reduceMotion, bounce: bounce, tap: tap)
+    }
+}
+
+/// Animatable over `arm` alone, a separate attribute from `reveal`: the arm
+/// spring keeps running while the finger moves the row each frame.
+private struct ArmedSwipeButtons: View, Animatable {
+    let reveal: CGFloat
+    var arm: CGFloat
+    let actions: [VESSSwipeAction]
+    let diameter: CGFloat
+    let pill: VESSSwipeAction.ID?
+    let reduceMotion: Bool
+    let bounce: Int
+    let tap: (VESSSwipeAction) -> Void
+
+    var animatableData: CGFloat {
+        get { arm }
+        set { arm = newValue }
+    }
+
+    var body: some View {
         HStack(spacing: VESSSwipeLayout.buttonSpacing) {
             ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
-                let isStretched = stretched == action.id
-                button(action, progress: progress(fromTrailing: actions.count - 1 - index), isStretched: isStretched)
-                    .opacity(stretched != nil && !isStretched ? 0 : 1)
+                let progress = progress(fromTrailing: actions.count - 1 - index)
+                if action.id == pill {
+                    button(action, progress: progress, arm: arm)
+                } else {
+                    // Make way for the pill.
+                    button(action, progress: progress, arm: 0)
+                        .frame(width: diameter * (1 - arm), alignment: .trailing)
+                        .opacity(1 - arm)
+                }
             }
         }
         .padding(.horizontal, VESSSwipeLayout.edgeInset)
     }
 
-    private func button(_ action: VESSSwipeAction, progress: CGFloat, isStretched: Bool) -> some View {
-        let width = isStretched ? max(diameter, reveal - 2 * VESSSwipeLayout.edgeInset) : diameter
-        let scale = reduceMotion || isStretched ? 1 : VESSSwipeLayout.scaleFrom + (1 - VESSSwipeLayout.scaleFrom) * progress
-        // The caption follows once the circle is mostly there.
+    /// From the row's open edge to the trailing inset, beside what's left
+    /// of the other buttons.
+    private var pillWidth: CGFloat {
+        let others = CGFloat(max(0, actions.count - 1))
+        let room = reveal - 2 * VESSSwipeLayout.edgeInset - others * (VESSSwipeLayout.buttonSpacing + diameter * (1 - arm))
+        return max(diameter, room)
+    }
+
+    private func button(_ action: VESSSwipeAction, progress: CGFloat, arm: CGFloat) -> some View {
+        let fill = action.role == .destructive ? VESSColor.criticalFill : VESSColor.actionFill
+        // Reduce Motion: no morph; the circle and the pill cross-fade.
+        let width = reduceMotion ? (arm > 0 ? pillWidth : diameter) : diameter + (pillWidth - diameter) * arm
+        let scale = reduceMotion ? 1 : VESSSwipeLayout.scaleFrom + (1 - VESSSwipeLayout.scaleFrom) * max(progress, arm)
+        // The caption follows once the circle is mostly there, and gives
+        // way to the pill.
         let threshold = VESSMotion.swipeCaptionThreshold
-        let caption = min(1, max(0, (progress - threshold) / (1 - threshold)))
+        let caption = min(1, max(0, (progress - threshold) / (1 - threshold))) * (1 - arm)
         return Button { tap(action) } label: {
-            VStack(alignment: .leading, spacing: VESSSwipeLayout.labelGap) {
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(action.role == .destructive ? VESSColor.criticalFill : VESSColor.actionFill)
-                        .frame(width: width, height: diameter)
-                    Image(systemName: action.systemImage)
-                        .font(.system(size: diameter * VESSSwipeLayout.symbolScale, weight: .semibold))
-                        .foregroundStyle(VESSColor.onActionFill)
-                        .symbolEffect(.bounce, value: bounce)
-                        .frame(width: diameter, height: diameter)
+            VStack(alignment: .trailing, spacing: VESSSwipeLayout.labelGap) {
+                ZStack(alignment: reduceMotion ? .trailing : .leading) {
+                    if reduceMotion {
+                        Capsule().fill(fill)
+                            .frame(width: width, height: diameter)
+                            .opacity(arm)
+                        Capsule().fill(fill)
+                            .frame(width: diameter, height: diameter)
+                            .opacity(1 - arm)
+                    } else {
+                        Capsule().fill(fill)
+                            .frame(width: width, height: diameter)
+                    }
+                    symbol(action)
                 }
                 .scaleEffect(scale)
-                .opacity(progress)
+                .opacity(max(progress, arm))
                 Text(action.title)
                     .font(.caption2)
                     .foregroundStyle(VESSColor.secondaryText)
@@ -413,6 +463,15 @@ private struct SwipeButtons: View, Animatable {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    /// At the pill's leading edge, which is the circle at rest.
+    private func symbol(_ action: VESSSwipeAction) -> some View {
+        Image(systemName: action.systemImage)
+            .font(.system(size: diameter * VESSSwipeLayout.symbolScale, weight: .semibold))
+            .foregroundStyle(VESSColor.onActionFill)
+            .symbolEffect(.bounce, value: bounce)
+            .frame(width: diameter, height: diameter)
     }
 
     /// 0 to 1 over one slot of travel, each button `swipeStagger` of a slot
