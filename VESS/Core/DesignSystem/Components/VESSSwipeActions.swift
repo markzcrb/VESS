@@ -119,10 +119,6 @@ struct VESSSwipeActions<Content: View>: View {
         // Vertically only: the row slides into the page margin, as a
         // full-width row would, instead of being cut at the text inset.
         .clipShape(VerticalClip())
-        .onChange(of: group?.openRow) { _, open in
-            // Another row opened, or a tap elsewhere closed them all.
-            if open != rowID, isOpen || offset != 0, axis == nil, committing == nil { close() }
-        }
         #if DEBUG
         .onAppear(perform: playDemoIfFirst)
         #endif
@@ -198,7 +194,7 @@ struct VESSSwipeActions<Content: View>: View {
             // Only if another row is open (it closes now); this one joins
             // the group when it settles open, so the first frame changes
             // nothing else on screen.
-            if let group, group.openRow != nil, group.openRow != rowID { group.opening(rowID) }
+            if let group, group.openRow != nil, group.openRow != rowID { group.opening(rowID, close: closeFromGroup) }
         }
         guard axis == .horizontal else { return }
         let start: CGFloat = isOpen ? -revealWidth : 0
@@ -290,7 +286,7 @@ struct VESSSwipeActions<Content: View>: View {
         }
         if open {
             position.openY = position.y
-            group?.opening(rowID)
+            group?.opening(rowID, close: closeFromGroup)
         } else {
             position.openY = nil
             group?.closed(rowID)
@@ -298,6 +294,13 @@ struct VESSSwipeActions<Content: View>: View {
     }
 
     private func close() { settle(open: false) }
+
+    /// Another row opened, or a tap elsewhere closed them all. Called by
+    /// the group rather than observed: every row observing the open row
+    /// re-rendered the whole list on each open and close.
+    private func closeFromGroup() {
+        if isOpen || offset != 0, axis == nil, committing == nil { close() }
+    }
 
     /// Slides the row and its pill off the screen and, before that ends,
     /// collapses its height so the rows below move up: view state only,
@@ -618,15 +621,31 @@ private struct VerticalClip: Shape {
 /// anywhere closes it. Provided by `vessSwipeActionsGroup()`.
 @Observable
 final class VESSSwipeGroup {
+    /// Observed only by the group's own tap gesture, not by the rows.
     fileprivate(set) var openRow: UUID?
+    /// Closes the open row.
+    @ObservationIgnored private var closeOpenRow: (() -> Void)?
 
-    fileprivate func opening(_ row: UUID) { openRow = row }
-
-    fileprivate func closed(_ row: UUID) {
-        if openRow == row { openRow = nil }
+    /// `row` opens (or starts to): the row open until now closes.
+    fileprivate func opening(_ row: UUID, close: @escaping () -> Void) {
+        let previous = openRow == row ? nil : closeOpenRow
+        closeOpenRow = close
+        if openRow != row { openRow = row }
+        previous?()
     }
 
-    func closeAll() { openRow = nil }
+    fileprivate func closed(_ row: UUID) {
+        guard openRow == row else { return }
+        openRow = nil
+        closeOpenRow = nil
+    }
+
+    func closeAll() {
+        let close = closeOpenRow
+        closeOpenRow = nil
+        openRow = nil
+        close?()
+    }
 }
 
 /// Full-swipe actions whose row is sliding off and collapsing: the row is
