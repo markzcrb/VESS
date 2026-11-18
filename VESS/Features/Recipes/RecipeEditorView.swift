@@ -116,7 +116,13 @@ struct RecipeEditorView: View {
             .safeAreaInset(edge: .bottom) {
                 // Hidden while typing, so it never covers what's being edited.
                 if !keyboardShown {
-                Button(onDone == nil ? "Save recipe" : "Done") { save(draft.recipe) }
+                Button(onDone == nil ? "Save recipe" : "Done") {
+                    // A swiped ingredient still collapsing is removed first
+                    // (its delete runs after the collapse), then the draft
+                    // is read again.
+                    VESSSwipePendingActions.shared.flush()
+                    save(completed().recipe)
+                }
                     .buttonStyle(.vessPrimary)
                     .disabled(!canSave)
                     .padding(.horizontal, VESSSpacing.screenInset)
@@ -165,7 +171,12 @@ struct RecipeEditorView: View {
             }
             .task { await foods.load() }
             // The draft goes with the editor: its Undo can't fire after.
-            .onDisappear { withdrawIngredientUndo() }
+            // Close mid-collapse: run the pending removal while the draft is
+            // still here, then take its Undo down with the editor.
+            .onDisappear {
+                VESSSwipePendingActions.shared.flush()
+                withdrawIngredientUndo()
+            }
             .vessErrorAlert(isPresented: $showError)
         }
     }
@@ -257,7 +268,7 @@ struct RecipeEditorView: View {
             VESSRowGroup {
                 ForEach(Array(zip(ingredientIDs, ingredients).enumerated()), id: \.element.0) { index, row in
                     let ingredient = row.1
-                    VESSSwipeActions(onTap: { editingIndex = index }, actions: [.delete { removeIngredient(at: index) }]) {
+                    VESSSwipeActions(onTap: { editingIndex = index }, actions: [.delete { removeIngredient(id: row.0) }]) {
                         VESSListRow(title: Text(ingredient.name), subtitle: sourceLine(ingredient), value: Text(ingredient.amountText() ?? ""))
                     }
                     .accessibilityHint("Change, or delete")
@@ -284,9 +295,11 @@ struct RecipeEditorView: View {
     }
 
     /// Removes it from the draft, with Undo putting it back at the same
-    /// index. Only the draft changes; nothing is saved until Save.
-    private func removeIngredient(at index: Int) {
-        guard ingredients.indices.contains(index) else { return }
+    /// index. Only the draft changes; nothing is saved until Save. By ID,
+    /// not index: a swipe runs its delete after the collapse, by when an
+    /// earlier swipe may have shifted the rows.
+    private func removeIngredient(id rowID: UUID) {
+        guard let index = ingredientIDs.firstIndex(of: rowID), ingredients.indices.contains(index) else { return }
         let ingredient = ingredients.remove(at: index)
         let id = ingredientIDs.remove(at: index)
         ingredientUndo = undo.showDeleted(Text("Removed \(ingredient.name)")) { _ in
