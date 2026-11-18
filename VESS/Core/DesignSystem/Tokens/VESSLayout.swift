@@ -127,6 +127,25 @@ enum VESSMotion {
     /// A full swipe: the row slides out, then collapses to no height.
     static let swipeExit = Animation.easeOut(duration: 0.18)
     static let swipeCollapse = Animation.easeInOut(duration: 0.24)
+    /// Swipe actions (`VESSSwipeActions`), every timing in one place.
+    /// One spring arms the full swipe (the round button morphs into the
+    /// pill, its symbol moves to the pill's leading edge, the caption fades)
+    /// and snaps the row open or closed on release, starting at the
+    /// finger's speed (`swipeSnap(initialVelocity:)`).
+    static let swipeSpring = Spring(response: 0.3, dampingRatio: 0.8)
+    static let swipeArm = Animation.spring(swipeSpring)
+    /// `initialVelocity` is the finger's speed over the distance left to
+    /// travel (1/s), so the row carries on as fast as it was moving.
+    static func swipeSnap(initialVelocity: Double) -> Animation {
+        .interpolatingSpring(swipeSpring, initialVelocity: initialVelocity)
+    }
+    /// A button's caption fades in once the button is this far revealed.
+    static let swipeCaptionThreshold: CGFloat = 0.7
+    /// Each button starts revealing this share of a slot after the one to
+    /// its right.
+    static let swipeStagger: CGFloat = 0.5
+    /// Reduce Motion: no slide and no morph, only this cross-fade.
+    static let swipeReduced = Animation.easeInOut(duration: 0.15)
     /// B01, cold launch only: the wordmark stays still while the store opens,
     /// at least `splashMinimumHold` and never past `splashMaximum` from the
     /// first frame (before Today; B02 next and Reduce Motion don't wait for
