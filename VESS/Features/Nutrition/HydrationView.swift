@@ -78,7 +78,8 @@ struct HydrationView: View {
             }
             #if DEBUG
             // The swipe clip (`-swipeDemo`) starts with today's drinks in view.
-            .defaultScrollAnchor(SwipeDemo.isOn ? UnitPoint(x: 0.5, y: 0.62) : nil)
+            // Only at first: no re-anchoring when a deleted row shrinks the page.
+            .defaultScrollAnchor(SwipeDemo.isOn ? UnitPoint(x: 0.5, y: 0.62) : nil, for: .initialOffset)
             #endif
             .vessSwipeActionsGroup()
             .vessScreenBackground(.water)

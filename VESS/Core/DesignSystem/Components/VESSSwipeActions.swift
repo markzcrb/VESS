@@ -336,12 +336,15 @@ struct VESSSwipeActions<Content: View>: View {
     /// `FoodUndoToastModifier`). `-swipeDemo food` plays it on the
     /// Nutrition diary instead of Hydration.
     private func playDemoIfFirst() {
-        guard SwipeDemo.isOn, !SwipeDemo.claimed else { return }
-        SwipeDemo.claimed = true
+        // Food: a meal entry (tappable), not a drink group in the same diary.
+        guard SwipeDemo.isOn, !SwipeDemo.claimed, !SwipeDemo.isFood || onTap != nil else { return }
         // Unstructured: the row goes away before the sequence ends.
         Task {
             var finger = SwipeDemo.Finger()
             await SwipeDemo.wait(2.5)
+            // The first row that is well on screen by then plays it.
+            guard !SwipeDemo.claimed, SwipeDemo.band.contains(position.y) else { return }
+            SwipeDemo.claimed = true
             // Slow, then a quick flick, released while moving.
             await drive(&finger, to: -revealWidth * 0.5, over: 0.7)
             await drive(&finger, to: -revealWidth * 0.8, over: 0.1, easing: false)
@@ -589,7 +592,16 @@ private struct VESSSwipeGroupModifier: ViewModifier {
 /// `-swipeDemo` (DEBUG only): see `VESSSwipeActions.playDemoIfFirst`.
 enum SwipeDemo {
     static let isOn = ProcessInfo.processInfo.arguments.contains("-swipeDemo")
+    /// `-swipeDemo food`: a food row in the Nutrition diary; otherwise a
+    /// drink in Hydration.
+    static let isFood: Bool = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-swipeDemo"), index + 1 < arguments.count else { return false }
+        return arguments[index + 1] == "food"
+    }()
     static var claimed = false
+    /// Where a row's top must be (pt) to play: clear of the bars.
+    static let band: ClosedRange<CGFloat> = 200...600
 
     static func wait(_ seconds: Double) async {
         try? await Task.sleep(for: .seconds(seconds))
@@ -640,7 +652,8 @@ enum SwipeDemo {
         }
 
         @objc private func tick(_ link: CADisplayLink) {
-            let begin = began ?? link.timestamp
+            // Not `link.timestamp`: it can be stale on the first callback.
+            let begin = began ?? CACurrentMediaTime()
             began = begin
             let t = min(1, (link.targetTimestamp - begin) / seconds)
             step(t, link.targetTimestamp)

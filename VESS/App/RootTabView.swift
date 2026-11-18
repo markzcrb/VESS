@@ -88,6 +88,10 @@ struct RootTabView: View {
         .onChange(of: NotificationResponder.shared.opensSupplements, initial: true) { _, opens in
             if opens { selection = .you }
         }
+        #if DEBUG
+        // The swipe clip on a food row (`-swipeDemo food`) plays in the diary.
+        .onAppear { if SwipeDemo.isFood { selection = .nutrition } }
+        #endif
         .vessHaptic(.selection, trigger: selection)
         .vessHaptic(.add, trigger: addTaps)
         // Entry points elsewhere open the same sheet on their type.

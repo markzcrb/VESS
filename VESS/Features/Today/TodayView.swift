@@ -43,7 +43,7 @@ struct TodayView: View {
         .environment(\.vessPush, VESSPushAction { path.append($0) })
         #if DEBUG
         // The swipe clip opens on Hydration's drinks.
-        .onAppear { if SwipeDemo.isOn, path.isEmpty { path.append(HydrationRoute.hydration) } }
+        .onAppear { if SwipeDemo.isOn, !SwipeDemo.isFood, path.isEmpty { path.append(HydrationRoute.hydration) } }
         #endif
     }
 

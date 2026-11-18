@@ -104,6 +104,10 @@ struct NutritionView: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
         }
+        #if DEBUG
+        // The swipe clip on a food row (`-swipeDemo food`) starts with the meals in view.
+        .defaultScrollAnchor(SwipeDemo.isFood ? UnitPoint(x: 0.5, y: 0.3) : nil, for: .initialOffset)
+        #endif
         .vessSwipeActionsGroup()
         .vessScreenBackground()
         .vessScrollsToTopOnReselect()
