@@ -878,7 +878,11 @@ final class LocalStore {
     private func save() throws {
         do {
             try context.save()
-            revision += 1
+            // A write, not a read: `revision += 1` would also register an
+            // access, subscribing whatever view body is being evaluated
+            // (the DEBUG seed in AppRootView.init did: VESSApp rebuilt
+            // AppRootView, seeding a second store, on the first write).
+            withMutation(keyPath: \.revision) { _revision += 1 }
         } catch {
             context.rollback()
             logger.error("Save failed: \(error.localizedDescription, privacy: .public)")
