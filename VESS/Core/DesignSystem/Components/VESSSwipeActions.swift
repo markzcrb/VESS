@@ -224,6 +224,9 @@ struct VESSSwipeActions<Content: View>: View {
     }
 
     private func dragEnded(predictedWidth: CGFloat, velocity: CGFloat) {
+        #if DEBUG
+        SwipeDemo.mark("release")
+        #endif
         defer { axis = nil }
         guard committing == nil, axis == .horizontal else { return }
         if isPastCommit, let action = fullSwipeAction {
@@ -235,6 +238,9 @@ struct VESSSwipeActions<Content: View>: View {
     }
 
     private func tapRow() {
+        #if DEBUG
+        SwipeDemo.mark("tap")
+        #endif
         if isOpen || offset != 0 {
             close()
         } else if let group, group.openRow != nil {
@@ -299,6 +305,9 @@ struct VESSSwipeActions<Content: View>: View {
     /// then goes and the action runs at once. Runs the action once.
     private func commit(_ action: VESSSwipeAction) {
         guard committing == nil else { return }
+        #if DEBUG
+        SwipeDemo.mark("commit")
+        #endif
         // From a tap on an open row: the other buttons make way on the arm spring.
         withAnimation(reduceMotion ? nil : VESSMotion.swipeArm) { committing = action.id }
         position.openY = nil
@@ -355,7 +364,9 @@ struct VESSSwipeActions<Content: View>: View {
         // Unstructured: the row goes away before the sequence ends.
         Task {
             var finger = SwipeDemo.Finger()
-            await SwipeDemo.wait(2.5)
+            // After the Add sheet's pre-warm (`RootTabView`, 4 s after
+            // launch), which would land on the clip.
+            await SwipeDemo.wait(5)
             // The first row that is well on screen by then plays it.
             guard !SwipeDemo.claimed, SwipeDemo.band.contains(position.y) else { return }
             SwipeDemo.claimed = true
@@ -649,15 +660,44 @@ enum SwipeDemo {
     /// (0...1) and the time the frame will be shown.
     /// Every display frame's time for 12 s from the clip's start, to
     /// `tmp/swipe-frames.txt` in the app's container: missed frames there
-    /// are the app's, not the screen recorder's.
+    /// are the app's, not the screen recorder's. `tmp/swipe-events.txt`
+    /// gets every main-thread run-loop pass over 8 ms ("busy", with its
+    /// length) and the `mark(_:)`s, so a missed frame can be put down to
+    /// the main thread or not. `tmp/swipe-started` appears at the start,
+    /// for a profiler attached from outside.
     static func startFrameLog() {
         let start = CACurrentMediaTime()
+        logStart = start
         var times: [CFTimeInterval] = []
+        try? Data().write(to: URL.temporaryDirectory.appending(path: "swipe-started"))
+        var woke: CFTimeInterval?
+        let activities = CFRunLoopActivity.afterWaiting.rawValue | CFRunLoopActivity.beforeWaiting.rawValue
+        let observer = CFRunLoopObserverCreateWithHandler(nil, activities, true, 0) { _, activity in
+            let now = CACurrentMediaTime()
+            if activity == .afterWaiting {
+                woke = now
+            } else if let began = woke {
+                woke = nil
+                if now - began > 0.008 { events.append(String(format: "%.4f busy %.1f", began - start, (now - began) * 1000)) }
+            }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
         Task {
             await frames(over: 12) { _, time in times.append(time - start) }
+            CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes)
             let text = times.map { String(format: "%.4f", $0) }.joined(separator: "\n")
             try? text.write(to: URL.temporaryDirectory.appending(path: "swipe-frames.txt"), atomically: true, encoding: .utf8)
+            try? events.joined(separator: "\n").write(to: URL.temporaryDirectory.appending(path: "swipe-events.txt"), atomically: true, encoding: .utf8)
         }
+    }
+
+    private static var logStart: CFTimeInterval?
+    private static var events: [String] = []
+
+    /// A named moment in `tmp/swipe-events.txt` (while the clip logs).
+    static func mark(_ name: String) {
+        guard let logStart else { return }
+        events.append(String(format: "%.4f %@", CACurrentMediaTime() - logStart, name))
     }
 
     static func frames(over seconds: Double, _ step: @escaping (Double, CFTimeInterval) -> Void) async {
