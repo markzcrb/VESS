@@ -73,10 +73,11 @@ enum VESSSwipeLayout {
     /// The swiped row's corners, reached after `cornerRampDistance` of travel.
     static let rowCornerRadius: CGFloat = VESSRadius.thumbnail
     static let cornerRampDistance: CGFloat = 24
-    /// A button arrives `scaleFrom` → 1 and fades in over one slot of travel;
-    /// each one starts `VESSMotion.swipeStagger` of a slot after the one to
-    /// its right.
-    static let scaleFrom: CGFloat = 0.6
+    /// A button arrives `scaleFrom` → 1 and fades in over the whole open
+    /// width (one slot took a fast swipe 1-2 frames); with several, each
+    /// starts `VESSMotion.swipeStagger` of its share after the one to its
+    /// right.
+    static let scaleFrom: CGFloat = 0.5
     /// Past the open width without a full-swipe action, travel slows to this.
     static let rubberBand: CGFloat = 0.3
     /// A full swipe commits past this share of the row's width (and never
@@ -149,10 +150,11 @@ enum VESSMotion {
     /// That relative speed is capped (1/s), so a flick that ends close to
     /// the target doesn't overshoot it.
     static let swipeMaximumSnapVelocity: CGFloat = 4
-    /// A button's caption fades in once the button is this far revealed.
+    /// A button's caption fades in once the button is this far revealed:
+    /// over the last 30 % of the open width.
     static let swipeCaptionThreshold: CGFloat = 0.7
-    /// Each button starts revealing this share of a slot after the one to
-    /// its right.
+    /// Each button starts revealing this share of its part of the open
+    /// width after the one to its right.
     static let swipeStagger: CGFloat = 0.5
     /// Reduce Motion: no slide and no morph, only this cross-fade.
     static let swipeReduced = Animation.easeInOut(duration: 0.15)

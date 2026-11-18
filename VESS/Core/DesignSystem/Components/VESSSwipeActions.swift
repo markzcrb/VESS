@@ -35,8 +35,8 @@ struct VESSSwipeAction: Identifiable {
 /// hairline list (not a `List`), as in iOS 26 Notes. It draws the same on
 /// iOS 18, 26 and 27: no `.swipeActions`, nothing version-dependent.
 ///
-/// - The buttons follow the finger: each scales 0.6 → 1 and fades in with
-///   the drag, the trailing one first. On release the row springs open or
+/// - The buttons follow the finger: each scales 0.5 → 1 and fades in over
+///   the whole open width, the trailing one first. On release the row springs open or
 ///   closed.
 /// - When the trailing action removes the row (Delete), a full swipe past
 ///   `VESSSwipeLayout.fullSwipeFraction` stretches it across the row with a
@@ -130,6 +130,7 @@ struct VESSSwipeActions<Content: View>: View {
     private var buttons: some View {
         SwipeButtons(
             reveal: reveal,
+            revealWidth: revealWidth,
             actions: actions,
             diameter: diameter,
             showsCaptions: showsCaptions,
@@ -442,6 +443,7 @@ struct VESSSwipeActions<Content: View>: View {
 /// frame by frame instead of animating to the end state on their own curve.
 private struct SwipeButtons: View, Animatable {
     var reveal: CGFloat
+    let revealWidth: CGFloat
     let actions: [VESSSwipeAction]
     let diameter: CGFloat
     let showsCaptions: Bool
@@ -459,7 +461,7 @@ private struct SwipeButtons: View, Animatable {
     }
 
     var body: some View {
-        ArmedSwipeButtons(reveal: reveal, arm: arm, actions: actions, diameter: diameter, showsCaptions: showsCaptions, pill: pill,
+        ArmedSwipeButtons(reveal: reveal, revealWidth: revealWidth, arm: arm, actions: actions, diameter: diameter, showsCaptions: showsCaptions, pill: pill,
                           reduceMotion: reduceMotion, bounce: bounce, tap: tap)
     }
 }
@@ -468,6 +470,7 @@ private struct SwipeButtons: View, Animatable {
 /// spring keeps running while the finger moves the row each frame.
 private struct ArmedSwipeButtons: View, Animatable {
     let reveal: CGFloat
+    let revealWidth: CGFloat
     var arm: CGFloat
     let actions: [VESSSwipeAction]
     let diameter: CGFloat
@@ -562,12 +565,14 @@ private struct ArmedSwipeButtons: View, Animatable {
             .frame(width: diameter, height: diameter)
     }
 
-    /// 0 to 1 over one slot of travel, each button `swipeStagger` of a slot
-    /// after the one to its right.
+    /// 0 to 1 over the whole open width, so a fast swipe still shows the
+    /// buttons growing over several frames. With several, each starts
+    /// `swipeStagger` of its share later than the one to its right; all
+    /// are whole when the row is fully open.
     private func progress(fromTrailing index: Int) -> CGFloat {
-        let slot = diameter + VESSSwipeLayout.buttonSpacing
-        let start = VESSSwipeLayout.edgeInset + CGFloat(index) * slot * VESSMotion.swipeStagger
-        return min(1, max(0, (reveal - start) / slot))
+        guard revealWidth > 0 else { return 0 }
+        let start = CGFloat(index) / CGFloat(actions.count) * VESSMotion.swipeStagger
+        return min(1, max(0, (reveal / revealWidth - start) / (1 - start)))
     }
 }
 
