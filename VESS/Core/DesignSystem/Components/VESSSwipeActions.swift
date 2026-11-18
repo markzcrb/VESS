@@ -78,7 +78,14 @@ struct VESSSwipeActions<Content: View>: View {
     @ScaledMetric(relativeTo: .caption2) private var scaledLabelLine = VESSSwipeLayout.labelLineHeight
 
     @State private var rowID = UUID()
-    @State private var offset: CGFloat = 0
+    /// The row's offset, in an object so the body doesn't read it: only
+    /// `SwipeOffsetReader` does, so a drag or spring frame re-renders the
+    /// offset layer, not the row and its content.
+    @State private var motion = SwipeOffset()
+    private var offset: CGFloat {
+        get { motion.x }
+        nonmutating set { motion.x = newValue }
+    }
     @State private var isOpen = false
     @State private var axis: Axis?
     @State private var isPastCommit = false
@@ -92,20 +99,23 @@ struct VESSSwipeActions<Content: View>: View {
     @State private var position = Position()
 
     var body: some View {
-        ZStack(alignment: .trailing) {
-            // Always in the hierarchy, invisible at rest: nothing is inserted
-            // on the drag's first frame.
-            buttons
-                .offset(x: exit)
-                .allowsHitTesting(reveal > 0 && committing == nil)
-                .accessibilityHidden(true)
-            content
-                .background(reveal > 0 ? background : .clear)
-                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                .contentShape(Rectangle())
-                .offset(x: offset + exit)
-                .onTapGesture(perform: tapRow)
-                .simultaneousGesture(drag)
+        SwipeOffsetReader(motion: motion) { x in
+            let reveal = -x
+            ZStack(alignment: .trailing) {
+                // Always in the hierarchy, invisible at rest: nothing is
+                // inserted on the drag's first frame.
+                buttons(reveal: reveal)
+                    .offset(x: exit)
+                    .allowsHitTesting(reveal > 0 && committing == nil)
+                    .accessibilityHidden(true)
+                content
+                    .background(reveal > 0 ? background : .clear)
+                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius(reveal: reveal), style: .continuous))
+                    .contentShape(Rectangle())
+                    .offset(x: x + exit)
+                    .onTapGesture(perform: tapRow)
+                    .simultaneousGesture(drag)
+            }
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { new in
             if committing == nil { size = new }
@@ -126,7 +136,7 @@ struct VESSSwipeActions<Content: View>: View {
 
     // MARK: Buttons
 
-    private var buttons: some View {
+    private func buttons(reveal: CGFloat) -> some View {
         SwipeButtons(
             reveal: reveal,
             revealWidth: revealWidth,
@@ -170,7 +180,7 @@ struct VESSSwipeActions<Content: View>: View {
         max(size.width * VESSSwipeLayout.fullSwipeFraction, revealWidth + VESSSwipeLayout.fullSwipeMinimumExtra)
     }
 
-    private var cornerRadius: CGFloat {
+    private func cornerRadius(reveal: CGFloat) -> CGFloat {
         VESSSwipeLayout.rowCornerRadius * min(1, reveal / VESSSwipeLayout.cornerRampDistance)
     }
 
@@ -590,6 +600,23 @@ private struct SwipeCollapse: ViewModifier, Animatable {
 
     func body(content: Content) -> some View {
         content.frame(height: progress > 0 ? height * (1 - progress) : nil, alignment: .top)
+    }
+}
+
+/// The row's offset, observed only by `SwipeOffsetReader`.
+@Observable
+private final class SwipeOffset {
+    var x: CGFloat = 0
+}
+
+/// Reads the offset in its own body, so its changes (every drag and spring
+/// frame) re-render this layer only; the row's body and content stay put.
+private struct SwipeOffsetReader<Layer: View>: View {
+    let motion: SwipeOffset
+    @ViewBuilder let layer: (CGFloat) -> Layer
+
+    var body: some View {
+        layer(motion.x)
     }
 }
 
