@@ -167,6 +167,8 @@ struct HydrationView: View {
             .vessListChanges(breakdown.rows.map(\.countedMilliliters))
             .vessHairlineBottom()
         }
+        // A deleted drink counts the totals down.
+        .vessNumericTransition()
     }
 
     @ViewBuilder
@@ -220,6 +222,7 @@ struct HydrationView: View {
     private func throughTheDay(logs: [HydrationLog], now: Date) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             VESSSectionHeader(title: "Today · ^[\(logs.count) drink](inflect: true)")
+                .vessNumericTransition()
             HydrationTimeline(logs: logs, now: now, calendar: calendar)
             VESSRowGroup {
                 ForEach(logs.reversed()) { log in

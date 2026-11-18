@@ -250,7 +250,11 @@ struct VESSSwipeActions<Content: View>: View {
             commit(action)
         } else {
             close()
-            action.action()
+            // A delete that keeps the row ("Delete last glass"): what it
+            // changes counts down in one animation with the list.
+            withAnimation(action.role == .destructive && !reduceMotion ? VESSMotion.swipeCollapse : nil) {
+                action.action()
+            }
         }
     }
 

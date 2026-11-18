@@ -215,6 +215,24 @@ extension View {
     }
 }
 
+extension View {
+    /// Numbers inside count to their new value in whatever animation
+    /// changed them (a swipe-delete's collapse), instead of cross-fading
+    /// one over the other. Without an animation, or with Reduce Motion,
+    /// they just change.
+    func vessNumericTransition() -> some View {
+        modifier(VESSNumericTransitionModifier())
+    }
+}
+
+private struct VESSNumericTransitionModifier: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.contentTransition(reduceMotion ? .identity : .numericText())
+    }
+}
+
 private struct VESSNumericTextModifier<Value: Equatable>: ViewModifier {
     let value: Value
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

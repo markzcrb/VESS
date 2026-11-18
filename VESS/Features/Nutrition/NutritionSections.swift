@@ -44,6 +44,7 @@ private struct DiaryHeader: View {
         (detail ?? Text(verbatim: "—"))
             .vessTextStyle(.bodyS)
             .foregroundStyle(VESSColor.secondaryText)
+            .vessNumericTransition()
     }
 }
 
@@ -101,6 +102,8 @@ struct DiaryTotals: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        // A deleted entry counts the totals down.
+        .vessNumericTransition()
     }
 
     private func macro(_ name: LocalizedStringResource, consumed: Double, target: Double, metric: VESSMetricKind) -> some View {
@@ -323,6 +326,8 @@ struct DrinksDiarySection: View {
                     .monospacedDigit()
                     .foregroundStyle(VESSColor.secondaryText)
             }
+            // "6 glasses · 2,8 L" counts down when the last glass goes.
+            .vessNumericTransition()
         }
         .contextMenu {
             Button(role: .destructive) {
