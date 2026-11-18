@@ -59,6 +59,8 @@ enum VESSSwipeLayout {
     static let minimumButtonDiameter: CGFloat = 30
     /// The symbol on a button, as a share of its diameter.
     static let symbolScale: CGFloat = 0.38
+    /// How much the trash symbol grows halfway through arming (the bounce).
+    static let symbolBounce: CGFloat = 0.15
     /// Between two buttons, and from the last one to the row's trailing edge.
     static let buttonSpacing: CGFloat = VESSSpacing.xs
     static let edgeInset: CGFloat = VESSSpacing.xs

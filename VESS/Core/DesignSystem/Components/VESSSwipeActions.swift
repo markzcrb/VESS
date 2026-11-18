@@ -88,7 +88,6 @@ struct VESSSwipeActions<Content: View>: View {
     /// A full swipe's slide off the screen: moves the row and its pill together.
     @State private var exit: CGFloat = 0
     @State private var size: CGSize = .zero
-    @State private var bounce = 0
     /// Where the row is on screen, without re-rendering on every scroll.
     @State private var position = Position()
 
@@ -137,7 +136,7 @@ struct VESSSwipeActions<Content: View>: View {
             pill: committing ?? fullSwipeAction?.id,
             arm: isPastCommit || committing != nil ? 1 : 0,
             reduceMotion: reduceMotion,
-            bounce: bounce,
+            armed: isPastCommit,
             tap: tap
         )
     }
@@ -213,10 +212,7 @@ struct VESSSwipeActions<Content: View>: View {
             // to the pill's leading edge, the caption fades); the pill's width
             // keeps following the finger meanwhile.
             withAnimation(reduceMotion ? VESSMotion.swipeReduced : VESSMotion.swipeArm) { isPastCommit = past }
-            if past {
-                position.haptic.play()
-                if !reduceMotion { bounce += 1 }
-            }
+            if past { position.haptic.play() }
         }
     }
 
@@ -452,7 +448,7 @@ private struct SwipeButtons: View, Animatable {
     /// 1 when armed or committing: animated on its own (`ArmedSwipeButtons`).
     let arm: CGFloat
     let reduceMotion: Bool
-    let bounce: Int
+    let armed: Bool
     let tap: (VESSSwipeAction) -> Void
 
     var animatableData: CGFloat {
@@ -462,7 +458,7 @@ private struct SwipeButtons: View, Animatable {
 
     var body: some View {
         ArmedSwipeButtons(reveal: reveal, revealWidth: revealWidth, arm: arm, actions: actions, diameter: diameter, showsCaptions: showsCaptions, pill: pill,
-                          reduceMotion: reduceMotion, bounce: bounce, tap: tap)
+                          reduceMotion: reduceMotion, armed: armed, tap: tap)
     }
 }
 
@@ -477,7 +473,7 @@ private struct ArmedSwipeButtons: View, Animatable {
     let showsCaptions: Bool
     let pill: VESSSwipeAction.ID?
     let reduceMotion: Bool
-    let bounce: Int
+    let armed: Bool
     let tap: (VESSSwipeAction) -> Void
 
     var animatableData: CGFloat {
@@ -533,7 +529,7 @@ private struct ArmedSwipeButtons: View, Animatable {
                         Capsule().fill(fill)
                             .frame(width: width, height: diameter)
                     }
-                    symbol(action)
+                    symbol(action, arm: arm)
                 }
                 .scaleEffect(scale)
                 .opacity(max(progress, arm))
@@ -556,12 +552,16 @@ private struct ArmedSwipeButtons: View, Animatable {
         .buttonStyle(.plain)
     }
 
-    /// At the pill's leading edge, which is the circle at rest.
-    private func symbol(_ action: VESSSwipeAction) -> some View {
-        Image(systemName: action.systemImage)
+    /// At the pill's leading edge, which is the circle at rest. Arming
+    /// bounces it on the arm spring itself (largest halfway, back to 1 when
+    /// armed): a `.symbolEffect(.bounce)` cost ~20-25 ms on its first run,
+    /// the frame the swipe armed.
+    private func symbol(_ action: VESSSwipeAction, arm: CGFloat) -> some View {
+        let bounce = armed && !reduceMotion ? 1 + VESSSwipeLayout.symbolBounce * 4 * arm * (1 - arm) : 1
+        return Image(systemName: action.systemImage)
             .font(.system(size: diameter * VESSSwipeLayout.symbolScale, weight: .semibold))
             .foregroundStyle(VESSColor.onActionFill)
-            .symbolEffect(.bounce, value: bounce)
+            .scaleEffect(bounce)
             .frame(width: diameter, height: diameter)
     }
 
