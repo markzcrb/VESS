@@ -72,9 +72,9 @@ enum VESSSwipeLayout {
     static let rowCornerRadius: CGFloat = VESSRadius.thumbnail
     static let cornerRampDistance: CGFloat = 24
     /// A button arrives `scaleFrom` → 1 and fades in over one slot of travel;
-    /// each one starts `stagger` of a slot after the one to its right.
+    /// each one starts `VESSMotion.swipeStagger` of a slot after the one to
+    /// its right.
     static let scaleFrom: CGFloat = 0.6
-    static let stagger: CGFloat = 0.5
     /// Past the open width without a full-swipe action, travel slows to this.
     static let rubberBand: CGFloat = 0.3
     /// A full swipe commits past this share of the row's width (and never

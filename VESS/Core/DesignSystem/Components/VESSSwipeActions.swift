@@ -124,44 +124,15 @@ struct VESSSwipeActions<Content: View>: View {
     // MARK: Buttons
 
     private var buttons: some View {
-        HStack(spacing: VESSSwipeLayout.buttonSpacing) {
-            ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
-                let isStretched = committing == action.id || (isPastCommit && index == actions.count - 1)
-                button(action, progress: progress(fromTrailing: actions.count - 1 - index), isStretched: isStretched)
-                    .opacity(isStretching && !isStretched ? 0 : 1)
-            }
-        }
-        .padding(.horizontal, VESSSwipeLayout.edgeInset)
-    }
-
-    private func button(_ action: VESSSwipeAction, progress: CGFloat, isStretched: Bool) -> some View {
-        let width = isStretched ? max(diameter, reveal - 2 * VESSSwipeLayout.edgeInset) : diameter
-        let scale = reduceMotion || isStretched ? 1 : VESSSwipeLayout.scaleFrom + (1 - VESSSwipeLayout.scaleFrom) * progress
-        return Button { tap(action) } label: {
-            VStack(alignment: .leading, spacing: VESSSwipeLayout.labelGap) {
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(action.role == .destructive ? VESSColor.criticalFill : VESSColor.actionFill)
-                        .frame(width: width, height: diameter)
-                    Image(systemName: action.systemImage)
-                        .font(.system(size: diameter * VESSSwipeLayout.symbolScale, weight: .semibold))
-                        .foregroundStyle(VESSColor.onActionFill)
-                        .symbolEffect(.bounce, value: bounce)
-                        .frame(width: diameter, height: diameter)
-                }
-                Text(action.title)
-                    .font(.caption2)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .frame(width: diameter)
-            }
-            .scaleEffect(scale)
-            .opacity(progress)
-            .frame(maxHeight: .infinity)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        SwipeButtons(
+            reveal: reveal,
+            actions: actions,
+            diameter: diameter,
+            stretched: committing ?? (isPastCommit ? actions.last?.id : nil),
+            reduceMotion: reduceMotion,
+            bounce: bounce,
+            tap: tap
+        )
     }
 
     // MARK: Geometry
@@ -189,18 +160,8 @@ struct VESSSwipeActions<Content: View>: View {
         max(size.width * VESSSwipeLayout.fullSwipeFraction, revealWidth + VESSSwipeLayout.fullSwipeMinimumExtra)
     }
 
-    private var isStretching: Bool { isPastCommit || committing != nil }
-
     private var cornerRadius: CGFloat {
         VESSSwipeLayout.rowCornerRadius * min(1, reveal / VESSSwipeLayout.cornerRampDistance)
-    }
-
-    /// 0 to 1 over one slot of travel, each button `stagger` of a slot after
-    /// the one to its right.
-    private func progress(fromTrailing index: Int) -> CGFloat {
-        let slot = diameter + VESSSwipeLayout.buttonSpacing
-        let start = VESSSwipeLayout.edgeInset + CGFloat(index) * slot * VESSSwipeLayout.stagger
-        return min(1, max(0, (reveal - start) / slot))
     }
 
     // MARK: Gestures
@@ -231,7 +192,10 @@ struct VESSSwipeActions<Content: View>: View {
         if fullSwipeAction == nil, x < -revealWidth {
             x = -revealWidth + (x + revealWidth) * VESSSwipeLayout.rubberBand
         }
-        offset = max(x, -size.width)
+        // Straight from the finger: nothing may animate the offset here.
+        var direct = Transaction()
+        direct.disablesAnimations = true
+        withTransaction(direct) { offset = max(x, -size.width) }
         let past = fullSwipeAction != nil && reveal > commitDistance
         if past != isPastCommit {
             withAnimation(reduceMotion ? nil : VESSMotion.swipeSettle) { isPastCommit = past }
@@ -385,6 +349,78 @@ struct VESSSwipeActions<Content: View>: View {
         /// The translation when the drag activated.
         var activation: CGFloat = 0
         let haptic = VESSThresholdHaptic()
+    }
+}
+
+/// The buttons behind a swiped row, drawn from how far it is open. Animatable
+/// over `reveal`, so while the row springs open or closed they follow it
+/// frame by frame instead of animating to the end state on their own curve.
+private struct SwipeButtons: View, Animatable {
+    var reveal: CGFloat
+    let actions: [VESSSwipeAction]
+    let diameter: CGFloat
+    /// The action drawn as the pill: armed by a full swipe, or committing.
+    let stretched: VESSSwipeAction.ID?
+    let reduceMotion: Bool
+    let bounce: Int
+    let tap: (VESSSwipeAction) -> Void
+
+    var animatableData: CGFloat {
+        get { reveal }
+        set { reveal = newValue }
+    }
+
+    var body: some View {
+        HStack(spacing: VESSSwipeLayout.buttonSpacing) {
+            ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
+                let isStretched = stretched == action.id
+                button(action, progress: progress(fromTrailing: actions.count - 1 - index), isStretched: isStretched)
+                    .opacity(stretched != nil && !isStretched ? 0 : 1)
+            }
+        }
+        .padding(.horizontal, VESSSwipeLayout.edgeInset)
+    }
+
+    private func button(_ action: VESSSwipeAction, progress: CGFloat, isStretched: Bool) -> some View {
+        let width = isStretched ? max(diameter, reveal - 2 * VESSSwipeLayout.edgeInset) : diameter
+        let scale = reduceMotion || isStretched ? 1 : VESSSwipeLayout.scaleFrom + (1 - VESSSwipeLayout.scaleFrom) * progress
+        // The caption follows once the circle is mostly there.
+        let threshold = VESSMotion.swipeCaptionThreshold
+        let caption = min(1, max(0, (progress - threshold) / (1 - threshold)))
+        return Button { tap(action) } label: {
+            VStack(alignment: .leading, spacing: VESSSwipeLayout.labelGap) {
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(action.role == .destructive ? VESSColor.criticalFill : VESSColor.actionFill)
+                        .frame(width: width, height: diameter)
+                    Image(systemName: action.systemImage)
+                        .font(.system(size: diameter * VESSSwipeLayout.symbolScale, weight: .semibold))
+                        .foregroundStyle(VESSColor.onActionFill)
+                        .symbolEffect(.bounce, value: bounce)
+                        .frame(width: diameter, height: diameter)
+                }
+                .scaleEffect(scale)
+                .opacity(progress)
+                Text(action.title)
+                    .font(.caption2)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(width: diameter)
+                    .opacity(caption)
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// 0 to 1 over one slot of travel, each button `swipeStagger` of a slot
+    /// after the one to its right.
+    private func progress(fromTrailing index: Int) -> CGFloat {
+        let slot = diameter + VESSSwipeLayout.buttonSpacing
+        let start = VESSSwipeLayout.edgeInset + CGFloat(index) * slot * VESSMotion.swipeStagger
+        return min(1, max(0, (reveal - start) / slot))
     }
 }
 
