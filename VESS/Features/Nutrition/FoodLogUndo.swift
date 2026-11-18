@@ -130,15 +130,20 @@ private struct FoodUndoToastModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .safeAreaInset(edge: .bottom) {
-                if let item = undo.item {
-                    VESSUndoToast(message: item.message) {
-                        do { try undo.undo(in: store) } catch { showError = true }
+            // Over the page, not a safe-area inset: an inset re-laid out
+            // the whole tab (and moved a page scrolled to its end) in the
+            // frame the toast came in, right after a swipe-delete.
+            .overlay(alignment: .bottom) {
+                ZStack {
+                    if let item = undo.item {
+                        VESSUndoToast(message: item.message) {
+                            do { try undo.undo(in: store) } catch { showError = true }
+                        }
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     }
-                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
+                .animation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.toast, value: undo.item?.id)
             }
-            .animation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.toast, value: undo.item?.id)
             // A failed Undo is offered again; Try again retries it.
             .vessErrorAlert(isPresented: $showError, retry: undo.item == nil ? nil : {
                 do { try undo.undo(in: store) } catch { showError = true }
