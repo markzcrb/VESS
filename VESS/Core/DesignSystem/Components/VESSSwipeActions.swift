@@ -132,6 +132,9 @@ struct VESSSwipeActions<Content: View>: View {
         .onAppear(perform: playDemoIfFirst)
         #endif
         .modifier(SwipeAccessibility(combines: combinesForAccessibility, activate: accessibilityActivate ?? onTap, actions: actions))
+        // Gone for VoiceOver once committed: its actions rotor would run the
+        // delete a second time while the row collapses.
+        .accessibilityHidden(committing != nil)
     }
 
     // MARK: Buttons
