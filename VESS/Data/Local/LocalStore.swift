@@ -743,9 +743,13 @@ final class LocalStore {
     func restore(_ supplement: Supplement, logs: [SupplementLog]) throws {
         let id = supplement.id
         guard try context.fetchCount(FetchDescriptor<StoredSupplement>(predicate: #Predicate { $0.id == id })) == 0 else { return }
-        context.insert(StoredSupplement(id: id, payload: try encoder.encode(supplement)))
-        for log in logs where log.supplementID == id {
-            context.insert(StoredSupplementLog(id: log.id, supplementID: id, takenAt: log.takenAt, payload: try encoder.encode(log)))
+        // Encoded first: nothing can throw between the inserts and the save
+        // (which rolls back), so the restore is all or nothing.
+        let payload = try encoder.encode(supplement)
+        let logs = try logs.filter { $0.supplementID == id }.map { ($0, try encoder.encode($0)) }
+        context.insert(StoredSupplement(id: id, payload: payload))
+        for (log, data) in logs {
+            context.insert(StoredSupplementLog(id: log.id, supplementID: id, takenAt: log.takenAt, payload: data))
         }
         try save()
     }
@@ -762,9 +766,13 @@ final class LocalStore {
     func restore(_ habit: Habit, checks: [HabitCheck]) throws {
         let id = habit.id
         guard try context.fetchCount(FetchDescriptor<StoredHabit>(predicate: #Predicate { $0.id == id })) == 0 else { return }
-        context.insert(StoredHabit(id: id, createdAt: habit.createdAt, payload: try encoder.encode(habit)))
-        for check in checks where check.habitID == id {
-            context.insert(StoredHabitCheck(id: check.id, habitID: id, day: check.day, payload: try encoder.encode(check)))
+        // Encoded first: nothing can throw between the inserts and the save
+        // (which rolls back), so the restore is all or nothing.
+        let payload = try encoder.encode(habit)
+        let checks = try checks.filter { $0.habitID == id }.map { ($0, try encoder.encode($0)) }
+        context.insert(StoredHabit(id: id, createdAt: habit.createdAt, payload: payload))
+        for (check, data) in checks {
+            context.insert(StoredHabitCheck(id: check.id, habitID: id, day: check.day, payload: data))
         }
         try save()
     }
