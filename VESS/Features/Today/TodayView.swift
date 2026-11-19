@@ -32,6 +32,7 @@ struct TodayView: View {
     /// re-fetch and re-score Today underneath. Not observed; back on Today
     /// (the path empties) they're worked out again.
     @State private var shown = ShownDay()
+    @State private var coveredRefresh: Task<Void, Never>?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -46,6 +47,18 @@ struct TodayView: View {
             }
         }
         .environment(\.vessPush, VESSPushAction { path.append($0) })
+        // A write under a pushed screen: refresh the reused figures a little
+        // later, off the write's frames, so Today is current when it slides
+        // back in (the path may empty only once the pop has finished).
+        .onChange(of: store.changeCount) {
+            guard !path.isEmpty else { return }
+            coveredRefresh?.cancel()
+            coveredRefresh = Task {
+                try? await Task.sleep(for: VESSMotion.coveredRefreshDelay)
+                guard !Task.isCancelled, !path.isEmpty, let profile = store.profile else { return }
+                shown.figures = figures(profile: profile, now: AppClock.now)
+            }
+        }
         #if DEBUG
         // The swipe clip opens on Hydration's drinks.
         .onAppear { if SwipeDemo.isOn, !SwipeDemo.isFood, path.isEmpty { path.append(HydrationRoute.hydration) } }

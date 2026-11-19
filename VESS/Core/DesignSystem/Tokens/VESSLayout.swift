@@ -160,6 +160,9 @@ enum VESSMotion {
     static let swipeStagger: CGFloat = 0.5
     /// Reduce Motion: no slide and no morph, only this cross-fade.
     static let swipeReduced = Animation.easeInOut(duration: 0.15)
+    /// After a write under a pushed screen, Today refreshes its reused
+    /// figures this much later: past a swipe-delete's collapse and toast.
+    static let coveredRefreshDelay: Duration = .seconds(0.6)
     /// B01, cold launch only: the wordmark stays still while the store opens,
     /// at least `splashMinimumHold` and never past `splashMaximum` from the
     /// first frame (before Today; B02 next and Reduce Motion don't wait for

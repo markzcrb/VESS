@@ -22,6 +22,8 @@ final class LocalStore {
 
     /// Bumped on every write so views that read logs re-render.
     private var revision = 0
+    /// Rises with every saved write; reading it observes the store.
+    var changeCount: Int { revision }
 
     // Not persisted yet: Insights arrive in Phase 6. Empty in production;
     // filled only by sample data.
@@ -139,7 +141,12 @@ final class LocalStore {
         _ = revision
         let (start, end) = Self.bounds(of: day, calendar: calendar)
         let descriptor = FetchDescriptor<StoredFoodLogEntry>(predicate: #Predicate { $0.loggedAt >= start && $0.loggedAt < end })
-        return (try? context.fetchCount(descriptor)) ?? 0
+        do {
+            return try context.fetchCount(descriptor)
+        } catch {
+            logger.error("Counting food entries failed: \(error.localizedDescription, privacy: .public)")
+            return 0
+        }
     }
 
     func add(_ entry: FoodLogEntry) throws {
