@@ -27,6 +27,11 @@ struct TodayView: View {
     @State private var showError = false
 
     private let calendar = Calendar.current
+    /// The day's figures as last shown, reused while a screen is pushed over
+    /// Today: a write there (a swipe-delete in Hydration) then doesn't
+    /// re-fetch and re-score Today underneath. Not observed; back on Today
+    /// (the path empties) they're worked out again.
+    @State private var shown = ShownDay()
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -48,29 +53,16 @@ struct TodayView: View {
     }
 
     private func content(profile: UserProfile, now: Date) -> some View {
-        let entries = store.foodEntries(on: now, calendar: calendar)
-        let drinks = store.hydrationLogs(on: now, calendar: calendar)
-        let history = store.foodEntries(
-            from: calendar.date(byAdding: .day, value: -MealRegularity.historyDays, to: calendar.startOfDay(for: now)) ?? now,
-            to: calendar.startOfDay(for: now)
-        )
-        let summary = DaySummary(
-            entries: entries,
-            hydrationLogs: drinks,
-            targets: profile.nutritionTargets,
-            waterTargetMilliliters: profile.waterTargetMilliliters,
-            day: now,
-            now: now,
-            calendar: calendar
-        )
-        let fuel = FuelScore(
-            summary: summary,
-            hasLoggedFood: !entries.isEmpty,
-            regularity: MealRegularity.dayProgress(today: entries, history: history, calendar: calendar)
-        )
-        let mainMealsLogged = MealType.mainMeals.allSatisfy { !entries.entries(for: $0).isEmpty }
-        let trends = trends(now: now)
-        let insight = TodayInsight.content(summary: summary, entries: entries, history: history, now: now, calendar: calendar)
+        let day: ShownDay.Figures
+        if !path.isEmpty, let last = shown.figures {
+            day = last
+        } else {
+            day = figures(profile: profile, now: now)
+            shown.figures = day
+        }
+        let entries = day.entries, drinks = day.drinks, history = day.history
+        let summary = day.summary, fuel = day.fuel, mainMealsLogged = day.mainMealsLogged
+        let trends = day.trends, insight = day.insight
 
         return ScrollView {
             Group {
@@ -247,6 +239,35 @@ struct TodayView: View {
         }
     }
 
+    /// What `content` shows for the day, fetched and scored from the store.
+    private func figures(profile: UserProfile, now: Date) -> ShownDay.Figures {
+        let entries = store.foodEntries(on: now, calendar: calendar)
+        let drinks = store.hydrationLogs(on: now, calendar: calendar)
+        let history = store.foodEntries(
+            from: calendar.date(byAdding: .day, value: -MealRegularity.historyDays, to: calendar.startOfDay(for: now)) ?? now,
+            to: calendar.startOfDay(for: now)
+        )
+        let summary = DaySummary(
+            entries: entries,
+            hydrationLogs: drinks,
+            targets: profile.nutritionTargets,
+            waterTargetMilliliters: profile.waterTargetMilliliters,
+            day: now,
+            now: now,
+            calendar: calendar
+        )
+        let fuel = FuelScore(
+            summary: summary,
+            hasLoggedFood: !entries.isEmpty,
+            regularity: MealRegularity.dayProgress(today: entries, history: history, calendar: calendar)
+        )
+        let mainMealsLogged = MealType.mainMeals.allSatisfy { !entries.entries(for: $0).isEmpty }
+        let trends = trends(now: now)
+        let insight = TodayInsight.content(summary: summary, entries: entries, history: history, now: now, calendar: calendar)
+        return ShownDay.Figures(entries: entries, drinks: drinks, history: history, summary: summary, fuel: fuel,
+                                mainMealsLogged: mainMealsLogged, trends: trends, insight: insight)
+    }
+
     private func trends(now: Date) -> TodayBreakdown.Trends {
         let start = calendar.date(byAdding: .day, value: -TrendRule.windowDays, to: calendar.startOfDay(for: now)) ?? now
         let food = store.foodEntries(from: start, to: now)
@@ -331,4 +352,19 @@ struct TodayView: View {
 enum TodayRoute: Hashable {
     case energy, cycle, habits, coach
     case ring(TodayRing)
+}
+
+/// Today's figures as last shown (see `TodayView.shown`).
+private final class ShownDay {
+    struct Figures {
+        let entries: [FoodLogEntry]
+        let drinks: [HydrationLog]
+        let history: [FoodLogEntry]
+        let summary: DaySummary
+        let fuel: FuelScore?
+        let mainMealsLogged: Bool
+        let trends: TodayBreakdown.Trends
+        let insight: TodayInsight.Content?
+    }
+    var figures: Figures?
 }
