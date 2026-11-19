@@ -121,6 +121,8 @@ struct RecipeEditorView: View {
                     // (its delete runs after the collapse), then the draft
                     // is read again.
                     VESSSwipePendingActions.shared.flush()
+                    // The flush may have removed the last ingredient.
+                    guard canSave else { return }
                     save(completed().recipe)
                 }
                     .buttonStyle(.vessPrimary)
