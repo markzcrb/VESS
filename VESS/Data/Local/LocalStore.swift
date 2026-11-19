@@ -133,6 +133,15 @@ final class LocalStore {
         return foodEntries(from: start, to: end)
     }
 
+    /// How many entries a day has, counted in the store without fetching
+    /// or decoding them (for observers that only need the count).
+    func foodEntryCount(on day: Date, calendar: Calendar) -> Int {
+        _ = revision
+        let (start, end) = Self.bounds(of: day, calendar: calendar)
+        let descriptor = FetchDescriptor<StoredFoodLogEntry>(predicate: #Predicate { $0.loggedAt >= start && $0.loggedAt < end })
+        return (try? context.fetchCount(descriptor)) ?? 0
+    }
+
     func add(_ entry: FoodLogEntry) throws {
         context.insert(StoredFoodLogEntry(id: entry.id, loggedAt: entry.loggedAt, payload: try encoder.encode(entry)))
         try save()

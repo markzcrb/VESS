@@ -33,6 +33,20 @@ struct LocalStoreTests {
         #expect(store.foodEntries(on: yesterday, calendar: TestClock.utc).isEmpty)
     }
 
+    @Test("A day's entry count matches its entries, without fetching them, and follows a delete")
+    func foodEntryCount() throws {
+        let store = try LocalStore.inMemory()
+        let now = try TestClock.date(2026, 3, 10, 18)
+        let data = MockData(now: now, calendar: TestClock.utc)
+        for entry in data.foodLog { try store.add(entry) }
+
+        #expect(store.foodEntryCount(on: now, calendar: TestClock.utc) == store.foodEntries(on: now, calendar: TestClock.utc).count)
+        let first = try #require(data.foodLog.first)
+        try store.deleteFoodEntry(id: first.id)
+        #expect(store.foodEntryCount(on: now, calendar: TestClock.utc) == data.foodLog.count - 1)
+        #expect(store.foodEntryCount(on: try TestClock.date(2026, 3, 9, 12), calendar: TestClock.utc) == 0)
+    }
+
     @Test("Deleting a hydration log removes it, which is how Undo works")
     func deleteHydration() throws {
         let store = try LocalStore.inMemory()

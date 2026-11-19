@@ -490,7 +490,7 @@ private struct MealReminderSync: View {
 
     var body: some View {
         // Initially too: the live store opens after the first frame.
-        Color.clear.onChange(of: store.foodEntries(on: AppClock.now, calendar: .current).count, initial: true) {
+        Color.clear.onChange(of: store.foodEntryCount(on: AppClock.now, calendar: .current), initial: true) {
             Task { await reminders.sync(store: store) }
         }
     }
