@@ -100,17 +100,17 @@ struct VESSSwipeActions<Content: View>: View {
 
     var body: some View {
         SwipeOffsetReader(motion: motion) { x in
-            let reveal = -x
+            let shownReveal = -x
             ZStack(alignment: .trailing) {
                 // Always in the hierarchy, invisible at rest: nothing is
                 // inserted on the drag's first frame.
-                buttons(reveal: reveal)
+                buttons(reveal: shownReveal)
                     .offset(x: exit)
-                    .allowsHitTesting(reveal > 0 && committing == nil)
+                    .allowsHitTesting(shownReveal > 0 && committing == nil)
                     .accessibilityHidden(true)
                 content
-                    .background(reveal > 0 ? background : .clear)
-                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius(reveal: reveal), style: .continuous))
+                    .background(shownReveal > 0 ? background : .clear)
+                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius(reveal: shownReveal), style: .continuous))
                     .contentShape(Rectangle())
                     .offset(x: x + exit)
                     .onTapGesture(perform: tapRow)
