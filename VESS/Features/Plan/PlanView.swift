@@ -280,31 +280,50 @@ struct PlanView: View {
     private func header(start: Date, end: Date, today: Date) -> some View {
         let isAway = showMonth ? (monthOffset != 0 || !isInThisWeek(selectedDay, today: today)) : (weekOffset != 0 || !isInThisWeek(selectedDay, today: today))
         // At accessibility sizes the controls go under the title, so the
-        // range never breaks mid-word. Otherwise they share a row while the
-        // title fits at 80 % (the Today chip on a 402 pt screen) and drop
-        // under it when it doesn't (SE), so the range is never cut.
+        // range never breaks mid-word. Otherwise the title is never cut: the
+        // full month beside the controls, else the short month, else a
+        // smaller size, else (a narrow screen with the Today chip) the
+        // controls go under it.
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                titleButton(start: start, end: end, today: today, wraps: true)
+                titleButton(title(start: start, end: end, today: today, short: false), style: .editorialL, wraps: true)
                 headerControls(isAway: isAway, today: today)
             }
         } else {
-            PlanHeaderLayout(spacing: VESSSpacing.sm, minimumScale: Self.titleMinimumScale) {
-                titleButton(start: start, end: end, today: today, wraps: false)
-                headerControls(isAway: isAway, today: today)
+            let full = title(start: start, end: end, today: today, short: false)
+            let short = title(start: start, end: end, today: today, short: true)
+            ViewThatFits(in: .horizontal) {
+                headerRow(full, style: .editorialL, isAway: isAway, today: today)
+                headerRow(short, style: .editorialL, isAway: isAway, today: today)
+                headerRow(short, style: .editorialM, isAway: isAway, today: today)
+                VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+                    titleButton(full, style: .editorialL, wraps: true)
+                    headerControls(isAway: isAway, today: today)
+                }
             }
         }
     }
 
-    private static let titleMinimumScale: CGFloat = 0.8
+    private func headerRow(_ title: String, style: VESSTextStyle, isAway: Bool, today: Date) -> some View {
+        HStack(spacing: VESSSpacing.sm) {
+            titleButton(title, style: style, wraps: false)
+                .fixedSize()
+            Spacer(minLength: 0)
+            headerControls(isAway: isAway, today: today)
+        }
+    }
 
-    private func titleButton(start: Date, end: Date, today: Date, wraps: Bool) -> some View {
-        let title = showMonth ? monthDate(today: today).formatted(.dateTime.month(.wide)) : rangeText(start: start, end: end)
-        return Button {
+    /// "16–22 November" (short: "16–22 Nov"), "29 Sep–5 Oct", or the month.
+    private func title(start: Date, end: Date, today: Date, short: Bool) -> String {
+        showMonth ? monthDate(today: today).formatted(.dateTime.month(.wide)) : rangeText(start: start, end: end, short: short)
+    }
+
+    private func titleButton(_ title: String, style: VESSTextStyle, wraps: Bool) -> some View {
+        Button {
             pageDirection = 0
             withAnimation(reduceMotion ? nil : VESSMotion.selection) {
                 if !showMonth {
-                    monthOffset = calendar.dateComponents([.month], from: monthStart(today), to: monthStart(selectedDay)).month ?? 0
+                    monthOffset = calendar.dateComponents([.month], from: monthStart(AppClock.now), to: monthStart(selectedDay)).month ?? 0
                 }
                 showMonth.toggle()
             }
@@ -315,10 +334,9 @@ struct PlanView: View {
                 // slides the new one in with the calendar.
                 ZStack(alignment: .leading) {
                     Text(title)
-                        .vessTextStyle(.editorialL)
+                        .vessTextStyle(style)
                         .foregroundStyle(VESSColor.text)
                         .lineLimit(wraps ? nil : 1)
-                        .minimumScaleFactor(wraps ? 1 : Self.titleMinimumScale)
                         .fixedSize(horizontal: false, vertical: wraps)
                         .id(title)
                         .transition(titleTransition)
@@ -436,11 +454,11 @@ struct PlanView: View {
         Task { @MainActor in scrollTarget = calendar.startOfDay(for: day) }
     }
 
-    /// "5–11 October", or "28 Sep–4 Oct" across months.
-    private func rangeText(start: Date, end: Date) -> String {
+    /// "5–11 October" ("5–11 Oct" when `short`), or "28 Sep–4 Oct" across months.
+    private func rangeText(start: Date, end: Date, short: Bool) -> String {
         let last = calendar.date(byAdding: .day, value: -1, to: end) ?? end
         if calendar.isDate(start, equalTo: last, toGranularity: .month) {
-            return "\(start.formatted(.dateTime.day()))–\(last.formatted(.dateTime.day().month(.wide)))"
+            return "\(start.formatted(.dateTime.day()))–\(last.formatted(.dateTime.day().month(short ? .abbreviated : .wide)))"
         }
         return "\(start.formatted(.dateTime.day().month(.abbreviated)))–\(last.formatted(.dateTime.day().month(.abbreviated)))"
     }
@@ -761,46 +779,6 @@ private struct PlanPagesLayout: Layout {
         for subview in subviews {
             subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: nil))
         }
-    }
-}
-
-/// The Plan title row: title and controls side by side while the title
-/// fits at `minimumScale`, otherwise the controls go under the title.
-private struct PlanHeaderLayout: Layout {
-    let spacing: CGFloat
-    let minimumScale: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        guard subviews.count == 2 else { return .zero }
-        let width = proposal.width ?? subviews[0].sizeThatFits(.unspecified).width + spacing + subviews[1].sizeThatFits(.unspecified).width
-        let controls = subviews[1].sizeThatFits(.unspecified)
-        if fitsRow(width: width, subviews: subviews) {
-            let title = subviews[0].sizeThatFits(ProposedViewSize(width: width - spacing - controls.width, height: nil))
-            return CGSize(width: width, height: max(title.height, controls.height))
-        }
-        let title = subviews[0].sizeThatFits(ProposedViewSize(width: width, height: nil))
-        return CGSize(width: width, height: title.height + spacing + controls.height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard subviews.count == 2 else { return }
-        let controls = subviews[1].sizeThatFits(.unspecified)
-        if fitsRow(width: bounds.width, subviews: subviews) {
-            let titleProposal = ProposedViewSize(width: bounds.width - spacing - controls.width, height: nil)
-            subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: titleProposal)
-            subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: .unspecified)
-        } else {
-            let titleProposal = ProposedViewSize(width: bounds.width, height: nil)
-            let title = subviews[0].sizeThatFits(titleProposal)
-            subviews[0].place(at: bounds.origin, proposal: titleProposal)
-            subviews[1].place(at: CGPoint(x: bounds.minX, y: bounds.minY + title.height + spacing), proposal: .unspecified)
-        }
-    }
-
-    private func fitsRow(width: CGFloat, subviews: Subviews) -> Bool {
-        let title = subviews[0].sizeThatFits(.unspecified).width
-        let controls = subviews[1].sizeThatFits(.unspecified).width
-        return title * minimumScale + spacing + controls <= width
     }
 }
 
