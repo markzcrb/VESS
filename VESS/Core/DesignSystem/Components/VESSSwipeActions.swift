@@ -191,8 +191,52 @@ struct VESSSwipeActions<Content: View>: View {
 
     private var drag: some Gesture {
         DragGesture(minimumDistance: VESSSwipeLayout.minimumDragDistance)
-            .onChanged { dragChanged($0.translation) }
-            .onEnded { dragEnded(predictedWidth: $0.predictedEndTranslation.width, velocity: $0.velocity.width) }
+            .onChanged { value in
+                #if DEBUG
+                SwipeTrace.changed(value.translation.width, at: value.time)
+                #endif
+                gestureChanged(value.translation)
+            }
+            .onEnded { value in
+                gestureEnded(predictedWidth: value.predictedEndTranslation.width, velocity: value.velocity.width)
+            }
+    }
+
+    /// Gesture updates don't arrive in step with the display (touches at
+    /// 120 Hz, frames at 60, or each a little late): applied as they come,
+    /// some frames moved the row twice as far as the next. The first one
+    /// (which decides the axis) applies at once; after that the latest
+    /// one applies once per display frame, so the row moves with the
+    /// finger evenly, frame by frame.
+    private func gestureChanged(_ translation: CGSize) {
+        guard axis != nil else {
+            dragChanged(translation)
+            return
+        }
+        guard axis == .horizontal, committing == nil else { return }
+        #if DEBUG
+        // `-swipeTraceDirect`: as before, each update applied as it comes.
+        if SwipeTrace.isDirect {
+            dragChanged(translation)
+            return
+        }
+        #endif
+        position.latest = translation
+        position.frames.start { [self] in
+            guard let latest = position.latest else { return false }
+            position.latest = nil
+            dragChanged(latest)
+            return true
+        }
+    }
+
+    private func gestureEnded(predictedWidth: CGFloat, velocity: CGFloat) {
+        position.frames.stop()
+        if let latest = position.latest {
+            position.latest = nil
+            dragChanged(latest)
+        }
+        dragEnded(predictedWidth: predictedWidth, velocity: velocity)
     }
 
     private func dragChanged(_ translation: CGSize) {
@@ -219,6 +263,9 @@ struct VESSSwipeActions<Content: View>: View {
         var direct = Transaction()
         direct.disablesAnimations = true
         withTransaction(direct) { offset = max(x, -size.width) }
+        #if DEBUG
+        SwipeTrace.offset = offset
+        #endif
         let past = fullSwipeAction != nil && reveal > commitDistance
         if past != isPastCommit {
             // Armed or not, on a spring (the button morphs, its symbol moves
@@ -401,11 +448,12 @@ struct VESSSwipeActions<Content: View>: View {
             guard !SwipeDemo.claimed, SwipeDemo.band.contains(position.y) else { return }
             SwipeDemo.claimed = true
             SwipeDemo.startFrameLog()
+            SwipeTrace.beginIfNeeded()
             // Slow, then a quick flick past the open width (about
             // 800 pt/s, as a real quick swipe), released while moving.
             await drive(&finger, to: -revealWidth * 0.5, over: 0.7)
             await drive(&finger, to: -revealWidth * 1.5, over: 0.08, easing: false)
-            dragEnded(predictedWidth: finger.predicted, velocity: finger.velocity)
+            demoEnded(finger)
             await SwipeDemo.wait(1.4)
             tapRow()
             await SwipeDemo.wait(1.2)
@@ -415,7 +463,7 @@ struct VESSSwipeActions<Content: View>: View {
             await drive(&finger, to: -size.width * 0.45, over: 0.35)
             await SwipeDemo.wait(0.3)
             await drive(&finger, to: -size.width * 0.85, over: 0.4, easing: false)
-            dragEnded(predictedWidth: finger.predicted, velocity: finger.velocity)
+            demoEnded(finger)
         }
     }
 
@@ -425,14 +473,29 @@ struct VESSSwipeActions<Content: View>: View {
     private func drive(_ finger: inout SwipeDemo.Finger, to width: CGFloat, over seconds: Double, easing: Bool = true) async {
         let from = finger.translation
         var steps: [(CGFloat, CFTimeInterval)] = []
-        await SwipeDemo.frames(over: seconds) { t, time in
+        // `-swipeTrace`: as a real finger on ProMotion, updates at 120 Hz
+        // through the gesture's own path, not in step with the frames.
+        let step: (Double, CFTimeInterval) -> Void = { t, time in
             // Ease in and out, or constant speed for a flick.
             let eased = easing ? t * t * (3 - 2 * t) : t
             let x = from + (width - from) * eased
             steps.append((x, time))
-            dragChanged(CGSize(width: x, height: 0))
+            if SwipeTrace.isOn { gestureChanged(CGSize(width: x, height: 0)) } else { dragChanged(CGSize(width: x, height: 0)) }
+        }
+        if SwipeTrace.isOn {
+            await SwipeDemo.touches(over: seconds, step)
+        } else {
+            await SwipeDemo.frames(over: seconds, step)
         }
         for (x, time) in steps { finger.move(to: x, at: time) }
+    }
+
+    private func demoEnded(_ finger: SwipeDemo.Finger) {
+        if SwipeTrace.isOn {
+            gestureEnded(predictedWidth: finger.predicted, velocity: finger.velocity)
+        } else {
+            dragEnded(predictedWidth: finger.predicted, velocity: finger.velocity)
+        }
     }
     #endif
 
@@ -443,7 +506,49 @@ struct VESSSwipeActions<Content: View>: View {
         var openY: CGFloat?
         /// The translation when the drag activated.
         var activation: CGFloat = 0
+        /// The newest gesture translation not yet applied.
+        var latest: CGSize?
+        let frames = SwipeFrameClock()
         let haptic = VESSThresholdHaptic()
+    }
+}
+
+/// Calls `tick` once per display frame while a drag lasts (as fast as the
+/// display goes), so the row moves once per frame.
+/// Calls `tick` once per display frame while a drag lasts (as fast as the
+/// display goes), so the row moves once per frame. Stops by itself a few
+/// frames after `tick` last had something to do (a drag the scroll view
+/// took over ends without `onEnded`), and when the drag ends.
+@MainActor
+private final class SwipeFrameClock: NSObject {
+    private var link: CADisplayLink?
+    /// Returns whether it applied anything.
+    private var tick: (() -> Bool)?
+    private var idleFrames = 0
+
+    func start(_ tick: @escaping () -> Bool) {
+        self.tick = tick
+        idleFrames = 0
+        guard link == nil else { return }
+        let link = CADisplayLink(target: self, selector: #selector(frame))
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+        tick = nil
+    }
+
+    @objc private func frame() {
+        if tick?() == true {
+            idleFrames = 0
+        } else {
+            idleFrames += 1
+            if idleFrames >= 4 { stop() }
+        }
     }
 }
 
@@ -853,6 +958,19 @@ enum SwipeDemo {
         events.append(String(format: "%.4f %@", CACurrentMediaTime() - logStart, name))
     }
 
+    /// Calls `step` at 120 Hz (a ProMotion touch rate) for `seconds`, on a
+    /// timer: not in step with the display frames.
+    static func touches(over seconds: Double, _ step: @escaping (Double, CFTimeInterval) -> Void) async {
+        let begin = CACurrentMediaTime()
+        while true {
+            let now = CACurrentMediaTime()
+            let t = min(1, (now - begin) / seconds)
+            step(t, now)
+            if t >= 1 { return }
+            try? await Task.sleep(for: .seconds(1.0 / 120))
+        }
+    }
+
     static func frames(over seconds: Double, _ step: @escaping (Double, CFTimeInterval) -> Void) async {
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             FrameDriver(seconds: seconds, step: step) { done.resume() }.start()
@@ -890,6 +1008,89 @@ enum SwipeDemo {
                 self.link = nil
                 done()
             }
+        }
+    }
+}
+
+/// `-swipeTrace` (DEBUG only): for a real finger, when each `onChanged`
+/// arrives and when each display frame starts, from the first drag for
+/// 8 s, to `tmp/swipe-trace.txt` and the console. Lines: `c <time>
+/// <translation> <touch time>` per gesture update, `f <time> <target>
+/// <offset>` per frame (a link that asks for 120 Hz, so a 60 Hz cap shows
+/// as 16.7 ms steps), `b <time> <ms>` per main-thread pass over 4 ms.
+enum SwipeTrace {
+    static let isOn = ProcessInfo.processInfo.arguments.contains("-swipeTrace") || isDirect
+    /// `-swipeTraceDirect`: updates applied as they arrive (the old path), to compare.
+    static let isDirect = ProcessInfo.processInfo.arguments.contains("-swipeTraceDirect")
+    /// The row's offset after the last update, read once per frame.
+    static var offset: CGFloat = 0
+    private static var lines: [String] = []
+    private static var start: CFTimeInterval?
+
+    static func changed(_ translation: CGFloat, at touch: Date) {
+        guard isOn else { return }
+        let now = CACurrentMediaTime()
+        if start == nil { begin(now) }
+        guard let start else { return }
+        // `value.time` is a wall-clock Date: kept relative to the first one.
+        lines.append(String(format: "c %.5f %.2f %.5f", now - start, translation, touch.timeIntervalSinceReferenceDate))
+    }
+
+    /// From the demo, which bypasses `onChanged`.
+    static func beginIfNeeded() {
+        guard isOn, start == nil else { return }
+        begin(CACurrentMediaTime())
+    }
+
+    private static func begin(_ now: CFTimeInterval) {
+        start = now
+        lines = ["# swipe trace, t=0 at the first onChanged"]
+        var woke: CFTimeInterval?
+        let activities = CFRunLoopActivity.afterWaiting.rawValue | CFRunLoopActivity.beforeWaiting.rawValue
+        let observer = CFRunLoopObserverCreateWithHandler(nil, activities, true, 0) { _, activity in
+            let time = CACurrentMediaTime()
+            if activity == .afterWaiting {
+                woke = time
+            } else if let began = woke {
+                woke = nil
+                if time - began > 0.004 { lines.append(String(format: "b %.5f %.2f", began - now, (time - began) * 1000)) }
+            }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+        Link { link in
+            lines.append(String(format: "f %.5f %.5f %.2f", CACurrentMediaTime() - now, link.targetTimestamp - now, offset))
+            return CACurrentMediaTime() - now < (SwipeDemo.isOn ? 12 : 8)
+        } done: {
+            CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes)
+            let text = lines.joined(separator: "\n")
+            try? text.write(to: URL.temporaryDirectory.appending(path: "swipe-trace.txt"), atomically: true, encoding: .utf8)
+            print("SWIPE-TRACE-BEGIN\n\(text)\nSWIPE-TRACE-END")
+            start = nil
+        }.start()
+    }
+
+    private final class Link: NSObject {
+        let step: (CADisplayLink) -> Bool
+        let done: () -> Void
+        var link: CADisplayLink?
+
+        init(step: @escaping (CADisplayLink) -> Bool, done: @escaping () -> Void) {
+            self.step = step
+            self.done = done
+        }
+
+        func start() {
+            let link = CADisplayLink(target: self, selector: #selector(tick))
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 80, maximum: 120, preferred: 120)
+            link.add(to: .main, forMode: .common)
+            self.link = link
+        }
+
+        @objc private func tick(_ link: CADisplayLink) {
+            guard !step(link) else { return }
+            link.invalidate()
+            self.link = nil
+            done()
         }
     }
 }
