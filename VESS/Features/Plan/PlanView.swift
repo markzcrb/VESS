@@ -197,9 +197,8 @@ struct PlanView: View {
                 } else if isPastWeek {
                     pastSummary(plan)
                 } else if isEmptyFuture {
-                    Text(weekOffset == 1 ? "Next week" : "Later")
-                        .vessTextStyle(.labelCaps)
-                        .foregroundStyle(VESSColor.text)
+                    // Nothing under a "Later" header: the week's empty
+                    // state (`emptyWeek`) says it instead.
                 } else {
                     Text("\(plan.filledCount) of \(plan.slotCount) meals planned · ^[\(plan.openSlots.count) open slot](inflect: true)")
                         .vessTextStyle(.bodyM)
