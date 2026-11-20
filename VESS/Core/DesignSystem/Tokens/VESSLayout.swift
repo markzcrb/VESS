@@ -134,6 +134,16 @@ enum VESSMotion {
     static let swipeExit = Animation.easeOut(duration: swipeExitDuration)
     static let swipeCollapseOverlap: TimeInterval = 0.08
     static let swipeCollapse = Animation.easeOut(duration: 0.3)
+    /// Undo of a swipe delete: `swipeCollapse` in reverse (the row's height
+    /// opens, then its content fades in). It waits a moment, so the
+    /// restore's own update lands before the first frame rather than
+    /// cutting into the curve.
+    static let swipeRestoreDelay: TimeInterval = 0.05
+    static let swipeRestore = swipeCollapse.delay(swipeRestoreDelay)
+    /// Of a restored row's opening: its height takes the first 70 %, its
+    /// content fades in from 55 %.
+    static let swipeOpenHeightShare: CGFloat = 0.7
+    static let swipeOpenFadeStart: CGFloat = 0.55
     /// Swipe actions (`VESSSwipeActions`), every timing in one place.
     /// One spring arms the full swipe (the round button morphs into the
     /// pill, its symbol moves to the pill's leading edge, the caption

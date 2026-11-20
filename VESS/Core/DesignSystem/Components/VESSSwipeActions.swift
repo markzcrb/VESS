@@ -135,6 +135,8 @@ struct VESSSwipeActions<Content: View>: View {
         // Gone for VoiceOver once committed: its actions rotor would run the
         // delete a second time while the row collapses.
         .accessibilityHidden(committing != nil)
+        // Put back in an animation (Undo): the delete in reverse.
+        .transition(reduceMotion ? .opacity : .vessSwipeRowOpen)
     }
 
     // MARK: Buttons
@@ -708,6 +710,57 @@ private struct SwipeCollapse: ViewModifier, Animatable {
 
     func body(content: Content) -> some View {
         content.frame(height: progress > 0 ? height * (1 - progress) : nil, alignment: .top)
+    }
+}
+
+/// A row inserted in an animation (Undo puts a deleted one back): its height
+/// opens from none, frame by frame, so the rows below move down on the
+/// animation's curve; the content fades in over the last part. Removal is
+/// the usual fade (a swiped row has collapsed by then).
+extension AnyTransition {
+    static var vessSwipeRowOpen: AnyTransition {
+        .asymmetric(
+            insertion: .modifier(active: SwipeOpen(progress: 0), identity: SwipeOpen(progress: 1)),
+            removal: .opacity
+        )
+    }
+}
+
+/// `progress` 0 (no height, invisible) to 1 (as laid out).
+private struct SwipeOpen: ViewModifier, Animatable {
+    var progress: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let height = min(1, max(0, progress / VESSMotion.swipeOpenHeightShare))
+        let fade = min(1, max(0, (progress - VESSMotion.swipeOpenFadeStart) / (1 - VESSMotion.swipeOpenFadeStart)))
+        SwipeHeightLayout(fraction: progress >= 1 ? nil : height) {
+            content.opacity(fade)
+        }
+        .clipShape(VerticalClip())
+    }
+}
+
+/// Its content at its own height times `fraction`, from the top; `nil`
+/// lays it out as usual.
+private struct SwipeHeightLayout: Layout {
+    let fraction: CGFloat?
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let subview = subviews.first else { return .zero }
+        guard let fraction else { return subview.sizeThatFits(proposal) }
+        let size = subview.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: size.width, height: size.height * fraction)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let subview = subviews.first else { return }
+        let child = fraction == nil ? proposal : ProposedViewSize(width: bounds.width, height: nil)
+        subview.place(at: bounds.origin, anchor: .topLeading, proposal: child)
     }
 }
 

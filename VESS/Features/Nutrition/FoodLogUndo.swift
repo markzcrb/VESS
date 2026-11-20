@@ -137,7 +137,7 @@ private struct FoodUndoToastModifier: ViewModifier {
                 ZStack {
                     if let item = undo.item {
                         VESSUndoToast(message: item.message) {
-                            do { try undo.undo(in: store) } catch { showError = true }
+                            do { try restore() } catch { showError = true }
                         }
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     }
@@ -146,7 +146,7 @@ private struct FoodUndoToastModifier: ViewModifier {
             }
             // A failed Undo is offered again; Try again retries it.
             .vessErrorAlert(isPresented: $showError, retry: undo.item == nil ? nil : {
-                do { try undo.undo(in: store) } catch { showError = true }
+                do { try restore() } catch { showError = true }
             })
             #if DEBUG
             // The swipe clip (`-swipeDemo`): Undo, two seconds in.
@@ -154,8 +154,18 @@ private struct FoodUndoToastModifier: ViewModifier {
                 guard SwipeDemo.isOn, undo.item != nil else { return }
                 await SwipeDemo.wait(2)
                 guard !Task.isCancelled else { return }
-                try? undo.undo(in: store)
+                try? restore()
             }
             #endif
+    }
+
+    /// Undo, animated as the delete in reverse: a restored swipe row opens
+    /// its height on the collapse's curve, then its content fades in
+    /// (`VESSSwipeActions`), and the totals count back up with it. Reduce
+    /// Motion: a short cross-fade.
+    private func restore() throws {
+        try withAnimation(reduceMotion ? VESSMotion.swipeReduced : VESSMotion.swipeRestore) {
+            try undo.undo(in: store)
+        }
     }
 }
