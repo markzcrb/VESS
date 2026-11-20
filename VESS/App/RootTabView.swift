@@ -90,7 +90,11 @@ struct RootTabView: View {
         }
         #if DEBUG
         // The swipe clip on a food row (`-swipeDemo food`) plays in the diary.
-        .onAppear { if SwipeDemo.isFood { selection = .nutrition } }
+        .onAppear {
+            if SwipeDemo.isFood { selection = .nutrition }
+            // `-planSegmentDemo`, `-planWeekOffset N`: Plan.
+            if PlanDemo.isOn { selection = .plan }
+        }
         #endif
         .vessHaptic(.selection, trigger: selection)
         .vessHaptic(.add, trigger: addTaps)

@@ -10,11 +10,14 @@ struct PlanView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private enum Segment: Int, Hashable { case week, recipes, grocery }
 
-    @State private var segment: Segment = .week
-    /// +1 when the new segment is to the right of the old one, -1 to the left.
-    @State private var segmentDirection: CGFloat = 1
+    /// The shown segment, read only by the control and `PlanPages`: a
+    /// switch re-renders them, not this body and every page in it.
+    @State private var pages = PlanSegmentState()
+    @State private var scroll = ScrollPosition(edge: .top)
+    /// Where each segment was scrolled to; not observed (written per scroll frame).
+    @State private var offsets = SegmentOffsets()
+    @Environment(\.vessTabReselect) private var reselect
     @State private var weekOffset = 0
     /// The day picked in the strip or the month grid (17, 18).
     @State private var selectedDay = Calendar.current.startOfDay(for: AppClock.now)
@@ -36,27 +39,33 @@ struct PlanView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: VESSSpacing.section) {
-                        VESSSegmented(selection: Binding(get: { segment }, set: select), options: segments)
-                        // One segment's content at a time: the new one comes in
-                        // from the side it's on, the old one leaves the other way.
-                        ZStack(alignment: .top) {
+                        PlanSegmentControl(state: pages, options: segments, select: select)
+                        // Every opened segment stays built, one shown at a
+                        // time; the scroll view is as tall as the shown one.
+                        PlanPages(state: pages, reduceMotion: reduceMotion) {
                             // Stacked as before: a segment's sections are siblings.
-                            VStack(alignment: .leading, spacing: VESSSpacing.section) {
-                                switch segment {
-                                case .week: week
-                                case .recipes: RecipesContent()
-                                case .grocery: GroceryContent(onPlanMeals: { select(.week) })
-                                }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .id(segment)
-                            .transition(segmentTransition)
+                            VStack(alignment: .leading, spacing: VESSSpacing.section) { week }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        } recipes: {
+                            VStack(alignment: .leading, spacing: VESSSpacing.section) { RecipesContent() }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        } grocery: {
+                            VStack(alignment: .leading, spacing: VESSSpacing.section) { GroceryContent(onPlanMeals: { select(.week) }) }
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, VESSSpacing.screenInset)
                     .padding(.top, VESSSpacing.xs)
                     .padding(.bottom, VESSSpacing.huge)
+                }
+                .scrollPosition($scroll)
+                .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in
+                    offsets.values[pages.segment.rawValue] = y
+                }
+                // The tab selected again: back to the top (at once with Reduce Motion).
+                .onChange(of: reselect) {
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { scroll.scrollTo(edge: .top) }
                 }
                 // A day picked in the strip or grid brings its section up.
                 .onChange(of: scrollTarget) { _, target in
@@ -70,34 +79,63 @@ struct PlanView: View {
             // Content fades under the title and segments instead of a hard cut.
             .vessScreenBackground(clipsUnderBar: false)
             .vessScrollEdgeEffect(.soft, for: .top)
-            .vessScrollsToTopOnReselect()
             .vessTabBarFade()
             .vessStatusBarBackdrop()
             .vessDetailTitle("Plan")
             .vessErrorAlert(isPresented: $showError)
+            // Recipes and Grocery are built a moment after Plan first
+            // shows, hidden, so the first switch to them doesn't build a
+            // whole page in its first frame.
+            .task {
+                try? await Task.sleep(for: VESSMotion.planPrebuildDelay)
+                pages.opened.formUnion(PlanSegment.allCases)
+            }
+            #if DEBUG
+            .task { await playDemo() }
+            #endif
         }
     }
 
+    #if DEBUG
+    /// `-planWeekOffset N` opens N weeks from this one (captures of the
+    /// title); `-planSegmentDemo` switches Week, Recipes and Grocery back and
+    /// forth with the frame log on (`SwipeDemo.startFrameLog`, marks
+    /// "segment.<n>"), through the same path as a tap.
+    private func playDemo() async {
+        if let offset = PlanDemo.weekOffset, weekOffset == 0 {
+            changeWeek(by: offset)
+        }
+        guard PlanDemo.isSegmentDemo, !PlanDemo.played else { return }
+        PlanDemo.played = true
+        await SwipeDemo.wait(5)
+        SwipeDemo.startFrameLog()
+        let order: [PlanSegment] = [.recipes, .grocery, .week, .grocery, .recipes, .week, .recipes, .grocery, .week]
+        for next in order {
+            await SwipeDemo.wait(1)
+            SwipeDemo.mark("segment.\(next.rawValue)")
+            withAnimation(reduceMotion ? nil : VESSMotion.selection) { select(next) }
+        }
+    }
+    #endif
+
     /// Every segment change, from the control, Plan meals or the Grocery list
-    /// row: the pill slides as on a tap, the content moves with it.
-    private func select(_ new: Segment) {
-        guard new != segment else { return }
-        segmentDirection = new.rawValue > segment.rawValue ? 1 : -1
-        withAnimation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.selection) { segment = new }
+    /// row: the pill slides as on a tap; the old segment goes at once and
+    /// the new one fades in where it was last scrolled to.
+    private func select(_ new: PlanSegment) {
+        guard new != pages.segment else { return }
+        let y = offsets.values[new.rawValue] ?? 0
+        // Only the pill (and the new segment's fade, `PlanPageVisibility`)
+        // animate; the scroll offset changes at once.
+        withAnimation(reduceMotion ? nil : VESSMotion.selection) {
+            pages.opened.insert(new)
+            pages.segment = new
+        }
+        var instant = Transaction()
+        instant.disablesAnimations = true
+        withTransaction(instant) { scroll.scrollTo(y: y) }
     }
 
-    /// A small slide plus a fade towards the direction of travel; a
-    /// crossfade with Reduce Motion.
-    private var segmentTransition: AnyTransition {
-        guard !reduceMotion else { return .opacity }
-        let shift = PlanCalendarGrid.pageShift * segmentDirection
-        return .asymmetric(
-            insertion: .offset(x: shift).combined(with: .opacity),
-            removal: .offset(x: -shift).combined(with: .opacity)
-        )
-    }
-
-    private var segments: [(value: Segment, title: LocalizedStringResource)] {
+    private var segments: [(value: PlanSegment, title: LocalizedStringResource)] {
         [(.week, "Week"), (.recipes, "Recipes"), (.grocery, "Grocery")]
     }
 
@@ -642,6 +680,90 @@ struct PlanView: View {
 }
 #endif
 
+/// Where each Plan segment was scrolled to. A class, so writing it on
+/// every scroll frame doesn't re-render the page.
+private final class SegmentOffsets {
+    var values: [Int: CGFloat] = [:]
+}
+
+enum PlanSegment: Int, Hashable, CaseIterable { case week, recipes, grocery }
+
+/// Which Plan segment shows, and which were opened (each stays built).
+@Observable
+final class PlanSegmentState {
+    var segment: PlanSegment = .week
+    var opened: Set<PlanSegment> = [.week]
+}
+
+private struct PlanSegmentControl: View {
+    let state: PlanSegmentState
+    let options: [(value: PlanSegment, title: LocalizedStringResource)]
+    let select: (PlanSegment) -> Void
+
+    var body: some View {
+        VESSSegmented(selection: Binding(get: { state.segment }, set: select), options: options)
+    }
+}
+
+/// The three segments, built once opened. The pages come in built by
+/// `PlanView`; a switch re-renders only this layer.
+private struct PlanPages<Week: View, Recipes: View, Grocery: View>: View {
+    let state: PlanSegmentState
+    let reduceMotion: Bool
+    @ViewBuilder let week: Week
+    @ViewBuilder let recipes: Recipes
+    @ViewBuilder let grocery: Grocery
+
+    var body: some View {
+        PlanPagesLayout(shown: state.segment.rawValue) {
+            page(.week) { week }
+            page(.recipes) { recipes }
+            page(.grocery) { grocery }
+        }
+    }
+
+    /// Always one view per segment, opened or not.
+    private func page(_ segment: PlanSegment, @ViewBuilder content: () -> some View) -> some View {
+        ZStack(alignment: .topLeading) {
+            if state.opened.contains(segment) { content() }
+        }
+        .modifier(PlanPageVisibility(isShown: state.segment == segment, reduceMotion: reduceMotion))
+    }
+}
+
+/// The shown segment fades in; the others are hidden at once, can't be
+/// touched and are gone for VoiceOver. Reduce Motion: no fade.
+private struct PlanPageVisibility: ViewModifier {
+    let isShown: Bool
+    let reduceMotion: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isShown ? 1 : 0)
+            .animation(isShown && !reduceMotion ? VESSMotion.segmentFadeIn : nil, value: isShown)
+            .allowsHitTesting(isShown)
+            .accessibilityHidden(!isShown)
+    }
+}
+
+/// The Plan segments on top of each other, as tall as the shown one: the
+/// others keep their layout (and scroll state) but take no room.
+private struct PlanPagesLayout: Layout {
+    let shown: Int
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard subviews.indices.contains(shown) else { return .zero }
+        let size = subviews[shown].sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: proposal.width ?? size.width, height: size.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for subview in subviews {
+            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: nil))
+        }
+    }
+}
+
 /// The Plan title row: title and controls side by side while the title
 /// fits at `minimumScale`, otherwise the controls go under the title.
 private struct PlanHeaderLayout: Layout {
@@ -681,3 +803,17 @@ private struct PlanHeaderLayout: Layout {
         return title * minimumScale + spacing + controls <= width
     }
 }
+
+#if DEBUG
+/// Plan's launch arguments for the clip and captures (see `PlanView.playDemo`).
+enum PlanDemo {
+    static let isSegmentDemo = ProcessInfo.processInfo.arguments.contains("-planSegmentDemo")
+    static let weekOffset: Int? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-planWeekOffset"), index + 1 < arguments.count else { return nil }
+        return Int(arguments[index + 1])
+    }()
+    static var isOn: Bool { isSegmentDemo || weekOffset != nil }
+    static var played = false
+}
+#endif

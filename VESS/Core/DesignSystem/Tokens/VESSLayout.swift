@@ -197,6 +197,11 @@ enum VESSMotion {
     static let splashReveal = Animation.easeOut(duration: 0.25)
     /// What replaces movement under Reduce Motion.
     static let reducedCrossfade = Animation.easeInOut(duration: 0.2)
+    /// A Plan segment coming in: the old one is gone at once, so nothing
+    /// shows through while this one fades in.
+    static let segmentFadeIn = Animation.easeOut(duration: 0.15)
+    /// How long after Plan first shows its other segments are built.
+    static let planPrebuildDelay: Duration = .seconds(1)
     /// Add sheet (21): content pages by the full width when the selection
     /// changes (about 0.3 s). Reduce Motion: old fades out, then new fades in.
     static let addSwap = Animation.spring(response: 0.32, dampingFraction: 0.9)
