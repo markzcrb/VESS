@@ -47,6 +47,8 @@ struct NutritionView: View {
         )
         let week = weekDays(containing: selectedDay)
         let loggedDays = daysWithLogs(in: week)
+        // Read once for every empty meal, not per meal on each render.
+        let history = emptyMealHistory(entries: entries, now: now)
 
         return ScrollView {
             VStack(alignment: .leading, spacing: VESSSpacing.section) {
@@ -77,7 +79,7 @@ struct NutritionView: View {
                     MealDiarySection(
                         meal: meal,
                         entries: entries.entries(for: meal),
-                        emptyNote: emptyNote(for: meal, summary: summary, now: now),
+                        emptyNote: history.flatMap { emptyNote(for: meal, summary: summary, now: now, history: $0) },
                         onAdd: { addFood = AddFoodRequest(meal: meal, day: selectedDay) },
                         onEdit: { editing = $0 },
                         onDelete: { delete(entry: $0) }
@@ -134,17 +136,25 @@ struct NutritionView: View {
         return calendar.isDate(selectedDay, inSameDayAs: AppClock.now) ? "Nothing logged yet today." : "Nothing was logged on this day."
     }
 
+    /// The last 14 days' entries, for the empty meals' notes: only when the
+    /// diary shows today and a meal is still empty.
+    private func emptyMealHistory(entries: [FoodLogEntry], now: Date) -> [FoodLogEntry]? {
+        let end = calendar.startOfDay(for: now)
+        guard calendar.isDate(selectedDay, inSameDayAs: now),
+              MealType.dayOrder.contains(where: { entries.entries(for: $0).isEmpty }),
+              let start = calendar.date(byAdding: .day, value: -MealRegularity.historyDays, to: end)
+        else { return nil }
+        return store.foodEntries(from: start, to: end)
+    }
+
     /// "Usually around 19:30 · 560 kcal left", for a meal not yet logged
     /// today. The usual time is the median of the last 14 days (at least 3).
-    private func emptyNote(for meal: MealType, summary: DaySummary, now: Date) -> Text? {
+    private func emptyNote(for meal: MealType, summary: DaySummary, now: Date, history: [FoodLogEntry]) -> Text? {
         #if DEBUG
         let span = SwipeTrace.begin("nutrition.emptyNote")
         defer { SwipeTrace.end(span) }
         #endif
-        let end = calendar.startOfDay(for: now)
-        guard calendar.isDate(selectedDay, inSameDayAs: now),
-              let start = calendar.date(byAdding: .day, value: -MealRegularity.historyDays, to: end),
-              let usual = store.foodEntries(from: start, to: end).usualTime(for: meal, calendar: calendar),
+        guard let usual = history.usualTime(for: meal, calendar: calendar),
               let time = calendar.date(bySettingHour: usual.hour ?? 0, minute: usual.minute ?? 0, second: 0, of: now)
         else { return nil }
         let usually = Text("Usually around \(VESSFormat.time(time))")
