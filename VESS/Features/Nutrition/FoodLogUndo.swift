@@ -164,6 +164,7 @@ private struct FoodUndoToastModifier: ViewModifier {
     /// (`VESSSwipeActions`), and the totals count back up with it. Reduce
     /// Motion: a short cross-fade.
     private func restore() throws {
+        VESSSwipeRestore.begin()
         try withAnimation(reduceMotion ? VESSMotion.swipeReduced : VESSMotion.swipeRestore) {
             try undo.undo(in: store)
         }

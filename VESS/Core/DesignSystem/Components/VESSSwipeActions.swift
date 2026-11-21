@@ -136,7 +136,9 @@ struct VESSSwipeActions<Content: View>: View {
         // delete a second time while the row collapses.
         .accessibilityHidden(committing != nil)
         // Put back in an animation (Undo): the delete in reverse.
-        .transition(reduceMotion ? .opacity : .vessSwipeRowOpen)
+        // Only a row an Undo brings back opens its height; other inserts
+        // (a new log, a week change, a section appearing) just fade in.
+        .transition(VESSSwipeRestore.isActive && !reduceMotion ? .vessSwipeRowOpen : .opacity)
     }
 
     // MARK: Buttons
@@ -717,6 +719,16 @@ private struct SwipeCollapse: ViewModifier, Animatable {
 /// opens from none, frame by frame, so the rows below move down on the
 /// animation's curve; the content fades in over the last part. Removal is
 /// the usual fade (a swiped row has collapsed by then).
+
+/// Set by an Undo just before it restores a row, so the row that comes back
+/// (built a moment later) opens its height instead of fading in.
+@MainActor
+enum VESSSwipeRestore {
+    private static var until: CFTimeInterval = 0
+    static var isActive: Bool { CACurrentMediaTime() < until }
+    static func begin() { until = CACurrentMediaTime() + VESSMotion.swipeRestoreWindow }
+}
+
 extension AnyTransition {
     static var vessSwipeRowOpen: AnyTransition {
         .asymmetric(

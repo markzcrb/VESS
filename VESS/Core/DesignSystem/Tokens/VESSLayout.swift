@@ -170,6 +170,8 @@ enum VESSMotion {
     static let swipeStagger: CGFloat = 0.5
     /// Reduce Motion: no slide and no morph, only this cross-fade.
     static let swipeReduced = Animation.easeInOut(duration: 0.15)
+    /// How long after an Undo a restored row still counts as restored.
+    static let swipeRestoreWindow: CFTimeInterval = 0.5
     /// After a write under a pushed screen, Today refreshes its reused
     /// figures this much later: past a swipe-delete's collapse and toast.
     static let coveredRefreshDelay: Duration = .seconds(0.6)
