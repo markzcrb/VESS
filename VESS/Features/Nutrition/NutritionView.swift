@@ -30,6 +30,10 @@ struct NutritionView: View {
     }
 
     private func content(profile: UserProfile, now: Date) -> some View {
+        #if DEBUG
+        let span = SwipeTrace.begin("nutrition.content")
+        defer { SwipeTrace.end(span) }
+        #endif
         let entries = store.foodEntries(on: selectedDay, calendar: calendar)
         let drinks = store.hydrationLogs(on: selectedDay, calendar: calendar)
         let summary = DaySummary(
@@ -133,6 +137,10 @@ struct NutritionView: View {
     /// "Usually around 19:30 · 560 kcal left", for a meal not yet logged
     /// today. The usual time is the median of the last 14 days (at least 3).
     private func emptyNote(for meal: MealType, summary: DaySummary, now: Date) -> Text? {
+        #if DEBUG
+        let span = SwipeTrace.begin("nutrition.emptyNote")
+        defer { SwipeTrace.end(span) }
+        #endif
         let end = calendar.startOfDay(for: now)
         guard calendar.isDate(selectedDay, inSameDayAs: now),
               let start = calendar.date(byAdding: .day, value: -MealRegularity.historyDays, to: end),
@@ -163,9 +171,21 @@ struct NutritionView: View {
     /// entry back in the same meal, at the same time, with the same data.
     private func delete(entry: FoodLogEntry) {
         do {
+            #if DEBUG
+            let deleteSpan = SwipeTrace.begin("nutrition.storeDelete")
+            try store.deleteFoodEntry(id: entry.id)
+            SwipeTrace.end(deleteSpan)
+            let hapticSpan = SwipeTrace.begin("nutrition.haptic")
+            haptics.play(.warning)
+            SwipeTrace.end(hapticSpan)
+            let toastSpan = SwipeTrace.begin("nutrition.undoShow")
+            undo.showDeleted(entry)
+            SwipeTrace.end(toastSpan)
+            #else
             try store.deleteFoodEntry(id: entry.id)
             haptics.play(.warning)
             undo.showDeleted(entry)
+            #endif
         } catch {
             showError = true
         }

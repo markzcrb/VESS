@@ -7,6 +7,9 @@ struct VESSUndoToast: View {
     let undo: () -> Void
 
     var body: some View {
+        #if DEBUG
+        let _ = SwipeTrace.event("toast.body")
+        #endif
         HStack(spacing: VESSSpacing.md) {
             message
                 .font(.subheadline)

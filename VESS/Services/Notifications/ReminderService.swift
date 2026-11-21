@@ -106,6 +106,10 @@ final class ReminderService {
     /// Replaces VESS's pending reminders with the current plan.
     func sync(store: LocalStore, now: Date = AppClock.now, calendar: Calendar = .current) async {
         guard let center else { return }
+        #if DEBUG
+        SwipeTrace.event("reminders.sync.start")
+        defer { SwipeTrace.event("reminders.sync.end") }
+        #endif
         await refreshAuthorization()
         let pending = await center.pendingNotificationRequests().map(\.identifier)
         center.removePendingNotificationRequests(withIdentifiers: pending.filter {
@@ -113,6 +117,9 @@ final class ReminderService {
                 || $0.hasPrefix(Self.soberPrefix)
         })
         guard [.authorized, .provisional, .ephemeral].contains(authorization) else { return }
+        #if DEBUG
+        let planSpan = SwipeTrace.begin("reminders.plan")
+        #endif
 
         var requests: [UNNotificationRequest] = []
         let quiet = store.profile?.quietHours ?? .standard
@@ -178,7 +185,13 @@ final class ReminderService {
                 trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: time.hour, minute: time.minute), repeats: true)
             ))
         }
+        #if DEBUG
+        SwipeTrace.end(planSpan)
+        #endif
         for request in requests {
+            #if DEBUG
+            SwipeTrace.event("reminders.add")
+            #endif
             do {
                 try await center.add(request)
             } catch {

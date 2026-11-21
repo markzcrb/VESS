@@ -67,6 +67,9 @@ final class FoodLogUndo {
     /// Takes the toast down early if it's still `id`'s: for an Undo whose
     /// target goes away (a draft in an editor that closed or saved).
     func withdraw(_ id: Item.ID) {
+        #if DEBUG
+        SwipeTrace.event("toast.withdraw")
+        #endif
         if item?.id == id { clear() }
     }
 
@@ -129,6 +132,9 @@ private struct FoodUndoToastModifier: ViewModifier {
     @State private var showError = false
 
     func body(content: Content) -> some View {
+        #if DEBUG
+        let _ = SwipeTrace.event("toast.modifier.body")
+        #endif
         content
             // Over the page, not a safe-area inset: an inset re-laid out
             // the whole tab (and moved a page scrolled to its end) in the
@@ -149,9 +155,11 @@ private struct FoodUndoToastModifier: ViewModifier {
                 do { try restore() } catch { showError = true }
             })
             #if DEBUG
-            // The swipe clip (`-swipeDemo`): Undo, two seconds in.
+            // The swipe clip (`-swipeDemo`): Undo, two seconds in
+            // (`-swipeDemoNoUndo`: the toast times out instead).
             .task(id: undo.item?.id) {
-                guard SwipeDemo.isOn, undo.item != nil else { return }
+                guard SwipeDemo.isOn, undo.item != nil,
+                      !ProcessInfo.processInfo.arguments.contains("-swipeDemoNoUndo") else { return }
                 await SwipeDemo.wait(2)
                 guard !Task.isCancelled else { return }
                 try? restore()

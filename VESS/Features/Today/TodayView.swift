@@ -51,11 +51,18 @@ struct TodayView: View {
         // later, off the write's frames, so Today is current when it slides
         // back in (the path may empty only once the pop has finished).
         .onChange(of: store.changeCount) {
+            #if DEBUG
+            SwipeTrace.event("today.changeCount")
+            #endif
             guard !path.isEmpty else { return }
             coveredRefresh?.cancel()
             coveredRefresh = Task {
                 try? await Task.sleep(for: VESSMotion.coveredRefreshDelay)
                 guard !Task.isCancelled, !path.isEmpty, let profile = store.profile else { return }
+                #if DEBUG
+                let span = SwipeTrace.begin("today.coveredRefresh")
+                defer { SwipeTrace.end(span) }
+                #endif
                 shown.figures = figures(profile: profile, now: AppClock.now)
             }
         }
@@ -66,6 +73,10 @@ struct TodayView: View {
     }
 
     private func content(profile: UserProfile, now: Date) -> some View {
+        #if DEBUG
+        let span = SwipeTrace.begin("today.content")
+        defer { SwipeTrace.end(span) }
+        #endif
         let day: ShownDay.Figures
         if !path.isEmpty, let last = shown.figures {
             day = last
@@ -254,6 +265,10 @@ struct TodayView: View {
 
     /// What `content` shows for the day, fetched and scored from the store.
     private func figures(profile: UserProfile, now: Date) -> ShownDay.Figures {
+        #if DEBUG
+        let span = SwipeTrace.begin("today.figures")
+        defer { SwipeTrace.end(span) }
+        #endif
         let entries = store.foodEntries(on: now, calendar: calendar)
         let drinks = store.hydrationLogs(on: now, calendar: calendar)
         let history = store.foodEntries(

@@ -71,6 +71,9 @@ struct DiaryTotals: View {
     let summary: DaySummary
 
     var body: some View {
+        #if DEBUG
+        let _ = SwipeTrace.event("totals.body")
+        #endif
         VStack(alignment: .leading, spacing: VESSSpacing.xl) {
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
@@ -165,6 +168,9 @@ struct MealDiarySection: View {
     let onDelete: (FoodLogEntry) -> Void
 
     var body: some View {
+        #if DEBUG
+        let _ = SwipeTrace.event("meal.body")
+        #endif
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             DiaryHeader(title: meal.title, detail: detail)
 
@@ -269,6 +275,9 @@ struct DrinksDiarySection: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        #if DEBUG
+        let _ = SwipeTrace.event("drinks.body")
+        #endif
         let caffeine = logs.reduce(0) { $0 + $1.caffeineMilligrams }
 
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {

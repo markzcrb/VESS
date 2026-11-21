@@ -21,6 +21,9 @@ struct ProfileView: View {
     private let calendar = Calendar.current
 
     var body: some View {
+        #if DEBUG
+        let _ = SwipeTrace.event("profile.body")
+        #endif
         NavigationStack(path: $path) {
             if let profile = store.profile {
                 ScrollView {

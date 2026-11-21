@@ -121,6 +121,10 @@ final class LocalStore {
     /// Entries logged in `[start, end)`, oldest first.
     func foodEntries(from start: Date, to end: Date) -> [FoodLogEntry] {
         _ = revision
+        #if DEBUG
+        let span = SwipeTrace.begin("store.foodEntries")
+        defer { SwipeTrace.end(span) }
+        #endif
         let descriptor = FetchDescriptor<StoredFoodLogEntry>(
             predicate: #Predicate { $0.loggedAt >= start && $0.loggedAt < end },
             // The ID breaks ties (items logged together), so the order is
@@ -155,7 +159,13 @@ final class LocalStore {
     }
 
     func deleteFoodEntry(id: UUID) throws {
+        #if DEBUG
+        let span = SwipeTrace.begin("store.contextDelete")
+        #endif
         try context.delete(model: StoredFoodLogEntry.self, where: #Predicate { $0.id == id })
+        #if DEBUG
+        SwipeTrace.end(span)
+        #endif
         try save()
     }
 
@@ -264,6 +274,10 @@ final class LocalStore {
 
     func hydrationLogs(from start: Date, to end: Date) -> [HydrationLog] {
         _ = revision
+        #if DEBUG
+        let span = SwipeTrace.begin("store.hydrationLogs")
+        defer { SwipeTrace.end(span) }
+        #endif
         let descriptor = FetchDescriptor<StoredHydrationLog>(
             predicate: #Predicate { $0.loggedAt >= start && $0.loggedAt < end },
             // The ID breaks ties (items logged together), so the order is
@@ -901,7 +915,15 @@ final class LocalStore {
 
     private func save() throws {
         do {
+            #if DEBUG
+            let saveSpan = SwipeTrace.begin("store.contextSave")
             try context.save()
+            SwipeTrace.end(saveSpan)
+            let bumpSpan = SwipeTrace.begin("store.revisionBump")
+            defer { SwipeTrace.end(bumpSpan) }
+            #else
+            try context.save()
+            #endif
             // A write, not a read: `revision += 1` would also register an
             // access, subscribing whatever view body is being evaluated
             // (the DEBUG seed in AppRootView.init did: VESSApp rebuilt

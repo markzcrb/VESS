@@ -1,3 +1,4 @@
+import OSLog
 import SwiftUI
 
 /// One action behind a swiped row: a round button with a symbol and a short
@@ -711,6 +712,9 @@ private struct SwipeCollapse: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
+        #if DEBUG
+        let _ = progress > 0 ? SwipeTrace.event("collapse.frame") : ()
+        #endif
         content.frame(height: progress > 0 ? height * (1 - progress) : nil, alignment: .top)
     }
 }
@@ -907,6 +911,10 @@ final class VESSSwipePendingActions {
     /// Runs it now, unless it already ran.
     func run(_ id: ID) {
         guard let index = pending.firstIndex(where: { $0.id == id }) else { return }
+        #if DEBUG
+        let span = SwipeTrace.begin("pending.run")
+        defer { SwipeTrace.end(span) }
+        #endif
         pending.remove(at: index).action()
     }
 
@@ -1018,6 +1026,7 @@ enum SwipeDemo {
 
     /// A named moment in `tmp/swipe-events.txt` (while the clip logs).
     static func mark(_ name: String) {
+        SwipeTrace.event(name)
         guard let logStart else { return }
         events.append(String(format: "%.4f %@", CACurrentMediaTime() - logStart, name))
     }
@@ -1104,6 +1113,35 @@ enum SwipeTrace {
     static func beginIfNeeded() {
         guard isOn, start == nil else { return }
         begin(CACurrentMediaTime())
+    }
+
+    private static let signposter = OSSignposter(subsystem: "app.umeva.ios", category: "SwipeTrace")
+
+    /// A timed piece of main-thread work, begun by `begin(_:)`.
+    struct Span {
+        fileprivate let name: StaticString
+        fileprivate let began: CFTimeInterval
+        fileprivate let state: OSSignpostIntervalState
+    }
+
+    /// Starts a span: an os_signpost interval, and (while the trace runs)
+    /// `m <start> <ms> <name>` once `end(_:)` closes it.
+    static func begin(_ name: StaticString) -> Span {
+        Span(name: name, began: CACurrentMediaTime(), state: signposter.beginInterval(name))
+    }
+
+    static func end(_ span: Span) {
+        signposter.endInterval(span.name, span.state)
+        guard let start else { return }
+        let now = CACurrentMediaTime()
+        lines.append(String(format: "m %.5f %.2f %@", span.began - start, (now - span.began) * 1000, "\(span.name)"))
+    }
+
+    /// A moment (a view body evaluated, a toast shown): `e <time> <name>`.
+    static func event(_ name: String) {
+        guard let start else { return }
+        signposter.emitEvent("event", "\(name, privacy: .public)")
+        lines.append(String(format: "e %.5f %@", CACurrentMediaTime() - start, name))
     }
 
     private static func begin(_ now: CFTimeInterval) {

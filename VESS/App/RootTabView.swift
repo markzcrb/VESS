@@ -91,7 +91,22 @@ struct RootTabView: View {
         #if DEBUG
         // The swipe clip on a food row (`-swipeDemo food`) plays in the diary.
         .onAppear {
-            if SwipeDemo.isFood { selection = .nutrition }
+            // As after a real launch: Today is built and shown first, then
+            // the diary (`-swipeDemoDirect`: straight to the diary;
+            // `-swipeDemoTabs`: Plan and You first, as after a while in the
+            // app; `-swipeDemoTabs plan` or `you`: that one only).
+            if SwipeDemo.isFood {
+                if ProcessInfo.processInfo.arguments.contains("-swipeDemoDirect") {
+                    selection = .nutrition
+                } else {
+                    Task {
+                        for tab in SwipeDemo.visitedTabs + [.nutrition] {
+                            await SwipeDemo.wait(1)
+                            selection = tab
+                        }
+                    }
+                }
+            }
             // `-planSegmentDemo`, `-planWeekOffset N`: Plan.
             if PlanDemo.isOn { selection = .plan }
         }
@@ -329,3 +344,19 @@ enum AddSheetTiming {
         #endif
     }
 }
+
+#if DEBUG
+extension SwipeDemo {
+    /// `-swipeDemoTabs [plan|you]`: the tabs the food clip opens before the diary.
+    static var visitedTabs: [AppTab] {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-swipeDemoTabs") else { return [] }
+        let next = index + 1 < arguments.count ? arguments[index + 1] : ""
+        switch next {
+        case "plan": return [.plan]
+        case "you": return [.you]
+        default: return [.plan, .you]
+        }
+    }
+}
+#endif
