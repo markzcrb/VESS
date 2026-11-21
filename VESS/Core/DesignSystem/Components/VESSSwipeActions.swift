@@ -715,11 +715,6 @@ private struct SwipeCollapse: ViewModifier, Animatable {
     }
 }
 
-/// A row inserted in an animation (Undo puts a deleted one back): its height
-/// opens from none, frame by frame, so the rows below move down on the
-/// animation's curve; the content fades in over the last part. Removal is
-/// the usual fade (a swiped row has collapsed by then).
-
 /// Set by an Undo just before it restores a row, so the row that comes back
 /// (built a moment later) opens its height instead of fading in.
 @MainActor
@@ -729,6 +724,10 @@ enum VESSSwipeRestore {
     static func begin() { until = CACurrentMediaTime() + VESSMotion.swipeRestoreWindow }
 }
 
+/// A row inserted in an animation (Undo puts a deleted one back): its height
+/// opens from none, frame by frame, so the rows below move down on the
+/// animation's curve; the content fades in over the last part. Removal is
+/// the usual fade (a swiped row has collapsed by then).
 extension AnyTransition {
     static var vessSwipeRowOpen: AnyTransition {
         .asymmetric(
