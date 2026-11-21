@@ -78,6 +78,14 @@ struct GroceryContent: View {
     @Environment(PriceStore.self) private var prices
     @Environment(GenericFoodDatabase.self) private var usda
     @Environment(RecipeCatalog.self) private var catalog
+    @Environment(\.vessPageIsShown) private var isShown
+
+    /// What the price fetch depends on.
+    private struct PriceKey: Hashable {
+        let isShown: Bool
+        let isLoaded: Bool
+        let lines: [String]
+    }
 
     /// B06: "Plan meals" returns to the week.
     let onPlanMeals: () -> Void
@@ -108,7 +116,10 @@ struct GroceryContent: View {
         .fullScreenCover(isPresented: $showScan) { GroceryScanFlow() }
         .vessErrorAlert(isPresented: $showError)
         .vessHaptic(.success, trigger: storedCount)
-        .task(id: usda.isLoaded) {
+        // Only once the page is shown (Plan keeps it alive hidden), and again
+        // whenever the list's lines change, so new lines get their prices.
+        .task(id: PriceKey(isShown: isShown, isLoaded: usda.isLoaded, lines: list.lines.map(\.name))) {
+            guard isShown else { return }
             await usda.load()
             await prices.load(list.lines.map(priceLine))
         }

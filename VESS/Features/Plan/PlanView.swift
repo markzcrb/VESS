@@ -760,6 +760,8 @@ private struct PlanPageVisibility: ViewModifier {
             .animation(isShown && !reduceMotion ? VESSMotion.segmentFadeIn : nil, value: isShown)
             .allowsHitTesting(isShown)
             .accessibilityHidden(!isShown)
+            // Pages kept alive while hidden don't fetch until shown (Grocery's prices).
+            .environment(\.vessPageIsShown, isShown)
     }
 }
 
@@ -794,3 +796,8 @@ enum PlanDemo {
     static var played = false
 }
 #endif
+
+extension EnvironmentValues {
+    /// False for a Plan page kept alive but hidden; true everywhere else.
+    @Entry var vessPageIsShown = true
+}
