@@ -170,8 +170,10 @@ final class SwipeScreensWalkUITests: XCTestCase {
             XCTAssertTrue(app.buttons["undoToast.undo"].firstMatch.waitForExistence(timeout: 4), "A full swipe offers Undo")
         }
         timed("Undo") {
-            let undo = app.buttons.matching(identifier: "undoToast.undo")
-            undo.element(boundBy: undo.count - 1).tap()
+            // A pushed screen and the one under it can both show the
+            // toast: tap the one on screen.
+            let toasts = app.buttons.matching(identifier: "undoToast.undo").allElementsBoundByIndex
+            (toasts.last { $0.isHittable } ?? toasts.last)?.tap()
             let back = rows.matching(NSPredicate(format: "label == %@", label)).firstMatch
             XCTAssertTrue(back.waitForExistence(timeout: 4), "Undo brings \(label) back")
         }
