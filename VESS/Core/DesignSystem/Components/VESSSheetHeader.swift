@@ -149,6 +149,57 @@ struct VESSSheetPushContext {
 extension EnvironmentValues {
     /// Set on screens pushed inside a sheet (`vessSheetPush`), `nil` elsewhere.
     @Entry var vessSheetPushContext: VESSSheetPushContext?
+
+    /// Closes the sheet, for content at the root of the sheet's own
+    /// NavigationStack. Set by the view that owns the stack, outside it
+    /// (`VESSSheetStack`, `vessClosesSheet(with:)`).
+    ///
+    /// Use it instead of reading `dismiss` there: on iOS 18 a view inside
+    /// the stack sees a changed `dismiss` on every navigation update (any
+    /// `DismissAction` handed down through the stack does). A view that
+    /// reads it and declares a push (`navigationDestination`) whose
+    /// destination captures a closure then rebuilds the destination, which
+    /// updates navigation again: a layout pass that never ends, and the app
+    /// hangs as soon as the push opens. A reference keeps its identity, so
+    /// this one never reads as changed.
+    @Entry var vessCloseSheet: VESSSheetCloser?
+}
+
+/// The sheet's `dismiss`, behind a reference (see `vessCloseSheet`).
+final class VESSSheetCloser {
+    fileprivate var dismiss: DismissAction?
+
+    func close() { dismiss?() }
+}
+
+extension View {
+    /// Gives the content `vessCloseSheet`. Apply it outside the sheet's
+    /// NavigationStack, with the `dismiss` read there.
+    func vessClosesSheet(with dismiss: DismissAction) -> some View {
+        modifier(VESSSheetCloseProvider(dismiss: dismiss))
+    }
+}
+
+private struct VESSSheetCloseProvider: ViewModifier {
+    let dismiss: DismissAction
+    @State private var closer = VESSSheetCloser()
+
+    func body(content: Content) -> some View {
+        // Kept current without the content seeing a new value.
+        closer.dismiss = dismiss
+        return content.environment(\.vessCloseSheet, closer)
+    }
+}
+
+/// A sheet's NavigationStack that gives its content `vessCloseSheet`.
+struct VESSSheetStack<Content: View>: View {
+    @Environment(\.dismiss) private var dismiss
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        NavigationStack { content }
+            .vessClosesSheet(with: dismiss)
+    }
 }
 
 private struct VESSHeaderAccessoryKey: PreferenceKey {

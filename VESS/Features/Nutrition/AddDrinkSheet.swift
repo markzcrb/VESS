@@ -10,7 +10,9 @@ struct AddDrinkSheet: View {
     @Environment(LocalStore.self) private var store
     @Environment(\.vessHaptics) private var haptics
     @Environment(FoodLogUndo.self) private var undo
-    @Environment(\.dismiss) private var dismiss
+    /// Not `dismiss`: this view sits inside the Add sheet's stack and
+    /// declares pushes (see `vessCloseSheet`).
+    @Environment(\.vessCloseSheet) private var closeSheet
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     #if DEBUG
@@ -48,7 +50,7 @@ struct AddDrinkSheet: View {
         if embedded {
             content
         } else {
-            NavigationStack {
+            VESSSheetStack {
                 content
                     .background(VESSColor.card)
                     .toolbar(.hidden, for: .navigationBar)
@@ -97,7 +99,7 @@ struct AddDrinkSheet: View {
             .vessContentTop(VESSSpacing.md)
             .padding(.bottom, VESSSpacing.xl)
         }
-        .modifier(StandaloneDrinkHeader(isOn: !embedded) { dismiss() })
+        .modifier(StandaloneDrinkHeader(isOn: !embedded) { closeSheet?.close() })
         .vessFoodUndoToast()
         .navigationDestination(isPresented: $showMore) {
             MoreDrinksView(
@@ -113,23 +115,23 @@ struct AddDrinkSheet: View {
             // Opened from Drinks, so declared on it: the stack is
             // Add drink › Drinks › Custom amount, and ‹ goes back one.
             .navigationDestination(isPresented: $showNewDrink) {
-                CustomDrinkView(day: day, preset: preset, volume: volume, time: time, onClose: { dismiss() })
-                    .vessSheetPush(CustomDrinkView.title(editing: false), onClose: { dismiss() })
+                CustomDrinkView(day: day, preset: preset, volume: volume, time: time, onClose: { closeSheet?.close() })
+                    .vessSheetPush(CustomDrinkView.title(editing: false), onClose: { closeSheet?.close() })
             }
             .navigationDestination(item: $editingSaved) { drink in
-                CustomDrinkView(editing: drink, day: day, onClose: { dismiss() })
-                    .vessSheetPush(CustomDrinkView.title(editing: true), onClose: { dismiss() })
+                CustomDrinkView(editing: drink, day: day, onClose: { closeSheet?.close() })
+                    .vessSheetPush(CustomDrinkView.title(editing: true), onClose: { closeSheet?.close() })
             }
-            .vessSheetPush("Drinks", onClose: { dismiss() })
+            .vessSheetPush("Drinks", onClose: { closeSheet?.close() })
         }
         .navigationDestination(isPresented: $showToday) {
             DrinksDayView(day: day)
-                .vessSheetPush(DrinksDayView.title(for: day), onClose: { dismiss() })
+                .vessSheetPush(DrinksDayView.title(for: day), onClose: { closeSheet?.close() })
         }
         // Log a drink there just comes back here, already on Alcohol.
         .navigationDestination(isPresented: $showAlcohol) {
             AlcoholView(onLogDrink: { showAlcohol = false })
-                .vessSheetPush("Alcohol", onClose: { dismiss() })
+                .vessSheetPush("Alcohol", onClose: { closeSheet?.close() })
         }
         .vessErrorAlert(isPresented: $showError, retry: add)
         #if DEBUG
@@ -377,7 +379,7 @@ struct AddDrinkSheet: View {
                 try store.deleteHydrationLog(id: log.id)
                 haptics.play(.warning)
             }
-            dismiss()
+            closeSheet?.close()
         } catch {
             showError = true
         }

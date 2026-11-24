@@ -122,6 +122,8 @@ struct AddSheet: View {
                     if !isPrewarm { PhotoCameraController.shared.prewarm() }
                 }
         }
+        // The types close the sheet with this, not their own `dismiss`.
+        .vessClosesSheet(with: dismiss)
         .presentationCornerRadius(VESSRadius.sheet)
         .presentationDragIndicator(.visible)
         // The type you were on when closing is the one used last.
