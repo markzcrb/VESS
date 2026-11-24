@@ -184,6 +184,11 @@ struct RootTabView: View {
             await PushDemo.wait(24)
             addRequest = nil
         }
+        .task {
+            guard PushDemo.opensDrinksDay else { return }
+            await PushDemo.wait(2)
+            requestAdd(.drink)
+        }
         #endif
         .task {
             guard !didPrewarm else { return }

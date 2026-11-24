@@ -18,6 +18,10 @@ enum PushDemo {
         try? await Task.sleep(for: .seconds(seconds))
     }
 
+    /// `-openDrinksDay`: opens Add on Drink and pushes Today's drinks, so
+    /// the page can be sampled with no UI test attached.
+    static var opensDrinksDay: Bool { ProcessInfo.processInfo.arguments.contains("-openDrinksDay") }
+    static var openedDrinksDay = false
 }
 
 /// `-headerTrace`: every sheet header appends its title and its top edge

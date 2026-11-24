@@ -13,6 +13,9 @@ struct AddDrinkSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    #if DEBUG
+    @Environment(\.vessAddSheetPrewarm) private var isPrewarm
+    #endif
 
     let day: Date
     /// Inside the Add sheet (21): its stack, X and title, so no own header close.
@@ -130,6 +133,14 @@ struct AddDrinkSheet: View {
         }
         .vessErrorAlert(isPresented: $showError, retry: add)
         #if DEBUG
+        .onAppear {
+            guard PushDemo.opensDrinksDay, embedded, !isPrewarm, !PushDemo.openedDrinksDay else { return }
+            PushDemo.openedDrinksDay = true
+            Task {
+                await PushDemo.wait(1)
+                showToday = true
+            }
+        }
         .onAppear {
             guard PushDemo.isOn, embedded, !PushDemo.startedDrink else { return }
             PushDemo.startedDrink = true
