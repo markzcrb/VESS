@@ -143,6 +143,27 @@ final class SwipeActionsUITests: XCTestCase {
         }
     }
 
+    /// Hydration with every drink of the day deleted: the page keeps its
+    /// width, and Undo brings the last one back. Captures only.
+    @MainActor
+    func testDeletingLastDrinkOnHydration() throws {
+        let app = launch()
+        let rows = openHydration(app)
+        let toasts = app.buttons.matching(identifier: "undoToast.undo")
+        while rows.count > 0 {
+            let count = rows.count
+            swipe(rows.firstMatch, to: 0.02)
+            XCTAssertTrue(waitFor(rows, count: count - 1), "A full swipe deletes the drink")
+        }
+        XCTAssertTrue(toasts.firstMatch.waitForExistence(timeout: 3))
+        let window = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(toasts.firstMatch.frame.maxX, window.maxX - 60, "The toast is as wide as the screen")
+        try capture(app, "last-item/hydration-toast-dark", settle: 0)
+        toasts.firstMatch.tap()
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 3), "Undo brings the drink back")
+        try capture(app, "last-item/hydration-undone-dark")
+    }
+
     /// The demo clock's moment (`AppClock.demoMoment`): Add opens on Drink.
     private static var demoMoment: String {
         let date = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 6, hour: 18, minute: 40)) ?? .now
