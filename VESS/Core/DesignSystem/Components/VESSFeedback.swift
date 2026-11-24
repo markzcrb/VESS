@@ -19,6 +19,9 @@ struct VESSUndoToast: View {
                 Text("Undo")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(VESSColor.accent)
+                    // Never wrapped ("Und" / "o"), however little room is left.
+                    .lineLimit(1)
+                    .fixedSize()
                     .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
                     .contentShape(Rectangle())
             }
