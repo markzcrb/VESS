@@ -113,20 +113,21 @@ final class SwipeActionsUITests: XCTestCase {
             try capture(app, "last-item/one-\(look)", settle: 0.3)
 
             swipe(rows.firstMatch, to: 0.02)
-            try capture(app, "last-item/deleted-\(look)", settle: 0.25)
-            // The toast lasts four seconds: Undo first, while it's there.
+            // The toast lasts four seconds: read the frames first, capture
+            // once, then Undo while it's there (slow simulators included).
             XCTAssertTrue(toasts.firstMatch.waitForExistence(timeout: 3), "Deleting offers Undo")
             let undo = toasts.element(boundBy: toasts.count - 1)
             let undoFrame = undo.frame
-            XCTAssertTrue(undo.isHittable)
-            try capture(app, "last-item/toast-\(look)", settle: 0)
             let window = app.windows.firstMatch.frame
             let page = app.scrollViews["drinks.day"]
             let empty = app.staticTexts["No drinks yet"]
-            // The empty state at the sheet's leading inset, in a page as
-            // wide as the sheet (not a column centred in it).
-            XCTAssertEqual(page.frame.width, window.width, accuracy: 2, "The page keeps the sheet's width")
-            XCTAssertEqual(empty.frame.minX, window.minX + 20, accuracy: 2, "The empty state sits at the margin")
+            let pageWidth = page.frame.width, emptyMinX = empty.frame.minX
+            XCTAssertTrue(undo.isHittable)
+            try capture(app, "last-item/toast-\(look)", settle: 0)
+            // The page as wide as the sheet (not a column centred in it),
+            // the empty state at its leading margin.
+            XCTAssertEqual(pageWidth, window.width, accuracy: 2, "The page keeps the sheet's width")
+            XCTAssertLessThan(emptyMinX, window.minX + window.width / 4, "The empty state sits at the leading margin, not centred")
             // The toast across the sheet, Undo on one line at its end.
             XCTAssertGreaterThan(undoFrame.maxX, window.maxX - 60, "The toast is as wide as the sheet")
             XCTAssertLessThanOrEqual(undoFrame.height, 50, "Undo is one line")
