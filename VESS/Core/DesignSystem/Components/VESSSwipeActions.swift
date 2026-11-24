@@ -741,6 +741,26 @@ extension AnyTransition {
     }
 }
 
+extension View {
+    /// For the part of a page shown only while its swipe list has rows
+    /// (the list, a chart of its rows), in an `if`: when an Undo brings
+    /// back the last row, it opens its height and then fades in, as a row
+    /// does (`vessSwipeRowOpen`); otherwise, and when it goes, it fades.
+    /// The rows' own transition doesn't apply there: the whole section is
+    /// what's inserted.
+    func vessSwipeListTransition() -> some View {
+        modifier(SwipeListTransition())
+    }
+}
+
+private struct SwipeListTransition: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.transition(VESSSwipeRestore.isActive && !reduceMotion ? .vessSwipeRowOpen : .opacity)
+    }
+}
+
 /// `progress` 0 (no height, invisible) to 1 (as laid out).
 private struct SwipeOpen: ViewModifier, Animatable {
     var progress: CGFloat

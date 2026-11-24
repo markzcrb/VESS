@@ -77,17 +77,100 @@ final class SwipeActionsUITests: XCTestCase {
         XCTAssertEqual(rows.count, count)
     }
 
+    /// Today's drinks (Add › Drink › Today) with one drink left: a full
+    /// swipe deletes it, the empty state and the Undo toast keep the
+    /// sheet's full width, and Undo brings the drink back. Captures go to
+    /// Redesign/Captures/swipe-actions/last-item (simulator only).
     @MainActor
-    private func capture(_ app: XCUIApplication, _ name: String) throws {
+    func testDeletingLastDrinkKeepsFullWidthAndUndoRestoresIt() throws {
+        for look in ["dark", "light"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-appearance", look,
+                                   "-add.lastType", "drink", "-add.lastTypeAt", Self.demoMoment]
+            app.launch()
+            let add = app.tabBars.buttons["Add"]
+            XCTAssertTrue(add.waitForExistence(timeout: 15))
+            add.tap()
+            let today = app.buttons["addDrink.today"]
+            XCTAssertTrue(today.waitForExistence(timeout: 15))
+            for _ in 0..<8 where !today.isHittable { app.swipeUp() }
+            today.tap()
+
+            let rows = app.buttons.matching(identifier: "drinks.log")
+            XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10))
+            // The demo day has four drinks: down to one first (each delete
+            // makes the one before it permanent).
+            while rows.count > 1 {
+                let count = rows.count
+                swipe(rows.firstMatch, to: 0.02)
+                XCTAssertTrue(waitFor(rows, count: count - 1), "A full swipe deletes the drink")
+            }
+            // The screen behind the sheet shows the same toast: the
+            // sheet's is the last.
+            let toasts = app.buttons.matching(identifier: "undoToast.undo")
+            XCTAssertTrue(toasts.firstMatch.waitForNonExistence(timeout: 8), "The earlier toasts have gone")
+            let label = rows.firstMatch.label
+            try capture(app, "last-item/one-\(look)", settle: 0.3)
+
+            swipe(rows.firstMatch, to: 0.02)
+            try capture(app, "last-item/deleted-\(look)", settle: 0.25)
+            // The toast lasts four seconds: Undo first, while it's there.
+            XCTAssertTrue(toasts.firstMatch.waitForExistence(timeout: 3), "Deleting offers Undo")
+            let undo = toasts.element(boundBy: toasts.count - 1)
+            let undoFrame = undo.frame
+            XCTAssertTrue(undo.isHittable)
+            try capture(app, "last-item/toast-\(look)", settle: 0)
+            let window = app.windows.firstMatch.frame
+            let page = app.scrollViews["drinks.day"]
+            let empty = app.staticTexts["No drinks yet"]
+            // The empty state at the sheet's leading inset, in a page as
+            // wide as the sheet (not a column centred in it).
+            XCTAssertEqual(page.frame.width, window.width, accuracy: 2, "The page keeps the sheet's width")
+            XCTAssertEqual(empty.frame.minX, window.minX + 20, accuracy: 2, "The empty state sits at the margin")
+            // The toast across the sheet, Undo on one line at its end.
+            XCTAssertGreaterThan(undoFrame.maxX, window.maxX - 60, "The toast is as wide as the sheet")
+            XCTAssertLessThanOrEqual(undoFrame.height, 50, "Undo is one line")
+            XCTAssertGreaterThanOrEqual(undoFrame.width, 44)
+
+            undo.tap()
+            XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 3), "Undo brings the drink back")
+            XCTAssertEqual(rows.count, 1)
+            XCTAssertEqual(rows.firstMatch.label, label)
+            XCTAssertTrue(empty.waitForNonExistence(timeout: 2), "The empty state goes")
+            try capture(app, "last-item/undone-\(look)", settle: 0.8)
+            XCTAssertEqual(page.frame.width, window.width, accuracy: 2)
+            app.terminate()
+        }
+    }
+
+    /// The demo clock's moment (`AppClock.demoMoment`): Add opens on Drink.
+    private static var demoMoment: String {
+        let date = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 6, hour: 18, minute: 40)) ?? .now
+        return String(date.timeIntervalSince1970)
+    }
+
+    @MainActor
+    private func waitFor(_ query: XCUIElementQuery, count: Int, timeout: TimeInterval = 3) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end {
+            if query.count == count { return true }
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+        return query.count == count
+    }
+
+    @MainActor
+    private func capture(_ app: XCUIApplication, _ name: String, settle: TimeInterval = 0.8) throws {
         #if targetEnvironment(simulator)
-        Thread.sleep(forTimeInterval: 0.8)
+        Thread.sleep(forTimeInterval: settle)
         let screenshot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
-        try FileManager.default.createDirectory(at: Self.captures, withIntermediateDirectories: true)
-        try screenshot.pngRepresentation.write(to: Self.captures.appending(path: "\(name).png"))
+        let file = Self.captures.appending(path: "\(name).png")
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try screenshot.pngRepresentation.write(to: file)
         #endif
     }
 }

@@ -526,28 +526,37 @@ private struct DrinksDayView: View {
                     .foregroundStyle(VESSColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 if !logs.isEmpty {
-                    HydrationTimeline(logs: logs, now: isToday ? AppClock.now : nil, calendar: calendar)
-                    VESSRowGroup {
-                        ForEach(logs.sorted { $0.loggedAt > $1.loggedAt }) { log in
-                            VESSSwipeActions(background: VESSColor.card, onTap: { editing = log }, actions: [.delete { delete(log) }]) {
-                                DrinkLogRow(log: log)
+                    VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+                        HydrationTimeline(logs: logs, now: isToday ? AppClock.now : nil, calendar: calendar)
+                        VESSRowGroup {
+                            ForEach(logs.sorted { $0.loggedAt > $1.loggedAt }) { log in
+                                VESSSwipeActions(background: VESSColor.card, onTap: { editing = log }, actions: [.delete { delete(log) }]) {
+                                    DrinkLogRow(log: log)
+                                }
+                                .accessibilityHint("Edit, or delete")
+                                .accessibilityIdentifier("drinks.log")
+                                .transition(.opacity)
                             }
-                            .accessibilityHint("Edit, or delete")
-                            .transition(.opacity)
                         }
+                        .vessListChanges(logs.map(\.id))
+                        .vessHairlineBottom()
                     }
-                    .vessListChanges(logs.map(\.id))
-                    .vessHairlineBottom()
+                    .vessSwipeListTransition()
                 }
                 if CaffeineModel.total(logs, on: day, calendar: calendar) >= 1 {
                     Button("Caffeine today") { showCaffeine = true }
                         .buttonStyle(.vessQuiet)
                 }
             }
+            // The sheet's width with or without drinks: a vertical scroll
+            // view is only as wide as its content, and "No drinks yet"
+            // alone would leave a narrow column in the middle.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, VESSSpacing.screenInset)
             .vessContentTop(VESSSpacing.md)
             .padding(.bottom, VESSSpacing.huge)
         }
+        .accessibilityIdentifier("drinks.day")
         .vessSwipeActionsGroup()
         .background(VESSColor.card)
         .vessFoodUndoToast()
