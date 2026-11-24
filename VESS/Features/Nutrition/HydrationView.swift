@@ -60,16 +60,20 @@ struct HydrationView: View {
                 VStack(alignment: .leading, spacing: VESSSpacing.section) {
                     header(progress: progress, lastDrink: logs.last?.loggedAt, now: now)
                     quickAdd(profile: profile)
+                    // Undo of the day's last drink opens these as it does the row.
                     if !logs.isEmpty {
                         whatCounted(HydrationBreakdown(logs: logs))
+                            .vessSwipeListTransition()
                     }
                     caffeineRow(logs: logs, now: now)
                     if !logs.isEmpty {
                         throughTheDay(logs: logs, now: now)
+                            .vessSwipeListTransition()
                     }
                     lastSevenDays(week, target: profile.waterTargetMilliliters, now: now)
                     if !logs.isEmpty {
                         ActivityFootnote(text: Text(Self.footnote(HydrationBreakdown(logs: logs))))
+                            .vessSwipeListTransition()
                     }
                     HowItsCalculatedLink(anchor: .hydration)
                 }

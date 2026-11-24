@@ -443,6 +443,7 @@ private struct MoreDrinksView: View {
                             .accessibilityIdentifier("addDrink.saved")
                         }
                     }
+                    .vessSwipeListTransition()
                 }
                 ForEach(DrinkFacts.moreSections, id: \.title.key) { section in
                     group(section.title) {

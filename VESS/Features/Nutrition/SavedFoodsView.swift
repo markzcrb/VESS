@@ -130,29 +130,33 @@ private struct SavedFoodsList<Row: View>: View {
                     .padding(.top, VESSSpacing.huge * 2)
                     .vessRowAppear(index: 0)
                 } else {
-                    // The Health hub's intro: the title and the count under it.
-                    VStack(alignment: .leading, spacing: VESSSpacing.md) {
-                        heading
-                        count(foods.count)
-                            .vessTextStyle(.bodyM)
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .vessRowAppear(index: 0)
-                    VStack(spacing: VESSSpacing.lg) {
-                        VESSRowGroup(staggered: true) {
-                            ForEach(foods) { food in
-                                row(food) { open(.food(food)) }
+                    // One section, so Undo of the last food opens it as a row.
+                    VStack(alignment: .leading, spacing: VESSSpacing.section) {
+                        // The Health hub's intro: the title and the count under it.
+                        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+                            heading
+                            count(foods.count)
+                                .vessTextStyle(.bodyM)
+                                .foregroundStyle(VESSColor.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .vessRowAppear(index: 0)
+                        VStack(spacing: VESSSpacing.lg) {
+                            VESSRowGroup(staggered: true) {
+                                ForEach(foods) { food in
+                                    row(food) { open(.food(food)) }
+                                }
+                            }
+                            .vessHairlineBottom()
+                            if let listAction {
+                                Button(listAction.title) { open(listAction.route) }
+                                    .buttonStyle(.vessSecondary)
+                                    .padding(.top, VESSSpacing.xs)
+                                    .accessibilityIdentifier("\(listIdentifier).action")
                             }
                         }
-                        .vessHairlineBottom()
-                        if let listAction {
-                            Button(listAction.title) { open(listAction.route) }
-                                .buttonStyle(.vessSecondary)
-                                .padding(.top, VESSSpacing.xs)
-                                .accessibilityIdentifier("\(listIdentifier).action")
-                        }
                     }
+                    .vessSwipeListTransition()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

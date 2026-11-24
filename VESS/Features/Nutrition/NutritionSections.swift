@@ -189,6 +189,7 @@ struct MealDiarySection: View {
                 }
                 .vessListChanges(entries.map(\.id))
                 .vessHairlineBottom()
+                .vessSwipeListTransition()
             }
 
             Button(action: onAdd) {
@@ -298,6 +299,7 @@ struct DrinksDiarySection: View {
                 }
                 .vessListChanges(groups.map(\.id))
                 .vessHairlineBottom()
+                .vessSwipeListTransition()
             }
 
             // To the caffeine screen: the day's total against the limit.

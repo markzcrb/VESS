@@ -303,6 +303,7 @@ struct ActivityView: View {
                 VESSSectionHeader(title: title)
                 workoutRows(entered, data: data)
             }
+            .vessSwipeListTransition()
         }
     }
 
@@ -316,6 +317,7 @@ struct ActivityView: View {
                     .padding(.vertical, VESSSpacing.sm)
             } else {
                 workoutRows(workouts, data: data)
+                    .vessSwipeListTransition()
             }
         }
     }

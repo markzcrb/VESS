@@ -31,27 +31,31 @@ struct HabitsView: View {
                 if habits.isEmpty {
                     emptyState
                 } else {
-                    HabitWeekStrip(habits: habits, today: now, log: log, calendar: calendar)
-                    VStack(alignment: .leading, spacing: VESSSpacing.xl) {
-                        ring(today, now: now)
-                        editorial(HabitRules.recent(habits, today: now, log: log, calendar: calendar))
+                    // One section, so Undo of the last habit opens it as a row.
+                    VStack(alignment: .leading, spacing: VESSSpacing.section) {
+                        HabitWeekStrip(habits: habits, today: now, log: log, calendar: calendar)
+                        VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+                            ring(today, now: now)
+                            editorial(HabitRules.recent(habits, today: now, log: log, calendar: calendar))
+                        }
+                        todayList(habits, now: now, log: log)
+                        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+                            VESSSectionHeader(title: "Last 4 weeks")
+                            HabitGrid(levels: HabitRules.grid(habits, today: now, log: log, calendar: calendar))
+                            ActivityFootnote(text: Text(HabitCopy.gridNote))
+                        }
+                        #if DEBUG
+                        if ProcessInfo.processInfo.arguments.contains("-habitsDemo") {
+                            // DEBUG demo only, until the Insights method is decided.
+                            VESSInsightCard(
+                                kicker: Text("Pattern"),
+                                text: Text(verbatim: "Water tends to reach your target on days you walk after lunch. A pattern, not a cause."),
+                                linkTitle: "See insights"
+                            )
+                        }
+                        #endif
                     }
-                    todayList(habits, now: now, log: log)
-                    VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                        VESSSectionHeader(title: "Last 4 weeks")
-                        HabitGrid(levels: HabitRules.grid(habits, today: now, log: log, calendar: calendar))
-                        ActivityFootnote(text: Text(HabitCopy.gridNote))
-                    }
-                    #if DEBUG
-                    if ProcessInfo.processInfo.arguments.contains("-habitsDemo") {
-                        // DEBUG demo only, until the Insights method is decided.
-                        VESSInsightCard(
-                            kicker: Text("Pattern"),
-                            text: Text(verbatim: "Water tends to reach your target on days you walk after lunch. A pattern, not a cause."),
-                            linkTitle: "See insights"
-                        )
-                    }
-                    #endif
+                    .vessSwipeListTransition()
                 }
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
                     Button("Add a habit") { editing = HabitSheetRequest(habit: nil) }
@@ -201,6 +205,7 @@ struct HabitTodayList: View {
                 }
                 .vessListChanges(listed.map(\.id))
                 .vessHairlineBottom()
+                .vessSwipeListTransition()
             }
         }
         .vessErrorAlert(isPresented: $showError)

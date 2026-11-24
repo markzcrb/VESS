@@ -26,6 +26,7 @@ struct PantryView: View {
                     emptyState
                 } else {
                     content(overview, now: now)
+                        .vessSwipeListTransition()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

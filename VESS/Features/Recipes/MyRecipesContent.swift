@@ -63,6 +63,7 @@ struct MyRecipesContent: View {
                     VESSSectionHeader(title: "Recently cooked")
                     rows(Array(recent), cooked: cooked, showsCooked: true)
                 }
+                .vessSwipeListTransition()
             }
 
             if !rest.isEmpty {
@@ -90,6 +91,7 @@ struct MyRecipesContent: View {
                     }
                     rows(rest, cooked: cooked, showsCooked: false)
                 }
+                .vessSwipeListTransition()
             }
 
             Text("Recipes you create stay on this iPhone. Nutrition is calculated from USDA FoodData Central and Open Food Facts.")

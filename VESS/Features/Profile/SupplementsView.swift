@@ -47,6 +47,7 @@ struct SupplementsView: View {
                     .vessHairlineBottom()
                     ActivityFootnote(text: Text("Tap the circle once you've taken it today. Switch on to get a reminder at its time."))
                 }
+                .vessSwipeListTransition()
             }
 
             if showDenied {
