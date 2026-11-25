@@ -45,6 +45,7 @@ struct AddPhotoContent: View {
     @Environment(FoodLookupService.self) private var lookup
     @Environment(FoodLogUndo.self) private var undo
     @Environment(\.vessHaptics) private var haptics
+    @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -383,6 +384,13 @@ struct AddPhotoContent: View {
                             .foregroundStyle(VESSColor.secondaryText)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
+                        if camera.state == .denied {
+                            Button("Open Settings") {
+                                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                            }
+                            .buttonStyle(.vessQuiet)
+                            .accessibilityIdentifier("photo.openSettings")
+                        }
                     }
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .padding(.horizontal, VESSSpacing.lg)
