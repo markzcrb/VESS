@@ -4427,6 +4427,9 @@
     "heart data" : {
 
     },
+    "Heart rate and HRV" : {
+
+    },
     "Heart rate variability" : {
 
     },
@@ -6577,6 +6580,9 @@
     "Range today" : {
 
     },
+    "Read as stress signals" : {
+
+    },
     "Read from Apple Health. For information only, not a medical device. If you feel unwell or notice unusual readings, talk to a doctor." : {
 
     },
@@ -6713,6 +6719,9 @@
 
     },
     "Resting energy = 10 × weight (kg) + 6.25 × height (cm) − 5 × age, + 5 for men, − 161 for women, − 78 (the midpoint) when sex isn't given. Mifflin MD, St Jeor ST et al., Am J Clin Nutr 1990;51:241–7." : {
+
+    },
+    "Resting heart and stress patterns" : {
 
     },
     "Resting heart rate" : {
@@ -7009,7 +7018,7 @@
     "Shown greyed out with the reason" : {
 
     },
-    "Shown in You, with its trend" : {
+    "Shown in You, with their trends" : {
 
     },
     "Shows a calendar" : {
@@ -7283,6 +7292,9 @@
 
     },
     "State of Mind" : {
+
+    },
+    "State of Mind and mindful minutes" : {
 
     },
     "State of Mind and mindful minutes are shown as signals. They don't change the estimate." : {
@@ -8720,6 +8732,9 @@
 
     },
     "Your movement is still here." : {
+
+    },
+    "Your nights and their patterns" : {
 
     },
     "Your own" : {

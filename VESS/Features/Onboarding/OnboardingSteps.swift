@@ -212,10 +212,14 @@ struct AppleHealthStep: View {
             subtitle: "UMEVA can use what Apple Health already knows, so you log less."
         ) {
             VESSRowGroup {
-                // Exactly the four types HealthKitService reads.
+                // Every type HealthKitService asks for (candidateTypes), so
+                // this matches the system sheet that follows.
                 reason("Steps and active energy", detail: "Reflects how much you move", systemImage: "figure.walk")
                 reason("Workouts", detail: "So you don't log them twice", systemImage: "dumbbell")
-                reason("Weight", detail: "Shown in You, with its trend", systemImage: "scalemass")
+                reason("Weight, body fat and waist", detail: "Shown in You, with their trends", systemImage: "scalemass")
+                reason("Sleep", detail: "Your nights and their patterns", systemImage: "bed.double")
+                reason("Heart rate and HRV", detail: "Resting heart and stress patterns", systemImage: "heart")
+                reason("State of Mind and mindful minutes", detail: "Read as stress signals", systemImage: "brain.head.profile")
             }
             .vessHairlineBottom()
 
