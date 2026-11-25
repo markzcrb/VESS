@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Asked once before the first Coach message or photo estimate: what is
 /// sent, to whom, and that VESS doesn't keep it (App Store 5.1.2(i)).
-/// Allow stores consent for this feature and processor; Not now sends nothing.
+/// Allow stores consent for this feature and processor; Don't allow sends nothing.
 struct AIConsentSheet: View {
     let feature: AIFeature
     let onAllow: () -> Void
@@ -59,7 +59,7 @@ struct AIConsentSheet: View {
         .presentationCornerRadius(VESSRadius.sheet)
     }
 
-    /// The note, Allow and Not now.
+    /// The note, Allow and Don't allow.
     private var actions: some View {
         VStack(spacing: VESSSpacing.xs) {
             Group {
@@ -81,7 +81,7 @@ struct AIConsentSheet: View {
             }
             .buttonStyle(.vessPrimary)
             .accessibilityIdentifier("consent.allow")
-            Button("Not now") { dismiss() }
+            Button("Don't allow") { dismiss() }
                 .buttonStyle(.vessQuiet)
                 .frame(minHeight: VESSHitTarget.minimum)
                 .accessibilityIdentifier("consent.notNow")

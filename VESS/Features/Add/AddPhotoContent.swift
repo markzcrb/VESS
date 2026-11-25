@@ -113,7 +113,7 @@ struct AddPhotoContent: View {
             if let pendingPhoto { send(pendingPhoto) }
         }
         .onChange(of: showConsent) { _, isShown in
-            // "Not now": nothing is sent, and the photo is dropped.
+            // "Don't allow": nothing is sent, and the photo is dropped.
             if !isShown, !consent.isGranted(.photo) { pendingPhoto = nil }
         }
         .onChange(of: pickerItem) { _, item in
