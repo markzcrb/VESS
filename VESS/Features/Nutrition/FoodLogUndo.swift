@@ -73,6 +73,12 @@ final class FoodLogUndo {
         if item?.id == id { clear() }
     }
 
+    /// Drops the toast without running its Undo: Delete all data, so an
+    /// Undo can't write erased data back.
+    func discard() {
+        clear()
+    }
+
     /// Reverses the last log or delete, once. If it fails (nothing was
     /// changed), the toast comes back without a timeout, so Undo can be
     /// tried again after the error alert, however long that takes.

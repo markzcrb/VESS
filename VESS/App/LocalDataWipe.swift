@@ -17,7 +17,12 @@ enum LocalDataWipe {
         HealthDataStore.accessKey, PlusWelcomeLedger.key,
     ]
 
-    static func run(store: LocalStore, consent: AIConsentStore, reminders: ReminderService, mirror: ProfileMirror, prices: PriceStore, account: AccountStore) throws {
+    static func run(store: LocalStore, consent: AIConsentStore, reminders: ReminderService, mirror: ProfileMirror, prices: PriceStore, account: AccountStore,
+                    undo: FoodLogUndo, pendingSwipes: VESSSwipePendingActions = .shared) throws {
+        // A swiped delete still waiting runs now, before the erase; the Undo
+        // toast goes without running, so nothing is written back afterwards.
+        pendingSwipes.flush()
+        undo.discard()
         try store.deleteAllData()
         consent.revokeAll()
         reminders.removeAll()

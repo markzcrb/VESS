@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import VESS
 
@@ -37,7 +38,7 @@ struct SecurityAuditTests {
         #expect(account.isSignedIn)
 
         try LocalDataWipe.run(store: store, consent: AIConsentStore(defaults: defaults), reminders: reminders,
-                              mirror: ProfileMirror(storage: nil), prices: prices, account: account)
+                              mirror: ProfileMirror(storage: nil), prices: prices, account: account, undo: FoodLogUndo())
 
         #expect(!account.isSignedIn && sessions.load() == nil, "The Keychain session is gone")
         #expect(store.profile == nil, "Next launch starts at onboarding")
@@ -50,6 +51,31 @@ struct SecurityAuditTests {
         for key in written { #expect(UserDefaults.standard.object(forKey: key) == nil, "\(key) survives the wipe") }
         #expect(!reminders.mealRemindersOn)
         #expect(!FileManager.default.fileExists(atPath: swaps.directory.path), "Saved swap candidates are gone")
+    }
+
+    @Test("Delete all data runs a swiped delete still waiting before the erase, and drops the Undo toast without running it")
+    func wipeFlushesSwipeAndUndo() throws {
+        let defaults = suite()
+        let config = SupabaseConfig(url: URL(string: "https://example.supabase.co")!, publishableKey: "pk", appleSignInEnabled: false)
+        let account = AccountStore(config: config, transport: ScriptedTransport([]), store: MemorySessionStore(AIMockTransport.session))
+        let store = try LocalStore.inMemory()
+        try store.saveProfile(MockData(now: .now, calendar: .current).profile)
+        let prices = PriceStore(account: account, usda: GenericFoodDatabase(), defaults: defaults, country: { "SK" })
+        let pending = VESSSwipePendingActions(notificationCenter: NotificationCenter(), deadline: .seconds(60))
+        var swipeRanBeforeErase: Bool?
+        _ = pending.add { swipeRanBeforeErase = store.profile != nil }
+        let undo = FoodLogUndo(isVoiceOverRunning: { false })
+        var undoRan = false
+        undo.showDeleted(Text("Deleted Oat porridge")) { _ in undoRan = true }
+
+        try LocalDataWipe.run(store: store, consent: AIConsentStore(defaults: defaults), reminders: ReminderService(center: nil, defaults: defaults),
+                              mirror: ProfileMirror(storage: nil), prices: prices, account: account, undo: undo, pendingSwipes: pending)
+
+        #expect(swipeRanBeforeErase == true, "The pending delete ran, before the store was erased")
+        #expect(pending.count == 0)
+        #expect(undo.item == nil, "No Undo is left to write erased data back")
+        try undo.undo(in: store)
+        #expect(!undoRan)
     }
 
     @Test("Every purpose string the app's protected APIs need is in Info.plist (App Store validation asks for Health's update string too)")

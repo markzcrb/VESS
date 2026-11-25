@@ -12,6 +12,7 @@ struct AccountView: View {
     @Environment(ReminderService.self) private var reminders
     @Environment(ProfileMirror.self) private var mirror
     @Environment(PriceStore.self) private var prices
+    @Environment(FoodLogUndo.self) private var foodUndo
     @Environment(\.vessHaptics) private var haptics
 
     @State private var confirmDelete = false
@@ -82,7 +83,7 @@ struct AccountView: View {
         Task {
             do {
                 try await account.deleteAccount()
-                if alsoLocalData { try LocalDataWipe.run(store: store, consent: consent, reminders: reminders, mirror: mirror, prices: prices, account: account) }
+                if alsoLocalData { try LocalDataWipe.run(store: store, consent: consent, reminders: reminders, mirror: mirror, prices: prices, account: account, undo: foodUndo) }
                 haptics.play(.warning)
             } catch {
                 self.error = BackendError.from(error)
