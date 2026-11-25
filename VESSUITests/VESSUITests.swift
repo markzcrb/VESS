@@ -22,7 +22,11 @@ final class VESSUITests: XCTestCase {
 
     @MainActor
     func testOnboardingCreatesProfileAndOpensToday() throws {
-        let app = launch(seeded: false)
+        // `-healthBasicsDemo`: a stub Health whose request completes at once,
+        // so the Apple Health step's Continue never shows the real sheet.
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-healthBasicsDemo", "-add.lastTypeAt", "0"]
+        app.launch()
 
         tapWhenReady(app.buttons["onboarding.getStarted"])
 
@@ -61,12 +65,17 @@ final class VESSUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Where do you shop?"].waitForExistence(timeout: 10))
         tapWhenReady(app.buttons["onboarding.skip"])
 
-        // Apple Health: choosing "Not now" finishes without any permission prompt.
-        tapWhenReady(app.buttons["onboarding.notNow"])
+        // Apple Health: one Continue, which always goes on to the system
+        // request (App Review 5.1.1(iv)); no way to put it off here.
+        XCTAssertTrue(app.staticTexts["Apple Health"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Not now"].exists)
+        tapWhenReady(continueButton)
 
-        // B03: the targets that were set, once, then Today.
+        // B03: the targets that were set, once, then Today. The request
+        // completed, so B03 doesn't offer to connect again.
         XCTAssertTrue(app.staticTexts["Welcome, Mark."].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Energy"].exists)
+        XCTAssertFalse(app.buttons["allSet.connectHealth"].exists)
         tapWhenReady(app.buttons["allSet.openToday"])
 
         let dayWord = app.descendants(matching: .any)["today.dayWord"]

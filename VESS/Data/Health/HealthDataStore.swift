@@ -65,18 +65,28 @@ final class HealthDataStore {
 
     /// "Connect Apple Health": the system sheet, then a first read.
     func connect(stepsTarget: Int) async {
-        guard let service else { return }
+        guard await requestAccess() else { return }
+        await refresh(stepsTarget: stepsTarget)
+    }
+
+    /// The system sheet only. `true` when the request completed: the user
+    /// went through the sheet (or had already), whatever they chose there,
+    /// since Health never tells apps whether read access was granted.
+    /// `false` with no Health here or when the request failed.
+    @discardableResult
+    func requestAccess() async -> Bool {
+        guard let service else { return false }
         do {
             try await service.requestAuthorization()
         } catch {
             lastError = HealthReadLog.describe(error)
             logger.error("Health authorization failed: \(self.lastError ?? "", privacy: .public)")
             state = .failed(lastKnown: state.snapshot)
-            return
+            return false
         }
         didRequestAccess = true
         if remembersAccess { UserDefaults.standard.set(true, forKey: Self.accessKey) }
-        await refresh(stepsTarget: stepsTarget)
+        return true
     }
 
     /// Stale values on screen (`HealthFreshness`).

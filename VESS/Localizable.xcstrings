@@ -5523,6 +5523,9 @@
     "Next week" : {
 
     },
+    "Next, Apple Health asks what to share. Choose there; you can change it anytime in the Health app. UMEVA only reads, never writes." : {
+
+    },
     "Niacin (B3)" : {
 
     },
@@ -5800,9 +5803,6 @@
 
     },
     "Nothing in this category scores higher and fits you." : {
-
-    },
-    "Nothing is shared now. UMEVA asks once, when you connect Apple Health in Activity or Settings. It only reads, never writes, and you can change access anytime in the Health app." : {
 
     },
     "Nothing logged" : {
@@ -8116,9 +8116,6 @@
 
     },
     "Use another email" : {
-
-    },
-    "Use Apple Health" : {
 
     },
     "Use by" : {

@@ -203,8 +203,8 @@ struct ShopStep: View {
 
 // MARK: - Step 9: Apple Health
 
-/// Explains what VESS reads from Apple Health and why. No permission is
-/// requested here; VESS asks when the user connects in Activity or Settings.
+/// Explains what VESS reads from Apple Health and why. Its Continue always
+/// opens the system sheet, where the user chooses (App Review 5.1.1(iv)).
 struct AppleHealthStep: View {
     var body: some View {
         QuestionScaffold(
@@ -219,7 +219,7 @@ struct AppleHealthStep: View {
             }
             .vessHairlineBottom()
 
-            Text("Nothing is shared now. UMEVA asks once, when you connect Apple Health in Activity or Settings. It only reads, never writes, and you can change access anytime in the Health app.")
+            Text("Next, Apple Health asks what to share. Choose there; you can change it anytime in the Health app. UMEVA only reads, never writes.")
                 .vessTextStyle(.caption)
                 .foregroundStyle(VESSColor.tertiaryText)
                 .fixedSize(horizontal: false, vertical: true)

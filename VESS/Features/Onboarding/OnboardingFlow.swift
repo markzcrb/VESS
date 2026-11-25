@@ -36,6 +36,10 @@ struct OnboardingFlow: View {
     }
     @State private var restore: Restore?
     @State private var isReadingHealth = false
+    /// The Apple Health step's request is open.
+    @State private var isRequestingHealth = false
+    /// "Restore from Apple Health" completed its request and read.
+    @State private var didReadHealthBasics = false
 
     var body: some View {
         ZStack {
@@ -169,14 +173,12 @@ struct OnboardingFlow: View {
     @ViewBuilder
     private var footer: some View {
         if step == .appleHealth {
-            VStack(spacing: VESSSpacing.sm) {
-                Button("Use Apple Health") { finish(prefersAppleHealth: true) }
-                    .buttonStyle(.vessPrimary)
-                    .accessibilityIdentifier("onboarding.useAppleHealth")
-                Button("Not now") { finish(prefersAppleHealth: false) }
-                    .buttonStyle(.vessSecondary)
-                    .accessibilityIdentifier("onboarding.notNow")
-            }
+            // Always on to the system sheet (App Review 5.1.1(iv)); the user
+            // chooses there.
+            Button("Continue", action: requestHealthThenFinish)
+                .buttonStyle(.vessPrimary)
+                .disabled(isRequestingHealth)
+                .accessibilityIdentifier("onboarding.continue")
         } else if step == .shop {
             VStack(spacing: VESSSpacing.sm) {
                 Button("Continue") {
@@ -242,7 +244,7 @@ struct OnboardingFlow: View {
             NothingToRestoreView(canUseHealth: health.canConnect, isReadingHealth: isReadingHealth,
                                  onHealth: restoreFromHealth, onSetUpAgain: setUpAgain)
         case .quickSetup(let basics):
-            QuickSetupView(draft: draft, basics: basics) { finish(prefersAppleHealth: true) }
+            QuickSetupView(draft: draft, basics: basics) { finish(prefersAppleHealth: didReadHealthBasics) }
         }
     }
 
@@ -268,7 +270,9 @@ struct OnboardingFlow: View {
     private func restoreFromHealth() {
         isReadingHealth = true
         Task {
-            let basics = await health.readBasics() ?? HealthProfileBasics()
+            let read = await health.readBasics()
+            didReadHealthBasics = read != nil
+            let basics = read ?? HealthProfileBasics()
             draft.prefill(with: basics, now: .now, calendar: .current)
             isReadingHealth = false
             restore = .quickSetup(basics)
@@ -278,6 +282,23 @@ struct OnboardingFlow: View {
     private func setUpAgain() {
         restore = nil
         go(to: .goal)
+    }
+
+    /// The Apple Health step's Continue: the system sheet, then finish
+    /// whatever the user chose there. `prefersAppleHealth` is whether the
+    /// request completed (Health never says what was allowed); then the
+    /// first read, so Today has the values.
+    private func requestHealthThenFinish() {
+        guard !isRequestingHealth else { return }
+        isRequestingHealth = true
+        Task {
+            let completed = await health.requestAccess()
+            isRequestingHealth = false
+            finish(prefersAppleHealth: completed)
+            if completed, let profile = store.profile {
+                await health.refresh(stepsTarget: profile.dailyStepsTarget)
+            }
+        }
     }
 
     private func finish(prefersAppleHealth: Bool) {

@@ -10,12 +10,16 @@ struct HealthSyncTests {
     private final class ScriptedHealthService: HealthService, @unchecked Sendable {
         var result: Result<HealthSnapshot?, any Error>
         var needsNewTypes = false
+        var authorizationFails = false
         private(set) var authorizationRequests = 0
 
         init(_ result: Result<HealthSnapshot?, any Error>) { self.result = result }
 
         var isAvailable: Bool { true }
-        func requestAuthorization() async throws { authorizationRequests += 1 }
+        func requestAuthorization() async throws {
+            authorizationRequests += 1
+            if authorizationFails { throw NotDetermined() }
+        }
         func needsAuthorization() async -> Bool { needsNewTypes }
         func snapshot(now: Date, calendar: Calendar, stepsTarget: Int) async throws -> HealthSnapshot? { try result.get() }
     }
@@ -67,6 +71,30 @@ struct HealthSyncTests {
         #expect(!HealthAccessRow.isShown(.available(sleepFailed), kinds: [.restingHeartRate]), "Heart isn't affected by sleep failing")
         #expect(HealthAccessRow.isShown(.nothingShared, kinds: [.sleep]) && HealthAccessRow.isShown(.notConnected, kinds: [.sleep]))
         #expect(HealthAccessRow.isShown(.failed(lastKnown: nil), kinds: [.sleep]) && !HealthAccessRow.isShown(.syncing, kinds: [.sleep]))
+    }
+
+    @Test("Onboarding's Apple Health step: a completed request counts, whatever was chosen in the sheet")
+    @MainActor
+    func requestAccessCompleted() async {
+        let service = ScriptedHealthService(.success(nil))
+        let store = HealthDataStore(service: service, didRequestAccess: false)
+        #expect(await store.requestAccess())
+        #expect(service.authorizationRequests == 1)
+        #expect(store.hasConnected, "B03 then hides Connect Apple Health")
+    }
+
+    @Test("A failed request, or no Health on the device, gives false and stays not connected")
+    @MainActor
+    func requestAccessFailedOrUnavailable() async {
+        let service = ScriptedHealthService(.success(nil))
+        service.authorizationFails = true
+        let failing = HealthDataStore(service: service, didRequestAccess: false)
+        #expect(await failing.requestAccess() == false)
+        #expect(!failing.hasConnected)
+
+        let noHealth = HealthDataStore(didRequestAccess: false)
+        #expect(await noHealth.requestAccess() == false)
+        #expect(!noHealth.hasConnected)
     }
 
     @Test("Connected before new types were added: they're asked for once, then read")
