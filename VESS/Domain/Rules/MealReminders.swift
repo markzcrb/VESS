@@ -75,4 +75,16 @@ nonisolated struct QuietHours: Codable, Hashable, Sendable {
         if minute < end { return endToday }
         return calendar.date(byAdding: .day, value: 1, to: endToday) ?? endToday
     }
+
+    /// The last minute at or before `date` outside quiet hours.
+    func lastAllowed(atOrBefore date: Date, calendar: Calendar) -> Date {
+        guard contains(date, calendar: calendar) else { return date }
+        let day = calendar.startOfDay(for: date)
+        let minute = calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
+        // The minute before quiet hours began: today, or (past midnight in
+        // a 22–07 window) yesterday evening.
+        let startToday = calendar.date(byAdding: .minute, value: start - 1, to: day) ?? date
+        if minute >= start { return startToday }
+        return calendar.date(byAdding: .day, value: -1, to: startToday) ?? startToday
+    }
 }

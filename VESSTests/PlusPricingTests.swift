@@ -114,11 +114,41 @@ struct PlusPricingTests {
         #expect(reminder.daysLeft == 2)
     }
 
-    @Test("Monthly's 3 days: the reminder on day 2 at 10:00, 1 day left")
+    @Test("Monthly's 3 days: day 2 at 10:00 when that is 26 h before the end; otherwise earlier, never later")
     func monthlyReminder() throws {
-        let reminder = try #require(PlusPricing.trialReminder(trialStartedAt: date(4, 9), trialDays: 3, quiet: .standard, calendar: calendar))
-        #expect(reminder.date == date(6, 10))
-        #expect(reminder.daysLeft == 1)
+        // Started 15:00: ends day 7 15:00; day 6 10:00 is 29 h before.
+        let afternoon = try #require(PlusPricing.trialReminder(trialStartedAt: date(4, 15), trialDays: 3, quiet: .standard, calendar: calendar))
+        #expect(afternoon.date == date(6, 10))
+        #expect(afternoon.daysLeft == 1)
+        // Started 09:00: 10:00 on day 6 would be 23 h before; 26 h before is 07:00.
+        let morning = try #require(PlusPricing.trialReminder(trialStartedAt: date(4, 9), trialDays: 3, quiet: .standard, calendar: calendar))
+        #expect(morning.date == date(6, 7))
+        #expect(morning.daysLeft == 1)
+        // Started 06:00: 26 h before the end is 04:00, in quiet hours, so the evening before they begin.
+        let early = try #require(PlusPricing.trialReminder(trialStartedAt: date(4, 6), trialDays: 3, quiet: .standard, calendar: calendar))
+        #expect(early.date == date(5, 21, 59))
+        #expect(early.daysLeft == 2)
+    }
+
+    @Test("The transaction's expiration date wins over start + trial days")
+    func reminderUsesExpiration() throws {
+        let reminder = try #require(PlusPricing.trialReminder(trialStartedAt: date(4, 15), trialDays: 3, trialEndsAt: date(7, 11),
+                                                              quiet: .standard, calendar: calendar))
+        #expect(reminder.date == date(6, 9))
+    }
+
+    @Test("Every start hour: the reminder comes at least 26 h before the trial ends, outside quiet hours", arguments: [3, 7])
+    func reminderNotice(trialDays: Int) throws {
+        for hour in 0..<24 {
+            for minute in [0, 30] {
+                let start = date(4, hour, minute)
+                let end = try #require(calendar.date(byAdding: .day, value: trialDays, to: start))
+                let reminder = try #require(PlusPricing.trialReminder(trialStartedAt: start, trialDays: trialDays, quiet: .standard, calendar: calendar))
+                #expect(end.timeIntervalSince(reminder.date) >= 26 * 3600, "started \(hour):\(minute)")
+                #expect(!QuietHours.standard.contains(reminder.date, calendar: calendar))
+                #expect(reminder.date > start)
+            }
+        }
     }
 
     @Test("Quiet hours over 10:00 move the reminder to when they end; a 1-day trial gets none")

@@ -69,12 +69,13 @@ final class ReminderService {
     /// Returns when the reminder is scheduled, or `nil` when it isn't (no
     /// permission, already past, or the system refused it).
     @discardableResult
-    func scheduleTrialReminder(trialStartedAt start: Date, trialDays: Int, quiet: QuietHours = .standard,
+    func scheduleTrialReminder(trialStartedAt start: Date, trialDays: Int, trialEndsAt: Date? = nil, quiet: QuietHours = .standard,
                                calendar: Calendar = .current) async -> Date? {
         guard let center else { return nil }
         await refreshAuthorization()
         guard canRemind,
-              let reminder = PlusPricing.trialReminder(trialStartedAt: start, trialDays: trialDays, quiet: quiet, calendar: calendar)
+              let reminder = PlusPricing.trialReminder(trialStartedAt: start, trialDays: trialDays, trialEndsAt: trialEndsAt,
+                                                       quiet: quiet, calendar: calendar)
         else { return nil }
         let date = reminder.date
         guard date > AppClock.now else { return nil }

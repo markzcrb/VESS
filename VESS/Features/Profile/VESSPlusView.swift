@@ -522,6 +522,7 @@ struct VESSPlusView: View {
                     // before Monthly's 3 days end, 2 before Annual's week.
                     if isTrial, let days = product.freeTrialPeriod?.days(from: transaction.purchaseDate, calendar: .current) {
                         reminderAt = await reminders.scheduleTrialReminder(trialStartedAt: transaction.purchaseDate, trialDays: days,
+                                                                           trialEndsAt: transaction.expirationDate,
                                                                            quiet: store.profile?.quietHours ?? .standard)
                     }
                     // "Activating…" until the server confirms, at most 5 s;
@@ -608,13 +609,18 @@ extension Product {
 /// The statuses are the subscription group's, so the annual product's
 /// cover Monthly too.
 enum VESSPlusTrial {
+    /// Cancels only on a definite "not in a renewing trial": when StoreKit
+    /// can't answer (offline, an error), the reminder stays.
     static func reconcileReminder(_ reminders: ReminderService) async {
-        if await !isTrialRenewing() { reminders.cancelTrialReminder() }
+        if await isTrialRenewing() == false { reminders.cancelTrialReminder() }
     }
 
-    static func isTrialRenewing() async -> Bool {
-        guard let product = try? await Product.products(for: [VESSPlusView.Plan.annual.productID]).first,
-              let statuses = try? await product.subscription?.status else { return false }
+    /// `nil` when StoreKit couldn't say.
+    static func isTrialRenewing() async -> Bool? {
+        guard let products = try? await Product.products(for: [VESSPlusView.Plan.annual.productID]),
+              let product = products.first,
+              let subscription = product.subscription,
+              let statuses = try? await subscription.status else { return nil }
         for status in statuses {
             guard status.state == .subscribed,
                   case .verified(let renewal) = status.renewalInfo,

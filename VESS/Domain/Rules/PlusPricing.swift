@@ -78,21 +78,35 @@ nonisolated enum PlusPricing {
 
     /// The trial reminder: on day `trialDays − lead` counted from the day
     /// the trial starts (day 5 of 7, day 2 of 3), at 10:00, or when quiet
-    /// hours end if they cover it. `nil` when that would be the day the
-    /// trial starts.
+    /// hours end if they cover it; but always at least
+    /// `minimumNoticeBeforeEnd` before the trial ends (the App Store's 24 h
+    /// cancel cutoff, with margin). Too late, it moves earlier: to that
+    /// point, or the last minute before quiet hours if they cover it.
+    /// `nil` when that would be before the trial starts.
     struct Reminder: Equatable, Sendable {
         let date: Date
         /// What the reminder says is left: "ends in 2 days".
         let daysLeft: Int
     }
 
-    static func trialReminder(trialStartedAt start: Date, trialDays: Int, quiet: QuietHours, calendar: Calendar) -> Reminder? {
+    static let minimumNoticeBeforeEnd: TimeInterval = 26 * 60 * 60
+
+    /// `trialEndsAt`: the transaction's expiration date where known;
+    /// otherwise `trialDays` after the start.
+    static func trialReminder(trialStartedAt start: Date, trialDays: Int, trialEndsAt: Date? = nil,
+                              quiet: QuietHours, calendar: Calendar) -> Reminder? {
         let lead = reminderLeadDays(trialDays: trialDays)
         let day = trialDays - lead
         guard day >= 1,
               let date = calendar.date(byAdding: .day, value: day, to: calendar.startOfDay(for: start)),
-              let ten = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: date)
+              let ten = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: date),
+              let end = trialEndsAt ?? calendar.date(byAdding: .day, value: trialDays, to: start)
         else { return nil }
-        return Reminder(date: quiet.firstAllowed(atOrAfter: ten, calendar: calendar), daysLeft: lead)
+        let latest = end.addingTimeInterval(-minimumNoticeBeforeEnd)
+        var reminder = quiet.firstAllowed(atOrAfter: ten, calendar: calendar)
+        if reminder > latest { reminder = quiet.lastAllowed(atOrBefore: latest, calendar: calendar) }
+        guard reminder > start else { return nil }
+        let daysLeft = calendar.dateComponents([.day], from: calendar.startOfDay(for: reminder), to: calendar.startOfDay(for: end)).day ?? lead
+        return Reminder(date: reminder, daysLeft: max(1, daysLeft))
     }
 }
