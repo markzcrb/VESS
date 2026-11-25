@@ -8,7 +8,9 @@ struct AddSupplementsContent: View {
     @Environment(LocalStore.self) private var store
     @Environment(FoodLogUndo.self) private var undo
     @Environment(\.vessHaptics) private var haptics
-    @Environment(\.dismiss) private var dismiss
+    /// The Add sheet's close, from outside its stack: reading `dismiss` here
+    /// loops on iOS 18 because this view declares a push (see `vessCloseSheet`).
+    @Environment(\.vessCloseSheet) private var closeSheet
 
     let day: Date
 
@@ -75,7 +77,7 @@ struct AddSupplementsContent: View {
                         SupplementsView()
                             // Pushed on the sheet's stack, so it shows its own Undo.
                             .vessFoodUndoToast()
-                            .vessSheetPush("Supplements", onClose: { dismiss() })
+                            .vessSheetPush("Supplements", onClose: { closeSheet?.close() })
                     } label: {
                         HStack(spacing: 2) {
                             Text("Edit").vessTextStyle(.bodyS)
@@ -88,6 +90,7 @@ struct AddSupplementsContent: View {
                         .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum, alignment: .trailing)
                         .contentShape(Rectangle())
                     }
+                    .accessibilityIdentifier("addSupplements.edit")
                     .buttonStyle(.plain)
                     .accessibilityLabel("Edit supplements")
                 }

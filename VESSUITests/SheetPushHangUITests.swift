@@ -74,6 +74,29 @@ final class SheetPushHangUITests: XCTestCase {
         }
     }
 
+    /// Add › Supplements › Edit pushes Supplements on the sheet's stack (the
+    /// same shape that looped on iOS 18), then ✕ closes the sheet.
+    @MainActor
+    func testSupplementsEditOpensAndResponds() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-appearance", "dark",
+                               "-add.lastType", "supplements", "-add.lastTypeAt", Self.demoMoment]
+        app.launch()
+        let add = app.tabBars.buttons["Add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 15))
+        add.tap()
+        let edit = app.buttons["addSupplements.edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 15), "Add opens on Supplements, with Edit")
+        within(15, "Opening Supplements") {
+            edit.tap()
+            XCTAssertTrue(app.buttons["supplements.add"].waitForExistence(timeout: 8), "Supplements shows its list")
+        }
+        within(15, "Closing the sheet") {
+            app.buttons["sheet.close"].firstMatch.tap()
+            XCTAssertTrue(edit.waitForNonExistence(timeout: 8), "✕ closes the sheet")
+        }
+    }
+
     /// The demo clock's moment (`AppClock.demoMoment`): Add opens on Drink.
     private static var demoMoment: String {
         let date = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 6, hour: 18, minute: 40)) ?? .now
