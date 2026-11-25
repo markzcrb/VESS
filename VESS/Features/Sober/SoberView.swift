@@ -596,6 +596,7 @@ struct NewTrackerSheet: View {
     @Environment(ReminderService.self) private var reminders
     @Environment(\.vessHaptics) private var haptics
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var kind: SoberKind?
     @State private var customName = ""
@@ -698,6 +699,13 @@ struct NewTrackerSheet: View {
                                 VESSDateRow(title: Text("Time"), date: $checkInTime, components: .hourAndMinute,
                                             sheetTitle: "Check-in time", minHeight: rowHeight)
                                     .accessibilityIdentifier("sober.checkInTime")
+                                // Declined before: the check-in can't arrive until it's on in Settings.
+                                if reminders.isDenied {
+                                    NotificationsDeniedNote {
+                                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                                    }
+                                    .padding(.vertical, VESSSpacing.sm)
+                                }
                             }
                         }
                         .vessHairlineBottom()

@@ -9,6 +9,7 @@ struct AddHabitSheet: View {
     @Environment(\.vessHaptics) private var haptics
     @Environment(ReminderService.self) private var reminders
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let editing: Habit?
@@ -412,6 +413,13 @@ struct AddHabitSheet: View {
                         .accessibilityIdentifier("habitSheet.reminderTime")
                     if quiet.contains(reminderTime, calendar: calendar) {
                         ActivityFootnote(text: Text("This time is in quiet hours, so no reminder will be sent."))
+                    }
+                    // Declined before: the reminder can't arrive until it's on in Settings.
+                    if reminders.isDenied {
+                        NotificationsDeniedNote {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                        }
+                        .padding(.vertical, VESSSpacing.sm)
                     }
                 }
             }
