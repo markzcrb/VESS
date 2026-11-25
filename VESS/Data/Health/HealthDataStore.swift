@@ -75,7 +75,9 @@ final class HealthDataStore {
     /// `false` with no Health here or when the request failed.
     @discardableResult
     func requestAccess() async -> Bool {
-        guard let service else { return false }
+        // No Health on this device (iPad, restricted): no sheet, and no
+        // failed state for someone who never connected.
+        guard let service, service.isAvailable else { return false }
         do {
             try await service.requestAuthorization()
         } catch {
