@@ -98,7 +98,18 @@ struct SoberView: View {
         // Locked again as soon as the app leaves the foreground, so the app
         // switcher's snapshot and the return from background show the lock.
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { unlocked = false }
+            guard phase != .active else { return }
+            unlocked = false
+            // No Sober sheet or dialog stays over the lock or in the app
+            // switcher.
+            if locks {
+                newTracker = nil
+                editing = nil
+                deleting = nil
+                logsCraving = false
+                confirmSlip = false
+                showSupport = false
+            }
         }
         .vessScreenBackground(.sober)
         .vessDetailTitle("Sober")
