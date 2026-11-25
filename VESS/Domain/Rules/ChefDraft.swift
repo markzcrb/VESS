@@ -177,7 +177,12 @@ nonisolated enum ChefDraftBuilder {
             tip: response.recipe.tip, dietTags: [], tags: [], highProtein: false, contains: [], allergens: [],
             photo: nil, origin: .ai, createdAt: nil
         )
-        let recipe = RecipeDerivation.complete(base) { _ in nil }.recipe
+        var recipe = RecipeDerivation.complete(base) { _ in nil }.recipe
+        // The steps and the tip are scanned too: "a splash of soy sauce"
+        // can appear only there.
+        for text in response.recipe.steps + [response.recipe.tip].compactMap({ $0 }) {
+            recipe.allergens.formUnion(RecipeDerivation.allergens(forName: text))
+        }
         // Checked again here: the model can be wrong.
         let fit = RecipeFit.check(recipe, preferences: preferences, allergies: allergies)
         guard fit.fits else { return .conflict(fit) }

@@ -126,6 +126,20 @@ struct ChefTests {
         #expect(draft.recipe.allergens.isSuperset(of: [.soy, .gluten]))
     }
 
+    @Test("An allergen named only in a step or the tip is caught too: soy sauce in a step, butter in the tip")
+    func allergenInStepsAndTip() {
+        let rice = ingredient("Jasmine rice", 150, "g", grams: 150, hint: "Rice, white, long-grain, regular, raw")
+        let step = ChefResponse(recipe: .init(name: "Draft", minutes: 20, servings: 2, ingredients: [rice],
+                                              steps: ["Cook the rice.", "Finish with a splash of soy sauce."], tip: nil), remaining: 7)
+        guard case .conflict(let fit) = build(step, allergies: [.soy]) else { Issue.record("Soy sauce in a step must be caught"); return }
+        #expect(fit.allergens == [.soy])
+        let tip = ChefResponse(recipe: .init(name: "Draft", minutes: 20, servings: 2, ingredients: [rice],
+                                             steps: ["Cook the rice."], tip: "A knob of butter makes it richer."), remaining: 7)
+        guard case .conflict(let tipFit) = build(tip, allergies: [.milk]) else { Issue.record("Butter in the tip must be caught"); return }
+        #expect(tipFit.allergens == [.milk])
+        guard case .draft = build(step, allergies: []) else { Issue.record("Without the allergy it's a draft"); return }
+    }
+
     @Test("Something the user doesn't eat, or that breaks their diet, isn't shown either")
     func avoidAndDiet() {
         if case .draft = build(response([ingredient("Chestnut mushrooms", 200, "g", grams: 200, hint: "Mushrooms, white, raw")])) {
