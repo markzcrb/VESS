@@ -8605,12 +8605,72 @@
     "You have UMEVA+" : {
 
     },
-    "You marked %lld of %lld %@s as hard. From your own check-ins: a pattern, not a cause." : {
+    "You marked %lld of ^[%lld Friday](inflect: true) as hard. From your own check-ins: a pattern, not a cause." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "You marked %1$lld of %2$lld %3$@s as hard. From your own check-ins: a pattern, not a cause."
+            "value" : "You marked %1$lld of ^[%2$lld Friday](inflect: true) as hard. From your own check-ins: a pattern, not a cause."
+          }
+        }
+      }
+    },
+    "You marked %lld of ^[%lld Monday](inflect: true) as hard. From your own check-ins: a pattern, not a cause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You marked %1$lld of ^[%2$lld Monday](inflect: true) as hard. From your own check-ins: a pattern, not a cause."
+          }
+        }
+      }
+    },
+    "You marked %lld of ^[%lld Saturday](inflect: true) as hard. From your own check-ins: a pattern, not a cause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You marked %1$lld of ^[%2$lld Saturday](inflect: true) as hard. From your own check-ins: a pattern, not a cause."
+          }
+        }
+      }
+    },
+    "You marked %lld of ^[%lld Sunday](inflect: true) as hard. From your own check-ins: a pattern, not a cause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You marked %1$lld of ^[%2$lld Sunday](inflect: true) as hard. From your own check-ins: a pattern, not a cause."
+          }
+        }
+      }
+    },
+    "You marked %lld of ^[%lld Thursday](inflect: true) as hard. From your own check-ins: a pattern, not a cause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You marked %1$lld of ^[%2$lld Thursday](inflect: true) as hard. From your own check-ins: a pattern, not a cause."
+          }
+        }
+      }
+    },
+    "You marked %lld of ^[%lld Tuesday](inflect: true) as hard. From your own check-ins: a pattern, not a cause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You marked %1$lld of ^[%2$lld Tuesday](inflect: true) as hard. From your own check-ins: a pattern, not a cause."
+          }
+        }
+      }
+    },
+    "You marked %lld of ^[%lld Wednesday](inflect: true) as hard. From your own check-ins: a pattern, not a cause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You marked %1$lld of ^[%2$lld Wednesday](inflect: true) as hard. From your own check-ins: a pattern, not a cause."
           }
         }
       }

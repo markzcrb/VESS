@@ -384,9 +384,20 @@ struct SoberView: View {
     }
 
     /// "You marked 3 of 4 Fridays as hard."
+    /// One whole sentence per weekday, with the plural inflected, so no
+    /// name is built from a fragment ("Monday" + "s").
     static func patternText(_ pattern: (weekday: Int, hard: Int, of: Int)) -> String {
-        let name = Calendar.current.weekdaySymbols[(pattern.weekday - 1) % 7]
-        return String(localized: "You marked \(pattern.hard) of \(pattern.of) \(name)s as hard. From your own check-ins: a pattern, not a cause.")
+        let hard = pattern.hard, of = pattern.of
+        let text: AttributedString = switch (pattern.weekday - 1) % 7 + 1 {
+        case 1: AttributedString(localized: "You marked \(hard) of ^[\(of) Sunday](inflect: true) as hard. From your own check-ins: a pattern, not a cause.")
+        case 2: AttributedString(localized: "You marked \(hard) of ^[\(of) Monday](inflect: true) as hard. From your own check-ins: a pattern, not a cause.")
+        case 3: AttributedString(localized: "You marked \(hard) of ^[\(of) Tuesday](inflect: true) as hard. From your own check-ins: a pattern, not a cause.")
+        case 4: AttributedString(localized: "You marked \(hard) of ^[\(of) Wednesday](inflect: true) as hard. From your own check-ins: a pattern, not a cause.")
+        case 5: AttributedString(localized: "You marked \(hard) of ^[\(of) Thursday](inflect: true) as hard. From your own check-ins: a pattern, not a cause.")
+        case 6: AttributedString(localized: "You marked \(hard) of ^[\(of) Friday](inflect: true) as hard. From your own check-ins: a pattern, not a cause.")
+        default: AttributedString(localized: "You marked \(hard) of ^[\(of) Saturday](inflect: true) as hard. From your own check-ins: a pattern, not a cause.")
+        }
+        return String(text.characters)
     }
 
     private func slip(_ tracker: SoberTracker) -> some View {
