@@ -57,6 +57,19 @@ nonisolated enum PlusPricing {
         return cents
     }
 
+    /// The annual card's per-month line and saving badge, from the App
+    /// Store's two prices. `nil` when either is missing: no line and no
+    /// badge rather than numbers that aren't the App Store's.
+    struct AnnualExtras: Equatable, Sendable {
+        let perMonth: Decimal
+        let savingPercent: Int
+    }
+
+    static func annualExtras(monthly: Decimal?, annual: Decimal?) -> AnnualExtras? {
+        guard let monthly, let annual else { return nil }
+        return AnnualExtras(perMonth: perMonth(annual: annual), savingPercent: savingPercent(monthly: monthly, annual: annual))
+    }
+
     /// Days before the trial ends that its reminder comes: 1 for a trial of
     /// up to 3 days (Monthly), 2 for longer ones (Annual's week).
     static func reminderLeadDays(trialDays: Int) -> Int {

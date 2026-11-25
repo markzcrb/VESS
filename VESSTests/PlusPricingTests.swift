@@ -37,6 +37,14 @@ struct PlusPricingTests {
         #expect(PlusPricing.perMonth(annual: annual) == month)
     }
 
+    @Test("Without both App Store prices the annual card has no per-month line and no badge; with them, 4.17 and 58 %")
+    func annualExtras() {
+        #expect(PlusPricing.annualExtras(monthly: nil, annual: nil) == nil)
+        #expect(PlusPricing.annualExtras(monthly: 9.99, annual: nil) == nil)
+        #expect(PlusPricing.annualExtras(monthly: nil, annual: 49.99) == nil)
+        #expect(PlusPricing.annualExtras(monthly: 9.99, annual: 49.99) == .init(perMonth: Decimal(string: "4.17")!, savingPercent: 58))
+    }
+
     @Test("Offer periods in days: P3D is 3, P1W is 7, P1M follows the calendar")
     func periodDays() {
         let start = date(4, 9)

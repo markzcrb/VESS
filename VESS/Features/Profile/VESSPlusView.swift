@@ -209,11 +209,13 @@ struct VESSPlusView: View {
         return layout {
             // One structure in both: price, the trial (or period), a secondary line.
             let titles: [LocalizedStringResource] = ["Annual", "Monthly"]
-            let badge = Text(verbatim: PlusPlanCopy.savingBadge(savingPercent, locale: priceLocale))
+            // Without both App Store prices: no per-month line, no badge.
+            let extras = annualExtras
+            let badge = Text(verbatim: PlusPlanCopy.savingBadge(extras?.savingPercent ?? 0, locale: priceLocale))
             VESSPlanCard(
                 title: "Annual", peerTitles: titles, price: Text(verbatim: price(.annual)),
-                period: Text(verbatim: copy(.annual).periodLine), secondary: Text("\(monthlyEquivalent) a month"),
-                badge: badge, showsBadge: true,
+                period: Text(verbatim: copy(.annual).periodLine), secondary: extras.map { Text("\(monthlyEquivalent($0.perMonth)) a month") },
+                badge: badge, showsBadge: extras != nil,
                 isSelected: plan == .annual
             ) { select(.annual) }
             .accessibilityIdentifier("plus.plan.annual")
@@ -386,23 +388,29 @@ struct VESSPlusView: View {
     /// The price as shown: parsed from `displayPrice`, which StoreKit
     /// formats for the storefront, so the badge and the per-month line
     /// always agree with the big price.
-    private func amount(_ option: Plan) -> Decimal {
-        guard let product = products[option.productID] else { return option.fallbackPrice }
+    /// `nil` without a StoreKit product, except for DEBUG's fallbacks.
+    private func amount(_ option: Plan) -> Decimal? {
+        guard let product = products[option.productID] else {
+            #if DEBUG
+            return option.fallbackPrice
+            #else
+            return nil
+            #endif
+        }
         return (try? Decimal(product.displayPrice, format: product.priceFormatStyle)) ?? product.price
     }
 
+    /// The per-month line and the saving (58, rounded down), or `nil`.
+    private var annualExtras: PlusPricing.AnnualExtras? {
+        PlusPricing.annualExtras(monthly: amount(.monthly), annual: amount(.annual))
+    }
+
     /// "4,17 €": the annual price over 12 months, in the product's currency.
-    private var monthlyEquivalent: String {
-        let perMonth = PlusPricing.perMonth(annual: amount(.annual))
+    private func monthlyEquivalent(_ perMonth: Decimal) -> String {
         if let product = products[Plan.annual.productID] {
             return perMonth.formatted(product.priceFormatStyle)
         }
         return perMonth.formatted(.currency(code: "EUR"))
-    }
-
-    /// 58: the saving against 12 monthly payments, rounded down.
-    private var savingPercent: Int {
-        PlusPricing.savingPercent(monthly: amount(.monthly), annual: amount(.annual))
     }
 
     /// The storefront's locale, so "58 %" is written like "49,99 €".
