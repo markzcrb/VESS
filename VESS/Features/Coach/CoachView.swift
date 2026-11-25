@@ -128,7 +128,8 @@ struct CoachView: View {
         }
         .sheet(isPresented: $showSignIn) { AISignInSheet() }
         .vessAIConsent(.coach, isPresented: $showConsent) {
-            if let question = pendingQuestion { send(question) }
+            // A new question, or the Retry that asked for consent again.
+            if let question = pendingQuestion { send(question) } else { request() }
         }
     }
 
@@ -391,6 +392,12 @@ struct CoachView: View {
     }
 
     private func request() {
+        // Every send, Retry included: consent revoked in Privacy since the
+        // last answer stops it here.
+        guard consent.isGranted(.coach) else {
+            showConsent = true
+            return
+        }
         guard let context = CoachContextAssembler.context(
             store: store, health: health.state.snapshot, shareCycle: shareCycle, now: AppClock.now, calendar: calendar
         ) else { return }
