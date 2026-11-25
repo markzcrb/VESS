@@ -77,9 +77,14 @@ nonisolated enum EntitlementRules {
         case activating
         /// The purchase was made with another UMEVA account.
         case otherAccount
+        /// Signed out, and StoreKit on this iPhone has a purchase: "Sign in
+        /// to use UMEVA+ on this iPhone." Display only; the server still
+        /// decides once signed in.
+        case signInNeeded
     }
 
-    static func status(response: EntitlementResponse?, storeKitHasPlus: Bool) -> Status {
+    static func status(response: EntitlementResponse?, storeKitHasPlus: Bool, isSignedIn: Bool = true) -> Status {
+        guard isSignedIn else { return storeKitHasPlus ? .signInNeeded : .free }
         switch response?.plan {
         case .plus: return .plus(expiresAt: response?.expiresAt)
         case .tester: return .tester

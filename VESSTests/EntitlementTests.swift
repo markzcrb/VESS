@@ -39,6 +39,13 @@ struct EntitlementTests {
         #expect(EntitlementRules.status(response: EntitlementResponse(plan: .tester, limits: limits), storeKitHasPlus: false) == .tester)
     }
 
+    @Test("Signed out with a StoreKit purchase: 'sign in', never active or activating; signed out without one: free")
+    func signedOutStatus() {
+        #expect(EntitlementRules.status(response: nil, storeKitHasPlus: true, isSignedIn: false) == .signInNeeded)
+        #expect(EntitlementRules.status(response: nil, storeKitHasPlus: false, isSignedIn: false) == .free)
+        #expect(!EntitlementRules.shouldRetry(.signInNeeded))
+    }
+
     @Test("Foreground: asks again only when the last answer is 15 min old; nothing before the launch call")
     func foregroundRule() {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
@@ -93,6 +100,20 @@ struct PlanStoreTests {
         await store.sync(.launch)
         #expect(store.status == .activating)
         #expect(!store.isPlus)
+    }
+
+    @Test("Restore while signed out: 'sign in', not plus, no server call; signing out clears what StoreKit said")
+    func restoreSignedOut() async {
+        let signedOut = PlanStore(account: account(.plus, signedIn: false), defaults: defaults(), signedTransactions: { ["jws"] })
+        await signedOut.sync(.restore)
+        #expect(signedOut.status == .signInNeeded)
+        #expect(!signedOut.isPlus && signedOut.callCount == 0)
+
+        let store = PlanStore(account: account(.ok), defaults: defaults(), signedTransactions: { ["jws"] })
+        await store.sync(.launch)
+        #expect(store.storeKitHasPlus)
+        store.reset()
+        #expect(!store.storeKitHasPlus)
     }
 
     @Test("Throttle: once per launch, calls in flight merged, screens never call, foreground only after 15 min")

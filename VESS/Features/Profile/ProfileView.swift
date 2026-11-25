@@ -210,6 +210,7 @@ struct ProfileView: View {
         case .tester: Text("Test account")
         case .activating: Text("Updating…")
         case .otherAccount: Text("Other account")
+        case .signInNeeded: Text("Sign in")
         case .free: Text("Free")
         }
     }

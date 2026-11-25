@@ -126,7 +126,7 @@ struct VESSPlusView: View {
                     subscribe()
                 }
             }) {
-                AISignInSheet(title: "Sign in to buy UMEVA+.",
+                AISignInSheet(title: planStore.status == .signInNeeded ? "Sign in to use UMEVA+ on this iPhone." : "Sign in to buy UMEVA+.",
                               text: "UMEVA+ is tied to your UMEVA account, so its limits follow you. Your log stays on this iPhone.")
             }
             .sheet(isPresented: $showCompare) { VESSPlusComparison() }
@@ -282,6 +282,8 @@ struct VESSPlusView: View {
             Button(action: subscribe) {
                 if isActivating {
                     Text("Activating…")
+                } else if planStore.status == .signInNeeded {
+                    Text("Sign in")
                 } else if isSubscribed {
                     Text("You have UMEVA+")
                 } else {
@@ -465,6 +467,8 @@ struct VESSPlusView: View {
         case .plus: isSubscribed = true
         case .tester: isSubscribed = false
         case .free, .activating, .otherAccount: isSubscribed = await PlusStore.isEntitled()
+        // Signed out: not active here until the server says so.
+        case .signInNeeded: isSubscribed = false
         }
     }
 
@@ -473,6 +477,7 @@ struct VESSPlusView: View {
         switch planStore.status {
         case .activating: String(localized: "UMEVA+ is active. Updating your limits…")
         case .otherAccount: String(localized: "This UMEVA+ purchase belongs to another UMEVA account. Sign in with that account, or contact support.")
+        case .signInNeeded: String(localized: "Sign in to use UMEVA+ on this iPhone.")
         case .tester, .free, .plus: nil
         }
     }
@@ -486,6 +491,11 @@ struct VESSPlusView: View {
     private func subscribe() {
         // The purchase is tied to the account (appAccountToken), so the
         // server can check whose it is: signed out, sign in first.
+        if planStore.status == .signInNeeded {
+            // Already bought on this Apple Account: only the sign-in.
+            showSignIn = true
+            return
+        }
         guard let userID = account.session.flatMap({ UUID(uuidString: $0.userID) }) else {
             continuesAfterSignIn = true
             showSignIn = true

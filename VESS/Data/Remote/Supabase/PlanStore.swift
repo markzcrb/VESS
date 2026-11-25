@@ -18,14 +18,14 @@ final class PlanStore {
     private(set) var isSyncing = false
 
     var status: EntitlementRules.Status {
-        EntitlementRules.status(response: response, storeKitHasPlus: storeKitHasPlus)
+        EntitlementRules.status(response: response, storeKitHasPlus: storeKitHasPlus, isSignedIn: account.isSignedIn)
     }
 
     /// UMEVA+ (or a tester account) on the server.
     var isPlus: Bool {
         switch status {
         case .plus, .tester: true
-        case .free, .activating, .otherAccount: false
+        case .free, .activating, .otherAccount, .signInNeeded: false
         }
     }
 
@@ -110,16 +110,19 @@ final class PlanStore {
         sessionSyncedUserID = nil
         lastAnswerAt = nil
         lastAttemptAt = nil
+        storeKitHasPlus = false
         defaults.removeObject(forKey: Self.cacheKey)
     }
 
     private func performSync(attempt: Int, reason: Reason) async {
         let signed = await signedTransactions()
-        storeKitHasPlus = !signed.isEmpty
         guard account.isSignedIn else {
             reset()
+            // Shown as "Sign in to use UMEVA+", never as active.
+            storeKitHasPlus = !signed.isEmpty
             return
         }
+        storeKitHasPlus = !signed.isEmpty
         isSyncing = true
         defer { isSyncing = false }
         lastAttemptAt = now()
