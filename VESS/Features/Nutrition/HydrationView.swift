@@ -213,7 +213,7 @@ struct HydrationView: View {
                 systemImage: dynamicTypeSize.isAccessibilitySize ? nil : "cup.and.saucer",
                 title: Text("Caffeine today"),
                 subtitle: last.map { Text("Last at \(VESSFormat.time($0.loggedAt))") },
-                value: Text("\(VESSFormat.grams(total)) / \(VESSFormat.grams(CaffeineModel.dailyLimitMilligrams))\u{00A0}mg")
+                value: Text("\(VESSFormat.grams(total)) / \(VESSFormat.grams(CaffeineModel.dailyLimit(for: store.profile)))\u{00A0}mg")
             )
         }
         .buttonStyle(.plain)

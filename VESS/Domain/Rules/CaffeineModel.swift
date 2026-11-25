@@ -7,8 +7,10 @@ import Foundation
 /// and halves every `halfLifeHours`. It's labelled as an estimate wherever
 /// it's shown; real half-lives vary from person to person.
 nonisolated enum CaffeineModel {
-    /// The daily limit VESS compares against, in mg.
+    /// The daily limit VESS compares against, in mg (EFSA 2015, healthy adults).
     static let dailyLimitMilligrams = 400.0
+    /// EFSA 2015 for pregnant and breastfeeding women, in mg.
+    static let pregnancyLimitMilligrams = 200.0
     /// Hours for the amount in the body to halve.
     static let halfLifeHours = 5.0
 
@@ -24,9 +26,15 @@ nonisolated enum CaffeineModel {
             .reduce(0) { $0 + $1.caffeineMilligrams }
     }
 
+    /// The limit for this person: 200 mg with You › Body › Pregnant on,
+    /// otherwise 400 mg.
+    static func dailyLimit(for profile: UserProfile?) -> Double {
+        profile?.pregnant == true ? pregnancyLimitMilligrams : dailyLimitMilligrams
+    }
+
     /// Share of the daily limit, 0... (may exceed 1).
-    static func limitShare(of milligrams: Double) -> Double {
-        milligrams / dailyLimitMilligrams
+    static func limitShare(of milligrams: Double, limit: Double = dailyLimitMilligrams) -> Double {
+        milligrams / limit
     }
 
     /// Estimated mg in the body at `date`, from every drink logged at or

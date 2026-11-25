@@ -252,7 +252,8 @@ struct AddDrinkSheet: View {
             alcoholGrams: currentDrink.alcoholGramsPer100Milliliters * volume / 100,
             waterToday: logs.reduce(0) { $0 + $1.hydrationMilliliters },
             waterTarget: store.profile?.waterTargetMilliliters ?? 0,
-            caffeineToday: CaffeineModel.total(logs, on: day, calendar: calendar)
+            caffeineToday: CaffeineModel.total(logs, on: day, calendar: calendar),
+            caffeineLimit: CaffeineModel.dailyLimit(for: store.profile)
         )
         // The caption wraps beside the number (D02); under it at accessibility sizes.
         let layout = dynamicTypeSize.isAccessibilitySize
@@ -397,6 +398,7 @@ struct DrinkEstimate {
     let waterTarget: Double
     /// Before this drink.
     let caffeineToday: Double
+    var caffeineLimit = CaffeineModel.dailyLimitMilligrams
 
     private var counted: Double { volume * contributionPercent / 100 }
 
@@ -410,7 +412,7 @@ struct DrinkEstimate {
         if caffeine >= 1 {
             return [String(localized: "caffeine"),
                     String(localized: "counts as \(VESSFormat.milliliters(counted))\u{00A0}ml water"),
-                    String(localized: "→\u{00A0}\(VESSFormat.grams(caffeineToday + caffeine)) of \(VESSFormat.grams(CaffeineModel.dailyLimitMilligrams))\u{00A0}mg with this")]
+                    String(localized: "→\u{00A0}\(VESSFormat.grams(caffeineToday + caffeine)) of \(VESSFormat.grams(caffeineLimit))\u{00A0}mg with this")]
                 .joined(separator: " · ")
         }
         if alcoholGrams > 0 {

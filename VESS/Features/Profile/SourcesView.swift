@@ -169,6 +169,11 @@ enum SourcesCatalog {
                     url: URL(string: "https://doi.org/10.2903/j.efsa.2015.4102")
                 ),
                 SourceItem(
+                    title: "Caffeine in pregnancy: 200 mg a day",
+                    detail: "EFSA's amount for pregnant and breastfeeding women (2015). UMEVA uses it when Pregnant is on in You › Body.",
+                    url: URL(string: "https://doi.org/10.2903/j.efsa.2015.4102")
+                ),
+                SourceItem(
                     title: "Caffeine in your body",
                     detail: "UMEVA's own estimate: the amount halves every 5 hours. Real half-lives vary from person to person."
                 ),

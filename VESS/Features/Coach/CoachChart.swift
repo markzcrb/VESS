@@ -49,7 +49,7 @@ struct CoachChartSeries {
                          target: profile?.waterTargetMilliliters, style: .bars)
         case .caffeine:
             return .init(request: request, points: days.map { day in (day, drinks[day].map { _ in CaffeineModel.total(drinks[day] ?? [], on: day, calendar: calendar) }) },
-                         target: CaffeineModel.dailyLimitMilligrams, style: .bars)
+                         target: CaffeineModel.dailyLimit(for: profile), style: .bars)
         case .sleep:
             let nights = SleepRules.nights(health?.sleep ?? [], calendar: calendar)
             return .init(request: request, points: days.map { day in (day, nights.first { $0.day == day }?.asleepMinutes) },

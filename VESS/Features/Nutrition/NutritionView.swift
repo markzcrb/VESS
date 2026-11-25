@@ -89,6 +89,7 @@ struct NutritionView: View {
                 DrinksDiarySection(
                     day: selectedDay,
                     logs: drinks,
+                    caffeineLimit: CaffeineModel.dailyLimit(for: store.profile),
                     onAdd: { addFood = AddFoodRequest(meal: .likely(at: AppClock.now, calendar: calendar), day: selectedDay, type: .drink) },
                     onDelete: { delete(log: $0) }
                 )

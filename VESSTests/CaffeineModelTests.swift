@@ -51,6 +51,20 @@ struct CaffeineModelTests {
         #expect(CaffeineModel.limitShare(of: total) == 1.05)
     }
 
+    @Test("The limit is 200 mg with Pregnant on (EFSA 2015), else 400 mg; Pregnant is ignored for Male; no profile is 400 mg")
+    func pregnancyLimit() {
+        var profile = MockData(now: .now, calendar: calendar).profile
+        profile.sex = .female
+        profile.isPregnant = false
+        #expect(CaffeineModel.dailyLimit(for: profile) == 400)
+        profile.isPregnant = true
+        #expect(CaffeineModel.dailyLimit(for: profile) == 200)
+        #expect(CaffeineModel.limitShare(of: 150, limit: CaffeineModel.dailyLimit(for: profile)) == 0.75)
+        profile.sex = .male
+        #expect(CaffeineModel.dailyLimit(for: profile) == 400)
+        #expect(CaffeineModel.dailyLimit(for: nil) == 400)
+    }
+
     @Test("The curve steps up at each drink and decays between them")
     func curve() throws {
         let start = try TestClock.date(2026, 10, 6, 6, 0)

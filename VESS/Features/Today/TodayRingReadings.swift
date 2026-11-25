@@ -232,9 +232,10 @@ struct TodayRingReading: Identifiable {
             return percent(ring, input.summary.hydration.consumedMilliliters, of: input.summary.hydration.targetMilliliters)
         case .caffeine:
             let mg = input.caffeineMilligrams
+            let limit = CaffeineModel.dailyLimit(for: input.profile)
             return TodayRingReading(
-                ring: ring, value: VESSFormat.grams(mg), progress: min(CaffeineModel.limitShare(of: mg), 1),
-                spoken: Text("\(VESSFormat.grams(mg)) of \(VESSFormat.grams(CaffeineModel.dailyLimitMilligrams)) milligrams")
+                ring: ring, value: VESSFormat.grams(mg), progress: min(CaffeineModel.limitShare(of: mg, limit: limit), 1),
+                spoken: Text("\(VESSFormat.grams(mg)) of \(VESSFormat.grams(limit)) milligrams")
             )
         case .steps:
             guard let snapshot = input.snapshot else { return none(ring) }

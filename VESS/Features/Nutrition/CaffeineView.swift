@@ -63,14 +63,14 @@ struct CaffeineView: View {
 
     /// The ring: mg logged against the limit. Above it, a calm line.
     private func summary(total: Double, isToday: Bool) -> some View {
-        let limit = CaffeineModel.dailyLimitMilligrams
+        let limit = CaffeineModel.dailyLimit(for: store.profile)
         return VStack(spacing: VESSSpacing.lg) {
             VESSScoreRing(
                 value: VESSFormat.grams(total),
                 unit: "mg",
                 label: "Caffeine",
                 sublabel: Text("of \(VESSFormat.grams(limit))\u{00A0}mg \(isToday ? Text("today") : Text("that day"))"),
-                progress: min(CaffeineModel.limitShare(of: total), 1),
+                progress: min(CaffeineModel.limitShare(of: total, limit: limit), 1),
                 metric: .carbs
             )
             if total > limit {

@@ -141,7 +141,7 @@ nonisolated extension CoachContextBuilder {
         // Drinks: caffeine against the limit, and today's by type.
         let caffeineToday = CaffeineModel.total(drinks[today] ?? [], on: today, calendar: calendar)
         context.caffeine = .init(
-            todayMg: round(caffeineToday), limitMg: round(CaffeineModel.dailyLimitMilligrams),
+            todayMg: round(caffeineToday), limitMg: round(input.pregnant ? CaffeineModel.pregnancyLimitMilligrams : CaffeineModel.dailyLimitMilligrams),
             byDay: values(week) { day in drinks[day].map { CaffeineModel.total($0, on: day, calendar: calendar) } }
         )
         context.drinksToday = Dictionary(grouping: drinks[today] ?? [], by: \.drinkType.rawValue)

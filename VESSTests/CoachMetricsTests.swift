@@ -66,6 +66,13 @@ struct CoachMetricsTests {
         #expect(context.pantryUseSoon == ["Spinach", "Skyr"])
     }
 
+    @Test("Coach's caffeine limit_mg is 200 in pregnancy")
+    func pregnancyCaffeineLimit() throws {
+        var (input, _) = try demo()
+        input.pregnant = true
+        #expect(CoachContextBuilder.build(input).caffeine?.limitMg == 200)
+    }
+
     @Test("A day without data is null in the series, not 0")
     func nulls() throws {
         var (input, _) = try demo()

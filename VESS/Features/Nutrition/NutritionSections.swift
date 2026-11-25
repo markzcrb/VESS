@@ -270,6 +270,8 @@ struct MealDiarySection: View {
 struct DrinksDiarySection: View {
     let day: Date
     let logs: [HydrationLog]
+    /// `CaffeineModel.dailyLimit(for:)`: 200 mg in pregnancy.
+    var caffeineLimit = CaffeineModel.dailyLimitMilligrams
     let onAdd: () -> Void
     let onDelete: (HydrationLog) -> Void
 
@@ -312,7 +314,7 @@ struct DrinksDiarySection: View {
                     title: Text("Caffeine"),
                     subtitle: logs.last(where: { $0.caffeineMilligrams > 0 }).map { Text("Last at \(VESSFormat.time($0.loggedAt))") },
                     // No-break spaces: "36 of 400 mg" never splits.
-                    value: Text("\(VESSFormat.grams(caffeine))\u{00A0}of\u{00A0}\(VESSFormat.grams(CaffeineModel.dailyLimitMilligrams))\u{00A0}mg")
+                    value: Text("\(VESSFormat.grams(caffeine))\u{00A0}of\u{00A0}\(VESSFormat.grams(caffeineLimit))\u{00A0}mg")
                 )
             }
             .buttonStyle(.plain)
