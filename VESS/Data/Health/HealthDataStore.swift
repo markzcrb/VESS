@@ -35,7 +35,7 @@ final class HealthDataStore {
         #endif
     }
 
-    private static let accessKey = "health.didRequestAccess"
+    static let accessKey = "health.didRequestAccess"
 
     init(state: HealthSyncState = .notConnected, service: (any HealthService)? = nil, didRequestAccess: Bool? = nil, lastSuccessAt: Date? = nil) {
         self.state = state

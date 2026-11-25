@@ -37,8 +37,8 @@ struct AddSheet: View {
     /// The last menu read in Photo › Menu; gone when the sheet closes.
     @State private var menu: MenuScanResult?
 
-    private static let lastTypeKey = "add.lastType"
-    private static let lastTypeAtKey = "add.lastTypeAt"
+    static let lastTypeKey = "add.lastType"
+    static let lastTypeAtKey = "add.lastTypeAt"
 
     init(request: AddFoodRequest) {
         self.day = request.day

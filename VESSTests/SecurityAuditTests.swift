@@ -24,12 +24,19 @@ struct SecurityAuditTests {
         let prices = PriceStore(account: account, usda: GenericFoodDatabase(), defaults: defaults, country: { "SK" })
         UserDefaults.standard.set("SK", forKey: ShoppingLocation.countryKey)
         UserDefaults.standard.set(Data("{}".utf8), forKey: PlanStore.cacheKey)
+        SoberSettings.setSharesWithCoach(true)
+        let written = ["sober.lockWithFaceID", "coach.shareCycle", "coach.remaining", "coach.remainingDay", "photo.remaining",
+                       "photo.remainingDay", "chef.remaining", "chef.remainingDay", "add.lastType", "add.lastTypeAt",
+                       "drink.lastPreset", "drink.lastSizes", "health.didRequestAccess"]
+        written.forEach { UserDefaults.standard.set("x", forKey: $0) }
+        let reminders = ReminderService(center: nil, defaults: defaults)
+        reminders.mealRemindersOn = true
         let swaps = SwapCandidateCache()
         swaps.store([], category: "en:breakfast-cereals", countryTag: "en:slovakia", now: .now)
         #expect(swaps.products(category: "en:breakfast-cereals", countryTag: "en:slovakia", now: .now) != nil)
         #expect(account.isSignedIn)
 
-        try LocalDataWipe.run(store: store, consent: AIConsentStore(defaults: defaults), reminders: ReminderService(center: nil, defaults: defaults),
+        try LocalDataWipe.run(store: store, consent: AIConsentStore(defaults: defaults), reminders: reminders,
                               mirror: ProfileMirror(storage: nil), prices: prices, account: account)
 
         #expect(!account.isSignedIn && sessions.load() == nil, "The Keychain session is gone")
@@ -37,6 +44,11 @@ struct SecurityAuditTests {
         #expect(UserDefaults.standard.string(forKey: ShoppingLocation.countryKey) == nil)
         #expect(UserDefaults.standard.data(forKey: PlanStore.cacheKey) == nil)
         #expect(prices.cache.isEmpty)
+        #expect(!SoberSettings.sharesWithCoach, "Share Sober with Coach is off after a wipe")
+        #expect(UserDefaults.standard.object(forKey: SoberSettings.shareWithCoachKey) == nil)
+        #expect(UserDefaults.standard.object(forKey: SoberSettings.consentVersionKey) == nil)
+        for key in written { #expect(UserDefaults.standard.object(forKey: key) == nil, "\(key) survives the wipe") }
+        #expect(!reminders.mealRemindersOn)
         #expect(!FileManager.default.fileExists(atPath: swaps.directory.path), "Saved swap candidates are gone")
     }
 
