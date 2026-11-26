@@ -17,6 +17,7 @@ final class IPadReviewWalkUITests: XCTestCase {
         #if !targetEnvironment(simulator)
         throw XCTSkip("Captures are taken on the simulator")
         #endif
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad only")
         // One problem shouldn't hide the rest of the walk.
         continueAfterFailure = true
     }
