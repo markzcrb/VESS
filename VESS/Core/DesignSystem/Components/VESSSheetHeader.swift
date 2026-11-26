@@ -22,6 +22,10 @@ struct VESSSheetHeader: View {
     var isScrolled = false
     var trailing: AnyView?
 
+    /// How far the iPadOS window controls reach into the top-leading corner
+    /// (zero on iPhone and wherever the header doesn't touch the corner).
+    @State private var cornerInset: CGFloat = 0
+
     var body: some View {
         ZStack {
             Text(title)
@@ -38,6 +42,12 @@ struct VESSSheetHeader: View {
                 Spacer(minLength: 0)
                 trailing
             }
+            // A full-screen cover reaches the window's corner: ✕ goes right
+            // of the window controls instead of under them.
+            .padding(.leading, cornerInset)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                if #available(iOS 26, *) { proxy.containerCornerInsets.topLeading.width } else { 0 }
+            } action: { cornerInset = $0 }
         }
         // Like a navigation bar, it stops growing at large text sizes.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
