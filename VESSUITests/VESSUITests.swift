@@ -585,7 +585,14 @@ final class VESSUITests: XCTestCase {
     private func openChef(_ app: XCUIApplication) -> XCUIApplication {
         tapWhenReady(app.tabBars.buttons["Plan"])
         tapWhenReady(app.buttons["Recipes"].firstMatch)
-        tapWhenReady(app.buttons["tabs.chef"])
+        // Plan keeps Week and Grocery built but hidden over the shown page
+        // (no touches, gone for VoiceOver), and XCUITest's hit test never
+        // reads the tab as hittable there. Tap where it is, as a finger
+        // does, and check it took.
+        let chef = app.buttons["tabs.chef"]
+        XCTAssertTrue(chef.waitForExistence(timeout: 10), "Missing \(chef)")
+        chef.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        waitFor(chef, "isSelected == true", timeout: 5)
         return app
     }
 
