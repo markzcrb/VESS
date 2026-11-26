@@ -2,8 +2,8 @@ import Foundation
 import OSLog
 
 /// How long a cold launch takes, and any main-thread stall in the first
-/// 15 s. On in DEBUG, or in any build with `-launchTiming` (to measure
-/// Release). Console: subsystem "VESS", category "Launch".
+/// 15 s. DEBUG only: Release has no switch for it and prints nothing.
+/// Console: subsystem "VESS", category "Launch".
 ///
 /// - `process → init`: dyld and the runtime, before any VESS code.
 /// - `init → store`: opening (and, with DEBUG flags, seeding) the store.
@@ -14,7 +14,7 @@ enum LaunchTiming {
         #if DEBUG
         return true
         #else
-        return ProcessInfo.processInfo.arguments.contains("-launchTiming")
+        return false
         #endif
     }()
     private static let logger = Logger(subsystem: AppLog.subsystem, category: "Launch")

@@ -5,8 +5,7 @@ DEBUG-only screen.
 Unit tests always build in Debug, so this reads the sources instead. Every
 line that reads launch arguments, or names a DEBUG-only screen or the
 sample data, must sit inside `#if DEBUG` (or the `#else` of `#if !DEBUG`).
-The one exception is `-launchTiming`: timing only, never user data, for
-measuring cold launch on a Release build.
+There are no exceptions: `-launchTiming` is DEBUG only too.
 
 Usage: scripts/check-release.py   (exit 0 = clean)
 """
@@ -25,7 +24,7 @@ PATTERNS = [
     re.compile(r"\bstore\.seed\("),
 ]
 # Allowed in Release, with the reason.
-ALLOWED = {'"-launchTiming"': "timing only; measures cold launch on Release"}
+ALLOWED = {}
 
 
 def lines_outside_debug(lines):
@@ -62,7 +61,7 @@ if problems:
     print("\n".join(problems))
     sys.exit(1)
 print("Release check passed: no launch arguments or DEBUG-only screens outside "
-      f"#if DEBUG (allowed: {', '.join(ALLOWED)}).")
+      "#if DEBUG.")
 
 # The Release binary itself: capture switches must not be in it at all.
 # Pass the built app with --app PATH; otherwise the newest Release build in
