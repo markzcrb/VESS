@@ -6,6 +6,23 @@
 	objectVersion = 90;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		4DA1C0010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000100000000;
+			remoteInfo = VESS;
+		};
+		4DA1C0010000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000100000000;
+			remoteInfo = VESS;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		0000000000000000000000C1 /* Config/Supabase.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Supabase.xcconfig; sourceTree = "<group>"; };
 		000000000000000000000120 /* VESS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VESS.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -102,6 +119,9 @@
 			);
 			buildRules = (
 			);
+			dependencies = (
+				4DA1C0010000000000000002 /* PBXTargetDependency */,
+			);
 			fileSystemSynchronizedGroups = (
 				4D44BC84307A9C450082F48D /* VESSTests */,
 			);
@@ -119,6 +139,9 @@
 				4D44BD61307ABE520082F48D /* Resources */,
 			);
 			buildRules = (
+			);
+			dependencies = (
+				4DA1C0010000000000000004 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				4D44BD64307ABE520082F48D /* VESSUITests */,
@@ -143,9 +166,11 @@
 					};
 					4D44BC82307A9C450082F48D = {
 						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 000000000000000100000000;
 					};
 					4D44BD62307ABE520082F48D = {
 						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 000000000000000100000000;
 					};
 				};
 			};
@@ -205,6 +230,19 @@
 			);
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4DA1C0010000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000100000000 /* VESS */;
+			targetProxy = 4DA1C0010000000000000001 /* PBXContainerItemProxy */;
+		};
+		4DA1C0010000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000100000000 /* VESS */;
+			targetProxy = 4DA1C0010000000000000003 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		000000000000000011000000 /* Debug configuration for PBXProject "VESS" */ = {
