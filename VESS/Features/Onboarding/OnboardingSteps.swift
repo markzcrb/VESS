@@ -50,6 +50,8 @@ struct GoalStep: View {
 
 struct BasicsStep: View {
     @Bindable var draft: OnboardingDraft
+    /// A number field (Age, Height, Weight) took focus; the name field clears it.
+    @Binding var editsNumber: Bool
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -59,11 +61,12 @@ struct BasicsStep: View {
             subtitle: "Used only to estimate your starting targets. You can change them anytime."
         ) {
             VStack(alignment: .leading, spacing: VESSSpacing.lg) {
-                VESSTextField("What should we call you?", text: $draft.name, prompt: Text("Optional"))
+                VESSTextField("What should we call you?", text: $draft.name, prompt: Text("Optional"),
+                              onFocus: { editsNumber = false })
                     .textContentType(.givenName)
                     .accessibilityIdentifier("onboarding.name")
 
-                VESSTextField("Age", text: $draft.ageText, unit: "years")
+                VESSTextField("Age", text: $draft.ageText, unit: "years", onFocus: { editsNumber = true })
                     .keyboardType(.numberPad)
                     .accessibilityIdentifier("onboarding.age")
 
@@ -87,10 +90,10 @@ struct BasicsStep: View {
                     ? AnyLayout(VStackLayout(spacing: VESSSpacing.lg))
                     : AnyLayout(HStackLayout(spacing: VESSSpacing.sm))
                 layout {
-                    VESSTextField("Height", text: $draft.heightText, unit: "cm")
+                    VESSTextField("Height", text: $draft.heightText, unit: "cm", onFocus: { editsNumber = true })
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("onboarding.height")
-                    VESSTextField("Weight", text: $draft.weightText, unit: "kg")
+                    VESSTextField("Weight", text: $draft.weightText, unit: "kg", onFocus: { editsNumber = true })
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("onboarding.weight")
                 }
