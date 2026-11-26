@@ -47,6 +47,8 @@ enum VESSSize {
     static let rowIcon: CGFloat = 20
     /// The canvas fade behind the floating tab bar, from the bar's top up.
     static let tabBarFade: CGFloat = 120
+    /// The floating Done bar over a number pad (iOS 26+).
+    static let keyboardDoneBar: CGFloat = 36
 }
 
 /// `VESSSwipeActions` geometry (iOS 26 Notes: round buttons with a label

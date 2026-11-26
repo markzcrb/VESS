@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Progressive onboarding: B02, then one question per screen. "I already
 /// use UMEVA" signs in first, then restores instead of asking again: the
@@ -36,6 +37,9 @@ struct OnboardingFlow: View {
     }
     @State private var restore: Restore?
     @State private var isReadingHealth = false
+    /// A number field on Basics is being edited: Continue keeps room for
+    /// the keyboard's Done bar below it.
+    @State private var basicsEditsNumber = false
     /// The Apple Health step's request is open.
     @State private var isRequestingHealth = false
     /// "Restore from Apple Health" completed its request and read.
@@ -103,6 +107,24 @@ struct OnboardingFlow: View {
                 .padding(.top, VESSSpacing.sm)
                 .padding(.bottom, VESSSpacing.md)
         }
+        // Basics: room for the Done bar from the moment a number field takes
+        // focus, before the keyboard rises. Waiting for the bar left Done over
+        // Continue on iOS 27.2 (keyboard avoidance settled short of the late
+        // bar). The scroll view is already this short when the keyboard
+        // scrolls the field into view, so the field ends above Continue.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if step == .basics && basicsEditsNumber {
+                Color.clear
+                    .frame(height: VESSSize.keyboardDoneBar + VESSSpacing.xs)
+                    .accessibilityHidden(true)
+            }
+        }
+        .onChange(of: step) { basicsEditsNumber = false }
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillHideNotification) {
+                basicsEditsNumber = false
+            }
+        }
     }
 
     private var progressHeader: some View {
@@ -160,7 +182,7 @@ struct OnboardingFlow: View {
         switch step {
         case .welcome: EmptyView()
         case .goal: GoalStep(draft: draft)
-        case .basics: BasicsStep(draft: draft)
+        case .basics: BasicsStep(draft: draft, editsNumber: $basicsEditsNumber)
         case .activity: ActivityStep(draft: draft)
         case .diet: DietStep(draft: draft)
         case .restrictions: RestrictionsStep(draft: draft)
