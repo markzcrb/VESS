@@ -131,6 +131,13 @@ extension View {
     func vessStatusBarBackdrop() -> some View {
         modifier(VESSStatusBarBackdrop())
     }
+
+    /// A scroll view whose own header sits at the top, with no navigation
+    /// bar (Today): on iPadOS 26+ the page starts below the window controls,
+    /// still on the margin. A navigation bar already keeps clear of them.
+    func vessClearsWindowControls() -> some View {
+        modifier(VESSClearsWindowControls())
+    }
 }
 
 private struct VESSSheetHeaderModifier: ViewModifier {
@@ -323,6 +330,20 @@ private struct VESSStatusBarBackdrop: ViewModifier {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }
+    }
+}
+
+private struct VESSClearsWindowControls: ViewModifier {
+    /// How far the window controls reach down into the top-leading corner
+    /// (zero on iPhone).
+    @State private var cornerInset: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaPadding(.top, cornerInset)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                if #available(iOS 26, *) { proxy.containerCornerInsets.topLeading.height } else { 0 }
+            } action: { cornerInset = $0 }
     }
 }
 

@@ -194,6 +194,7 @@ struct TodayView: View {
         .vessScrollsToTopOnReselect()
         .vessTabBarFade()
         .vessStatusBarBackdrop()
+        .vessClearsWindowControls()
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: TodayRoute.self) { route in
             switch route {
