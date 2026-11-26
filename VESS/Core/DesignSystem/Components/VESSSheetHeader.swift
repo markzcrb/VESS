@@ -45,9 +45,16 @@ struct VESSSheetHeader: View {
             // A full-screen cover reaches the window's corner: ✕ goes right
             // of the window controls instead of under them.
             .padding(.leading, cornerInset)
-            .onGeometryChange(for: CGFloat.self) { proxy in
-                if #available(iOS 26, *) { proxy.containerCornerInsets.topLeading.width } else { 0 }
-            } action: { cornerInset = $0 }
+        }
+        // Measured on the row, which the padding above doesn't move: measured
+        // on the padded buttons, each new inset changed the next measurement
+        // and layout never settled (the app hung under a sheet on iPhone).
+        .background {
+            Color.clear.onGeometryChange(for: CGFloat.self) { proxy in
+                if #available(iOS 26, *) { proxy.containerCornerInsets.topLeading.width.rounded() } else { 0 }
+            } action: { inset in
+                if abs(inset - cornerInset) >= 1 { cornerInset = inset }
+            }
         }
         // Like a navigation bar, it stops growing at large text sizes.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -341,9 +348,15 @@ private struct VESSClearsWindowControls: ViewModifier {
     func body(content: Content) -> some View {
         content
             .safeAreaPadding(.top, cornerInset)
-            .onGeometryChange(for: CGFloat.self) { proxy in
-                if #available(iOS 26, *) { proxy.containerCornerInsets.topLeading.height } else { 0 }
-            } action: { cornerInset = $0 }
+            // Measured outside the padded content, so the inset can't feed
+            // back into its own measurement (see `VESSSheetHeader`).
+            .background {
+                Color.clear.onGeometryChange(for: CGFloat.self) { proxy in
+                    if #available(iOS 26, *) { proxy.containerCornerInsets.topLeading.height.rounded() } else { 0 }
+                } action: { inset in
+                    if abs(inset - cornerInset) >= 1 { cornerInset = inset }
+                }
+            }
     }
 }
 
