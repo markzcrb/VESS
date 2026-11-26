@@ -142,7 +142,7 @@ final class PlanStore {
                 logger.notice("entitlement rejected: \(rejection.reason, privacy: .public)")
             }
         } catch {
-            logger.notice("entitlement sync failed: \(String(describing: BackendError.from(error)), privacy: .public)")
+            logger.notice("entitlement sync failed: \(String(describing: BackendError.from(error)), privacy: .private)")
         }
         scheduleRetry(after: attempt)
     }

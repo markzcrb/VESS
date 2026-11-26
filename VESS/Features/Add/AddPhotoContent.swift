@@ -891,7 +891,7 @@ struct AddPhotoContent: View {
         do {
             left = try await account.remainingToday(kind: "photo", limit: limit)
         } catch {
-            Logger(subsystem: AppLog.subsystem, category: "Photo").notice("remaining today failed: \(String(describing: BackendError.from(error)), privacy: .public)")
+            Logger(subsystem: AppLog.subsystem, category: "Photo").notice("remaining today failed: \(String(describing: BackendError.from(error)), privacy: .private)")
             return
         }
         setRemaining(left)

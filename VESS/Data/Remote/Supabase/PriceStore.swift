@@ -192,7 +192,7 @@ final class PriceStore {
                     cache["\(country)|\(item.id)"] = Cached(quote: quote, fetchedAt: fetchedAt, maxAge: quote == nil ? min(Self.unknownMaxAge, maxAge) : maxAge)
                 }
             } catch {
-                logger.error("prices failed: \(String(describing: error), privacy: .public)")
+                logger.error("prices failed: \(String(describing: error), privacy: .private)")
                 retryAfter = now().addingTimeInterval(Self.errorBackoff)
                 failed.formUnion(items[start...].map { "\(country)|\($0.id)" })
                 break
