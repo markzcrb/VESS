@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The one header for sheets: a 44 pt ✕ (or ‹) on the leading side, the
 /// centred caps title and an optional trailing action, vertically centred
@@ -49,11 +50,15 @@ struct VESSSheetHeader: View {
         // Measured on the row, which the padding above doesn't move: measured
         // on the padded buttons, each new inset changed the next measurement
         // and layout never settled (the app hung under a sheet on iPhone).
+        // Only on an iPad: elsewhere the corner inset is a sheet's or the
+        // display's rounded corner, not window controls, and stays 0.
         .background {
-            Color.clear.onGeometryChange(for: CGFloat.self) { proxy in
-                if #available(iOS 26, *) { proxy.containerCornerInsets.topLeading.width.rounded() } else { 0 }
-            } action: { inset in
-                if abs(inset - cornerInset) >= 1 { cornerInset = inset }
+            if VESSWindowControls.canExist {
+                Color.clear.onGeometryChange(for: CGFloat.self) { proxy in
+                    if #available(iOS 26, *) { proxy.containerCornerInsets.topLeading.width.rounded() } else { 0 }
+                } action: { inset in
+                    if abs(inset - cornerInset) >= 1 { cornerInset = inset }
+                }
             }
         }
         // Like a navigation bar, it stops growing at large text sizes.
@@ -351,13 +356,23 @@ private struct VESSClearsWindowControls: ViewModifier {
             // Measured outside the padded content, so the inset can't feed
             // back into its own measurement (see `VESSSheetHeader`).
             .background {
-                Color.clear.onGeometryChange(for: CGFloat.self) { proxy in
-                    if #available(iOS 26, *) { proxy.containerCornerInsets.topLeading.height.rounded() } else { 0 }
-                } action: { inset in
-                    if abs(inset - cornerInset) >= 1 { cornerInset = inset }
+                if VESSWindowControls.canExist {
+                    Color.clear.onGeometryChange(for: CGFloat.self) { proxy in
+                        if #available(iOS 26, *) { proxy.containerCornerInsets.topLeading.height.rounded() } else { 0 }
+                    } action: { inset in
+                        if abs(inset - cornerInset) >= 1 { cornerInset = inset }
+                    }
                 }
             }
     }
+}
+
+/// Whether iPadOS window controls can be on screen: only on an iPad. UMEVA
+/// is an iPhone app, so on an iPad it runs in compatibility mode, where the
+/// idiom may read as phone; the device model still says iPad.
+private enum VESSWindowControls {
+    static let canExist = UIDevice.current.userInterfaceIdiom == .pad
+        || UIDevice.current.model.hasPrefix("iPad")
 }
 
 /// The one ✕ for sheets: the Add sheet's circle, glyph and weight, a 44 pt
