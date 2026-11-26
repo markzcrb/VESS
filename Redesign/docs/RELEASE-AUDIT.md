@@ -14,6 +14,56 @@ Captures:
 
 All of these are gitignored. Nothing was pushed, nothing was deployed, and `supabase/` was not edited.
 
+## 25–26 Nov 2026: review check of 1.0 (6)
+
+Commits `3536c54` to `f9c2471` on `redesign`, checked on the archive `2026-11-26/VESS 26.11.2026, 3.14 PM.xcarchive`. Nothing was pushed or deployed; `supabase/` was not edited.
+
+### Blockers
+None found in this round. The 4 Nov blockers below (App Store Connect subscriptions, `APP_APPLE_ID`) were not re-checked here.
+
+### Open: check on the phone
+- **Goals › Fibre opened full height** on Mark's iPhone while the other targets open as a short sheet. Not reproduced on the simulator: Fibre, Calories and Protein all open as the same 282 pt sheet, and all seven targets share `NumberEditSheet` with `.height(260)` (`ProfileEditViews.swift:592`). Retry with build 6; if it happens again, a screen recording of the taps before it opens.
+- **Plan › Recipes with VoiceOver.** Plan keeps Week and Grocery built but hidden over the shown page (`1501ecb`), and XCUITest never reads Recipes' AI Chef tab as hittable there. Check that touch exploration on Recipes lands on Recipes' own controls.
+- **Target sheets' controls are 42 pt** on iOS 27.2 (the floating sheet draws its content at about 0.96 scale), under the 44 pt target. Simulator only.
+
+### What changed
+| Commit | Change | Status |
+|---|---|---|
+| `3536c54`, `3bbc6d6` | iPad (compatibility window): the sheet ✕ and Today's header keep clear of the iPadOS window controls | fixed, then fixed again in `4282578` and `64d01a1` |
+| `4282578` | **Layout loop that hung the app under a sheet on iPhone.** `VESSSheetHeader` and Today measured `containerCornerInsets` on the very view they padded, so every inset changed the next measurement. After Photo's Save the Add sheet never closed (the test hit its 2 min limit; the spindump shows the main thread re-running layout in `VESSSheetHeader.cornerInset`), Plan stopped re-rendering after switching to Recipes, and a cold focus on onboarding's Height brought up no keyboard. Now measured outside the padding, rounded, updated on a change of 1 pt or more. | fixed |
+| `64d01a1` | After `4282578` the inset came from a sheet's or the display's rounded corners on iPhone too: the Add sheet's ✕, Create a food's back button and the target sheets' ✕ moved off their margin. The measurement now runs only on an iPad (by idiom, or by device model in compatibility mode); on iPhone the inset is 0. | fixed |
+| `5afec00`, `8e4d415`, `423ae0f` | Onboarding Basics: room for the keyboard's Done bar under Continue from the moment Age, Height or Weight takes focus. On iOS 27.2 the late Done bar sat 12 pt over Continue. Reverted while the layout loop blocked Height's focus, re-applied once it was fixed. | fixed |
+| `3c0b133` | `-launchTiming` is DEBUG only; `check-release.py` has no exceptions left | fixed |
+| `8992da5` | Backend and price errors are logged as `.private` (a server message or request URL could reach a Release log) | fixed |
+| `2f98a04` | String catalog: "Don't allow" in place of "Not now" (follow-up to `ef10490`) | fixed |
+| `9646d8a` | VESSTests and VESSUITests depend on the VESS target (they only built while an old module sat in DerivedData) | fixed |
+| `c891e2a`, `d694ad1` | iPad review walk (`IPadReviewWalkUITests`), skipped on iPhone | added |
+| `b5f3e1c` | Chef UI tests tap the AI Chef tab where it is (see the VoiceOver check above) | test fixed |
+| `f9c2471` | `check-release.py`'s binary check also covers `-launchTiming` and the swipe frame and event logs | added |
+
+### Release binary (archive 1.0 (6))
+| Check | Status | Evidence |
+|---|---|---|
+| Version | pass | 1.0 (6), `app.umeva.ios` |
+| `check-release.py --app` | pass | sources and binary |
+| Debug switches compiled out | pass | `strings`: no `-swipeTrace`, `-swipeTraceDirect`, `-swipeDemo`, `-openDrinksDay`, `-launchTiming`, `swipe-frames.txt`, `swipe-events.txt`, `SWIPE-TRACE` |
+| No coverage instrumentation | pass | `otool -l`: no `__llvm_prf_cnts` or `__llvm_covmap` among 39 sections |
+| Privacy manifest | pass | `PrivacyInfo.xcprivacy` inside `VESS.app` |
+
+### Security and privacy (diff since 4 Nov, `ecc:security-reviewer`)
+- **Release logs:** pass. No food, health, profile, email, token or photo data. Swipe tracing and frame logs are inside `#if DEBUG`. The three error logs that could carry a server message or URL are now private (`8992da5`).
+- **Privacy manifest vs App Store label:** pass. Linked: Health, Fitness, Coarse Location, Photos, Other User Content, Purchases, Email, User ID. Not linked: Search History. No tracking, no tracking domains, only `UserDefaults` (CA92.1) as a required-reason API. Coarse Location stays on the label (Mark's decision).
+
+### Tests
+- **Unit:** 699 passed, iPhone 17 Pro simulator, iOS 27.2.
+- **UI:** suites passed on the same simulator, including `KeyboardContinueUITests`, the two Chef tests and `testPhotoEstimateNeedsConfirmationThenLogs`. `NotificationCapturesUITests:61` "Failed to terminate app" was a simulator flake. iOS 18.2 UI tests were not re-run; they passed in earlier rounds.
+- **Not run here:** device tests on Mark's iPhone. `xcodebuild test` can't open a pseudo-terminal from the agent's shell, so the test runs were in Mark's Terminal.
+
+### Captures
+- `Redesign/Captures/review-ipad-1125/iPad_Air_11-inch_(M4)-27.2/`: the iPad review walk, portrait and landscape, light and dark (taken before `3bbc6d6`, so Today's greeting sits under the window controls in `28-today-seeded.png`).
+- Rechecked after `64d01a1`, iPad Air 11-inch (M4), iOS 27.2, portrait light: ✕ right of the window controls on the paywall, Today's date and greeting below them.
+- iPhone 17 Pro, iOS 27.2, dark, after `64d01a1`: the Add sheet's ✕, Create a food's back button and the Calories and Fibre sheets' ✕ on the 20 pt margin.
+
 ## Blockers for 1.0 (before the upload is useful)
 1. **App Store Connect: subscriptions.** Without them, Release shows "—" on the paywall and TestFlight can't buy.
    - Paid Apps agreement Active.
