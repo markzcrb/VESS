@@ -7,6 +7,7 @@ import SwiftUI
 struct StrengthSessionView: View {
     @Environment(StrengthSessionEngine.self) private var engine
     @Environment(LocalStore.self) private var store
+    @Environment(ReminderService.self) private var reminders
 
     private enum PickerRequest: Identifiable {
         case add
@@ -39,6 +40,7 @@ struct StrengthSessionView: View {
     @State private var showError = false
     @State private var opensChef = false
     @State private var showsRest = false
+    @State private var explainsRestNotification = false
     @State private var successTicks = 0
     @State private var recordTicks = 0
 
@@ -144,6 +146,13 @@ struct StrengthSessionView: View {
             Button("Keep going", role: .cancel) {}
         } message: {
             Text("No set is checked yet, so there is nothing to save.")
+        }
+        // Before the system prompt, once: only Continue, which always goes on
+        // to it (App Review 5.1.1(iv)). The timer runs whatever is chosen.
+        .alert("Know when your rest is over", isPresented: $explainsRestNotification) {
+            Button("Continue", action: requestRestNotification)
+        } message: {
+            Text("If you leave UMEVA during a rest, a notification says when it's over. iOS asks next; the timer works either way.")
         }
         .vessErrorAlert(isPresented: $showError)
         .presentationDetents([.large])
@@ -265,6 +274,18 @@ struct StrengthSessionView: View {
     private func played(_ check: StrengthSessionEngine.SetCheck) {
         guard case .done(let isNewBest) = check else { return }
         if isNewBest { recordTicks += 1 } else { successTicks += 1 }
+        // The first rest timer explains the notification, until iOS has asked.
+        guard engine.rest != nil else { return }
+        Task {
+            if await reminders.shouldExplainRestNotification() { explainsRestNotification = true }
+        }
+    }
+
+    private func requestRestNotification() {
+        Task {
+            _ = await reminders.requestPermissionIfNeeded()
+            await reminders.syncRestOver(endsAt: engine.restEndsAt)
+        }
     }
 
     private func finish() {

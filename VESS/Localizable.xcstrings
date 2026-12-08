@@ -1,6 +1,15 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Know when your rest is over" : {
+      "comment" : "W01: title of the explanation before iOS asks to allow notifications, at the first rest timer."
+    },
+    "If you leave UMEVA during a rest, a notification says when it's over. iOS asks next; the timer works either way." : {
+      "comment" : "W01: the explanation before iOS asks to allow notifications. Its only button is Continue."
+    },
+    "Rest is over" : {
+      "comment" : "The local notification at the end of a strength rest, shown only while UMEVA is in the background."
+    },
     "Set %lld · %@" : {
       "comment" : "The next strength set: its number and weight × reps, such as Set 3 · 72,5 kg × 8."
     },

@@ -98,6 +98,41 @@ final class ReminderService {
 
     static let trialReminderID = "plus.trialEnding"
 
+    // MARK: Rest timer (W02)
+
+    static let restOverID = "strength.restOver"
+
+    /// Whether the first rest timer should explain the notification before
+    /// the system asks: only while iOS hasn't asked yet.
+    func shouldExplainRestNotification() async -> Bool {
+        guard center != nil else { return false }
+        await refreshAuthorization()
+        return authorization == .notDetermined
+    }
+
+    /// "Rest is over" at the rest's end, or none (`nil`, or no permission).
+    /// iOS shows it only while UMEVA is in the background: in the
+    /// foreground the haptic plays instead. The timer never depends on it.
+    func syncRestOver(endsAt: Date?, now: Date = AppClock.now) async {
+        guard let center else { return }
+        center.removePendingNotificationRequests(withIdentifiers: [Self.restOverID])
+        guard let endsAt else {
+            center.removeDeliveredNotifications(withIdentifiers: [Self.restOverID])
+            return
+        }
+        await refreshAuthorization()
+        guard canRemind, endsAt > now else { return }
+        let content = UNMutableNotificationContent()
+        content.body = String(localized: "Rest is over")
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: endsAt.timeIntervalSince(now), repeats: false)
+        do {
+            try await center.add(UNNotificationRequest(identifier: Self.restOverID, content: content, trigger: trigger))
+        } catch {
+            logger.error("Scheduling the rest notification failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
     /// Delete all data: nothing UMEVA scheduled stays, nor what it showed.
     func removeAll() {
         center?.removeAllPendingNotificationRequests()

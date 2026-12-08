@@ -10,6 +10,8 @@ struct AppRootView: View {
     @State private var strength: StrengthSessionEngine?
     /// The session's Live Activity follows `strength`.
     @State private var restActivity = RestActivityController()
+    /// Counts rests that ended in the foreground, for their haptic.
+    @State private var restEndedCount = 0
     @State private var health = Self.makeHealth()
     @State private var foodUndo = FoodLogUndo()
     @State private var reminders = Self.makeReminders()
@@ -127,6 +129,13 @@ struct AppRootView: View {
                 .onChange(of: strength.session, initial: true) {
                     restActivity.sync(engine: strength, display: StrengthDisplay(unit: store.profile?.strengthWeightUnit))
                 }
+                // The rest's end: a notification while in the background, and
+                // the haptic here in the foreground.
+                .onChange(of: strength.rest, initial: true) { _, rest in
+                    Task { await reminders.syncRestOver(endsAt: rest?.endsAt) }
+                }
+                .task(id: strength.rest) { await endRest(strength) }
+                .vessHaptic(.success, trigger: restEndedCount)
                 // The iCloud copy follows the profile (when that's on).
                 .onChange(of: store.profile, initial: true) { _, profile in
                     if let profile { mirror.save(profile) }
@@ -456,6 +465,19 @@ struct AppRootView: View {
         }
         #endif
         return .standard
+    }
+
+    /// Waits for the rest's end, then ends it. The haptic plays only if UMEVA
+    /// is in the foreground right then: a rest that ran out in the
+    /// background (the notification told) ends quietly on return.
+    private func endRest(_ engine: StrengthSessionEngine) async {
+        guard let endsAt = engine.rest?.endsAt else { return }
+        try? await Task.sleep(for: .seconds(max(0, endsAt.timeIntervalSince(AppClock.now))))
+        guard !Task.isCancelled else { return }
+        let isLate = AppClock.now.timeIntervalSince(endsAt) > 2
+        if engine.endRestIfOver(), scenePhase == .active, !isLate {
+            restEndedCount += 1
+        }
     }
 
     /// UI tests never schedule notifications.
