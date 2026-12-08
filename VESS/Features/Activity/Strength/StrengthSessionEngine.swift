@@ -1,0 +1,340 @@
+import Foundation
+import Observation
+import OSLog
+
+/// The strength session in progress (W01): its state, every edit, and
+/// persistence. Each change is saved at once, so the session survives the app
+/// being closed or killed and `resume()` picks it up on the next launch.
+///
+/// The finished sessions are read once when a session starts or resumes;
+/// "Previous" and new bests are computed from that snapshot.
+@Observable
+final class StrengthSessionEngine {
+    /// What checking a set did, for the view's haptic and the rest timer.
+    enum SetCheck: Equatable {
+        case done(isNewBest: Bool)
+        case undone
+    }
+
+    /// Notes are the user's own words; this only stops a runaway paste.
+    static let noteLimit = 1_000
+
+    private let store: LocalStore
+    private let now: () -> Date
+    private let logger = Logger(subsystem: AppLog.subsystem, category: "Strength")
+
+    private(set) var session: WorkoutSession?
+    /// When the current rest ends. The seam for the rest timer and its Live
+    /// Activity (W02, a later stage); for now only the header pill reads it.
+    private(set) var restEndsAt: Date?
+
+    private var history: [WorkoutSession] = []
+    private var bestByExercise: [String: Double] = [:]
+    private var lastByExercise: [String: WorkoutExercise] = [:]
+
+    init(store: LocalStore, now: @escaping () -> Date = { AppClock.now }) {
+        self.store = store
+        self.now = now
+    }
+
+    var isActive: Bool { session != nil }
+
+    var doneSetCount: Int { session.map(StrengthRules.doneSetCount) ?? 0 }
+
+    var totalSetCount: Int { session?.exercises.reduce(0) { $0 + $1.sets.count } ?? 0 }
+
+    // MARK: Start and resume
+
+    /// Picks up the session left open by an earlier launch. `false` if there is none.
+    @discardableResult
+    func resume() -> Bool {
+        guard session == nil else { return true }
+        guard let open = store.activeWorkoutSession else { return false }
+        loadHistory()
+        session = open
+        return true
+    }
+
+    /// Starts an empty session, or resumes the open one: there is never more than one.
+    func start(title: String, templateId: UUID? = nil) {
+        guard !resume() else { return }
+        loadHistory()
+        session = WorkoutSession(title: title, start: now(), templateId: templateId)
+        persist()
+    }
+
+    /// The last finished session, for "Repeat last".
+    var lastFinishedSession: WorkoutSession? {
+        store.finishedWorkoutSessions.first
+    }
+
+    /// A new session with the last one's exercises, prefilled from it.
+    func repeatLast() {
+        guard let last = lastFinishedSession else { return }
+        start(title: last.title, templateId: last.templateId)
+        guard session?.exercises.isEmpty == true else { return }
+        for exercise in last.exercises {
+            let library = store.strengthExercise(id: exercise.exerciseId) ?? snapshot(of: exercise)
+            addExercise(library, restSeconds: exercise.restSeconds)
+        }
+    }
+
+    // MARK: Exercises
+
+    /// Adds an exercise with last time's sets prefilled (Previous), topped up
+    /// to `targetSets` working sets; with no history, `targetSets` or 3 empty sets.
+    func addExercise(_ exercise: StrengthExercise, targetSets: Int? = nil, restSeconds: Int? = nil) {
+        guard session != nil else { return }
+        let last = lastByExercise[exercise.id]
+        var added = WorkoutExercise(exercise: exercise, restSeconds: restSeconds ?? last?.restSeconds ?? WorkoutExercise.defaultRestSeconds)
+        if let last {
+            added.sets = Self.prefilled(from: last)
+            let working = added.sets.filter { !$0.isWarmup }.count
+            if let targetSets, targetSets > working {
+                let model = added.sets.last { !$0.isWarmup }
+                added.sets += (working..<targetSets).map { _ in SetEntry(index: 0, weightKg: model?.weightKg, reps: model?.reps ?? 0) }
+            }
+        } else {
+            added.sets = (0..<max(1, targetSets ?? 3)).map { _ in SetEntry(index: 0) }
+        }
+        Self.reindex(&added)
+        session?.exercises.append(added)
+        persist()
+    }
+
+    func removeExercise(id: UUID) {
+        session?.exercises.removeAll { $0.id == id }
+        persist()
+    }
+
+    /// Moves an exercise up (`-1`) or down (`+1`).
+    func moveExercise(id: UUID, by offset: Int) {
+        guard var exercises = session?.exercises, let from = exercises.firstIndex(where: { $0.id == id }) else { return }
+        let to = min(max(0, from + offset), exercises.count - 1)
+        guard to != from else { return }
+        exercises.insert(exercises.remove(at: from), at: to)
+        session?.exercises = exercises
+        persist()
+    }
+
+    /// Swaps the exercise. Done sets stay; with none, the sets are prefilled
+    /// from the new exercise's Previous (or emptied).
+    func replaceExercise(id: UUID, with exercise: StrengthExercise) {
+        let last = lastByExercise[exercise.id]
+        update(exerciseID: id) { old in
+            let done = old.sets.filter(\.isDone)
+            var replaced = WorkoutExercise(id: old.id, exercise: exercise, restSeconds: old.restSeconds, note: old.note, sets: done)
+            if done.isEmpty {
+                replaced.sets = last.map(Self.prefilled) ?? old.sets.map { SetEntry(index: 0, isWarmup: $0.isWarmup) }
+            }
+            old = replaced
+        }
+    }
+
+    func setRest(seconds: Int, exerciseID: UUID) {
+        update(exerciseID: exerciseID) { $0.restSeconds = max(0, seconds) }
+    }
+
+    func setNote(_ note: String, exerciseID: UUID) {
+        update(exerciseID: exerciseID) { $0.note = Self.cleaned(note) }
+    }
+
+    func setSessionNote(_ note: String) {
+        session?.note = Self.cleaned(note)
+        persist()
+    }
+
+    func setTitle(_ title: String) {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        session?.title = trimmed
+        persist()
+    }
+
+    // MARK: Sets
+
+    /// Copies the last set's weight and reps into a new, undone set.
+    func addSet(exerciseID: UUID) {
+        update(exerciseID: exerciseID) { exercise in
+            let last = exercise.sets.last
+            exercise.sets.append(SetEntry(index: exercise.sets.count, weightKg: last?.weightKg, reps: last?.reps ?? 0))
+        }
+    }
+
+    func deleteSet(id: UUID, exerciseID: UUID) {
+        update(exerciseID: exerciseID) { $0.sets.removeAll { $0.id == id } }
+    }
+
+    func toggleWarmup(setID: UUID, exerciseID: UUID) {
+        updateSet(setID, exerciseID: exerciseID) { $0.isWarmup.toggle() }
+    }
+
+    /// Kilograms; `nil` clears it (bodyweight). A done set that no longer
+    /// qualifies (see `toggleDone`) is un-checked.
+    func setWeight(_ kilograms: Double?, setID: UUID, exerciseID: UUID) {
+        let isBodyweight = exercise(id: exerciseID)?.isBodyweight ?? false
+        updateSet(setID, exerciseID: exerciseID) {
+            $0.weightKg = kilograms.map { max(0, $0) }
+            Self.uncheckIfIncomplete(&$0, isBodyweight: isBodyweight)
+        }
+    }
+
+    func setReps(_ reps: Int, setID: UUID, exerciseID: UUID) {
+        let isBodyweight = exercise(id: exerciseID)?.isBodyweight ?? false
+        updateSet(setID, exerciseID: exerciseID) {
+            $0.reps = max(0, reps)
+            Self.uncheckIfIncomplete(&$0, isBodyweight: isBodyweight)
+        }
+    }
+
+    /// Marks a set done (starting the rest) or not done. A set needs reps, and
+    /// a weight unless the exercise is bodyweight; `nil` when it can't be done yet.
+    @discardableResult
+    func toggleDone(setID: UUID, exerciseID: UUID) -> SetCheck? {
+        guard let exercise = exercise(id: exerciseID), let set = exercise.sets.first(where: { $0.id == setID }) else { return nil }
+        if set.isDone {
+            updateSet(setID, exerciseID: exerciseID) {
+                $0.isDone = false
+                $0.completedAt = nil
+            }
+            // Un-checking the set that started the rest stops it.
+            if let completedAt = set.completedAt, restEndsAt == completedAt.addingTimeInterval(TimeInterval(exercise.restSeconds)) {
+                restEndsAt = nil
+            }
+            return .undone
+        }
+        guard Self.isComplete(set, isBodyweight: exercise.isBodyweight) else { return nil }
+        let date = now()
+        updateSet(setID, exerciseID: exerciseID) {
+            $0.isDone = true
+            $0.completedAt = date
+        }
+        restEndsAt = date.addingTimeInterval(TimeInterval(exercise.restSeconds))
+        return .done(isNewBest: isNewBest(setID: setID, exerciseID: exerciseID))
+    }
+
+    // MARK: Reading
+
+    func exercise(id: UUID) -> WorkoutExercise? {
+        session?.exercises.first { $0.id == id }
+    }
+
+    /// The same set in the last session of that exercise.
+    func previous(setID: UUID, exerciseID: UUID) -> SetEntry? {
+        guard let exercise = exercise(id: exerciseID), let set = exercise.sets.first(where: { $0.id == setID }) else { return nil }
+        return StrengthRules.previous(for: set, in: exercise, last: lastByExercise[exercise.exerciseId])
+    }
+
+    /// The best e1RM before this session.
+    func historyBest(exerciseId: String) -> Double? {
+        bestByExercise[exerciseId]
+    }
+
+    func isNewBest(setID: UUID, exerciseID: UUID) -> Bool {
+        guard let exercise = exercise(id: exerciseID), let set = exercise.sets.first(where: { $0.id == setID }) else { return false }
+        return StrengthRules.isNewBest(set, in: exercise, historyBest: bestByExercise[exercise.exerciseId])
+    }
+
+    /// What Finish would save, as of now.
+    func summary() -> WorkoutSummary? {
+        session.map { StrengthRules.summary(of: StrengthRules.trimmedForFinish($0), history: history, end: now()) }
+    }
+
+    // MARK: Finish
+
+    /// Ends and saves the session (done sets only). `nil` with no done sets:
+    /// the view asks first and calls `discard()`. Throws if the save fails;
+    /// the session then stays open, as it is.
+    @discardableResult
+    func finish() throws -> WorkoutSummary? {
+        guard var finished = session.map(StrengthRules.trimmedForFinish), !finished.exercises.isEmpty else { return nil }
+        let end = now()
+        finished.end = end
+        try store.save(finished)
+        session = nil
+        restEndsAt = nil
+        return StrengthRules.summary(of: finished, history: history, end: end)
+    }
+
+    /// Deletes the open session. Throws if the delete fails; it then stays open.
+    func discard() throws {
+        guard let id = session?.id else { return }
+        try store.deleteWorkoutSession(id: id)
+        session = nil
+        restEndsAt = nil
+    }
+
+    // MARK: Helpers
+
+    private func loadHistory() {
+        history = store.finishedWorkoutSessions
+        bestByExercise = [:]
+        lastByExercise = [:]
+        // Newest first, so the first exercise seen is the last performance.
+        for finished in history {
+            for exercise in finished.exercises {
+                if lastByExercise[exercise.exerciseId] == nil { lastByExercise[exercise.exerciseId] = exercise }
+                if let best = exercise.sets.compactMap(StrengthRules.estimatedOneRepMax).max() {
+                    bestByExercise[exercise.exerciseId] = max(best, bestByExercise[exercise.exerciseId] ?? 0)
+                }
+            }
+        }
+    }
+
+    private func update(exerciseID: UUID, _ change: (inout WorkoutExercise) -> Void) {
+        guard var exercises = session?.exercises, let index = exercises.firstIndex(where: { $0.id == exerciseID }) else { return }
+        change(&exercises[index])
+        Self.reindex(&exercises[index])
+        session?.exercises = exercises
+        persist()
+    }
+
+    private func updateSet(_ setID: UUID, exerciseID: UUID, _ change: (inout SetEntry) -> Void) {
+        update(exerciseID: exerciseID) { exercise in
+            guard let index = exercise.sets.firstIndex(where: { $0.id == setID }) else { return }
+            change(&exercise.sets[index])
+        }
+    }
+
+    private func persist() {
+        guard let session else { return }
+        do {
+            try store.save(session)
+        } catch {
+            // Kept in memory; the next change tries again.
+            logger.error("Saving the session failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// For "Repeat last" when the exercise is gone from the library: only its
+    /// id, name and bodyweight flag are used, so the rest are placeholders.
+    private func snapshot(of exercise: WorkoutExercise) -> StrengthExercise {
+        StrengthExercise(id: exercise.exerciseId, name: exercise.exerciseName, muscleGroup: .fullBody,
+                         equipment: .other, isBodyweight: exercise.isBodyweight, isCustom: true)
+    }
+
+    /// Last time's sets as new, undone sets with the same weight and reps.
+    private static func prefilled(from last: WorkoutExercise) -> [SetEntry] {
+        last.sets.enumerated().map { SetEntry(index: $0.offset, weightKg: $0.element.weightKg, reps: $0.element.reps, isWarmup: $0.element.isWarmup) }
+    }
+
+    /// Reps, and a weight unless the exercise is bodyweight.
+    private static func isComplete(_ set: SetEntry, isBodyweight: Bool) -> Bool {
+        set.reps > 0 && (isBodyweight || (set.weightKg ?? 0) > 0)
+    }
+
+    private static func uncheckIfIncomplete(_ set: inout SetEntry, isBodyweight: Bool) {
+        guard set.isDone, !isComplete(set, isBodyweight: isBodyweight) else { return }
+        set.isDone = false
+        set.completedAt = nil
+    }
+
+    private static func reindex(_ exercise: inout WorkoutExercise) {
+        for index in exercise.sets.indices { exercise.sets[index].index = index }
+    }
+
+    private static func cleaned(_ note: String) -> String? {
+        let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : String(trimmed.prefix(noteLimit))
+    }
+}

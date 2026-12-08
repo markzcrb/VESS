@@ -1,0 +1,265 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import VESS
+
+@Suite("Strength rules")
+struct StrengthRulesTests {
+    @Test("Epley: 100 kg × 5 is about 116.7 kg; 1 rep is about the weight × 1.033")
+    func epley() {
+        let five = SetEntry(index: 0, weightKg: 100, reps: 5, isDone: true)
+        #expect(StrengthRules.estimatedOneRepMax(five)?.isApproximately(116.667, tolerance: 0.001) == true)
+        let one = SetEntry(index: 0, weightKg: 100, reps: 1, isDone: true)
+        #expect(StrengthRules.estimatedOneRepMax(one)?.isApproximately(103.333, tolerance: 0.001) == true)
+    }
+
+    @Test("No e1RM for warm-ups, undone sets, bodyweight sets, or reps outside 1–12")
+    func e1RMLimits() {
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 5, isDone: true, isWarmup: true)) == nil)
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 5, isDone: false)) == nil)
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: nil, reps: 5, isDone: true)) == nil)
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 13, isDone: true)) == nil)
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 0, isDone: true)) == nil)
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 12, isDone: true)) != nil)
+    }
+}
+
+@MainActor
+@Suite("Strength session engine")
+struct StrengthEngineTests {
+    private let bench = StrengthExercise(id: "bench-press", name: "Bench press", muscleGroup: .chest, equipment: .barbell, isBodyweight: false, isCustom: false)
+    private let pullUp = StrengthExercise(id: "pull-up", name: "Pull-up", muscleGroup: .back, equipment: .bodyweight, isBodyweight: true, isCustom: false)
+
+    /// A finished Monday session: a 40 × 10 warm-up, then 70 × 8, 70 × 8, 70 × 7.
+    private func seedLastSession(in store: LocalStore) throws -> Date {
+        let start = try TestClock.date(2026, 12, 7, 18)
+        var exercise = WorkoutExercise(exercise: bench)
+        exercise.sets = [
+            SetEntry(index: 0, weightKg: 40, reps: 10, isDone: true, isWarmup: true),
+            SetEntry(index: 1, weightKg: 70, reps: 8, isDone: true),
+            SetEntry(index: 2, weightKg: 70, reps: 8, isDone: true),
+            SetEntry(index: 3, weightKg: 70, reps: 7, isDone: true),
+        ]
+        try store.save(WorkoutSession(title: "Upper body", start: start, end: start.addingTimeInterval(3_600), exercises: [exercise]))
+        return start
+    }
+
+    private func makeEngine(_ store: LocalStore, at date: Date) -> StrengthSessionEngine {
+        StrengthSessionEngine(store: store, now: { date })
+    }
+
+    @Test("Adding an exercise prefills last time's sets, and Previous matches warm-ups and working sets by position")
+    func previousLookup() throws {
+        let store = try LocalStore.inMemory()
+        let last = try seedLastSession(in: store)
+        let engine = makeEngine(store, at: last.addingTimeInterval(3 * 86_400))
+        engine.start(title: "Upper body")
+        engine.addExercise(bench)
+
+        let exercise = try #require(engine.session?.exercises.first)
+        #expect(exercise.sets.map(\.reps) == [10, 8, 8, 7])
+        #expect(exercise.sets.map(\.isDone) == [false, false, false, false])
+        #expect(exercise.sets.map(\.index) == [0, 1, 2, 3])
+        #expect(engine.previous(setID: exercise.sets[0].id, exerciseID: exercise.id)?.weightKg == 40)
+        #expect(engine.previous(setID: exercise.sets[3].id, exerciseID: exercise.id)?.reps == 7)
+
+        engine.addSet(exerciseID: exercise.id)
+        let added = try #require(engine.exercise(id: exercise.id)?.sets.last)
+        #expect(added.weightKg == 70 && added.reps == 7 && !added.isDone && added.index == 4)
+        #expect(engine.previous(setID: added.id, exerciseID: exercise.id) == nil)
+    }
+
+    @Test("With no history, an exercise gets three empty sets and no Previous")
+    func noHistory() throws {
+        let store = try LocalStore.inMemory()
+        let engine = makeEngine(store, at: try TestClock.date(2026, 12, 7, 18))
+        engine.start(title: "Strength")
+        engine.addExercise(pullUp)
+        let exercise = try #require(engine.session?.exercises.first)
+        #expect(exercise.sets.count == 3)
+        #expect(engine.previous(setID: exercise.sets[0].id, exerciseID: exercise.id) == nil)
+    }
+
+    @Test("A set beating the best e1RM is a new best; warm-ups never are; a later, lower set isn't")
+    func newBest() throws {
+        let store = try LocalStore.inMemory()
+        let last = try seedLastSession(in: store)
+        let engine = makeEngine(store, at: last.addingTimeInterval(3 * 86_400))
+        engine.start(title: "Upper body")
+        engine.addExercise(bench)
+        let exercise = try #require(engine.session?.exercises.first)
+        let ids = exercise.sets.map(\.id)
+        // Best before: 70 × 8 = 88.67 kg.
+        #expect(engine.historyBest(exerciseId: bench.id)?.isApproximately(88.667, tolerance: 0.001) == true)
+
+        engine.setWeight(200, setID: ids[0], exerciseID: exercise.id) // a heavy warm-up
+        #expect(engine.toggleDone(setID: ids[0], exerciseID: exercise.id) == .done(isNewBest: false))
+
+        engine.setWeight(72.5, setID: ids[1], exerciseID: exercise.id)
+        #expect(engine.toggleDone(setID: ids[1], exerciseID: exercise.id) == .done(isNewBest: true))   // 91.8
+
+        engine.setWeight(72.5, setID: ids[2], exerciseID: exercise.id)
+        engine.setReps(9, setID: ids[2], exerciseID: exercise.id)
+        #expect(engine.toggleDone(setID: ids[2], exerciseID: exercise.id) == .done(isNewBest: true))   // 94.25
+
+        engine.setWeight(72.5, setID: ids[3], exerciseID: exercise.id)
+        #expect(engine.toggleDone(setID: ids[3], exerciseID: exercise.id) == .done(isNewBest: false))  // 89.4
+
+        #expect(engine.toggleDone(setID: ids[3], exerciseID: exercise.id) == .undone)
+        #expect(engine.restEndsAt == nil)
+
+        // Clearing the reps of a done set un-checks it.
+        engine.setReps(0, setID: ids[2], exerciseID: exercise.id)
+        #expect(engine.exercise(id: exercise.id)?.sets[2].isDone == false)
+    }
+
+    @Test("Deleting a set renumbers the rest")
+    func deleteSet() throws {
+        let store = try LocalStore.inMemory()
+        let last = try seedLastSession(in: store)
+        let engine = makeEngine(store, at: last.addingTimeInterval(86_400))
+        engine.start(title: "Upper body")
+        engine.addExercise(bench)
+        let exercise = try #require(engine.session?.exercises.first)
+        engine.deleteSet(id: exercise.sets[1].id, exerciseID: exercise.id)
+        #expect(engine.exercise(id: exercise.id)?.sets.map(\.index) == [0, 1, 2])
+        #expect(engine.exercise(id: exercise.id)?.sets.map(\.reps) == [10, 8, 7])
+    }
+
+    @Test("Long-press warm-up toggles; a warm-up's e1RM is ignored")
+    func warmup() throws {
+        let store = try LocalStore.inMemory()
+        let last = try seedLastSession(in: store)
+        let engine = makeEngine(store, at: last.addingTimeInterval(86_400))
+        engine.start(title: "Upper body")
+        engine.addExercise(bench)
+        let exercise = try #require(engine.session?.exercises.first)
+        let set = exercise.sets[1]
+        engine.toggleWarmup(setID: set.id, exerciseID: exercise.id)
+        #expect(engine.exercise(id: exercise.id)?.sets[1].isWarmup == true)
+        engine.setWeight(150, setID: set.id, exerciseID: exercise.id)
+        #expect(engine.toggleDone(setID: set.id, exerciseID: exercise.id) == .done(isNewBest: false))
+    }
+
+    @Test("A set needs reps, and a weight unless it is bodyweight")
+    func doneNeedsValues() throws {
+        let store = try LocalStore.inMemory()
+        let engine = makeEngine(store, at: try TestClock.date(2026, 12, 7, 18))
+        engine.start(title: "Strength")
+        engine.addExercise(bench)
+        engine.addExercise(pullUp)
+        let benchID = try #require(engine.session?.exercises[0].id)
+        let pullID = try #require(engine.session?.exercises[1].id)
+        let benchSet = try #require(engine.exercise(id: benchID)?.sets[0].id)
+        let pullSet = try #require(engine.exercise(id: pullID)?.sets[0].id)
+
+        engine.setReps(8, setID: benchSet, exerciseID: benchID)
+        #expect(engine.toggleDone(setID: benchSet, exerciseID: benchID) == nil)
+        engine.setReps(10, setID: pullSet, exerciseID: pullID)
+        #expect(engine.toggleDone(setID: pullSet, exerciseID: pullID) == .done(isNewBest: false))
+        #expect(engine.restEndsAt != nil)
+    }
+
+    @Test("The session survives a relaunch: a new engine on the same store resumes it, notes included")
+    func survivesRelaunch() throws {
+        let url = URL.temporaryDirectory.appending(path: "strength-\(UUID().uuidString).store")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let now = try TestClock.date(2026, 12, 8, 18)
+        let sessionID: UUID
+        do {
+            let store = try LocalStore.onDisk(at: url)
+            let engine = makeEngine(store, at: now)
+            engine.start(title: "Upper body")
+            engine.addExercise(bench)
+            let exercise = try #require(engine.session?.exercises.first)
+            engine.setWeight(72.5, setID: exercise.sets[0].id, exerciseID: exercise.id)
+            engine.setReps(8, setID: exercise.sets[0].id, exerciseID: exercise.id)
+            engine.toggleDone(setID: exercise.sets[0].id, exerciseID: exercise.id)
+            engine.setNote("  Pause at the bottom ", exerciseID: exercise.id)
+            engine.setSessionNote("Slept badly")
+            sessionID = try #require(engine.session?.id)
+        }
+        let relaunched = try LocalStore.onDisk(at: url)
+        let engine = makeEngine(relaunched, at: now.addingTimeInterval(600))
+        #expect(engine.resume())
+        let session = try #require(engine.session)
+        #expect(session.id == sessionID)
+        #expect(session.note == "Slept badly")
+        #expect(session.exercises[0].note == "Pause at the bottom")
+        #expect(session.exercises[0].sets[0].isDone && session.exercises[0].sets[0].weightKg == 72.5)
+
+        // Starting again resumes rather than opening a second session.
+        engine.start(title: "Another")
+        #expect(engine.session?.id == sessionID)
+    }
+
+    @Test("Finish keeps done sets, ends the session and summarises it; with none done it saves nothing")
+    func finish() throws {
+        let store = try LocalStore.inMemory()
+        let last = try seedLastSession(in: store)
+        let now = last.addingTimeInterval(86_400)
+        let engine = makeEngine(store, at: now)
+        engine.start(title: "Upper body")
+        engine.addExercise(bench)
+        engine.addExercise(pullUp)
+        #expect(try engine.finish() == nil)
+        #expect(engine.isActive)
+
+        let exercise = try #require(engine.session?.exercises.first)
+        engine.setWeight(72.5, setID: exercise.sets[1].id, exerciseID: exercise.id)
+        engine.setReps(9, setID: exercise.sets[1].id, exerciseID: exercise.id)
+        engine.toggleDone(setID: exercise.sets[1].id, exerciseID: exercise.id)
+
+        let summary = try #require(try engine.finish())
+        #expect(!engine.isActive && store.activeWorkoutSession == nil)
+        #expect(summary.title == "Upper body" && summary.date == now)
+        #expect(summary.setCount == 1 && summary.totalVolumeKg == 652.5)
+        #expect(summary.exercises.map(\.name) == ["Bench press"])
+        #expect(summary.exercises[0].bestSet?.reps == 9)
+        #expect(summary.newBests.map(\.exerciseId) == [bench.id])
+
+        let saved = try #require(store.finishedWorkoutSessions.first)
+        #expect(saved.exercises.count == 1 && saved.exercises[0].sets.count == 1 && saved.exercises[0].sets[0].index == 0)
+    }
+
+    @Test("Discarding deletes the open session")
+    func discard() throws {
+        let store = try LocalStore.inMemory()
+        let engine = makeEngine(store, at: try TestClock.date(2026, 12, 7, 18))
+        engine.start(title: "Strength")
+        #expect(store.activeWorkoutSession != nil)
+        try engine.discard()
+        #expect(store.activeWorkoutSession == nil && !engine.isActive)
+    }
+
+    @Test("Repeat last starts with the last session's exercises, prefilled")
+    func repeatLast() throws {
+        let store = try LocalStore.inMemory()
+        let last = try seedLastSession(in: store)
+        let engine = makeEngine(store, at: last.addingTimeInterval(86_400))
+        engine.repeatLast()
+        #expect(engine.session?.title == "Upper body")
+        #expect(engine.session?.exercises.map(\.exerciseId) == [bench.id])
+        #expect(engine.session?.exercises.first?.sets.map(\.reps) == [10, 8, 8, 7])
+    }
+
+    @Test("Move, replace and remove an exercise")
+    func editExercises() throws {
+        let store = try LocalStore.inMemory()
+        let engine = makeEngine(store, at: try TestClock.date(2026, 12, 7, 18))
+        engine.start(title: "Strength")
+        engine.addExercise(bench)
+        engine.addExercise(pullUp)
+        let pullID = try #require(engine.session?.exercises[1].id)
+        engine.moveExercise(id: pullID, by: -1)
+        #expect(engine.session?.exercises.map(\.exerciseId) == [pullUp.id, bench.id])
+        let chinUp = StrengthExercise(id: "chin-up", name: "Chin-up", muscleGroup: .back, equipment: .bodyweight, isBodyweight: true, isCustom: false)
+        engine.replaceExercise(id: pullID, with: chinUp)
+        #expect(engine.exercise(id: pullID)?.exerciseName == "Chin-up")
+        engine.setRest(seconds: 90, exerciseID: pullID)
+        #expect(engine.exercise(id: pullID)?.restSeconds == 90)
+        engine.removeExercise(id: pullID)
+        #expect(engine.session?.exercises.map(\.exerciseId) == [bench.id])
+        #expect(store.activeWorkoutSession?.exercises.count == 1)
+    }
+}
