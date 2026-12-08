@@ -24,6 +24,9 @@ final class StrengthSessionEngine {
     private let logger = Logger(subsystem: AppLog.subsystem, category: "Strength")
 
     private(set) var session: WorkoutSession?
+    /// Whether launch has looked for a session left open: until then, no
+    /// session doesn't yet mean none (the Live Activity waits for it).
+    private(set) var hasLookedForOpenSession = false
 
     private var history: [WorkoutSession] = []
     private var bestByExercise: [String: Double] = [:]
@@ -51,6 +54,7 @@ final class StrengthSessionEngine {
     /// Picks up the session left open by an earlier launch. `false` if there is none.
     @discardableResult
     func resume() -> Bool {
+        hasLookedForOpenSession = true
         guard session == nil else { return true }
         guard var open = store.activeWorkoutSession else { return false }
         loadHistory()
@@ -342,6 +346,11 @@ final class StrengthSessionEngine {
     func discard() throws {
         guard let id = session?.id else { return }
         try store.deleteWorkoutSession(id: id)
+        session = nil
+    }
+
+    /// Delete all data: drops the session from memory without saving it.
+    func forget() {
         session = nil
     }
 

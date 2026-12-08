@@ -37,8 +37,17 @@ struct SecurityAuditTests {
         #expect(swaps.products(category: "en:breakfast-cereals", countryTag: "en:slovakia", now: .now) != nil)
         #expect(account.isSignedIn)
 
+        // A strength session left open.
+        let strength = StrengthSessionEngine(store: store)
+        strength.start(title: "Upper body")
+        #expect(store.activeWorkoutSession != nil)
+
         try LocalDataWipe.run(store: store, consent: AIConsentStore(defaults: defaults), reminders: reminders,
-                              mirror: ProfileMirror(storage: nil), prices: prices, account: account, undo: FoodLogUndo())
+                              mirror: ProfileMirror(storage: nil), prices: prices, account: account, undo: FoodLogUndo(), strength: strength)
+        // It's gone from memory too, so no later edit saves it back.
+        #expect(strength.session == nil)
+        strength.setSessionNote("after the wipe")
+        #expect(store.activeWorkoutSession == nil)
 
         #expect(!account.isSignedIn && sessions.load() == nil, "The Keychain session is gone")
         #expect(store.profile == nil, "Next launch starts at onboarding")
@@ -69,7 +78,7 @@ struct SecurityAuditTests {
         undo.showDeleted(Text("Deleted Oat porridge")) { _ in undoRan = true }
 
         try LocalDataWipe.run(store: store, consent: AIConsentStore(defaults: defaults), reminders: ReminderService(center: nil, defaults: defaults),
-                              mirror: ProfileMirror(storage: nil), prices: prices, account: account, undo: undo, pendingSwipes: pending)
+                              mirror: ProfileMirror(storage: nil), prices: prices, account: account, undo: undo, strength: StrengthSessionEngine(store: store), pendingSwipes: pending)
 
         #expect(swipeRanBeforeErase == true, "The pending delete ran, before the store was erased")
         #expect(pending.count == 0)

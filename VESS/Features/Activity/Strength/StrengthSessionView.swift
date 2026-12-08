@@ -279,7 +279,7 @@ struct StrengthSessionView: View {
     private func requestRestNotification() {
         Task {
             _ = await reminders.requestPermissionIfNeeded()
-            await reminders.syncRestOver(endsAt: engine.restEndsAt)
+            reminders.syncRestOver(endsAt: engine.restEndsAt)
         }
     }
 

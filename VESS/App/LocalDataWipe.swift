@@ -18,12 +18,15 @@ enum LocalDataWipe {
     ]
 
     static func run(store: LocalStore, consent: AIConsentStore, reminders: ReminderService, mirror: ProfileMirror, prices: PriceStore, account: AccountStore,
-                    undo: FoodLogUndo, pendingSwipes: VESSSwipePendingActions = .shared) throws {
+                    undo: FoodLogUndo, strength: StrengthSessionEngine, pendingSwipes: VESSSwipePendingActions = .shared) throws {
         // A swiped delete still waiting runs now, before the erase; the Undo
         // toast goes without running, so nothing is written back afterwards.
         pendingSwipes.flush()
         undo.discard()
         try store.deleteAllData()
+        // The open session goes from memory too, so no edit saves it back;
+        // its rest, notification and Live Activity end with it.
+        strength.forget()
         RestActivityController.endAll()
         consent.revokeAll()
         reminders.removeAll()

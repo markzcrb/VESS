@@ -5,7 +5,8 @@ import UserNotifications
 
 /// Local reminders: meal reminders (`MealReminders`) and the user's own
 /// supplement reminders. Nothing leaves the device. Permission is asked the
-/// first time the user turns a reminder on, never earlier.
+/// first time the user turns a reminder on, or at the first strength rest
+/// (after an explanation), never earlier.
 @Observable
 final class ReminderService {
     private(set) var authorization: UNAuthorizationStatus = .notDetermined
@@ -101,6 +102,7 @@ final class ReminderService {
     // MARK: Rest timer (W02)
 
     static let restOverID = "strength.restOver"
+    @ObservationIgnored private var restOverTask: Task<Void, Never>?
 
     /// Whether the first rest timer should explain the notification before
     /// the system asks: only while iOS hasn't asked yet.
@@ -113,19 +115,28 @@ final class ReminderService {
     /// "Rest is over" at the rest's end, or none (`nil`, or no permission).
     /// iOS shows it only while UMEVA is in the background: in the
     /// foreground the haptic plays instead. The timer never depends on it.
-    func syncRestOver(endsAt: Date?, now: Date = AppClock.now) async {
+    ///
+    /// Each call replaces the one before, even mid-way: a Skip right after
+    /// a check never leaves the check's notification scheduled.
+    func syncRestOver(endsAt: Date?) {
+        restOverTask?.cancel()
         guard let center else { return }
         center.removePendingNotificationRequests(withIdentifiers: [Self.restOverID])
         guard let endsAt else {
             center.removeDeliveredNotifications(withIdentifiers: [Self.restOverID])
             return
         }
+        restOverTask = Task { await scheduleRestOver(at: endsAt, center: center) }
+    }
+
+    private func scheduleRestOver(at endsAt: Date, center: UNUserNotificationCenter) async {
         await refreshAuthorization()
-        guard canRemind, endsAt > now else { return }
+        let interval = endsAt.timeIntervalSince(AppClock.now)
+        guard !Task.isCancelled, canRemind, interval > 0 else { return }
         let content = UNMutableNotificationContent()
         content.body = String(localized: "Rest is over")
         content.sound = .default
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: endsAt.timeIntervalSince(now), repeats: false)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
         do {
             try await center.add(UNNotificationRequest(identifier: Self.restOverID, content: content, trigger: trigger))
         } catch {
@@ -135,6 +146,7 @@ final class ReminderService {
 
     /// Delete all data: nothing UMEVA scheduled stays, nor what it showed.
     func removeAll() {
+        restOverTask?.cancel()
         center?.removeAllPendingNotificationRequests()
         center?.removeAllDeliveredNotifications()
     }

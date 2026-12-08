@@ -129,12 +129,17 @@ struct AppRootView: View {
                 .onChange(of: strength.session, initial: true) {
                     restActivity.sync(engine: strength, display: StrengthDisplay(unit: store.profile?.strengthWeightUnit))
                 }
+                // Launch looked for a session left open and found none: an
+                // activity left running ends.
+                .onChange(of: strength.hasLookedForOpenSession) {
+                    restActivity.sync(engine: strength, display: StrengthDisplay(unit: store.profile?.strengthWeightUnit))
+                }
                 // The rest's end: a notification while in the background, and
                 // the haptic here in the foreground.
                 .onChange(of: strength.rest, initial: true) { _, rest in
-                    Task { await reminders.syncRestOver(endsAt: rest?.endsAt) }
+                    reminders.syncRestOver(endsAt: rest?.endsAt)
                 }
-                .task(id: strength.rest) { await endRest(strength) }
+                .task(id: RestWatch(rest: strength.rest, isActive: scenePhase == .active)) { await endRest(strength) }
                 .vessHaptic(.success, trigger: restEndedCount)
                 // The iCloud copy follows the profile (when that's on).
                 .onChange(of: store.profile, initial: true) { _, profile in
@@ -467,15 +472,20 @@ struct AppRootView: View {
         return .standard
     }
 
-    /// Waits for the rest's end, then ends it. The haptic plays only if UMEVA
-    /// is in the foreground right then: a rest that ran out in the
-    /// background (the notification told) ends quietly on return.
+    /// Waits for the rest's end, then ends it with the haptic. Only in the
+    /// foreground: in the background the rest is left as it is, so its
+    /// notification and Live Activity stay; it ends quietly on return (a
+    /// rest more than 2 s over has no haptic).
     private func endRest(_ engine: StrengthSessionEngine) async {
-        guard let endsAt = engine.rest?.endsAt else { return }
-        try? await Task.sleep(for: .seconds(max(0, endsAt.timeIntervalSince(AppClock.now))))
-        guard !Task.isCancelled else { return }
+        guard scenePhase == .active else { return }
+        // A loop: a sleep can wake a little early on the wall clock.
+        while let endsAt = engine.rest?.endsAt, AppClock.now < endsAt {
+            try? await Task.sleep(for: .seconds(endsAt.timeIntervalSince(AppClock.now)))
+            guard !Task.isCancelled else { return }
+        }
+        guard let endsAt = engine.rest?.endsAt, scenePhase == .active else { return }
         let isLate = AppClock.now.timeIntervalSince(endsAt) > 2
-        if engine.endRestIfOver(), scenePhase == .active, !isLate {
+        if engine.endRestIfOver(), !isLate {
             restEndedCount += 1
         }
     }
@@ -502,6 +512,12 @@ struct AppRootView: View {
         #endif
         return FoodLookupService(store: store, provider: OpenFoodFactsClient())
     }
+}
+
+/// What the rest's end waits on: the rest, and whether UMEVA is in the foreground.
+private struct RestWatch: Equatable {
+    let rest: RestTimer?
+    let isActive: Bool
 }
 
 /// Shown only if on-device storage can't be opened.

@@ -185,6 +185,7 @@ struct PrivacyView: View {
     @Environment(ProfileMirror.self) private var mirror
     @Environment(AccountStore.self) private var account
     @Environment(FoodLogUndo.self) private var foodUndo
+    @Environment(StrengthSessionEngine.self) private var strength
 
     @State private var confirmDelete = false
     @State private var asking: AIFeature?
@@ -303,7 +304,7 @@ struct PrivacyView: View {
 
     private func deleteAll() {
         do {
-            try LocalDataWipe.run(store: store, consent: consent, reminders: reminders, mirror: mirror, prices: prices, account: account, undo: foodUndo)
+            try LocalDataWipe.run(store: store, consent: consent, reminders: reminders, mirror: mirror, prices: prices, account: account, undo: foodUndo, strength: strength)
             haptics.play(.warning)
         } catch {
             showError = true

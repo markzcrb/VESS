@@ -13,37 +13,59 @@ import OSLog
 final class RestActivityController {
     private static let logger = Logger(subsystem: AppLog.subsystem, category: "RestActivity")
 
+    /// Every ActivityKit call runs in order, one after another: an end
+    /// still in flight is never adopted or updated by a later sync.
+    private var queue: Task<Void, Never>?
+
     func sync(engine: StrengthSessionEngine, display: StrengthDisplay) {
-        guard let session = engine.session else {
-            Self.endAll()
+        // Before launch has looked for a session left open, no session
+        // doesn't mean none: its activity must not be ended.
+        guard engine.session != nil || engine.hasLookedForOpenSession else { return }
+        let session = engine.session
+        let state = session.map { Self.state(engine: engine, session: $0, display: display) }
+        let startsActivity = engine.rest != nil
+        let previous = queue
+        queue = Task {
+            await previous?.value
+            await Self.apply(state, title: session?.title, startsActivity: startsActivity)
+        }
+    }
+
+    /// Ends every rest activity: Delete all data.
+    static func endAll() {
+        Task { await endAll() }
+    }
+
+    private static func endAll() async {
+        for activity in Activity<RestActivityAttributes>.activities {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
+    }
+
+    /// No state (no session): ends them all. Otherwise updates the running
+    /// one, or starts one at a rest.
+    private static func apply(_ state: RestActivityAttributes.ContentState?, title: String?, startsActivity: Bool) async {
+        guard let state, let title else {
+            await endAll()
             return
         }
-        let state = Self.state(engine: engine, session: session, display: display)
-        let content = ActivityContent(state: state, staleDate: state.restEndsAt)
         let activities = Activity<RestActivityAttributes>.activities.filter {
             $0.activityState == .active || $0.activityState == .stale
         }
         if let activity = activities.first {
             // Any extra one (it shouldn't happen) goes.
             for extra in activities.dropFirst() {
-                Task { await extra.end(nil, dismissalPolicy: .immediate) }
+                await extra.end(nil, dismissalPolicy: .immediate)
             }
             guard activity.content.state != state else { return }
-            Task { await activity.update(content) }
-        } else if engine.rest != nil, ActivityAuthorizationInfo().areActivitiesEnabled {
+            await activity.update(ActivityContent(state: state, staleDate: state.restEndsAt))
+        } else if startsActivity, ActivityAuthorizationInfo().areActivitiesEnabled {
             do {
-                _ = try Activity.request(attributes: RestActivityAttributes(sessionTitle: session.title),
-                                         content: content, pushType: nil)
+                _ = try Activity.request(attributes: RestActivityAttributes(sessionTitle: title),
+                                         content: ActivityContent(state: state, staleDate: state.restEndsAt), pushType: nil)
             } catch {
-                Self.logger.error("Starting the rest activity failed: \(error.localizedDescription, privacy: .public)")
+                logger.error("Starting the rest activity failed: \(error.localizedDescription, privacy: .public)")
             }
-        }
-    }
-
-    /// Ends every rest activity at once: no session, or Delete all data.
-    static func endAll() {
-        for activity in Activity<RestActivityAttributes>.activities {
-            Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }
     }
 
