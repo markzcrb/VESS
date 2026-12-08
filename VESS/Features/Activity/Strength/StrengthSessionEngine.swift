@@ -24,9 +24,6 @@ final class StrengthSessionEngine {
     private let logger = Logger(subsystem: AppLog.subsystem, category: "Strength")
 
     private(set) var session: WorkoutSession?
-    /// When the current rest ends. The seam for the rest timer and its Live
-    /// Activity (W02, a later stage); for now only the header pill reads it.
-    private(set) var restEndsAt: Date?
 
     private var history: [WorkoutSession] = []
     private var bestByExercise: [String: Double] = [:]
@@ -43,15 +40,28 @@ final class StrengthSessionEngine {
 
     var totalSetCount: Int { session?.exercises.reduce(0) { $0 + $1.sets.count } ?? 0 }
 
+    /// The rest running now (W02); saved with the session.
+    var rest: RestTimer? { session?.rest }
+
+    /// When the current rest ends: the header pill.
+    var restEndsAt: Date? { rest?.endsAt }
+
     // MARK: Start and resume
 
     /// Picks up the session left open by an earlier launch. `false` if there is none.
     @discardableResult
     func resume() -> Bool {
         guard session == nil else { return true }
-        guard let open = store.activeWorkoutSession else { return false }
+        guard var open = store.activeWorkoutSession else { return false }
         loadHistory()
-        session = open
+        // A rest that ran out while the app was closed is over: no late haptic.
+        if open.rest?.isOver(at: now()) == true {
+            open.rest = nil
+            session = open
+            persist()
+        } else {
+            session = open
+        }
         return true
     }
 
@@ -198,19 +208,56 @@ final class StrengthSessionEngine {
                 $0.completedAt = nil
             }
             // Un-checking the set that started the rest stops it.
-            if let completedAt = set.completedAt, restEndsAt == completedAt.addingTimeInterval(TimeInterval(exercise.restSeconds)) {
-                restEndsAt = nil
+            if rest?.setID == setID {
+                session?.rest = nil
+                persist()
             }
             return .undone
         }
         guard Self.isComplete(set, isBodyweight: exercise.isBodyweight) else { return nil }
         let date = now()
+        // Set before the save in `updateSet`, so the set and its rest are saved together.
+        session?.rest = exercise.restSeconds > 0
+            ? RestTimer(exerciseID: exerciseID, setID: setID, startedAt: date, seconds: exercise.restSeconds)
+            : nil
         updateSet(setID, exerciseID: exerciseID) {
             $0.isDone = true
             $0.completedAt = date
         }
-        restEndsAt = date.addingTimeInterval(TimeInterval(exercise.restSeconds))
         return .done(isNewBest: isNewBest(setID: setID, exerciseID: exerciseID))
+    }
+
+    // MARK: Rest
+
+    /// −15 s (`-RestTimer.step`) or +15 s.
+    func adjustRest(by seconds: TimeInterval) {
+        guard var rest = session?.rest else { return }
+        rest.adjust(by: seconds, now: now())
+        session?.rest = rest
+        persist()
+    }
+
+    func skipRest() {
+        guard session?.rest != nil else { return }
+        session?.rest = nil
+        persist()
+    }
+
+    /// Clears the rest once it is over. `true` only for the call that ended
+    /// it, so the zero haptic plays once.
+    @discardableResult
+    func endRestIfOver() -> Bool {
+        guard let rest = session?.rest, rest.isOver(at: now()) else { return false }
+        session?.rest = nil
+        persist()
+        return true
+    }
+
+    /// The set to do after the rest: the next undone set of the exercise
+    /// that started it, else the first undone set after it.
+    var nextSet: (exercise: WorkoutExercise, set: SetEntry)? {
+        guard let session else { return nil }
+        return StrengthRules.nextSet(in: session, after: session.rest?.exerciseID)
     }
 
     // MARK: Reading
@@ -250,9 +297,9 @@ final class StrengthSessionEngine {
         guard var finished = session.map(StrengthRules.trimmedForFinish), !finished.exercises.isEmpty else { return nil }
         let end = now()
         finished.end = end
+        finished.rest = nil
         try store.save(finished)
         session = nil
-        restEndsAt = nil
         return StrengthRules.summary(of: finished, history: history, end: end)
     }
 
@@ -261,7 +308,6 @@ final class StrengthSessionEngine {
         guard let id = session?.id else { return }
         try store.deleteWorkoutSession(id: id)
         session = nil
-        restEndsAt = nil
     }
 
     // MARK: Helpers

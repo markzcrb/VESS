@@ -46,6 +46,18 @@ nonisolated enum StrengthRules {
         return trimmed
     }
 
+    /// The next undone set: in `exerciseID` from its first undone set on,
+    /// then in the exercises after it, then from the top. `nil` when every
+    /// set is done.
+    static func nextSet(in session: WorkoutSession, after exerciseID: UUID?) -> (exercise: WorkoutExercise, set: SetEntry)? {
+        let start = session.exercises.firstIndex { $0.id == exerciseID } ?? 0
+        let ordered = session.exercises[start...] + session.exercises[..<start]
+        for exercise in ordered {
+            if let set = exercise.sets.first(where: { !$0.isDone }) { return (exercise, set) }
+        }
+        return nil
+    }
+
     static func doneSetCount(_ session: WorkoutSession) -> Int {
         session.exercises.reduce(0) { $0 + $1.sets.filter(\.isDone).count }
     }

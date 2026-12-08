@@ -43,6 +43,9 @@ nonisolated struct WorkoutSession: Identifiable, Codable, Hashable, Sendable {
     var templateId: UUID?
     /// In the order they are done.
     var exercises: [WorkoutExercise]
+    /// The rest running now (W02), saved with the session so it survives a
+    /// kill. Only on the open session; `nil` once it is finished.
+    var rest: RestTimer?
 
     init(id: UUID = UUID(), title: String, start: Date, end: Date? = nil, note: String? = nil,
          templateId: UUID? = nil, exercises: [WorkoutExercise] = []) {
