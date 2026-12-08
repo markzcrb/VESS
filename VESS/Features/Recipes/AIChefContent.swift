@@ -37,6 +37,13 @@ struct AIChefContent: View {
     @Environment(PlanStore.self) private var planStore
     @State private var swapped: Recipe?
 
+    /// `initialSort`: how the matches are sorted at first (W01's protein
+    /// card opens AI Chef on Most protein).
+    init(initialSort: Sort = .best, onSaved: @escaping () -> Void = {}) {
+        self.onSaved = onSaved
+        _sort = State(initialValue: initialSort)
+    }
+
     /// Matches shown: the best as a card, the rest as rows.
     static let shownMatches = 6
 

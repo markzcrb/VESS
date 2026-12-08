@@ -517,6 +517,7 @@ extension View {
             .environment(AIConsentStore(defaults: UserDefaults(suiteName: "preview") ?? .standard))
             .environment(RecipeCatalog(recipes: MockData.catalogRecipes))
             .environment(GenericFoodDatabase(foods: Array(MockData.genericFoods.values)))
+            .environment(StrengthSessionEngine(store: store))
     }
 
     private var previewAccount: AccountStore {

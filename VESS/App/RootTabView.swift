@@ -32,6 +32,10 @@ struct RootTabView: View {
     @State private var coachRequests = 0
     /// Counts Today › Diary taps; Nutrition shows today on each.
     @State private var diaryRequests = 0
+    /// W01, the strength session sheet. Closing it keeps the session.
+    @State private var showsStrength = false
+    @State private var didResumeStrength = false
+    @Environment(StrengthSessionEngine.self) private var strength
 
     private let calendar = Calendar.current
 
@@ -125,6 +129,22 @@ struct RootTabView: View {
             diaryRequests += 1
             selection = .nutrition
         })
+        .environment(\.vessOpenStrength, VESSOpenStrengthAction {
+            showsStrength = true
+        })
+        .sheet(isPresented: $showsStrength) {
+            StrengthSessionView()
+        }
+        // A session left open (the app was closed or killed) comes back on launch.
+        .task {
+            guard !didResumeStrength else { return }
+            didResumeStrength = true
+            if strength.resume() { showsStrength = true }
+        }
+        // Finished or discarded: W01 closes, with any sheet over it.
+        .onChange(of: strength.isActive) { _, isActive in
+            if !isActive { showsStrength = false }
+        }
         .sheet(item: Binding(
             get: { addRequest },
             set: { new in
@@ -311,6 +331,20 @@ struct VESSOpenCoachAction {
 
 extension EnvironmentValues {
     @Entry var vessOpenCoach: VESSOpenCoachAction = .none
+}
+
+/// Activity › Start strength workout (or Resume): shows W01 over the tabs.
+/// Set by `RootTabView`; start the session first, then call it.
+struct VESSOpenStrengthAction {
+    let handler: () -> Void
+
+    func callAsFunction() { handler() }
+
+    static let none = VESSOpenStrengthAction {}
+}
+
+extension EnvironmentValues {
+    @Entry var vessOpenStrength: VESSOpenStrengthAction = .none
 }
 
 /// Today › Diary: switches to the Nutrition tab, on today. Set by

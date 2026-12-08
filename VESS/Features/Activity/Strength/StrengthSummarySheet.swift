@@ -1,0 +1,94 @@
+import SwiftUI
+
+/// Finish (W01): duration, sets, volume and new bests from
+/// `StrengthSessionEngine.summary()`. Done saves the session and closes W01.
+struct StrengthSummarySheet: View {
+    let summary: WorkoutSummary
+    let display: StrengthDisplay
+    /// Saves; `false` if the save failed (the sheet stays and the error shows).
+    let onDone: () -> Bool
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var showError = false
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: VESSSpacing.section) {
+                    Text(verbatim: summary.title)
+                        .vessTextStyle(.editorialL)
+                        .foregroundStyle(VESSColor.text)
+                        .accessibilityAddTraits(.isHeader)
+
+                    VESSRowGroup {
+                        VESSListRow(title: Text("Duration"),
+                                    value: Text(verbatim: VESSFormat.duration(minutes: summary.duration / 60)),
+                                    showsChevron: false)
+                        VESSListRow(title: Text("Sets"), value: Text(verbatim: "\(summary.setCount)"), showsChevron: false)
+                        VESSListRow(title: Text("Volume"), value: Text(verbatim: volume), showsChevron: false)
+                    }
+                    .vessHairlineBottom()
+
+                    if !summary.newBests.isEmpty {
+                        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                            VESSSectionHeader(title: "New bests")
+                            VESSRowGroup {
+                                ForEach(summary.newBests, id: \.exerciseId) { line in
+                                    VESSListRow(title: Text(verbatim: line.name), subtitle: bestSet(line),
+                                                value: line.bestEstimatedOneRepMax.map { Text("e1RM \(display.estimate($0))") },
+                                                showsChevron: false)
+                                }
+                            }
+                            .vessHairlineBottom()
+                        }
+                    }
+
+                    // Step 4: "Save as template" goes here, above Done.
+                }
+                .padding(.horizontal, VESSSpacing.screenInset)
+                .padding(.top, VESSSpacing.md)
+                .padding(.bottom, VESSSpacing.huge)
+            }
+            .background(VESSColor.card)
+            .vessBottomAction {
+                Button("Done") {
+                    if onDone() { dismiss() } else { showError = true }
+                }
+                .buttonStyle(.vessPrimary)
+                .accessibilityIdentifier("strength.summary.done")
+            }
+            .vessSheetHeader("Workout", leading: .close { dismiss() })
+            .vessErrorAlert(isPresented: $showError)
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .presentationCornerRadius(VESSRadius.sheet)
+    }
+
+    /// "4 820 kg": warm-ups and bodyweight sets add nothing.
+    private var volume: String {
+        VESSFormat.number(display.unit.display(fromKilograms: summary.totalVolumeKg), fractionLength: 0...0)
+            + VESSFormat.unitSpace + String(localized: display.unitTitle)
+    }
+
+    private func bestSet(_ line: WorkoutSummary.ExerciseLine) -> Text? {
+        guard let set = line.bestSet, let weight = set.weightKg else { return nil }
+        return Text("\(display.weightWithUnit(weight)) × \(set.reps)")
+    }
+}
+
+#if DEBUG
+#Preview("Summary") {
+    let bench = SetEntry(index: 1, weightKg: 72.5, reps: 9, isDone: true)
+    Color.clear
+        .sheet(isPresented: .constant(true)) {
+            StrengthSummarySheet(
+                summary: WorkoutSummary(title: "Upper body", date: .now, duration: 52 * 60, totalVolumeKg: 1_812.5, setCount: 7,
+                                        exercises: [.init(exerciseId: "bench-press", name: "Bench press", setCount: 3, bestSet: bench,
+                                                          bestEstimatedOneRepMax: 94.25, isNewBest: true)]),
+                display: StrengthDisplay(unit: nil)
+            ) { true }
+        }
+        .preferredColorScheme(.dark)
+}
+#endif

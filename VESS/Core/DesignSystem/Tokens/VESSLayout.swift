@@ -51,6 +51,20 @@ enum VESSSize {
     static let keyboardDoneBar: CGFloat = 36
 }
 
+/// The strength set table (W01): SET, PREVIOUS, weight, REPS and ✓ columns
+/// on a 362 pt row. PREVIOUS takes what is left.
+enum VESSSetTable {
+    static let rowHeight: CGFloat = 48
+    /// Input boxes and the ✓ button.
+    static let cellHeight: CGFloat = 36
+    static let setColumn: CGFloat = 36
+    static let weightColumn: CGFloat = 78
+    static let repsColumn: CGFloat = 70
+    static let checkSize: CGFloat = 36
+    /// The rest pill in the session header.
+    static let restPillHeight: CGFloat = 36
+}
+
 /// `VESSSwipeActions` geometry (iOS 26 Notes: round buttons with a label
 /// under each, to the right of a row that slides left).
 enum VESSSwipeLayout {

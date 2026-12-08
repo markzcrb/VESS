@@ -1,14 +1,15 @@
 import SwiftUI
 
-/// The six haptics VESS uses, and nothing else (Redesign/docs/MOTION.md):
+/// The seven haptics VESS uses, and nothing else (Redesign/docs/MOTION.md):
 /// - `add`: a soft impact when the + opens the Add sheet;
 /// - `threshold`: a light impact when a full swipe reaches its commit point;
 /// - `selection`: chips, tabs, segments, cards and calendar days;
 /// - `success`: something saved or added;
 /// - `warning`: something deleted;
-/// - `error`: an error alert appears.
+/// - `error`: an error alert appears;
+/// - `record`: a heavy impact when a strength set is a new best.
 enum VESSHaptic {
-    case add, threshold, selection, success, warning, error
+    case add, threshold, selection, success, warning, error, record
 
     var feedback: SensoryFeedback {
         switch self {
@@ -18,6 +19,7 @@ enum VESSHaptic {
         case .success: .success
         case .warning: .warning
         case .error: .error
+        case .record: .impact(weight: .heavy)
         }
     }
 }
@@ -58,7 +60,7 @@ final class VESSHaptics {
         case .warning: warningCount += 1
         // Selection and the swipe threshold follow a view's own state, and
         // errors follow the alert being shown: use `vessHaptic(_:trigger:)`.
-        case .threshold, .selection, .error: break
+        case .threshold, .selection, .error, .record: break
         }
     }
 }

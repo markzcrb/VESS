@@ -8,6 +8,8 @@ struct ActivityView: View {
     @Environment(LocalStore.self) private var store
     @Environment(HealthDataStore.self) private var health
     @Environment(\.vessOpenAdd) private var openAdd
+    @Environment(\.vessOpenStrength) private var openStrength
+    @Environment(StrengthSessionEngine.self) private var strength
 
     @State private var showInfo = false
     @State private var showSteps = false
@@ -129,7 +131,7 @@ struct ActivityView: View {
         workoutsSection(workouts: data.workouts(since: data.day(offset: -6)), data: data)
 
         ActivityFootnote(text: Text("Energy for entered workouts is an estimate from duration and effort, not a measurement. UMEVA never estimates steps."))
-        logWorkoutButton
+        workoutButtons
     }
 
     private static func trend(_ comparison: ActivityTrends.Comparison) -> VESSTrend {
@@ -168,7 +170,7 @@ struct ActivityView: View {
         .frame(maxWidth: .infinity)
 
         enteredSection(title: "Entered by you", data: data)
-        logWorkoutButton
+        workoutButtons
     }
 
     private var disconnectedMessage: Text {
@@ -213,7 +215,7 @@ struct ActivityView: View {
 
         enteredSection(title: "Entered by you", data: data)
         ActivityFootnote(text: Text("Your entered workouts are saved while Health data refreshes."))
-        logWorkoutButton
+        workoutButtons
     }
 
     // MARK: Sync error (D07)
@@ -290,7 +292,7 @@ struct ActivityView: View {
         }
 
         enteredSection(title: "Entered workouts are saved", data: data)
-        logWorkoutButton
+        workoutButtons
     }
 
     // MARK: Shared
@@ -329,6 +331,31 @@ struct ActivityView: View {
             }
         }
         .vessHairlineBottom()
+    }
+
+    /// Strength (W01) first, then Log a workout.
+    private var workoutButtons: some View {
+        VStack(spacing: VESSSpacing.sm) {
+            Button {
+                strength.start(title: String(localized: "Strength", comment: "The title of a new strength workout."))
+                openStrength()
+            } label: {
+                Label(strength.isActive ? "Resume workout" : "Start strength workout", systemImage: "dumbbell")
+            }
+            .buttonStyle(.vessSecondary)
+            .accessibilityIdentifier("activity.startStrength")
+            if !strength.isActive, strength.lastFinishedSession != nil {
+                Button {
+                    strength.repeatLast()
+                    openStrength()
+                } label: {
+                    Label("Repeat last", systemImage: "arrow.counterclockwise")
+                }
+                .buttonStyle(.vessSecondary)
+                .accessibilityIdentifier("activity.repeatStrength")
+            }
+            logWorkoutButton
+        }
     }
 
     private var logWorkoutButton: some View {

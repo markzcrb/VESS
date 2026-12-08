@@ -1,0 +1,417 @@
+import SwiftUI
+
+/// One exercise in W01: its name, e1RM or Bodyweight pill and menu, the
+/// note, the set table and "Add set". Renders the engine's state and calls
+/// it; sheets and dialogs for the menu live in `StrengthSessionView`.
+struct StrengthExerciseBlock: View {
+    let exercise: WorkoutExercise
+    /// Its position in the session, for the UI tests' identifiers.
+    let position: Int
+    let isFirst: Bool
+    let isLast: Bool
+    let display: StrengthDisplay
+    let onReplace: () -> Void
+    let onNote: () -> Void
+    let onRemove: () -> Void
+    /// A set was checked: the view plays the haptic.
+    let onCheck: (StrengthSessionEngine.SetCheck) -> Void
+
+    @Environment(StrengthSessionEngine.self) private var engine
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Rest times offered in the menu, in seconds.
+    static let restOptions = [30, 45, 60, 90, 120, 150, 180, 240, 300]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            head
+            if let note = exercise.note {
+                Text(verbatim: note)
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(spacing: 0) {
+                StrengthSetHeader(display: display)
+                ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { offset, set in
+                    StrengthSetRow(
+                        set: set,
+                        exercise: exercise,
+                        number: workingNumber(of: offset),
+                        identifier: "strength.set.\(position).\(offset)",
+                        display: display,
+                        previous: engine.previous(setID: set.id, exerciseID: exercise.id),
+                        isNewBest: engine.isNewBest(setID: set.id, exerciseID: exercise.id),
+                        onCheck: onCheck
+                    )
+                }
+            }
+            Button {
+                engine.addSet(exerciseID: exercise.id)
+            } label: {
+                Label("Add set", systemImage: "plus")
+                    .labelStyle(AddSetLabelStyle())
+            }
+            .buttonStyle(.vessQuiet)
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel(Text("Add set to \(exercise.exerciseName)"))
+            .accessibilityIdentifier("strength.addSet.\(position)")
+        }
+    }
+
+    // MARK: Head
+
+    @ViewBuilder
+    private var head: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                name
+                HStack(spacing: VESSSpacing.xs) {
+                    pill
+                    Spacer(minLength: 0)
+                    menu
+                }
+            }
+        } else {
+            HStack(spacing: VESSSpacing.xs) {
+                name
+                Spacer(minLength: VESSSpacing.xs)
+                pill
+                menu
+            }
+        }
+    }
+
+    private var name: some View {
+        Text(verbatim: exercise.exerciseName)
+            .vessTextStyle(.titleL)
+            .foregroundStyle(VESSColor.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private var pill: some View {
+        if let best = engine.historyBest(exerciseId: exercise.exerciseId) {
+            VESSPill(text: Text("e1RM \(display.estimate(best))"))
+                .accessibilityLabel(Text("Best estimated one-rep max, \(display.estimate(best))"))
+        } else if exercise.isBodyweight {
+            VESSPill(text: Text("Bodyweight"))
+        }
+    }
+
+    private var menu: some View {
+        Menu {
+            Button("Replace", systemImage: "arrow.triangle.2.circlepath", action: onReplace)
+            Button("Move up", systemImage: "arrow.up") { engine.moveExercise(id: exercise.id, by: -1) }
+                .disabled(isFirst)
+            Button("Move down", systemImage: "arrow.down") { engine.moveExercise(id: exercise.id, by: 1) }
+                .disabled(isLast)
+            Picker(selection: Binding(
+                get: { exercise.restSeconds },
+                set: { engine.setRest(seconds: $0, exerciseID: exercise.id) }
+            )) {
+                ForEach(restOptions, id: \.self) { seconds in
+                    Text(verbatim: StrengthDisplay.clock(TimeInterval(seconds))).tag(seconds)
+                }
+            } label: {
+                Label("Rest time", systemImage: "timer")
+            }
+            .pickerStyle(.menu)
+            Button(exercise.note == nil ? "Add note" : "Edit note", systemImage: "note.text", action: onNote)
+            Divider()
+            Button("Remove", systemImage: "trash", role: .destructive, action: onRemove)
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(VESSColor.secondaryText)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text("More for \(exercise.exerciseName)"))
+        .accessibilityIdentifier("strength.menu.\(position)")
+    }
+
+    /// The menu's rest times, with the current one if it isn't a preset.
+    private var restOptions: [Int] {
+        Self.restOptions.contains(exercise.restSeconds)
+            ? Self.restOptions
+            : (Self.restOptions + [exercise.restSeconds]).sorted()
+    }
+
+    /// Working sets are numbered 1, 2, 3…; warm-ups show "W" and don't count.
+    private func workingNumber(of offset: Int) -> Int? {
+        guard !exercise.sets[offset].isWarmup else { return nil }
+        return exercise.sets[...offset].filter { !$0.isWarmup }.count
+    }
+}
+
+/// "+ Add set": the plus inline with the words, in the link accent.
+private struct AddSetLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: VESSSpacing.xxs) {
+            configuration.icon
+            configuration.title
+        }
+    }
+}
+
+// MARK: - Set table
+
+/// SET · PREVIOUS · KG · REPS, in tracked caps over the columns.
+private struct StrengthSetHeader: View {
+    let display: StrengthDisplay
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                HStack(spacing: VESSSpacing.xs) {
+                    label(display.unitTitle).frame(maxWidth: .infinity)
+                    label("Reps").frame(maxWidth: .infinity)
+                    Color.clear.frame(width: VESSHitTarget.minimum, height: 0)
+                }
+            } else {
+                HStack(spacing: 0) {
+                    label("Set").frame(width: VESSSetTable.setColumn, alignment: .leading)
+                    label("Previous")
+                        .padding(.leading, VESSSpacing.sm)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    label(display.unitTitle).frame(width: VESSSetTable.weightColumn)
+                        .padding(.trailing, VESSSpacing.xs)
+                    label("Reps").frame(width: VESSSetTable.repsColumn)
+                    Color.clear.frame(width: VESSHitTarget.minimum, height: 0)
+                        .padding(.leading, VESSSpacing.xxs)
+                }
+            }
+        }
+        .padding(.horizontal, VESSSpacing.xxs)
+        .padding(.top, VESSSpacing.xxs)
+        .accessibilityHidden(true)
+    }
+
+    private func label(_ title: LocalizedStringResource) -> some View {
+        Text(title)
+            .vessTextStyle(.labelCapsS)
+            .foregroundStyle(VESSColor.tertiaryText)
+            .lineLimit(1)
+    }
+}
+
+/// One set: number (or W), Previous, weight and reps boxes and ✓. Done sets
+/// sit on a green tint; a new best gets its pill underneath. Swipe left to
+/// delete, long-press to toggle warm-up.
+private struct StrengthSetRow: View {
+    let set: SetEntry
+    let exercise: WorkoutExercise
+    /// `nil` for a warm-up.
+    let number: Int?
+    let identifier: String
+    let display: StrengthDisplay
+    let previous: SetEntry?
+    let isNewBest: Bool
+    let onCheck: (StrengthSessionEngine.SetCheck) -> Void
+
+    @Environment(StrengthSessionEngine.self) private var engine
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            VESSSwipeActions(actions: [.delete("Delete set") { engine.deleteSet(id: set.id, exerciseID: exercise.id) }],
+                             combinesForAccessibility: false) {
+                row
+                    .background {
+                        RoundedRectangle(cornerRadius: VESSRadius.thumbnail, style: .continuous)
+                            .fill(set.isDone ? VESSColor.tintOptimal : Color.clear)
+                    }
+                    .animation(reduceMotion ? nil : VESSMotion.selection, value: set.isDone)
+                    // Two done rows read as two tints, as in Figma.
+                    .padding(.vertical, VESSSpacing.xxs / 2)
+                    .onLongPressGesture { engine.toggleWarmup(setID: set.id, exerciseID: exercise.id) }
+            }
+            if isNewBest, let weight = set.weightKg {
+                let estimate = StrengthRules.estimatedOneRepMax(set).map(display.estimate) ?? ""
+                VESSPill(text: Text("New best · \(display.weightWithUnit(weight)) × \(set.reps) · e1RM \(estimate)"), tone: .positive)
+                    .padding(.bottom, VESSSpacing.xxs)
+                    .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : VESSMotion.selection, value: isNewBest)
+    }
+
+    // MARK: Layout
+
+    @ViewBuilder
+    private var row: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.sm) {
+                    setCell
+                    previousCell
+                }
+                HStack(spacing: VESSSpacing.xs) {
+                    weightField.frame(maxWidth: .infinity)
+                    repsField.frame(maxWidth: .infinity)
+                    checkButton
+                }
+            }
+            .padding(VESSSpacing.xs)
+        } else {
+            HStack(spacing: 0) {
+                setCell.frame(width: VESSSetTable.setColumn, alignment: .leading)
+                previousCell
+                    .padding(.leading, VESSSpacing.sm)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                weightField.frame(width: VESSSetTable.weightColumn)
+                    .padding(.trailing, VESSSpacing.xs)
+                repsField.frame(width: VESSSetTable.repsColumn)
+                checkButton.padding(.leading, VESSSpacing.xxs)
+            }
+            .padding(.horizontal, VESSSpacing.xxs)
+            .frame(minHeight: VESSSetTable.rowHeight)
+        }
+    }
+
+    // MARK: Cells
+
+    private var setName: Text {
+        number.map { Text("Set \($0)") } ?? Text("Warm-up set")
+    }
+
+    private var setCell: some View {
+        Text(verbatim: number.map { "\($0)" } ?? String(localized: "W", comment: "A warm-up set in the strength set table. One letter."))
+            .vessTextStyle(.numberS)
+            .foregroundStyle(isNewBest ? VESSColor.statusOptimalText : (number == nil ? VESSColor.secondaryText : VESSColor.text))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(setName)
+            .accessibilityValue(previous.map { Text("Previous \(display.previous($0))") } ?? Text("No previous set"))
+            .accessibilityHint(Text("Swipe up or down for actions."))
+            .accessibilityAction(named: Text(number == nil ? "Mark as working set" : "Mark as warm-up")) {
+                engine.toggleWarmup(setID: set.id, exerciseID: exercise.id)
+            }
+            .accessibilityAction(named: Text("Delete set")) {
+                engine.deleteSet(id: set.id, exerciseID: exercise.id)
+            }
+    }
+
+    private var previousCell: some View {
+        Text(verbatim: previous.map(display.previous) ?? "–")
+            .vessTextStyle(.bodyS)
+            .foregroundStyle(VESSColor.tertiaryText)
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityHidden(true)
+    }
+
+    private var weightField: some View {
+        StrengthNumberField(
+            value: set.weightKg.map(display.weight) ?? "",
+            placeholder: exercise.isBodyweight ? String(localized: "BW") : "–",
+            placeholderIsValue: exercise.isBodyweight,
+            isDecimal: true,
+            isDone: set.isDone,
+            label: Text("\(setName), \(Text(display.unitTitle))"),
+            identifier: "\(identifier).kg"
+        ) { text in
+            engine.setWeight(display.kilograms(fromTyped: text), setID: set.id, exerciseID: exercise.id)
+        }
+    }
+
+    private var repsField: some View {
+        StrengthNumberField(
+            value: set.reps > 0 ? "\(set.reps)" : "",
+            placeholder: "–",
+            placeholderIsValue: false,
+            isDecimal: false,
+            isDone: set.isDone,
+            label: Text("\(setName), reps"),
+            identifier: "\(identifier).reps"
+        ) { text in
+            engine.setReps(Int(text.trimmingCharacters(in: .whitespaces)) ?? 0, setID: set.id, exerciseID: exercise.id)
+        }
+    }
+
+    private var checkButton: some View {
+        Button {
+            if let result = engine.toggleDone(setID: set.id, exerciseID: exercise.id) { onCheck(result) }
+        } label: {
+            Image(systemName: "checkmark")
+                .font(.body.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .foregroundStyle(set.isDone ? VESSColor.onAccent : VESSColor.tertiaryText)
+                .frame(width: VESSSetTable.checkSize, height: VESSSetTable.checkSize)
+                .background(set.isDone ? VESSColor.statusOptimal : VESSColor.fill,
+                            in: RoundedRectangle(cornerRadius: VESSRadius.small, style: .continuous))
+                .animation(reduceMotion ? nil : VESSMotion.selection, value: set.isDone)
+                .frame(width: VESSHitTarget.minimum, height: VESSHitTarget.minimum)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("\(setName) done"))
+        .accessibilityAddTraits(set.isDone ? .isSelected : [])
+        .accessibilityIdentifier("\(identifier).check")
+    }
+}
+
+/// A weight or reps box. Shows the engine's value; while focused it keeps
+/// what is typed (so "72," isn't rewritten to "72") and sends each change.
+private struct StrengthNumberField: View {
+    /// The engine's value, formatted; empty when there is none.
+    let value: String
+    let placeholder: String
+    /// "BW" reads as a value, "–" as an empty box.
+    let placeholderIsValue: Bool
+    let isDecimal: Bool
+    let isDone: Bool
+    let label: Text
+    let identifier: String
+    let commit: (String) -> Void
+
+    @State private var text = ""
+    @FocusState private var isFocused: Bool
+    @ScaledMetric(relativeTo: .title3) private var height = VESSSetTable.cellHeight
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: VESSRadius.small, style: .continuous)
+
+        TextField(text: $text, prompt: Text(verbatim: "")) { label }
+            .keyboardType(isDecimal ? .decimalPad : .numberPad)
+            .focused($isFocused)
+            .multilineTextAlignment(.center)
+            .vessTextStyle(.numberRow)
+            .foregroundStyle(VESSColor.text)
+            .background {
+                if text.isEmpty {
+                    Text(verbatim: placeholder)
+                        .vessTextStyle(.numberRow)
+                        .foregroundStyle(placeholderIsValue ? VESSColor.text : VESSColor.tertiaryText)
+                        .lineLimit(1)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, VESSSpacing.xxs)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(isDone && !isFocused ? Color.clear : VESSColor.fill, in: shape)
+            .overlay { if isFocused { shape.strokeBorder(VESSColor.borderStrong, lineWidth: 1) } }
+            // The 36 pt box inside a 44 pt target.
+            .padding(.vertical, max(0, (VESSHitTarget.minimum - height) / 2))
+            .contentShape(Rectangle())
+            .onTapGesture { isFocused = true }
+            .accessibilityValue(text.isEmpty ? Text(verbatim: placeholderIsValue ? placeholder : "") : Text(verbatim: text))
+            .accessibilityIdentifier(identifier)
+            .onChange(of: value, initial: true) { _, new in
+                if !isFocused { text = new }
+            }
+            .onChange(of: text) { _, new in
+                if isFocused, new != value { commit(new) }
+            }
+            .onChange(of: isFocused) { _, focused in
+                // Leaving the box shows the value as stored ("72,50" → "72,5").
+                if !focused { text = value }
+            }
+    }
+}

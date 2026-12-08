@@ -314,7 +314,7 @@ final class StrengthSessionEngine {
     }
 
     /// Last time's sets as new, undone sets with the same weight and reps.
-    private static func prefilled(from last: WorkoutExercise) -> [SetEntry] {
+    nonisolated private static func prefilled(from last: WorkoutExercise) -> [SetEntry] {
         last.sets.enumerated().map { SetEntry(index: $0.offset, weightKg: $0.element.weightKg, reps: $0.element.reps, isWarmup: $0.element.isWarmup) }
     }
 

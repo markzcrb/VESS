@@ -44,7 +44,7 @@ Tokens: `VESSSwipeLayout`, `VESSMotion.swipeSettle`, `swipeExit`, `swipeCollapse
 
 ## Haptics
 
-All haptics go through `VESSHaptic` (`VESS/Core/DesignSystem/Tokens/VESSHaptics.swift`). There are six kinds and no others:
+All haptics go through `VESSHaptic` (`VESS/Core/DesignSystem/Tokens/VESSHaptics.swift`). There are seven kinds and no others:
 
 - **Add:** a soft impact.
 - **Threshold:** a light impact, when a full swipe reaches the point where letting go deletes.
@@ -52,6 +52,7 @@ All haptics go through `VESSHaptic` (`VESS/Core/DesignSystem/Tokens/VESSHaptics.
 - **Success:** played when something is saved or added.
 - **Warning:** played when something is deleted.
 - **Error:** the system error feedback, played when an error alert appears.
+- **Record:** a heavy impact, played instead of Success when a strength set is a new best.
 
 A view plays a haptic on a state change with `vessHaptic(_:trigger:)`. An action whose view closes straight away (Save or Delete in a sheet) calls `haptics.play(_:)` on `\.vessHaptics`, and the app root plays it, so it isn't lost when the sheet closes. Haptics follow the system setting; UMEVA has no switch of its own.
 
@@ -72,6 +73,8 @@ A view plays a haptic on a state change with `vessHaptic(_:trigger:)`. An action
 | Food, drink, workout or Cook & log logged | Success | Each log (with the Undo toast) | `AppRootView` via `FoodLogUndo.loggedCount` |
 | Water added on Today | Success | Each add | `TodayView` |
 | Habit ticked | Success | Becomes done (unticking is silent) | `VESSHabitRow` |
+| Strength set checked (W01) | Success, or Record (heavy impact) when the set is a new best | Set becomes done (un-checking is silent; a set without reps or weight does nothing) | `StrengthSessionView` |
+| Strength set row (W01) | — | The done tint fades in and out (0.25 s, `VESSMotion.selection`); with Reduce Motion it changes at once | `StrengthSetRow` |
 | Habit saved or suggestion added | Success | Save | `AddHabitSheet` → `haptics.play` |
 | Drink edited | Success | Save | `EditDrinkSheet` |
 | Shopping stored in the pantry | Success | Done shopping | `GroceryViews` |

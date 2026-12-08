@@ -6,6 +6,8 @@ import SwiftUI
 struct AppRootView: View {
     @State private var store: LocalStore?
     @State private var lookup: FoodLookupService?
+    /// The strength session (W01), next to the store: closing its sheet keeps it.
+    @State private var strength: StrengthSessionEngine?
     @State private var health = Self.makeHealth()
     @State private var foodUndo = FoodLogUndo()
     @State private var reminders = Self.makeReminders()
@@ -61,6 +63,14 @@ struct AppRootView: View {
         let store = Self.makeDebugStore()
         _store = State(initialValue: store)
         _lookup = State(initialValue: store.map { Self.makeLookup(store: $0) })
+        let strength = store.map { StrengthSessionEngine(store: $0) }
+        _strength = State(initialValue: strength)
+        #if DEBUG
+        // Captures: W01 as in Figma, over a finished session.
+        if ProcessInfo.processInfo.arguments.contains("-strengthDemo"), let store, let strength {
+            StrengthDemo.seed(store: store, engine: strength)
+        }
+        #endif
         _isOpening = State(initialValue: store == nil)
         _showsSplash = State(initialValue: store == nil)
         #if DEBUG
@@ -72,7 +82,7 @@ struct AppRootView: View {
 
     var body: some View {
         Group {
-            if let store, let lookup {
+            if let store, let lookup, let strength {
                 Group {
                     if store.profile == nil {
                         OnboardingFlow { restored in
@@ -109,6 +119,7 @@ struct AppRootView: View {
                 .environment(prices)
                 .environment(mirror)
                 .environment(planStore)
+                .environment(strength)
                 // The iCloud copy follows the profile (when that's on).
                 .onChange(of: store.profile, initial: true) { _, profile in
                     if let profile { mirror.save(profile) }
@@ -299,6 +310,7 @@ struct AppRootView: View {
             NotificationResponder.shared.attach(opened)
             store = opened
             lookup = Self.makeLookup(store: opened)
+            strength = StrengthSessionEngine(store: opened)
             LaunchTiming.mark("store")
             // The launch's "became active" came before the store was open.
             if scenePhase == .active { refreshOnActive() }
