@@ -9,7 +9,12 @@ import OSLog
 /// "Upper body" session 32:15 in: bench sets 1–2 done at 72,5 × 8 and
 /// 72,5 × 9 (set 2 a new best), set 3 not done; pull-up set 1 done BW × 10,
 /// set 2 not done; 1:12 of rest left.
+///
+/// `-strengthRestDemo` too: W02 as in Figma (275:72) over it: the pull-up
+/// set not done, 1:12 left of a 2:00 rest after bench set 2.
 enum StrengthDemo {
+    static var opensRest: Bool { ProcessInfo.processInfo.arguments.contains("-strengthRestDemo") }
+
     static func seed(store: LocalStore, engine: StrengthSessionEngine) {
         guard let bench = ExerciseLibrary.exercise(id: "bench-press"),
               let pullUp = ExerciseLibrary.exercise(id: "pull-up") else { return }
@@ -36,18 +41,20 @@ enum StrengthDemo {
             ))
             let pullUpSet = SetEntry(index: 0, reps: 10)
             let pullUpExercise = WorkoutExercise(exercise: pullUp, restSeconds: 72, sets: [pullUpSet, SetEntry(index: 1)])
-            try store.save(WorkoutSession(
-                title: "Upper body", start: now.addingTimeInterval(-(32 * 60 + 15)),
-                exercises: [
-                    WorkoutExercise(exercise: bench, sets: [
-                        SetEntry(index: 0, weightKg: 72.5, reps: 8, isDone: true, completedAt: now.addingTimeInterval(-400)),
-                        SetEntry(index: 1, weightKg: 72.5, reps: 9, isDone: true, completedAt: now.addingTimeInterval(-250)),
-                        SetEntry(index: 2, weightKg: 72.5, reps: 8),
-                    ]),
-                    pullUpExercise,
-                ]
-            ))
+            let benchSet = SetEntry(index: 1, weightKg: 72.5, reps: 9, isDone: true, completedAt: now.addingTimeInterval(-48))
+            let benchExercise = WorkoutExercise(exercise: bench, sets: [
+                SetEntry(index: 0, weightKg: 72.5, reps: 8, isDone: true, completedAt: now.addingTimeInterval(-400)),
+                benchSet,
+                SetEntry(index: 2, weightKg: 72.5, reps: 8),
+            ])
+            var open = WorkoutSession(title: "Upper body", start: now.addingTimeInterval(-(32 * 60 + 15)),
+                                      exercises: [benchExercise, pullUpExercise])
+            if opensRest {
+                open.rest = RestTimer(exerciseID: benchExercise.id, setID: benchSet.id, startedAt: now.addingTimeInterval(-48), seconds: 120)
+            }
+            try store.save(open)
             engine.resume()
+            guard !opensRest else { return }
             // Checked through the engine, so the rest pill runs (72 s).
             engine.toggleDone(setID: pullUpSet.id, exerciseID: pullUpExercise.id)
         } catch {

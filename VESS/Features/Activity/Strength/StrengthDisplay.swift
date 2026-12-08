@@ -41,6 +41,43 @@ struct StrengthDisplay {
         return "\(weight) × \(set.reps)"
     }
 
+    /// The set after the rest, for W02 and the Live Activity: "Set 3 · 72,5 kg × 8".
+    func nextSet(_ set: SetEntry, in exercise: WorkoutExercise) -> String {
+        switch (Self.workingNumber(of: set, in: exercise), load(set)) {
+        case let (number?, load?): String(localized: "Set \(number) · \(load)", comment: "The next strength set: its number and weight × reps, such as Set 3 · 72,5 kg × 8.")
+        case let (number?, nil): String(localized: "Set \(number)", comment: "A working set's name, such as Set 2: for VoiceOver, and the next set after a rest.")
+        case let (nil, load?): String(localized: "Warm-up · \(load)", comment: "The next strength set is a warm-up: weight × reps, such as Warm-up · 40 kg × 10.")
+        case (nil, nil): String(localized: "Warm-up", comment: "The next strength set is a warm-up, with no weight or reps entered yet.")
+        }
+    }
+
+    /// "Next: Bench press · set 3 · 72,5 kg × 8".
+    func nextSetFull(_ set: SetEntry, in exercise: WorkoutExercise) -> String {
+        let name = exercise.exerciseName
+        switch (Self.workingNumber(of: set, in: exercise), load(set)) {
+        case let (number?, load?): return String(localized: "Next: \(name) · set \(number) · \(load)", comment: "W02: the set after the rest, such as Next: Bench press · set 3 · 72,5 kg × 8.")
+        case let (number?, nil): return String(localized: "Next: \(name) · set \(number)", comment: "W02: the set after the rest, with no weight or reps entered yet.")
+        case let (nil, load?): return String(localized: "Next: \(name) · warm-up · \(load)", comment: "W02: the set after the rest is a warm-up, such as Next: Bench press · warm-up · 40 kg × 10.")
+        case (nil, nil): return String(localized: "Next: \(name) · warm-up", comment: "W02: the set after the rest is a warm-up, with no weight or reps entered yet.")
+        }
+    }
+
+    /// "72,5 kg × 8", "72,5 kg", "10 reps" (bodyweight); `nil` with neither.
+    private func load(_ set: SetEntry) -> String? {
+        switch (set.weightKg.flatMap { $0 > 0 ? $0 : nil }, set.reps > 0) {
+        case let (weight?, true): String(localized: "\(weightWithUnit(weight)) × \(set.reps)", comment: "A strength set: weight with unit × reps, such as 72,5 kg × 9.")
+        case let (weight?, false): weightWithUnit(weight)
+        case (nil, true): String(localized: "\(set.reps) reps", comment: "A bodyweight strength set's reps, such as 10 reps.")
+        case (nil, false): nil
+        }
+    }
+
+    /// Working sets are numbered 1, 2, 3…; `nil` for a warm-up (as in the set table).
+    private static func workingNumber(of set: SetEntry, in exercise: WorkoutExercise) -> Int? {
+        guard !set.isWarmup, let offset = exercise.sets.firstIndex(where: { $0.id == set.id }) else { return nil }
+        return exercise.sets[...offset].filter { !$0.isWarmup }.count
+    }
+
     /// "1:12" or "1:02:15".
     static func clock(_ seconds: TimeInterval) -> String {
         let duration = Duration.seconds(max(0, seconds.rounded(.down)))

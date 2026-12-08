@@ -38,6 +38,7 @@ struct StrengthSessionView: View {
     @State private var summary: SummaryItem?
     @State private var showError = false
     @State private var opensChef = false
+    @State private var showsRest = false
     @State private var successTicks = 0
     @State private var recordTicks = 0
 
@@ -101,6 +102,17 @@ struct StrengthSessionView: View {
                 StrengthExercisePicker(title: "Replace exercise") { engine.replaceExercise(id: id, with: $0) }
             }
         }
+        .sheet(isPresented: $showsRest) {
+            StrengthRestSheet(display: display)
+        }
+        #if DEBUG
+        // Captures: W02 over W01 (`-strengthRestDemo`).
+        .task {
+            guard StrengthDemo.opensRest else { return }
+            try? await Task.sleep(for: .seconds(1))
+            showsRest = true
+        }
+        #endif
         .sheet(item: $summary) { item in
             StrengthSummarySheet(summary: item.summary, display: display) {
                 do {
@@ -163,10 +175,10 @@ struct StrengthSessionView: View {
         .background(VESSColor.card)
     }
 
-    /// "Rest 1:12". Opens the rest timer (W02) in a later stage; for now it only shows.
+    /// "Rest 1:12". Opens the rest timer (W02).
     private func restPill(_ left: TimeInterval) -> some View {
         Button {
-            // W02 (rest timer and Live Activity) opens from here.
+            showsRest = true
         } label: {
             Label {
                 Text("Rest \(StrengthDisplay.clock(left.rounded(.up)))")

@@ -1,6 +1,77 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Set %lld · %@" : {
+      "comment" : "The next strength set: its number and weight × reps, such as Set 3 · 72,5 kg × 8."
+    },
+    "Warm-up · %@" : {
+      "comment" : "The next strength set is a warm-up: weight × reps, such as Warm-up · 40 kg × 10."
+    },
+    "Warm-up" : {
+      "comment" : "The next strength set is a warm-up, with no weight or reps entered yet."
+    },
+    "Next: %@ · set %lld · %@" : {
+      "comment" : "W02: the set after the rest, such as Next: Bench press · set 3 · 72,5 kg × 8."
+    },
+    "Next: %@ · set %lld" : {
+      "comment" : "W02: the set after the rest, with no weight or reps entered yet."
+    },
+    "Next: %@ · warm-up · %@" : {
+      "comment" : "W02: the set after the rest is a warm-up, such as Next: Bench press · warm-up · 40 kg × 10."
+    },
+    "Next: %@ · warm-up" : {
+      "comment" : "W02: the set after the rest is a warm-up, with no weight or reps entered yet."
+    },
+    "%lld reps" : {
+      "comment" : "A bodyweight strength set's reps, such as 10 reps.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Rest" : {
+      "comment" : "W02: the rest timer sheet's title, and the ring's VoiceOver label."
+    },
+    "Left" : {
+      "comment" : "W02: under the rest's time left, as tracked caps."
+    },
+    "%@ left of %@" : {
+      "comment" : "VoiceOver, the W02 ring: 1 minute, 12 seconds left of 2 minutes."
+    },
+    "−15 s" : {
+      "comment" : "W02: takes 15 seconds off the rest."
+    },
+    "+15 s" : {
+      "comment" : "W02: adds 15 seconds to the rest."
+    },
+    "15 seconds less" : {
+      "comment" : "VoiceOver, W02: the −15 s button."
+    },
+    "15 seconds more" : {
+      "comment" : "VoiceOver, W02: the +15 s button."
+    },
+    "Skip rest" : {
+      "comment" : "VoiceOver, W02: the Skip button."
+    },
+    "The timer keeps running on the Lock Screen and in the Dynamic Island, with a gentle haptic at the end." : {
+      "comment" : "W02: under the rest timer."
+    },
     "" : {
 
     },
@@ -9,63 +80,6 @@
     },
     ", %@ of the reference value" : {
 
-    },
-    "%@ done" : {
-
-    },
-    "%@ of %@ g so far. A dinner with about %@ g of protein gets you close to your target." : {
-
-    },
-    "%@ of %@ g so far. A dinner with about %@ g of protein gets you closer to your target." : {
-
-    },
-    "%@ of %@ g so far. A meal with about %@ g of protein gets you close to your target." : {
-
-    },
-    "%@ of %@ g so far. A meal with about %@ g of protein gets you closer to your target." : {
-
-    },
-    "%@ of %@ g so far. You're at today's protein target." : {
-
-    },
-    "%@ × %lld" : {
-      "comment" : "A strength set: weight with unit × reps, such as 72,5 kg × 9."
-    },
-    "%@, reps" : {
-
-    },
-    "%lld of %lld sets" : {
-      "comment" : "Strength sets done of all sets in the session, such as 7 of 12 sets.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld of %2$#@sets@"
-          },
-          "substitutions" : {
-            "sets" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg set"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg sets"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
     },
     ", and %@ of it came after noon" : {
 
@@ -411,6 +425,9 @@
         }
       }
     },
+    "%@ × %lld" : {
+      "comment" : "A strength set: weight with unit × reps, such as 72,5 kg × 9."
+    },
     "%@ a month" : {
 
     },
@@ -498,6 +515,9 @@
           }
         }
       }
+    },
+    "%@ done" : {
+
     },
     "%@ drinks" : {
 
@@ -729,6 +749,21 @@
           }
         }
       }
+    },
+    "%@ of %@ g so far. A dinner with about %@ g of protein gets you close to your target." : {
+
+    },
+    "%@ of %@ g so far. A dinner with about %@ g of protein gets you closer to your target." : {
+
+    },
+    "%@ of %@ g so far. A meal with about %@ g of protein gets you close to your target." : {
+
+    },
+    "%@ of %@ g so far. A meal with about %@ g of protein gets you closer to your target." : {
+
+    },
+    "%@ of %@ g so far. You're at today's protein target." : {
+
     },
     "%@ of %@ grams" : {
       "localizations" : {
@@ -1047,6 +1082,9 @@
       }
     },
     "%@, an estimate" : {
+
+    },
+    "%@, reps" : {
 
     },
     "%@, through UMEVA's server." : {
@@ -1416,6 +1454,39 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld of %2$lld selected · You can change these later."
+          }
+        }
+      }
+    },
+    "%lld of %lld sets" : {
+      "comment" : "Strength sets done of all sets in the session, such as 7 of 12 sets.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$#@sets@"
+          },
+          "substitutions" : {
+            "sets" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg set"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sets"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1875,174 +1946,6 @@
     "^[%lld time](inflect: true) a week" : {
 
     },
-    "Add a note" : {
-
-    },
-    "Add a workout note" : {
-
-    },
-    "Add exercise" : {
-
-    },
-    "Add note" : {
-
-    },
-    "Add set" : {
-
-    },
-    "Add set to %@" : {
-
-    },
-    "Arms" : {
-
-    },
-    "Best estimated one-rep max, %@" : {
-
-    },
-    "Bodyweight" : {
-
-    },
-    "BW" : {
-      "comment" : "Bodyweight, in the strength set table. Keep it two or three letters."
-    },
-    "Chest" : {
-
-    },
-    "Delete set" : {
-
-    },
-    "Discard this workout?" : {
-
-    },
-    "e1RM %@" : {
-      "comment" : "Estimated one-rep max next to an exercise name, such as e1RM 92 kg."
-    },
-    "Edit note" : {
-
-    },
-    "Finish" : {
-
-    },
-    "Full body" : {
-
-    },
-    "Ideas from your pantry" : {
-
-    },
-    "Its sets in this workout are removed too." : {
-
-    },
-    "Keep going" : {
-
-    },
-    "lb" : {
-      "comment" : "Pounds, the weight unit."
-    },
-    "Legs" : {
-
-    },
-    "Mark as warm-up" : {
-
-    },
-    "Mark as working set" : {
-
-    },
-    "More for %@" : {
-
-    },
-    "Move down" : {
-
-    },
-    "Move up" : {
-
-    },
-    "New best · %@ × %lld · e1RM %@" : {
-      "comment" : "Under a strength set that beats every earlier estimate: New best · 72,5 kg × 9 · e1RM 94 kg."
-    },
-    "New bests" : {
-
-    },
-    "No exercise matches “%@”." : {
-
-    },
-    "No previous set" : {
-
-    },
-    "No set is checked yet, so there is nothing to save." : {
-
-    },
-    "Notes stay on this iPhone." : {
-
-    },
-    "Previous" : {
-      "comment" : "Column header in the strength set table: last time's weight × reps (tracked caps)."
-    },
-    "Previous %@" : {
-
-    },
-    "Remove %@?" : {
-
-    },
-    "Repeat last" : {
-
-    },
-    "Replace" : {
-
-    },
-    "Replace exercise" : {
-
-    },
-    "Reps" : {
-      "comment" : "Column header in the strength set table (tracked caps)."
-    },
-    "Rest %@" : {
-      "comment" : "The rest countdown in the strength session header, such as Rest 1:12."
-    },
-    "Rest time" : {
-
-    },
-    "Resume workout" : {
-
-    },
-    "Search exercises" : {
-
-    },
-    "Set" : {
-      "comment" : "Column header in the strength set table (tracked caps)."
-    },
-    "Set %lld" : {
-      "comment" : "A working set's name for VoiceOver, such as Set 2."
-    },
-    "Sets" : {
-
-    },
-    "Shoulders" : {
-
-    },
-    "Start strength workout" : {
-
-    },
-    "Started %@ · %@ · %@" : {
-      "comment" : "Strength session caption: start time, time since then, and the sets done (Started 18:04 · 32:15 · 7 of 12 sets)."
-    },
-    "Swipe up or down for actions." : {
-
-    },
-    "Today's protein" : {
-
-    },
-    "Volume" : {
-
-    },
-    "W" : {
-      "comment" : "A warm-up set in the strength set table. One letter."
-    },
-    "Warm-up set" : {
-
-    },
-    "Workout note, %@" : {
-
-    },
     "→ %@ of %@ L with this" : {
       "localizations" : {
         "en" : {
@@ -2466,6 +2369,9 @@
     "Add a name so you can find it again." : {
 
     },
+    "Add a note" : {
+
+    },
     "Add a note (optional)" : {
 
     },
@@ -2476,6 +2382,9 @@
 
     },
     "Add a supplement" : {
+
+    },
+    "Add a workout note" : {
 
     },
     "Add allergen" : {
@@ -2496,6 +2405,9 @@
     "Add drink" : {
 
     },
+    "Add exercise" : {
+
+    },
     "Add ingredient" : {
 
     },
@@ -2514,7 +2426,16 @@
     "Add missing to grocery" : {
 
     },
+    "Add note" : {
+
+    },
     "Add photo" : {
+
+    },
+    "Add set" : {
+
+    },
+    "Add set to %@" : {
 
     },
     "Add step" : {
@@ -2880,6 +2801,9 @@
     "Approximate prices, always estimates, never quotes." : {
 
     },
+    "Arms" : {
+
+    },
     "Arrows compare today with the median of your last four same weekdays, up to the same time. Within 10 % counts as about usual." : {
 
     },
@@ -2986,6 +2910,9 @@
     "Below your usual range" : {
 
     },
+    "Best estimated one-rep max, %@" : {
+
+    },
     "Best for you" : {
 
     },
@@ -3061,6 +2988,9 @@
     "Body settings help estimate your needs. Weight, waist and body fat are read from Apple Health. Changing these doesn't change your targets; Goals shows a suggestion you can use." : {
 
     },
+    "Bodyweight" : {
+
+    },
     "Bottle" : {
 
     },
@@ -3097,6 +3027,9 @@
           }
         }
       }
+    },
+    "BW" : {
+      "comment" : "Bodyweight, in the strength set table. Keep it two or three letters."
     },
     "By continuing you agree to the [Terms of Use](umeva:terms) and [Privacy Policy](umeva:privacy)." : {
 
@@ -3243,6 +3176,9 @@
 
     },
     "Checking…" : {
+
+    },
+    "Chest" : {
 
     },
     "Cholesterol" : {
@@ -3644,6 +3580,9 @@
     "Delete recipe" : {
 
     },
+    "Delete set" : {
+
+    },
     "Delete this day" : {
 
     },
@@ -3705,6 +3644,9 @@
 
     },
     "Discard" : {
+
+    },
+    "Discard this workout?" : {
 
     },
     "Discard your changes?" : {
@@ -3813,6 +3755,9 @@
     "e.g. Stretch for 10 minutes" : {
 
     },
+    "e1RM %@" : {
+      "comment" : "Estimated one-rep max next to an exercise name, such as e1RM 92 kg."
+    },
     "Each meal near its usual time adds to this part" : {
 
     },
@@ -3841,6 +3786,9 @@
 
     },
     "Edit habits" : {
+
+    },
+    "Edit note" : {
 
     },
     "Edit nutrition preferences" : {
@@ -4187,6 +4135,9 @@
     "findahelpline.com: free, confidential helplines in your country" : {
 
     },
+    "Finish" : {
+
+    },
     "fish" : {
 
     },
@@ -4482,6 +4433,9 @@
 
     },
     "Fuel starts once you log your first food today." : {
+
+    },
+    "Full body" : {
 
     },
     "Full day" : {
@@ -4882,6 +4836,9 @@
     "Icon" : {
 
     },
+    "Ideas from your pantry" : {
+
+    },
     "Improve consistency" : {
 
     },
@@ -5017,6 +4974,9 @@
     "Its days are removed too." : {
 
     },
+    "Its sets in this workout are removed too." : {
+
+    },
     "IU" : {
 
     },
@@ -5057,6 +5017,9 @@
 
     },
     "Keep editing" : {
+
+    },
+    "Keep going" : {
 
     },
     "Keep it here" : {
@@ -5185,6 +5148,9 @@
     "Latte" : {
 
     },
+    "lb" : {
+      "comment" : "Pounds, the weight unit."
+    },
     "Learn them from my log" : {
 
     },
@@ -5192,6 +5158,9 @@
 
     },
     "Leave one empty if you don't know it. It shows as not reported, not as zero." : {
+
+    },
+    "Legs" : {
 
     },
     "Less" : {
@@ -5435,6 +5404,12 @@
     "Margin note" : {
 
     },
+    "Mark as warm-up" : {
+
+    },
+    "Mark as working set" : {
+
+    },
     "Marks it as not taken" : {
 
     },
@@ -5612,6 +5587,9 @@
     "More Coach questions, photo and menu estimates and AI Chef recipes every day" : {
 
     },
+    "More for %@" : {
+
+    },
     "More servings" : {
 
     },
@@ -5661,6 +5639,9 @@
     "Move / change meal" : {
 
     },
+    "Move down" : {
+
+    },
     "Move in your own way." : {
 
     },
@@ -5668,6 +5649,9 @@
 
     },
     "Move to %@" : {
+
+    },
+    "Move up" : {
 
     },
     "Movement" : {
@@ -5728,6 +5712,12 @@
 
     },
     "New" : {
+
+    },
+    "New best · %@ × %lld · e1RM %@" : {
+      "comment" : "Under a strength set that beats every earlier estimate: New best · 72,5 kg × 9 · e1RM 94 kg."
+    },
+    "New bests" : {
 
     },
     "New drink" : {
@@ -5832,6 +5822,9 @@
     "No estimates left today · %@" : {
 
     },
+    "No exercise matches “%@”." : {
+
+    },
     "No food found. Try another photo or search instead." : {
 
     },
@@ -5874,6 +5867,9 @@
     "No photo yet · add one after you cook it" : {
 
     },
+    "No previous set" : {
+
+    },
     "No product found" : {
 
     },
@@ -5896,6 +5892,9 @@
 
     },
     "No score, so nothing to compare with." : {
+
+    },
+    "No set is checked yet, so there is nothing to save." : {
 
     },
     "No sleep recorded" : {
@@ -6013,6 +6012,9 @@
 
     },
     "Note · optional" : {
+
+    },
+    "Notes stay on this iPhone." : {
 
     },
     "nothing avoided" : {
@@ -6639,6 +6641,12 @@
     "Pregnant" : {
 
     },
+    "Previous" : {
+      "comment" : "Column header in the strength set table: last time's weight × reps (tracked caps)."
+    },
+    "Previous %@" : {
+
+    },
     "Previous day" : {
 
     },
@@ -6910,6 +6918,9 @@
     "Remove %@ from selection" : {
 
     },
+    "Remove %@?" : {
+
+    },
     "Remove from favorites" : {
 
     },
@@ -6931,13 +6942,31 @@
     "Removed %@ from Favourites" : {
 
     },
+    "Repeat last" : {
+
+    },
+    "Replace" : {
+
+    },
+    "Replace exercise" : {
+
+    },
     "Replace meal" : {
 
+    },
+    "Reps" : {
+      "comment" : "Column header in the strength set table (tracked caps)."
     },
     "resets %@" : {
 
     },
     "Resets at %@." : {
+
+    },
+    "Rest %@" : {
+      "comment" : "The rest countdown in the strength session header, such as Rest 1:12."
+    },
+    "Rest time" : {
 
     },
     "Resting" : {
@@ -6983,6 +7012,9 @@
 
     },
     "Resume" : {
+
+    },
+    "Resume workout" : {
 
     },
     "Retry" : {
@@ -7090,6 +7122,9 @@
     "Search countries" : {
 
     },
+    "Search exercises" : {
+
+    },
     "Search foods" : {
 
     },
@@ -7180,10 +7215,19 @@
     "sesame-free" : {
 
     },
+    "Set" : {
+      "comment" : "Column header in the strength set table (tracked caps)."
+    },
+    "Set %lld" : {
+      "comment" : "A working set's name, such as Set 2: for VoiceOver, and the next set after a rest."
+    },
     "Set in You › Body and stored on this iPhone. While it's on, Coach's summary says so, so Coach never suggests losing weight." : {
 
     },
     "Set up again" : {
+
+    },
+    "Sets" : {
 
     },
     "Sex" : {
@@ -7223,6 +7267,9 @@
 
     },
     "Shorter than usual" : {
+
+    },
+    "Shoulders" : {
 
     },
     "Show" : {
@@ -7516,11 +7563,17 @@
     "Start free trial" : {
 
     },
+    "Start strength workout" : {
+
+    },
     "Start tracking" : {
 
     },
     "Started %@" : {
 
+    },
+    "Started %@ · %@ · %@" : {
+      "comment" : "Strength session caption: start time, time since then, and the sets done (Started 18:04 · 32:15 · 7 of 12 sets)."
     },
     "Starting estimates from your answers, not medical advice. Targets are a guide, not a grade." : {
 
@@ -7596,7 +7649,7 @@
 
     },
     "Strength" : {
-
+      "comment" : "The title of a new strength workout."
     },
     "strength session" : {
 
@@ -7681,6 +7734,9 @@
 
     },
     "swimming" : {
+
+    },
+    "Swipe up or down for actions." : {
 
     },
     "Symptoms" : {
@@ -8044,6 +8100,9 @@
 
     },
     "Today's drinks" : {
+
+    },
+    "Today's protein" : {
 
     },
     "today's summary" : {
@@ -8513,6 +8572,9 @@
     "Vitamins, minerals and more" : {
 
     },
+    "Volume" : {
+
+    },
     "vs 30 g a day" : {
 
     },
@@ -8531,6 +8593,9 @@
     "vs your target" : {
 
     },
+    "W" : {
+      "comment" : "A warm-up set in the strength set table. One letter."
+    },
     "Waist" : {
 
     },
@@ -8547,6 +8612,9 @@
 
     },
     "Walking heart rate" : {
+
+    },
+    "Warm-up set" : {
 
     },
     "Water" : {
@@ -8764,6 +8832,9 @@
 
     },
     "Workout" : {
+
+    },
+    "Workout note, %@" : {
 
     },
     "Workouts" : {

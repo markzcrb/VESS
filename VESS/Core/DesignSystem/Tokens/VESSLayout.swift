@@ -38,6 +38,8 @@ enum VESSRadius {
 enum VESSSize {
     static let heroRing: CGFloat = 248
     static let stripRing: CGFloat = 52
+    /// The rest timer's ring (W02).
+    static let restRing: CGFloat = 220
     /// MetricRow and StatusRow.
     static let rowHeight: CGFloat = 56
     static let iconButton: CGFloat = 40

@@ -10,6 +10,8 @@ enum VESSTextStyle: CaseIterable {
 
     /// Hero ring value, such as "78".
     case displayHero
+    /// A countdown inside a ring, such as the rest timer's "1:12" (W02).
+    case displayTimer
     /// Large values, such as "312" on Food detail.
     case displayL
     /// Medium values, such as "1,840" on Today's intake.
@@ -54,6 +56,7 @@ enum VESSTextStyle: CaseIterable {
     var spec: Spec {
         switch self {
         case .displayHero: Spec(size: 76, weight: .bold, trackingPercent: -3, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
+        case .displayTimer: Spec(size: 60, weight: .bold, trackingPercent: -3, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .displayL: Spec(size: 48, weight: .bold, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .displayM: Spec(size: 32, weight: .semibold, trackingPercent: -1.5, lineHeight: nil, relativeTo: .title, numeric: true)
         case .titleL: Spec(size: 22, weight: .semibold, trackingPercent: -0.5, lineHeight: nil, relativeTo: .title2)
