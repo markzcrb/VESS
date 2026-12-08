@@ -1,6 +1,86 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "a week" : {
+      "comment" : "W04 card unit under Workouts, such as 2,4 a week."
+    },
+    "min avg" : {
+      "comment" : "W04 card unit under Duration, such as 58 min avg."
+    },
+    "total" : {
+      "comment" : "W04 card unit under Sets and Reps, such as 412 total."
+    },
+    "Reps per set" : {
+      "comment" : "W04 card title: average reps per working set."
+    },
+    "avg" : {
+      "comment" : "W04 card unit under Reps per set, such as 9,7 avg."
+    },
+    "Sets by muscle group" : {
+      "comment" : "W04 section header."
+    },
+    "Personal records" : {
+      "comment" : "W04 section header: exercises whose best estimated 1RM was set in the range."
+    },
+    "Not enough sessions yet. Statistics need three strength sessions in this range." : {
+      "comment" : "W04: fewer than three sessions in the range."
+    },
+    "Strength sessions are logged in UMEVA. Runs, rides and other workouts still come from Apple Health." : {
+      "comment" : "W04 footnote."
+    },
+    "More volume and more regular than the previous period." : {
+      "comment" : "W04 headline."
+    },
+    "More volume than the previous period." : {
+      "comment" : "W04 headline."
+    },
+    "More regular than the previous period." : {
+      "comment" : "W04 headline."
+    },
+    "A lighter period than the one before." : {
+      "comment" : "W04 headline."
+    },
+    "About the same as the previous period." : {
+      "comment" : "W04 headline."
+    },
+    "Here's your strength training so far." : {
+      "comment" : "W04 headline when there is nothing to compare with."
+    },
+    "up %@ on the previous period" : {
+      "comment" : "VoiceOver: a stat card's change, such as up 18 percent on the previous period."
+    },
+    "down %@ on the previous period" : {
+      "comment" : "VoiceOver: a stat card's change, such as down 4 percent on the previous period."
+    },
+    "no change on the previous period" : {
+      "comment" : "VoiceOver: a stat card's change rounds to zero."
+    },
+    "%@ percent" : {
+      "comment" : "VoiceOver: a change in percent, such as 18 percent."
+    },
+    "%lld minutes" : {
+      "comment" : "VoiceOver: a difference in minutes, such as 4 minutes.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Estimated 1RM" : {
       "comment" : "W03 metric chip and the info sheet's heading: the estimated one-rep max."
     },
