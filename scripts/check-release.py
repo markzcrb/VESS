@@ -68,7 +68,7 @@ print("Release check passed: no launch arguments or DEBUG-only screens outside "
 # The Release binary itself: capture switches must not be in it at all.
 # Pass the built app with --app PATH; otherwise the newest Release build in
 # Xcode's DerivedData is used. No Release build found: the check says so.
-BINARY_STRINGS = [b"-siteCaptures", b"-strengthDemo", b"-strengthRestDemo", b"-pushDemo", b"-headerTrace", b"-swipeDemo", b"-swipeTrace", b"-planSegmentDemo", b"-planWeekOffset", b"-openDrinksDay",
+BINARY_STRINGS = [b"-siteCaptures", b"-strengthDemo", b"-strengthRestDemo", b"-strengthStatsDemo", b"-strengthScreen", b"-pushDemo", b"-headerTrace", b"-swipeDemo", b"-swipeTrace", b"-planSegmentDemo", b"-planWeekOffset", b"-openDrinksDay",
                   b"-launchTiming",
                   # The swipe clip's frame and event logs.
                   b"swipe-frames.txt", b"swipe-events.txt", b"swipe-trace.txt", b"SWIPE-TRACE-BEGIN"]

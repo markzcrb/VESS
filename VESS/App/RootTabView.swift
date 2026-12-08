@@ -34,6 +34,9 @@ struct RootTabView: View {
     @State private var diaryRequests = 0
     /// W01, the strength session sheet. Closing it keeps the session.
     @State private var showsStrength = false
+    #if DEBUG
+    @State private var demoScreenShown = false
+    #endif
     @State private var didResumeStrength = false
     @Environment(StrengthSessionEngine.self) private var strength
 
@@ -113,6 +116,7 @@ struct RootTabView: View {
             }
             // `-planSegmentDemo`, `-planWeekOffset N`: Plan.
             if PlanDemo.isOn { selection = .plan }
+            if StrengthDemo.screen != nil { demoScreenShown = true }
         }
         #endif
         .vessHaptic(.selection, trigger: selection)
@@ -135,6 +139,18 @@ struct RootTabView: View {
         .sheet(isPresented: $showsStrength) {
             StrengthSessionView()
         }
+        #if DEBUG
+        // Captures: W03 or W04 over the app (`-strengthScreen w03|w04`).
+        .fullScreenCover(isPresented: $demoScreenShown) {
+            NavigationStack {
+                if StrengthDemo.screen == "w03" {
+                    StrengthExerciseDetailView(exerciseId: "bench-press", exerciseName: "Bench press")
+                } else {
+                    StrengthStatsView()
+                }
+            }
+        }
+        #endif
         // A session left open (the app was closed or killed) comes back on launch.
         .task {
             guard !didResumeStrength else { return }

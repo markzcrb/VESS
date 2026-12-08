@@ -15,6 +15,53 @@ import OSLog
 enum StrengthDemo {
     static var opensRest: Bool { ProcessInfo.processInfo.arguments.contains("-strengthRestDemo") }
 
+    /// `-strengthStatsDemo`: six months of finished sessions for W03 and W04
+    /// (bench press e1RM rising from about 80 to 94 kg). `-strengthScreen w03`
+    /// or `w04` opens that screen over the app, for captures.
+    static var screen: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-strengthScreen"), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
+
+    static func seedHistory(store: LocalStore) {
+        let ids = ["bench-press", "barbell-row", "overhead-press", "barbell-curl", "back-squat", "deadlift", "romanian-deadlift", "pull-up"]
+        let library = ids.compactMap { ExerciseLibrary.exercise(id: $0) }
+        func exercise(_ id: String) -> StrengthExercise? { library.first { $0.id == id } }
+        let now = AppClock.now
+        let day: TimeInterval = 86_400
+        func sets(_ weight: Double?, _ reps: [Int]) -> [SetEntry] {
+            reps.enumerated().map { SetEntry(index: $0.offset, weightKg: weight, reps: $0.element, isDone: true) }
+        }
+        func round(_ value: Double) -> Double { (value / 2.5).rounded() * 2.5 }
+        do {
+            for i in 0..<50 {
+                let progress = Double(i) / 49
+                let start = now.addingTimeInterval(-(0.25 * day) - Double(49 - i) * 3.5 * day)
+                let isUpper = i % 2 == 0
+                var exercises: [WorkoutExercise] = []
+                func add(_ id: String, _ weight: Double?, _ reps: [Int]) {
+                    if let found = exercise(id) { exercises.append(WorkoutExercise(exercise: found, sets: sets(weight, reps))) }
+                }
+                if isUpper {
+                    add("bench-press", round(62.5 + progress * 10), i % 4 == 0 ? [8, 9, 8] : [9, 8, 7])
+                    add("barbell-row", round(55 + progress * 10), [10, 9, 8])
+                    add("overhead-press", round(37.5 + progress * 7.5), [8, 8, 7])
+                    add("pull-up", nil, [8, 8, 7])
+                    add("barbell-curl", round(25 + progress * 5), [10, 10, 9])
+                } else {
+                    add("back-squat", round(80 + progress * 20), [8, 8, 7])
+                    add("deadlift", round(100 + progress * 20), [6, 6, 5])
+                    add("romanian-deadlift", round(70 + progress * 15), [10, 10, 9])
+                }
+                try store.save(WorkoutSession(title: isUpper ? "Upper body" : "Lower body", start: start,
+                                              end: start.addingTimeInterval((52 + 12 * progress) * 60), exercises: exercises))
+            }
+        } catch {
+            Logger(subsystem: AppLog.subsystem, category: "Strength").error("Strength history demo failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
     static func seed(store: LocalStore, engine: StrengthSessionEngine) {
         guard let bench = ExerciseLibrary.exercise(id: "bench-press"),
               let pullUp = ExerciseLibrary.exercise(id: "pull-up") else { return }

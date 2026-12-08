@@ -74,6 +74,10 @@ struct AppRootView: View {
         if ProcessInfo.processInfo.arguments.contains("-strengthDemo"), let store, let strength {
             StrengthDemo.seed(store: store, engine: strength)
         }
+        // Captures: six months of sessions for W03 and W04.
+        if ProcessInfo.processInfo.arguments.contains("-strengthStatsDemo"), let store {
+            StrengthDemo.seedHistory(store: store)
+        }
         #endif
         _isOpening = State(initialValue: store == nil)
         _showsSplash = State(initialValue: store == nil)
