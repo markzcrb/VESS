@@ -1,6 +1,172 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Estimated 1RM" : {
+      "comment" : "W03 metric chip and the info sheet's heading: the estimated one-rep max."
+    },
+    "Heaviest" : {
+      "comment" : "W03 metric chip: the heaviest weight lifted."
+    },
+    "1M" : {
+      "comment" : "Range chip: one month. Keep it two or three characters."
+    },
+    "3M" : {
+      "comment" : "Range chip: three months. Keep it two or three characters."
+    },
+    "6M" : {
+      "comment" : "Range chip: six months. Keep it two or three characters."
+    },
+    "1Y" : {
+      "comment" : "Range chip: one year. Keep it two or three characters."
+    },
+    "1 month" : {
+      "comment" : "VoiceOver name of the 1M range chip."
+    },
+    "3 months" : {
+      "comment" : "VoiceOver name of the 3M range chip."
+    },
+    "6 months" : {
+      "comment" : "VoiceOver name of the 6M range chip."
+    },
+    "1 year" : {
+      "comment" : "VoiceOver name of the 1Y range chip."
+    },
+    "All time" : {
+      "comment" : "VoiceOver name of the All range chip."
+    },
+    "Volume per session" : {
+      "comment" : "W03: what the volume value adds up, one session."
+    },
+    "Volume per week" : {
+      "comment" : "W03: what the volume value adds up, one week (6M range)."
+    },
+    "Volume per month" : {
+      "comment" : "W03: what the volume value adds up, one month (1Y and All)."
+    },
+    "How this is estimated" : {
+      "comment" : "W03: the (i) button's label and the info sheet's title."
+    },
+    "A trend needs at least two sessions." : {
+      "comment" : "W03: shown when there is only one point."
+    },
+    "No sessions in this range." : {
+      "comment" : "W03: nothing logged for this exercise in the chosen range."
+    },
+    "No sets logged for this exercise yet." : {
+      "comment" : "W03: the exercise has no finished sets."
+    },
+    "No weighted sets yet, so there is no estimate to chart." : {
+      "comment" : "W03: only bodyweight sets so far."
+    },
+    "No estimate yet. Estimated 1RM needs a working set of 1 to 12 reps with weight." : {
+      "comment" : "W03: the sets are all above 12 reps."
+    },
+    "Records" : {
+      "comment" : "W03 section header."
+    },
+    "Best estimated 1RM" : {
+      "comment" : "W03 record row."
+    },
+    "Heaviest set" : {
+      "comment" : "W03 record row."
+    },
+    "Best set volume" : {
+      "comment" : "W03 record row: the best weight × reps of one set."
+    },
+    "Estimated 1RM uses the Epley formula: weight × (1 + reps ÷ 30). It's an estimate from your sets, not a tested maximum." : {
+      "comment" : "W03 footnote."
+    },
+    "%@ in 1 month" : {
+      "comment" : "W03: a change over the range, such as +9,5 kg in 1 month."
+    },
+    "%@ in 3 months" : {
+      "comment" : "W03: a change over the range, such as +9,5 kg in 3 months."
+    },
+    "%@ in 6 months" : {
+      "comment" : "W03: a change over the range, such as +9,5 kg in 6 months."
+    },
+    "%@ in 1 year" : {
+      "comment" : "W03: a change over the range, such as +9,5 kg in 1 year."
+    },
+    "%@ across all sessions" : {
+      "comment" : "W03: a change over every session, such as +9,5 kg across all sessions."
+    },
+    "up %@" : {
+      "comment" : "VoiceOver, W03 chart summary: the change, such as up 9,5 kg."
+    },
+    "down %@" : {
+      "comment" : "VoiceOver, W03 chart summary: the change, such as down 2 kg."
+    },
+    "no change" : {
+      "comment" : "VoiceOver, W03 chart summary: the first and last points are equal."
+    },
+    "%@ × %@" : {
+      "comment" : "W03 history: a weight and the reps done at it, such as 72,5 × 8, 9, 8."
+    },
+    "%lld sets · %@" : {
+      "comment" : "W03 history row: how many sets and what was done, such as 3 sets · 72,5 × 8, 9, 8.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld set · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sets · %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@, %@: %lld sessions, from %@ to %@, %@" : {
+      "comment" : "VoiceOver summary of the W03 chart, such as Estimated 1RM, 3 months: 12 sessions, from 84 to 94 kg, up 9,5 kg.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, %2$@: %3$lld session, from %4$@ to %5$@, %6$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, %2$@: %3$lld sessions, from %4$@ to %5$@, %6$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The Epley formula turns a set into the weight you might lift once: weight × (1 + reps ÷ 30). It uses working sets of 1 to 12 reps and never warm-ups. It's an estimate from your sets, not a tested maximum." : {
+      "comment" : "W03 info sheet."
+    },
+    "The heaviest weight in a working set." : {
+      "comment" : "W03 info sheet."
+    },
+    "Weight × reps over the working sets. From 6 months on, it adds up each week or month." : {
+      "comment" : "W03 info sheet."
+    },
+    "The dashed line" : {
+      "comment" : "W03 info sheet heading."
+    },
+    "A straight line fitted through the points, to show the direction. It isn't a forecast." : {
+      "comment" : "W03 info sheet."
+    },
+    "These numbers describe what you logged. They aren't advice." : {
+      "comment" : "W03 info sheet."
+    },
     "Deleted set %lld" : {
       "comment" : "W01: the Undo toast after a set is deleted, with its number."
     },
