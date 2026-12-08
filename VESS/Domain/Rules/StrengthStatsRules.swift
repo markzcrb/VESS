@@ -166,6 +166,15 @@ nonisolated enum StrengthProgress {
         return last.valueKg - first.valueKg
     }
 
+    /// Weights that differ by less than this are the same weight: 72,5 × 8 and
+    /// 77 × 6 have one Epley estimate, whatever the last bit of the sum says.
+    static let tolerance = 1e-9
+
+    /// Whether `value` is higher than `best` (or there is no best yet).
+    static func beats(_ value: Double, _ best: Double?) -> Bool {
+        value > (best ?? 0) + tolerance
+    }
+
     /// Records over every session given (not just a range). A tie keeps the
     /// earlier set; for the heaviest set, more reps at the same weight wins.
     static func records(from records: [ExerciseSessionRecord]) -> ExerciseRecords {
@@ -175,14 +184,15 @@ nonisolated enum StrengthProgress {
         for record in records.sorted(by: { $0.date < $1.date }) {
             for set in record.workingSets {
                 guard let weight = set.weightKg, weight > 0, set.reps > 0 else { continue }
-                if let estimate = StrengthRules.estimatedOneRepMax(set), estimate > (bestE1RM?.valueKg ?? 0) {
+                if let estimate = StrengthRules.estimatedOneRepMax(set), beats(estimate, bestE1RM?.valueKg) {
                     bestE1RM = ExerciseRecord(valueKg: estimate, weightKg: weight, reps: set.reps, date: record.date)
                 }
-                if weight > (heaviest?.weightKg ?? 0) || (weight == heaviest?.weightKg && set.reps > (heaviest?.reps ?? 0)) {
+                let sameWeight = heaviest.map { abs(weight - $0.weightKg) <= tolerance } ?? false
+                if beats(weight, heaviest?.weightKg) || (sameWeight && set.reps > (heaviest?.reps ?? 0)) {
                     heaviest = ExerciseRecord(valueKg: weight, weightKg: weight, reps: set.reps, date: record.date)
                 }
                 let volume = weight * Double(set.reps)
-                if volume > (bestVolume?.valueKg ?? 0) {
+                if beats(volume, bestVolume?.valueKg) {
                     bestVolume = ExerciseRecord(valueKg: volume, weightKg: weight, reps: set.reps, date: record.date)
                 }
             }
@@ -261,7 +271,7 @@ nonisolated struct StrengthStats: Hashable, Sendable {
         let weeks = max(length / (7 * 86_400), 1)
         let grouping = range.statsGrouping
         let buckets = Dictionary(grouping: current) { grouping.bucketStart(of: $0.start, calendar: calendar) }
-        let orderedBuckets = bucketStarts(from: start, to: now, grouping: grouping, calendar: calendar)
+        let orderedBuckets = completeBuckets(from: start, to: now, grouping: grouping, includesFirst: range == .all, calendar: calendar)
 
         func card(_ measure: ([WorkoutSession]) -> Double?, perBucket: (([WorkoutSession], Date) -> Double?)? = nil) -> StrengthStatCard {
             StrengthStatCard(value: measure(current) ?? 0,
@@ -332,6 +342,21 @@ nonisolated struct StrengthStats: Hashable, Sendable {
         }
     }
 
+    /// The sparkline's buckets: whole weeks or months only, so the line doesn't
+    /// dip at both ends where the range cuts one in half. The first bucket of
+    /// All is whole by definition (history starts there). With fewer than two
+    /// whole buckets, every bucket is kept.
+    private static func completeBuckets(from start: Date, to end: Date, grouping: StrengthGrouping,
+                                         includesFirst: Bool, calendar: Calendar) -> [Date] {
+        let all = bucketStarts(from: start, to: end, grouping: grouping, calendar: calendar)
+        let component: Calendar.Component = grouping == .month ? .month : .weekOfYear
+        let whole = all.filter { bucket in
+            guard let next = calendar.date(byAdding: component, value: 1, to: bucket) else { return false }
+            return next <= end && (includesFirst || bucket >= start)
+        }
+        return whole.count >= 2 ? whole : all
+    }
+
     /// The starts of every week or month from the range's start to now.
     private static func bucketStarts(from start: Date, to end: Date, grouping: StrengthGrouping, calendar: Calendar) -> [Date] {
         var result: [Date] = []
@@ -365,7 +390,7 @@ extension StrengthStats {
         for session in finished {
             for exercise in session.exercises {
                 guard let value = exercise.sets.compactMap(StrengthRules.estimatedOneRepMax).max() else { continue }
-                if value > (best[exercise.exerciseId]?.estimatedOneRepMaxKg ?? 0) {
+                if StrengthProgress.beats(value, best[exercise.exerciseId]?.estimatedOneRepMaxKg) {
                     best[exercise.exerciseId] = PersonalRecord(exerciseId: exercise.exerciseId, exerciseName: exercise.exerciseName,
                                                                estimatedOneRepMaxKg: value, date: session.start)
                 }

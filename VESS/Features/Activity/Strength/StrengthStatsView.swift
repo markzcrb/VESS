@@ -143,7 +143,7 @@ struct StrengthStatsView: View {
     private func recordsSection(_ records: [PersonalRecord], display: StrengthDisplay) -> some View {
         if !records.isEmpty {
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                VESSSectionHeader(title: "Personal records")
+                VESSSectionHeader(title: "New estimated bests")
                 VESSRowGroup {
                     ForEach(Array(records.enumerated()), id: \.element.exerciseId) { offset, record in
                         NavigationLink(value: StrengthExerciseRoute(id: record.exerciseId, name: record.exerciseName)) {
@@ -209,10 +209,10 @@ extension StrengthHeadline {
     /// The fixed sentences; nothing here claims to know what caused a change.
     var text: LocalizedStringResource {
         switch self {
-        case .moreVolumeAndRegular: "More volume and more regular than the previous period."
+        case .moreVolumeAndRegular: "More volume and more sessions per week than the previous period."
         case .moreVolume: "More volume than the previous period."
-        case .moreRegular: "More regular than the previous period."
-        case .lessVolume: "A lighter period than the one before."
+        case .moreRegular: "More sessions per week than the previous period."
+        case .lessVolume: "Less volume than the previous period."
         case .aboutTheSame: "About the same as the previous period."
         case .noComparison: "Here's your strength training so far."
         }

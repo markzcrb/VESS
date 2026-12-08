@@ -121,6 +121,11 @@ struct StrengthStatsTests {
         #expect(tied.bestEstimatedOneRepMax?.date == first)
         #expect(tied.heaviestSet?.date == first)
         #expect(tied.bestSetVolume?.date == first)
+        // 50 × 6 and 45 × 10 are the same Epley estimate (60), however the floating point rounds.
+        let sameEstimate = StrengthProgress.records(from: benchRecords([
+            benchSession(first, [set(50, 6)]), benchSession(second, [set(45, 10)]),
+        ]))
+        #expect(sameEstimate.bestEstimatedOneRepMax?.date == first)
         let moreReps = StrengthProgress.records(from: benchRecords([
             benchSession(first, [set(80, 5)]), benchSession(second, [set(80, 6)]),
         ]))
@@ -249,7 +254,9 @@ struct StrengthStatsTests {
         #expect(try #require(stats.sets.percentChange).isApproximately(2))
         // Three sessions over 30 days.
         #expect(stats.workoutsPerWeek.value.isApproximately(3 / (30.0 / 7), tolerance: 0.001))
-        #expect(stats.workoutsPerWeek.series.count >= 4)
+        // Whole weeks only: the half weeks at both ends of the range don't make the line dip.
+        #expect(stats.workoutsPerWeek.series.map { $0.isApproximately(1) } == [true, true, true])
+        #expect(stats.sets.series.count == 3)
         #expect(stats.headline == .moreVolumeAndRegular)
     }
 

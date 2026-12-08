@@ -202,7 +202,7 @@ struct StrengthExerciseDetailView: View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             VESSSectionHeader(title: "Records")
             if records.isEmpty {
-                Text("No weighted sets yet, so there is no estimate to chart.")
+                Text("No weighted sets yet, so there are no bests to show.")
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
             } else {
@@ -313,10 +313,10 @@ struct StrengthExerciseSeries {
         return VESSFormat.number(converted, fractionLength: whole ? 0...0 : 0...(display.unit == .kilograms ? 2 : 1))
     }
 
-    /// "+9,5 kg", "−2 kg", "±0 kg" (volume: whole numbers).
+    /// "+9,5 kg", "−2 kg", "±0 kg" (e1RM and volume: whole numbers).
     static func signed(_ kilograms: Double, metric: ExerciseMetric, display: StrengthDisplay, showsSign: Bool = true) -> String {
         let value = display.unit.display(fromKilograms: kilograms)
-        let digits: ClosedRange<Int> = metric == .volume ? 0...0 : 0...1
+        let digits: ClosedRange<Int> = metric == .heaviest ? 0...1 : 0...0
         let text = VESSFormat.number(abs(value), fractionLength: digits)
         let unit = VESSFormat.unitSpace + String(localized: display.unitTitle)
         if text == VESSFormat.number(0, fractionLength: digits) { return "±" + text + unit }
@@ -513,7 +513,7 @@ private struct StrengthExerciseInfoSheet: View {
                     Text("How this is estimated")
                         .vessTextStyle(.editorialM)
                         .foregroundStyle(VESSColor.text)
-                    item("Estimated 1RM", "The Epley formula turns a set into the weight you might lift once: weight × (1 + reps ÷ 30). It uses working sets of 1 to 12 reps and never warm-ups. It's an estimate from your sets, not a tested maximum.")
+                    item("Estimated 1RM", "The Epley formula turns a set into the weight you might lift once: weight × (1 + reps ÷ 30). It uses working sets of 1 to 12 reps and not warm-ups. It's an estimate from your sets, not a tested maximum.")
                     item("Heaviest", "The heaviest weight in a working set.")
                     item("Volume", "Weight × reps over the working sets. From 6 months on, it adds up each week or month.")
                     item("The dashed line", "A straight line fitted through the points, to show the direction. It isn't a forecast.")

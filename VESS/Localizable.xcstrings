@@ -25,7 +25,7 @@
     "Sets by muscle group" : {
       "comment" : "W04 section header."
     },
-    "Personal records" : {
+    "New estimated bests" : {
       "comment" : "W04 section header: exercises whose best estimated 1RM was set in the range."
     },
     "Not enough sessions yet. Statistics need three strength sessions in this range." : {
@@ -34,16 +34,16 @@
     "Strength sessions are logged in UMEVA. Runs, rides and other workouts still come from Apple Health." : {
       "comment" : "W04 footnote."
     },
-    "More volume and more regular than the previous period." : {
+    "More volume and more sessions per week than the previous period." : {
       "comment" : "W04 headline."
     },
     "More volume than the previous period." : {
       "comment" : "W04 headline."
     },
-    "More regular than the previous period." : {
+    "More sessions per week than the previous period." : {
       "comment" : "W04 headline."
     },
-    "A lighter period than the one before." : {
+    "Less volume than the previous period." : {
       "comment" : "W04 headline."
     },
     "About the same as the previous period." : {
@@ -141,6 +141,9 @@
     "No sets logged for this exercise yet." : {
       "comment" : "W03: the exercise has no finished sets."
     },
+    "No weighted sets yet, so there are no bests to show." : {
+      "comment" : "W03: the Records section when no set has a weight."
+    },
     "No weighted sets yet, so there is no estimate to chart." : {
       "comment" : "W03: only bodyweight sets so far."
     },
@@ -235,7 +238,7 @@
         }
       }
     },
-    "The Epley formula turns a set into the weight you might lift once: weight × (1 + reps ÷ 30). It uses working sets of 1 to 12 reps and never warm-ups. It's an estimate from your sets, not a tested maximum." : {
+    "The Epley formula turns a set into the weight you might lift once: weight × (1 + reps ÷ 30). It uses working sets of 1 to 12 reps and not warm-ups. It's an estimate from your sets, not a tested maximum." : {
       "comment" : "W03 info sheet."
     },
     "The heaviest weight in a working set." : {
