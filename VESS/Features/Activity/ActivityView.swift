@@ -336,6 +336,12 @@ struct ActivityView: View {
     /// Strength (W01) first, then Log a workout.
     private var workoutButtons: some View {
         VStack(spacing: VESSSpacing.sm) {
+            NavigationLink(value: ActivityRoute.strengthStats) {
+                VESSListRow(systemImage: "chart.line.uptrend.xyaxis", title: Text("Strength statistics"))
+            }
+            .buttonStyle(.plain)
+            .vessHairlineBottom()
+            .accessibilityIdentifier("activity.strengthStats")
             Button {
                 strength.start(title: String(localized: "Strength", comment: "The title of a new strength workout."))
                 openStrength()

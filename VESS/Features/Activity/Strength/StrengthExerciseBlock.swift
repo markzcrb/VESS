@@ -12,6 +12,7 @@ struct StrengthExerciseBlock: View {
     let display: StrengthDisplay
     let onReplace: () -> Void
     let onNote: () -> Void
+    let onHistory: () -> Void
     let onRemove: () -> Void
     /// A set was checked: the view plays the haptic.
     let onCheck: (StrengthSessionEngine.SetCheck) -> Void
@@ -118,6 +119,7 @@ struct StrengthExerciseBlock: View {
                 Label("Rest time", systemImage: "timer")
             }
             .pickerStyle(.menu)
+            Button("History", systemImage: "chart.line.uptrend.xyaxis", action: onHistory)
             Button(exercise.note == nil ? "Add note" : "Edit note", systemImage: "note.text", action: onNote)
             Divider()
             Button("Remove", systemImage: "trash", role: .destructive, action: onRemove)

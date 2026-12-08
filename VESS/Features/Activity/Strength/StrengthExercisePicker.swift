@@ -10,6 +10,7 @@ struct StrengthExercisePicker: View {
     @Environment(LocalStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @State private var detail: StrengthExerciseRoute?
 
     var body: some View {
         let groups = Self.grouped(store.strengthExercises, query: query)
@@ -30,17 +31,33 @@ struct StrengthExercisePicker: View {
                             VESSSectionHeader(title: section.group.title)
                             VESSRowGroup {
                                 ForEach(section.exercises) { exercise in
-                                    Button {
-                                        onPick(exercise)
-                                        dismiss()
-                                    } label: {
-                                        VESSListRow(title: Text(verbatim: exercise.name),
-                                                    subtitle: exercise.isBodyweight ? Text("Bodyweight") : nil,
-                                                    showsChevron: false)
-                                            .contentShape(Rectangle())
+                                    HStack(spacing: 0) {
+                                        Button {
+                                            onPick(exercise)
+                                            dismiss()
+                                        } label: {
+                                            VESSListRow(title: Text(verbatim: exercise.name),
+                                                        subtitle: exercise.isBodyweight ? Text("Bodyweight") : nil,
+                                                        showsChevron: false)
+                                                .contentShape(Rectangle())
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityIdentifier("strength.picker.\(exercise.id)")
+                                        // Progress for this exercise, without picking it.
+                                        Button {
+                                            detail = StrengthExerciseRoute(id: exercise.id, name: exercise.name)
+                                        } label: {
+                                            Image(systemName: "chart.line.uptrend.xyaxis")
+                                                .font(.body)
+                                                .foregroundStyle(VESSColor.secondaryText)
+                                                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                                                .frame(width: VESSHitTarget.minimum, height: VESSHitTarget.minimum)
+                                                .contentShape(Rectangle())
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityLabel(Text("History for \(exercise.name)"))
+                                        .accessibilityIdentifier("strength.picker.history.\(exercise.id)")
                                     }
-                                    .buttonStyle(.plain)
-                                    .accessibilityIdentifier("strength.picker.\(exercise.id)")
                                 }
                             }
                             .vessHairlineBottom()
@@ -53,6 +70,9 @@ struct StrengthExercisePicker: View {
             .scrollDismissesKeyboard(.interactively)
             .background(VESSColor.card)
             .vessSheetHeader(title, leading: .close { dismiss() })
+        }
+        .sheet(item: $detail) { route in
+            StrengthExerciseDetailSheet(exerciseId: route.id, exerciseName: route.name)
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)

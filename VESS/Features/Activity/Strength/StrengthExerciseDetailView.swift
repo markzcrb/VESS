@@ -2,7 +2,7 @@ import Charts
 import SwiftUI
 
 /// Which exercise W03 shows, for a push from W04.
-struct StrengthExerciseRoute: Hashable {
+struct StrengthExerciseRoute: Hashable, Identifiable {
     let id: String
     let name: String
 }

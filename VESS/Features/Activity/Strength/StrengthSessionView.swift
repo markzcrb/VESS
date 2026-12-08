@@ -34,6 +34,7 @@ struct StrengthSessionView: View {
     }
 
     @State private var picker: PickerRequest?
+    @State private var history: StrengthExerciseRoute?
     @State private var noteTarget: NoteTarget?
     @State private var noteText = ""
     @State private var confirmsDiscard = false
@@ -66,6 +67,7 @@ struct StrengthSessionView: View {
                                 display: display,
                                 onReplace: { picker = .replace(exercise.id) },
                                 onNote: { editNote(.exercise(exercise.id), current: exercise.note) },
+                                onHistory: { history = StrengthExerciseRoute(id: exercise.exerciseId, name: exercise.exerciseName) },
                                 onRemove: { remove(exercise) },
                                 onCheck: played
                             )
@@ -106,6 +108,9 @@ struct StrengthSessionView: View {
             case .replace(let id):
                 StrengthExercisePicker(title: "Replace exercise") { engine.replaceExercise(id: id, with: $0) }
             }
+        }
+        .sheet(item: $history) { route in
+            StrengthExerciseDetailSheet(exerciseId: route.id, exerciseName: route.name)
         }
         .sheet(isPresented: $showsRest) {
             StrengthRestSheet(display: display)

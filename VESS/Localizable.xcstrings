@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Strength statistics" : {
+      "comment" : "Activity: the row under Workouts that opens W04."
+    },
+    "History for %@" : {
+      "comment" : "VoiceOver: the picker row's button that opens an exercise's progress, with the exercise's name."
+    },
     "a week" : {
       "comment" : "W04 card unit under Workouts, such as 2,4 a week."
     },

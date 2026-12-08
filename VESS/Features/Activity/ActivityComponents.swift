@@ -44,6 +44,7 @@ enum ActivityRoute: Hashable {
     case workout(UUID)
     case history
     case statistics
+    case strengthStats
 }
 
 // MARK: - Workout row
@@ -365,6 +366,7 @@ extension View {
             case .workout(let id): WorkoutDetailView(workoutID: id)
             case .history: ActivityHistoryView()
             case .statistics: ActivityStatisticsView()
+            case .strengthStats: StrengthStatsView()
             }
         }
     }
