@@ -2,15 +2,14 @@ import Charts
 import SwiftUI
 
 /// A stat card: a title with its change against the previous period, the
-/// value with its unit and a sparkline. The change is never red: up is the
-/// positive tone, down and no change are plain secondary text, and a card
-/// without a comparison shows nothing there. VoiceOver reads one element:
+/// value with its unit and a sparkline. The change is plain secondary text
+/// whichever way it goes (no green, no red), and a card without a comparison
+/// shows nothing there. VoiceOver reads one element:
 /// the title, then the value with the change in words.
 struct VESSSparklineCard: View {
     struct Change {
         /// "+18 %", "−0,9", "±0".
         let text: String
-        let isUp: Bool
     }
 
     let title: LocalizedStringResource
@@ -66,7 +65,7 @@ struct VESSSparklineCard: View {
         if let change {
             Text(verbatim: change.text)
                 .vessTextStyle(.bodyS)
-                .foregroundStyle(change.isUp ? VESSColor.statusOptimalText : VESSColor.secondaryText)
+                .foregroundStyle(VESSColor.secondaryText)
         }
     }
 }
@@ -172,7 +171,7 @@ struct VESSShareRow: View {
 #if DEBUG
 #Preview("Sparkline card and share row") {
     VStack(spacing: VESSSpacing.md) {
-        VESSSparklineCard(title: "Volume", value: "48 210", unit: "kg", change: .init(text: "+18 %", isUp: true),
+        VESSSparklineCard(title: "Volume", value: "48 210", unit: "kg", change: .init(text: "+18 %"),
                           series: [3, 4, 3.5, 5, 6, 5.5, 7, 8], spokenValue: "48 210 kg, up 18 percent on the previous period")
         VESSShareRow(name: "Chest", share: 0.26, percent: "26 %")
     }

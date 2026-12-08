@@ -201,7 +201,7 @@ struct StrengthStatsView: View {
         let isZero = text == VESSFormat.number(0, fractionLength: digits)
         let direction: VESSTrend = isZero ? .flat : (value > 0 ? .up : .down)
         let sign = isZero ? "±" : (value > 0 ? "+" : "−")
-        return Change(mark: .init(text: sign + text + suffix, isUp: direction == .up), direction: direction, spokenAmount: spokenAmount)
+        return Change(mark: .init(text: sign + text + suffix), direction: direction, spokenAmount: spokenAmount)
     }
 }
 
