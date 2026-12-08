@@ -52,6 +52,9 @@ nonisolated struct UserProfile: Identifiable, Codable, Hashable, Sendable {
     /// "Save as my drink" in Custom…: the user's own drinks, after the
     /// standard chips in the drink sheet. `nil` in earlier profiles.
     var savedDrinks: [SavedDrink]? = nil
+    /// Strength weights are shown in this unit and always stored in kg.
+    /// `nil` in earlier profiles: kilograms.
+    var strengthWeightUnit: WeightUnit? = nil
 
     static let defaultSleepTargetMinutes = 8 * 60
     /// EFSA adequate intake for adults.

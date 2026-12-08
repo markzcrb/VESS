@@ -264,3 +264,47 @@ final class StoredSoberEvent {
         self.payload = payload
     }
 }
+
+/// A strength session (1.1), finished or in progress (`end == nil`).
+/// Stays on this iPhone. Additive.
+@Model
+final class StoredWorkoutSession {
+    @Attribute(.unique) var id: UUID
+    var start: Date
+    /// `nil` while the session is in progress.
+    var end: Date?
+    var payload: Data
+
+    init(id: UUID, start: Date, end: Date?, payload: Data) {
+        self.id = id
+        self.start = start
+        self.end = end
+        self.payload = payload
+    }
+}
+
+/// A strength template (1.1). Additive.
+@Model
+final class StoredWorkoutTemplate {
+    @Attribute(.unique) var id: UUID
+    var createdAt: Date
+    var payload: Data
+
+    init(id: UUID, createdAt: Date, payload: Data) {
+        self.id = id
+        self.createdAt = createdAt
+        self.payload = payload
+    }
+}
+
+/// An exercise the user added to the library (1.1). Additive.
+@Model
+final class StoredCustomExercise {
+    @Attribute(.unique) var id: String
+    var payload: Data
+
+    init(id: String, payload: Data) {
+        self.id = id
+        self.payload = payload
+    }
+}

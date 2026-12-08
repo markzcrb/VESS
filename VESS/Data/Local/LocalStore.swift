@@ -81,6 +81,7 @@ final class LocalStore {
             StoredCycleDay.self, StoredHabit.self, StoredHabitCheck.self,
             StoredSupplementLog.self, StoredCoachMessage.self, StoredRecipe.self,
             StoredSoberTracker.self, StoredSoberEvent.self,
+            StoredWorkoutSession.self, StoredWorkoutTemplate.self, StoredCustomExercise.self,
         ])
     }
 
@@ -442,6 +443,108 @@ final class LocalStore {
 
     func deleteWorkout(id: UUID) throws {
         try context.delete(model: StoredWorkout.self, where: #Predicate { $0.id == id })
+        try save()
+    }
+
+    // MARK: Strength
+
+    /// Finished strength sessions, newest first.
+    var finishedWorkoutSessions: [WorkoutSession] {
+        _ = revision
+        let descriptor = FetchDescriptor<StoredWorkoutSession>(
+            predicate: #Predicate { $0.end != nil },
+            sortBy: [SortDescriptor(\.start, order: .reverse)]
+        )
+        return fetchDecoded(descriptor, as: WorkoutSession.self) { $0.payload }
+    }
+
+    /// The session in progress, if one was left open (the app was closed or killed).
+    /// `StrengthSessionEngine.start` resumes it rather than opening a second one.
+    var activeWorkoutSession: WorkoutSession? {
+        _ = revision
+        var descriptor = FetchDescriptor<StoredWorkoutSession>(
+            predicate: #Predicate { $0.end == nil },
+            sortBy: [SortDescriptor(\.start, order: .reverse)]
+        )
+        descriptor.fetchLimit = 1
+        return fetchDecoded(descriptor, as: WorkoutSession.self) { $0.payload }.first
+    }
+
+    func workoutSession(id: UUID) -> WorkoutSession? {
+        _ = revision
+        let descriptor = FetchDescriptor<StoredWorkoutSession>(predicate: #Predicate { $0.id == id })
+        return fetchDecoded(descriptor, as: WorkoutSession.self) { $0.payload }.first
+    }
+
+    /// Adds or updates a session; called on every change while it is in progress.
+    /// The payload is the source of truth; `start` and `end` are query columns.
+    func save(_ session: WorkoutSession) throws {
+        let payload = try encoder.encode(session)
+        let id = session.id
+        if let existing = try context.fetch(FetchDescriptor<StoredWorkoutSession>(predicate: #Predicate { $0.id == id })).first {
+            existing.start = session.start
+            existing.end = session.end
+            existing.payload = payload
+        } else {
+            context.insert(StoredWorkoutSession(id: id, start: session.start, end: session.end, payload: payload))
+        }
+        try save()
+    }
+
+    func deleteWorkoutSession(id: UUID) throws {
+        try context.delete(model: StoredWorkoutSession.self, where: #Predicate { $0.id == id })
+        try save()
+    }
+
+    /// Templates, oldest first.
+    var workoutTemplates: [WorkoutTemplate] {
+        _ = revision
+        let descriptor = FetchDescriptor<StoredWorkoutTemplate>(sortBy: [SortDescriptor(\.createdAt)])
+        return fetchDecoded(descriptor, as: WorkoutTemplate.self) { $0.payload }
+    }
+
+    func save(_ template: WorkoutTemplate) throws {
+        let payload = try encoder.encode(template)
+        let id = template.id
+        if let existing = try context.fetch(FetchDescriptor<StoredWorkoutTemplate>(predicate: #Predicate { $0.id == id })).first {
+            existing.payload = payload
+        } else {
+            context.insert(StoredWorkoutTemplate(id: id, createdAt: template.createdAt, payload: payload))
+        }
+        try save()
+    }
+
+    func deleteWorkoutTemplate(id: UUID) throws {
+        try context.delete(model: StoredWorkoutTemplate.self, where: #Predicate { $0.id == id })
+        try save()
+    }
+
+    /// The user's own exercises.
+    var customExercises: [StrengthExercise] {
+        _ = revision
+        return fetchDecoded(FetchDescriptor<StoredCustomExercise>(sortBy: [SortDescriptor(\.id)]), as: StrengthExercise.self) { $0.payload }
+    }
+
+    /// The bundled library and the user's own exercises, by name.
+    var strengthExercises: [StrengthExercise] {
+        (ExerciseLibrary.bundled + customExercises).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    func strengthExercise(id: String) -> StrengthExercise? {
+        if let bundled = ExerciseLibrary.exercise(id: id) { return bundled }
+        _ = revision
+        let descriptor = FetchDescriptor<StoredCustomExercise>(predicate: #Predicate { $0.id == id })
+        return fetchDecoded(descriptor, as: StrengthExercise.self) { $0.payload }.first
+    }
+
+    func save(customExercise exercise: StrengthExercise) throws {
+        let payload = try encoder.encode(exercise)
+        let id = exercise.id
+        if let existing = try context.fetch(FetchDescriptor<StoredCustomExercise>(predicate: #Predicate { $0.id == id })).first {
+            existing.payload = payload
+        } else {
+            context.insert(StoredCustomExercise(id: id, payload: payload))
+        }
         try save()
     }
 
@@ -851,7 +954,10 @@ final class LocalStore {
             coachMessages: coachMessages,
             recipes: userRecipes,
             soberTrackers: soberTrackers,
-            soberEvents: soberEvents
+            soberEvents: soberEvents,
+            strengthSessions: fetchDecoded(FetchDescriptor<StoredWorkoutSession>(sortBy: [SortDescriptor(\.start)]), as: WorkoutSession.self) { $0.payload },
+            strengthTemplates: workoutTemplates,
+            customExercises: customExercises
         )
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
@@ -883,6 +989,10 @@ final class LocalStore {
         /// Sober trackers and their days: the reasons and notes are the user's own.
         let soberTrackers: [SoberTracker]
         let soberEvents: [SoberEvent]
+        /// Strength sessions with their sets and notes, templates, and the user's own exercises.
+        let strengthSessions: [WorkoutSession]
+        let strengthTemplates: [WorkoutTemplate]
+        let customExercises: [StrengthExercise]
     }
 
     // MARK: Account data
@@ -906,6 +1016,9 @@ final class LocalStore {
         try context.delete(model: StoredRecipe.self)
         try context.delete(model: StoredSoberTracker.self)
         try context.delete(model: StoredSoberEvent.self)
+        try context.delete(model: StoredWorkoutSession.self)
+        try context.delete(model: StoredWorkoutTemplate.self)
+        try context.delete(model: StoredCustomExercise.self)
         try save()
         profile = nil
         insights = []
