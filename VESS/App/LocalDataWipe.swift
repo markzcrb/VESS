@@ -24,6 +24,7 @@ enum LocalDataWipe {
         pendingSwipes.flush()
         undo.discard()
         try store.deleteAllData()
+        RestActivityController.endAll()
         consent.revokeAll()
         reminders.removeAll()
         reminders.mealRemindersOn = false

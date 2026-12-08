@@ -1,0 +1,12 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Rest" : {
+      "comment" : "Live Activity: the rest between strength sets."
+    },
+    "Rest is over" : {
+      "comment" : "Live Activity: the rest between strength sets has ended."
+    }
+  },
+  "version" : "1.0"
+}

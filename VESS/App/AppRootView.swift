@@ -8,6 +8,8 @@ struct AppRootView: View {
     @State private var lookup: FoodLookupService?
     /// The strength session (W01), next to the store: closing its sheet keeps it.
     @State private var strength: StrengthSessionEngine?
+    /// The session's Live Activity follows `strength`.
+    @State private var restActivity = RestActivityController()
     @State private var health = Self.makeHealth()
     @State private var foodUndo = FoodLogUndo()
     @State private var reminders = Self.makeReminders()
@@ -120,6 +122,11 @@ struct AppRootView: View {
                 .environment(mirror)
                 .environment(planStore)
                 .environment(strength)
+                // The Live Activity follows the session: at launch (adopting
+                // one left running) and on every change.
+                .onChange(of: strength.session, initial: true) {
+                    restActivity.sync(engine: strength, display: StrengthDisplay(unit: store.profile?.strengthWeightUnit))
+                }
                 // The iCloud copy follows the profile (when that's on).
                 .onChange(of: store.profile, initial: true) { _, profile in
                     if let profile { mirror.save(profile) }

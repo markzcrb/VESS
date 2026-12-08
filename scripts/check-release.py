@@ -13,7 +13,9 @@ import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent / "VESS"
+REPO = pathlib.Path(__file__).resolve().parent.parent
+# The app, the Live Activity extension and the code they share.
+ROOTS = [REPO / "VESS", REPO / "VESSRestActivity", REPO / "VESSShared"]
 
 # What may only exist in DEBUG code.
 PATTERNS = [
@@ -48,13 +50,13 @@ def lines_outside_debug(lines):
 
 
 problems = []
-for path in sorted(ROOT.rglob("*.swift")):
+for path in sorted(p for root in ROOTS for p in root.rglob("*.swift")):
     if path.name == "DesignSystemGallery.swift":
         continue  # the gallery itself; its uses elsewhere are checked
     lines = path.read_text(encoding="utf-8").splitlines()
     for number, text in lines_outside_debug(lines):
         if any(p.search(text) for p in PATTERNS) and not any(a in text for a in ALLOWED):
-            problems.append(f"{path.relative_to(ROOT.parent)}:{number}: {text}")
+            problems.append(f"{path.relative_to(REPO)}:{number}: {text}")
 
 if problems:
     print("Reachable in Release (wrap in #if DEBUG):")

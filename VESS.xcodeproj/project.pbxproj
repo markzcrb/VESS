@@ -6,7 +6,20 @@
 	objectVersion = 90;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		4D98367330C86BD2006C2C45 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D98367230C86BD2006C2C45 /* WidgetKit.framework */; };
+		4D98367530C86BD2006C2C45 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D98367430C86BD2006C2C45 /* SwiftUI.framework */; };
+		4D98368030C86BD4006C2C45 /* VESSRestActivityExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4D98367030C86BD2006C2C45 /* VESSRestActivityExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
+		4D98367E30C86BD4006C2C45 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D98366F30C86BD2006C2C45;
+			remoteInfo = VESSRestActivityExtension;
+		};
 		4DA1C0010000000000000001 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 000000000000000000000000 /* Project object */;
@@ -23,12 +36,37 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		4D98368530C86BD4006C2C45 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				4D98368030C86BD4006C2C45 /* VESSRestActivityExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		0000000000000000000000C1 /* Config/Supabase.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Supabase.xcconfig; sourceTree = "<group>"; };
 		000000000000000000000120 /* VESS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VESS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D44BC83307A9C450082F48D /* VESSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VESSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D44BD63307ABE520082F48D /* VESSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VESSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D98367030C86BD2006C2C45 /* VESSRestActivityExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VESSRestActivityExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D98367230C86BD2006C2C45 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = /System/Library/Frameworks/WidgetKit.framework; sourceTree = "<absolute>"; };
+		4D98367430C86BD2006C2C45 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = /System/Library/Frameworks/SwiftUI.framework; sourceTree = "<absolute>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		4D98368130C86BD4006C2C45 /* Exceptions for "VESSRestActivity" folder in "VESSRestActivityExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 4D98366F30C86BD2006C2C45 /* VESSRestActivityExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		000000000000000000000010 /* VESS */ = {
@@ -44,6 +82,19 @@
 		4D44BD64307ABE520082F48D /* VESSUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = VESSUITests;
+			sourceTree = "<group>";
+		};
+		4D98367630C86BD2006C2C45 /* VESSRestActivity */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4D98368130C86BD4006C2C45 /* Exceptions for "VESSRestActivity" folder in "VESSRestActivityExtension" target */,
+			);
+			path = VESSRestActivity;
+			sourceTree = "<group>";
+		};
+		4D98369030C86BD4006C2C45 /* VESSShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VESSShared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -64,6 +115,13 @@
 			files = (
 			);
 		};
+		4D98366D30C86BD2006C2C45 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				4D98367530C86BD2006C2C45 /* SwiftUI.framework in Frameworks */,
+				4D98367330C86BD2006C2C45 /* WidgetKit.framework in Frameworks */,
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -74,6 +132,9 @@
 				4D44BC84307A9C450082F48D /* VESSTests */,
 				4D44BD64307ABE520082F48D /* VESSUITests */,
 				0000000000000000000000C1 /* Config/Supabase.xcconfig */,
+				4D98367630C86BD2006C2C45 /* VESSRestActivity */,
+				4D98369030C86BD4006C2C45 /* VESSShared */,
+				4D98367130C86BD2006C2C45 /* Frameworks */,
 				000000000000000000000020 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -84,8 +145,18 @@
 				000000000000000000000120 /* VESS.app */,
 				4D44BC83307A9C450082F48D /* VESSTests.xctest */,
 				4D44BD63307ABE520082F48D /* VESSUITests.xctest */,
+				4D98367030C86BD2006C2C45 /* VESSRestActivityExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		4D98367130C86BD2006C2C45 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				4D98367230C86BD2006C2C45 /* WidgetKit.framework */,
+				4D98367430C86BD2006C2C45 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -98,11 +169,16 @@
 				000000000000000120000000 /* Sources */,
 				000000000000000130000000 /* Frameworks */,
 				000000000000000140000000 /* Resources */,
+				4D98368530C86BD4006C2C45 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
+			dependencies = (
+				4D98367F30C86BD4006C2C45 /* PBXTargetDependency */,
+			);
 			fileSystemSynchronizedGroups = (
 				000000000000000000000010 /* VESS */,
+				4D98369030C86BD4006C2C45 /* VESSShared */,
 			);
 			name = VESS;
 			productName = VESS;
@@ -151,6 +227,25 @@
 			productReference = 4D44BD63307ABE520082F48D /* VESSUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		4D98366F30C86BD2006C2C45 /* VESSRestActivityExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D98368230C86BD4006C2C45 /* Build configuration list for PBXNativeTarget "VESSRestActivityExtension" */;
+			buildPhases = (
+				4D98366C30C86BD2006C2C45 /* Sources */,
+				4D98366D30C86BD2006C2C45 /* Frameworks */,
+				4D98366E30C86BD2006C2C45 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				4D98367630C86BD2006C2C45 /* VESSRestActivity */,
+				4D98369030C86BD4006C2C45 /* VESSShared */,
+			);
+			name = VESSRestActivityExtension;
+			productName = VESSRestActivityExtension;
+			productReference = 4D98367030C86BD2006C2C45 /* VESSRestActivityExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -158,7 +253,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2700;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					000000000000000100000000 = {
@@ -171,6 +266,9 @@
 					4D44BD62307ABE520082F48D = {
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = 000000000000000100000000;
+					};
+					4D98366F30C86BD2006C2C45 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -191,6 +289,7 @@
 				000000000000000100000000 /* VESS */,
 				4D44BC82307A9C450082F48D /* VESSTests */,
 				4D44BD62307ABE520082F48D /* VESSUITests */,
+				4D98366F30C86BD2006C2C45 /* VESSRestActivityExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -207,6 +306,11 @@
 			);
 		};
 		4D44BD61307ABE520082F48D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		4D98366E30C86BD2006C2C45 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -229,9 +333,19 @@
 			files = (
 			);
 		};
+		4D98366C30C86BD2006C2C45 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		4D98367F30C86BD4006C2C45 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4D98366F30C86BD2006C2C45 /* VESSRestActivityExtension */;
+			targetProxy = 4D98367E30C86BD4006C2C45 /* PBXContainerItemProxy */;
+		};
 		4DA1C0010000000000000002 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 000000000000000100000000 /* VESS */;
@@ -581,6 +695,72 @@
 			};
 			name = Release;
 		};
+		4D98368330C86BD4006C2C45 /* Debug configuration for PBXNativeTarget "VESSRestActivityExtension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = KRS3AM9G73;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VESSRestActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = UMEVA;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.umeva.ios.VESSRestActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4D98368430C86BD4006C2C45 /* Release configuration for PBXNativeTarget "VESSRestActivityExtension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = KRS3AM9G73;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VESSRestActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = UMEVA;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.umeva.ios.VESSRestActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -613,6 +793,14 @@
 			buildConfigurations = (
 				4D44BD68307ABE520082F48D /* Debug configuration for PBXNativeTarget "VESSUITests" */,
 				4D44BD69307ABE520082F48D /* Release configuration for PBXNativeTarget "VESSUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		4D98368230C86BD4006C2C45 /* Build configuration list for PBXNativeTarget "VESSRestActivityExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D98368330C86BD4006C2C45 /* Debug configuration for PBXNativeTarget "VESSRestActivityExtension" */,
+				4D98368430C86BD4006C2C45 /* Release configuration for PBXNativeTarget "VESSRestActivityExtension" */,
 			);
 			defaultConfigurationName = Release;
 		};
