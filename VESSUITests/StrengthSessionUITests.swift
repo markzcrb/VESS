@@ -76,6 +76,18 @@ final class StrengthSessionUITests: XCTestCase {
         check1.tap()
         XCTAssertTrue(check1.isSelected, "Set 1 is done")
 
+        // The check starts the rest: the pill opens W02; Skip ends it.
+        let rest = app.buttons["strength.rest"]
+        XCTAssertTrue(rest.waitForExistence(timeout: 5), "The rest pill appears after a set is checked")
+        rest.tap()
+        let skip = app.buttons["strength.rest.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 5), "The rest timer opens")
+        XCTAssertTrue(app.buttons["strength.rest.plus"].exists)
+        XCTAssertTrue(app.buttons["strength.rest.minus"].exists)
+        skip.tap()
+        XCTAssertTrue(skip.waitForNonExistence(timeout: 5), "Skip closes the rest timer")
+        XCTAssertTrue(rest.waitForNonExistence(timeout: 5), "and the pill goes")
+
         // Set 2: the same values, then checked.
         replace(app.textFields["strength.set.0.1.kg"], with: "60", in: app)
         replace(app.textFields["strength.set.0.1.reps"], with: "8", in: app)
