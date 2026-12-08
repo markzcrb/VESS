@@ -215,12 +215,14 @@ private struct StrengthSetRow: View {
     let onCheck: (StrengthSessionEngine.SetCheck) -> Void
 
     @Environment(StrengthSessionEngine.self) private var engine
+    @Environment(FoodLogUndo.self) private var undo
+    @Environment(\.vessHaptics) private var haptics
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            VESSSwipeActions(actions: [.delete("Delete set") { engine.deleteSet(id: set.id, exerciseID: exercise.id) }],
+            VESSSwipeActions(actions: [.delete("Delete set", action: delete)],
                              combinesForAccessibility: false) {
                 row
                     .background {
@@ -292,9 +294,18 @@ private struct StrengthSetRow: View {
             .accessibilityAction(named: Text(number == nil ? "Mark as working set" : "Mark as warm-up")) {
                 engine.toggleWarmup(setID: set.id, exerciseID: exercise.id)
             }
-            .accessibilityAction(named: Text("Delete set")) {
-                engine.deleteSet(id: set.id, exerciseID: exercise.id)
-            }
+            .accessibilityAction(named: Text("Delete set"), delete)
+    }
+
+    /// Deletes at once and offers Undo, as deleting food does.
+    private func delete() {
+        let exerciseID = exercise.id
+        guard let removed = engine.deleteSet(id: set.id, exerciseID: exerciseID) else { return }
+        haptics.play(.warning)
+        let message = number.map { Text("Deleted set \($0)") } ?? Text("Deleted warm-up set")
+        undo.showDeleted(message) { [engine] _ in
+            engine.restoreSet(removed, exerciseID: exerciseID)
+        }
     }
 
     private var previousCell: some View {

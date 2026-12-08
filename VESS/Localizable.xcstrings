@@ -1,6 +1,15 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Deleted set %lld" : {
+      "comment" : "W01: the Undo toast after a set is deleted, with its number."
+    },
+    "Deleted warm-up set" : {
+      "comment" : "W01: the Undo toast after a warm-up set is deleted."
+    },
+    "Removed %@" : {
+      "comment" : "W01: the Undo toast after an exercise is removed from the workout, with its name."
+    },
     "Know when your rest is over" : {
       "comment" : "W01: title of the explanation before iOS asks to allow notifications, at the first rest timer."
     },

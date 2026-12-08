@@ -220,4 +220,41 @@ struct StrengthRestEngineTests {
         for set in wrapBench.sets { wrap.toggleDone(setID: set.id, exerciseID: wrapBench.id) }
         #expect(wrap.nextSet == nil)
     }
+
+    @Test("Undo puts a deleted set and a removed exercise back where they were, as they were")
+    func undoDelete() throws {
+        let store = try LocalStore.inMemory()
+        let now = try TestClock.date(2026, 12, 8, 18)
+        let (engine, bench) = try started(store) { now }
+        engine.toggleDone(setID: bench.sets[1].id, exerciseID: bench.id)
+        let done = try #require(engine.exercise(id: bench.id)?.sets[1])
+
+        let removedSet = try #require(engine.deleteSet(id: done.id, exerciseID: bench.id))
+        #expect(engine.exercise(id: bench.id)?.sets.count == 2)
+        engine.restoreSet(removedSet, exerciseID: bench.id)
+        #expect(engine.exercise(id: bench.id)?.sets.map(\.id) == bench.sets.map(\.id))
+        #expect(engine.exercise(id: bench.id)?.sets[1].isDone == true)
+        #expect(engine.exercise(id: bench.id)?.sets.map(\.index) == [0, 1, 2])
+        // A second Undo adds nothing.
+        engine.restoreSet(removedSet, exerciseID: bench.id)
+        #expect(engine.exercise(id: bench.id)?.sets.count == 3)
+
+        let removedExercise = try #require(engine.removeExercise(id: bench.id))
+        #expect(engine.session?.exercises.count == 1)
+        engine.restoreExercise(removedExercise)
+        #expect(engine.session?.exercises.first?.id == bench.id)
+        #expect(store.activeWorkoutSession?.exercises.count == 2)
+    }
+
+    @Test("Undo after the session ended doesn't reach into the next one")
+    func undoAfterFinish() throws {
+        let store = try LocalStore.inMemory()
+        let now = try TestClock.date(2026, 12, 8, 18)
+        let (engine, bench) = try started(store) { now }
+        let removed = try #require(engine.removeExercise(id: bench.id))
+        try engine.discard()
+        engine.start(title: "Legs")
+        engine.restoreExercise(removed)
+        #expect(engine.session?.exercises.isEmpty == true)
+    }
 }

@@ -8,6 +8,8 @@ struct StrengthSessionView: View {
     @Environment(StrengthSessionEngine.self) private var engine
     @Environment(LocalStore.self) private var store
     @Environment(ReminderService.self) private var reminders
+    @Environment(FoodLogUndo.self) private var undo
+    @Environment(\.vessHaptics) private var haptics
 
     private enum PickerRequest: Identifiable {
         case add
@@ -34,7 +36,6 @@ struct StrengthSessionView: View {
     @State private var picker: PickerRequest?
     @State private var noteTarget: NoteTarget?
     @State private var noteText = ""
-    @State private var removing: WorkoutExercise?
     @State private var confirmsDiscard = false
     @State private var summary: SummaryItem?
     @State private var showError = false
@@ -65,7 +66,7 @@ struct StrengthSessionView: View {
                                 display: display,
                                 onReplace: { picker = .replace(exercise.id) },
                                 onNote: { editNote(.exercise(exercise.id), current: exercise.note) },
-                                onRemove: { removing = exercise },
+                                onRemove: { remove(exercise) },
                                 onCheck: played
                             )
                         }
@@ -80,6 +81,8 @@ struct StrengthSessionView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            // Undo for a deleted set or exercise, on this sheet.
+            .vessFoodUndoToast()
             .vessSwipeActionsGroup()
             .background(VESSColor.card)
             .safeAreaInset(edge: .top, spacing: 0) { header }
@@ -132,14 +135,6 @@ struct StrengthSessionView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Notes stay on this iPhone.")
-        }
-        .confirmationDialog(Text("Remove \(removing?.exerciseName ?? "")?"),
-                            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-                            titleVisibility: .visible, presenting: removing) { exercise in
-            Button("Remove", role: .destructive) { engine.removeExercise(id: exercise.id) }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("Its sets in this workout are removed too.")
         }
         .confirmationDialog("Discard this workout?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
             Button("Discard", role: .destructive, action: discard)
@@ -285,6 +280,15 @@ struct StrengthSessionView: View {
         Task {
             _ = await reminders.requestPermissionIfNeeded()
             await reminders.syncRestOver(endsAt: engine.restEndsAt)
+        }
+    }
+
+    /// Removes at once and offers Undo, as deleting food does.
+    private func remove(_ exercise: WorkoutExercise) {
+        guard let removed = engine.removeExercise(id: exercise.id) else { return }
+        haptics.play(.warning)
+        undo.showDeleted(Text("Removed \(exercise.exerciseName)")) { [engine] _ in
+            engine.restoreExercise(removed)
         }
     }
 

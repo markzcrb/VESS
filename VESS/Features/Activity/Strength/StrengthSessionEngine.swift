@@ -112,8 +112,29 @@ final class StrengthSessionEngine {
         persist()
     }
 
-    func removeExercise(id: UUID) {
-        session?.exercises.removeAll { $0.id == id }
+    /// What a delete took out, so Undo can put it back where it was.
+    struct Removed<Item> {
+        let sessionID: UUID
+        let item: Item
+        let index: Int
+    }
+
+    /// Removes the exercise and its sets; returns them for Undo.
+    @discardableResult
+    func removeExercise(id: UUID) -> Removed<WorkoutExercise>? {
+        guard let session, let index = session.exercises.firstIndex(where: { $0.id == id }) else { return nil }
+        let removed = Removed(sessionID: session.id, item: session.exercises[index], index: index)
+        self.session?.exercises.remove(at: index)
+        persist()
+        return removed
+    }
+
+    /// Undo: puts the exercise back at its place, in the same session only.
+    func restoreExercise(_ removed: Removed<WorkoutExercise>) {
+        guard var exercises = session?.exercises, session?.id == removed.sessionID,
+              !exercises.contains(where: { $0.id == removed.item.id }) else { return }
+        exercises.insert(removed.item, at: min(removed.index, exercises.count))
+        session?.exercises = exercises
         persist()
     }
 
@@ -171,8 +192,22 @@ final class StrengthSessionEngine {
         }
     }
 
-    func deleteSet(id: UUID, exerciseID: UUID) {
-        update(exerciseID: exerciseID) { $0.sets.removeAll { $0.id == id } }
+    /// Deletes the set; returns it for Undo.
+    @discardableResult
+    func deleteSet(id: UUID, exerciseID: UUID) -> Removed<SetEntry>? {
+        guard let sessionID = session?.id, let exercise = exercise(id: exerciseID),
+              let index = exercise.sets.firstIndex(where: { $0.id == id }) else { return nil }
+        let removed = Removed(sessionID: sessionID, item: exercise.sets[index], index: index)
+        update(exerciseID: exerciseID) { $0.sets.remove(at: index) }
+        return removed
+    }
+
+    /// Undo: puts the set back at its place, as it was (done or not), in the
+    /// same session and exercise only. It doesn't restart a rest.
+    func restoreSet(_ removed: Removed<SetEntry>, exerciseID: UUID) {
+        guard session?.id == removed.sessionID,
+              let exercise = exercise(id: exerciseID), !exercise.sets.contains(where: { $0.id == removed.item.id }) else { return }
+        update(exerciseID: exerciseID) { $0.sets.insert(removed.item, at: min(removed.index, $0.sets.count)) }
     }
 
     func toggleWarmup(setID: UUID, exerciseID: UUID) {
