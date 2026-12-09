@@ -68,7 +68,7 @@ struct StrengthDisplay {
     }
 
     /// "72,5 kg × 8", "72,5 kg", "10 reps" (bodyweight); `nil` with neither.
-    private func load(_ set: SetEntry) -> String? {
+    func load(_ set: SetEntry) -> String? {
         switch (set.weightKg.flatMap { $0 > 0 ? $0 : nil }, set.reps > 0) {
         case let (weight?, true): String(localized: "\(weightWithUnit(weight)) × \(set.reps)", comment: "A strength set: weight with unit × reps, such as 72,5 kg × 9.")
         case let (weight?, false): weightWithUnit(weight)

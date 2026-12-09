@@ -4,6 +4,12 @@
     "" : {
 
     },
+    "%@ · best %@" : {
+      "comment" : "Workout summary: an exercise's done sets and its best set, such as 3 sets · best 60 kg × 8."
+    },
+    "<1 min" : {
+      "comment" : "A strength session shorter than a minute, in Activity and the workout summary."
+    },
     "—" : {
 
     },

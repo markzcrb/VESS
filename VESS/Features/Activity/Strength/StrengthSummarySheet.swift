@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Finish (W01): duration, sets, volume and new bests of the session just
+/// Finish (W01): duration, sets, volume, each exercise and new bests of the session just
 /// saved (`StrengthSessionEngine.finish()`). It takes W01's place; Done closes it.
 struct StrengthSummarySheet: View {
     let summary: WorkoutSummary
@@ -20,12 +20,25 @@ struct StrengthSummarySheet: View {
 
                     VESSRowGroup {
                         VESSListRow(title: Text("Duration"),
-                                    value: Text(verbatim: VESSFormat.duration(minutes: summary.duration / 60)),
+                                    value: Text(verbatim: StrengthDisplay.duration(summary.duration)),
                                     showsChevron: false)
                         VESSListRow(title: Text("Sets"), value: Text(verbatim: "\(summary.setCount)"), showsChevron: false)
                         VESSListRow(title: Text("Volume"), value: Text(verbatim: volume), showsChevron: false)
                     }
                     .vessHairlineBottom()
+
+                    if !summary.exercises.isEmpty {
+                        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                            VESSSectionHeader(title: "Exercises")
+                            VESSRowGroup {
+                                ForEach(summary.exercises, id: \.exerciseId) { line in
+                                    VESSListRow(title: Text(verbatim: line.name), subtitle: exerciseDetail(line), showsChevron: false)
+                                }
+                            }
+                            .vessHairlineBottom()
+                        }
+                        .accessibilityIdentifier("strength.summary.exercises")
+                    }
 
                     if !summary.newBests.isEmpty {
                         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
@@ -68,6 +81,13 @@ struct StrengthSummarySheet: View {
     /// "4 820 kg": warm-ups and bodyweight sets add nothing.
     private var volume: String {
         display.volume(summary.totalVolumeKg)
+    }
+
+    /// "3 sets · best 60 kg × 8"; only the count without a best set.
+    private func exerciseDetail(_ line: WorkoutSummary.ExerciseLine) -> Text {
+        let sets = Text("\(line.setCount) sets")
+        guard let best = line.bestSet.flatMap(display.load) else { return sets }
+        return Text("\(sets) · best \(best)", comment: "Workout summary: an exercise's done sets and its best set, such as 3 sets · best 60 kg × 8.")
     }
 
     private func bestSet(_ line: WorkoutSummary.ExerciseLine) -> Text? {
