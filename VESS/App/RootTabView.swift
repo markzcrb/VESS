@@ -34,6 +34,8 @@ struct RootTabView: View {
     @State private var diaryRequests = 0
     /// W01, the strength session sheet. Closing it keeps the session.
     @State private var showsStrength = false
+    /// W01 was asked for while the Add sheet was open.
+    @State private var opensStrengthAfterAdd = false
     #if DEBUG
     @State private var demoScreenShown = false
     @State private var shareDemoShown = false
@@ -136,7 +138,12 @@ struct RootTabView: View {
             selection = .nutrition
         })
         .environment(\.vessOpenStrength, VESSOpenStrengthAction {
-            showsStrength = true
+            // From the Add sheet: W01 follows once that sheet is gone.
+            if isAddDismissing || addRequest != nil {
+                opensStrengthAfterAdd = true
+            } else {
+                showsStrength = true
+            }
         })
         .sheet(isPresented: $showsStrength) {
             StrengthSessionView()
@@ -176,6 +183,10 @@ struct RootTabView: View {
             }
         ), onDismiss: {
             isAddDismissing = false
+            if opensStrengthAfterAdd {
+                opensStrengthAfterAdd = false
+                if strength.isActive { showsStrength = true }
+            }
             if let pendingAdd {
                 self.pendingAdd = nil
                 addRequest = pendingAdd

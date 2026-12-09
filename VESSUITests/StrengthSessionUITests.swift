@@ -108,4 +108,68 @@ final class StrengthSessionUITests: XCTestCase {
         XCTAssertEqual(startAgain.label, "Start strength workout", "A new workout can start")
         XCTAssertTrue(app.buttons["activity.repeatStrength"].exists, "Repeat last is offered after a finished session")
     }
+
+    /// Add › Workout › Strength: Start workout closes the sheet and opens W01;
+    /// "Log without tracking" brings the duration form back. Add opens on
+    /// Workout (the type used within the last hour of the demo clock).
+    @MainActor
+    func testAddSheetStrengthStartsSession() throws {
+        let moment = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 6, hour: 18, minute: 40)) ?? .now
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-appearance", "dark",
+                               "-add.lastType", "workout", "-add.lastTypeAt", String(moment.timeIntervalSince1970)]
+        app.launch()
+        let add = app.tabBars.buttons["Add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 15), "Missing \(add)")
+        add.tap()
+
+        let strengthTile = app.buttons["addWorkout.type.strength"]
+        XCTAssertTrue(strengthTile.waitForExistence(timeout: 10), "Add opens on Workout")
+        strengthTile.tap()
+
+        // The other types keep the form; Strength offers the session instead.
+        let logWithout = app.buttons["add.workout.strength.logWithoutTracking"]
+        XCTAssertTrue(logWithout.waitForExistence(timeout: 5), "Strength offers Log without tracking")
+        XCTAssertFalse(app.buttons["addWorkout.save"].exists, "no duration button while tracking")
+        logWithout.tap()
+        XCTAssertTrue(app.buttons["addWorkout.save"].waitForExistence(timeout: 5), "the duration form is back")
+        app.buttons["addWorkout.type.walking"].tap()
+        strengthTile.tap()
+
+        let start = app.buttons["add.workout.strength.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5), "Missing \(start)")
+        XCTAssertEqual(start.label, "Start workout")
+        start.tap()
+
+        let addExercise = app.buttons["strength.addExercise"]
+        XCTAssertTrue(addExercise.waitForExistence(timeout: 10), "W01 opens over the app")
+        XCTAssertFalse(start.exists, "the Add sheet is gone")
+    }
+
+    /// Captures: the Strength state of the Add › Workout sheet, Dark and Light,
+    /// into Redesign/Captures/add-strength.
+    @MainActor
+    func testCaptureAddStrengthState() throws {
+        let moment = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 6, hour: 18, minute: 40)) ?? .now
+        let folder = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Redesign/Captures/add-strength")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for look in ["dark", "light"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-appearance", look,
+                                   "-add.lastType", "workout", "-add.lastTypeAt", String(moment.timeIntervalSince1970)]
+            app.launch()
+            let add = app.tabBars.buttons["Add"]
+            XCTAssertTrue(add.waitForExistence(timeout: 15), "Missing \(add)")
+            add.tap()
+            let tile = app.buttons["addWorkout.type.strength"]
+            XCTAssertTrue(tile.waitForExistence(timeout: 10), "Add opens on Workout")
+            tile.tap()
+            XCTAssertTrue(app.buttons["add.workout.strength.start"].waitForExistence(timeout: 5))
+            Thread.sleep(forTimeInterval: 1.5)
+            try XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appending(path: "strength-\(look).png"))
+            app.terminate()
+        }
+    }
 }

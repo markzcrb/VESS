@@ -232,6 +232,36 @@ struct StrengthEngineTests {
         #expect(store.activeWorkoutSession == nil && !engine.isActive)
     }
 
+    @Test("Add › Workout › Strength: Start creates one active session; a second tap, from a title or a template, resumes it")
+    func addSheetStartResumes() throws {
+        let store = try LocalStore.inMemory()
+        let now = try TestClock.date(2026, 12, 7, 18)
+        let engine = makeEngine(store, at: now)
+        #expect(!engine.isActive)
+
+        engine.start(title: "Strength")
+        let first = try #require(engine.session)
+        #expect(engine.isActive && store.activeWorkoutSession?.id == first.id)
+
+        // Another tap on "Continue workout", and a template row: the same session.
+        engine.start(title: "Strength")
+        let template = WorkoutTemplate(name: "Upper", exercises: [
+            TemplateExercise(exerciseId: bench.id, exerciseName: bench.name, isBodyweight: false, targetSets: 3, restSeconds: 90)
+        ], createdAt: now)
+        engine.start(from: template)
+        #expect(engine.session?.id == first.id && engine.session?.exercises.isEmpty == true)
+
+        // After a relaunch the tap still resumes it.
+        let relaunched = makeEngine(store, at: now)
+        relaunched.start(title: "Strength")
+        #expect(relaunched.session?.id == first.id)
+
+        // Finishing leaves nothing open: there was never a second session.
+        _ = try relaunched.finish()
+        #expect(store.activeWorkoutSession == nil)
+        #expect(store.finishedWorkoutSessions.isEmpty, "an empty session saves nothing")
+    }
+
     @Test("Repeat last starts with the last session's exercises, prefilled")
     func repeatLast() throws {
         let store = try LocalStore.inMemory()
