@@ -34,6 +34,7 @@ struct StrengthSessionView: View {
     @State private var noteTarget: NoteTarget?
     @State private var noteText = ""
     @State private var confirmsDiscard = false
+    @State private var confirmsFinish = false
     /// The session just finished, drawn while W01 goes down, so it never shows empty.
     @State private var finishedSession: WorkoutSession?
     @State private var showError = false
@@ -114,6 +115,14 @@ struct StrengthSessionView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Notes stay on this iPhone.")
+        }
+        // Only with sets left unchecked: those aren't saved.
+        .confirmationDialog("Finish workout?", isPresented: $confirmsFinish, titleVisibility: .visible) {
+            Button("Finish", action: save)
+                .accessibilityIdentifier("strength.finish.confirm")
+            Button("Keep going", role: .cancel) {}
+        } message: {
+            Text("Sets you haven't checked aren't saved.")
         }
         .confirmationDialog("Discard this workout?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
             Button("Discard", role: .destructive, action: discard)
@@ -257,18 +266,25 @@ struct StrengthSessionView: View {
     }
 
     private func finish() {
+        let sets = engine.session?.exercises.flatMap(\.sets) ?? []
         if engine.doneSetCount == 0 {
             confirmsDiscard = true
+        } else if sets.contains(where: { !$0.isDone }) {
+            confirmsFinish = true
         } else {
-            // Saved here; RootTabView swaps W01 for the summary in one presentation.
-            let session = engine.session
-            do {
-                guard let summary = try engine.finish() else { return }
-                finishedSession = session
-                showSummary(summary, display: display)
-            } catch {
-                showError = true
-            }
+            save()
+        }
+    }
+
+    /// Saves; RootTabView swaps W01 for the summary in one presentation.
+    private func save() {
+        let session = engine.session
+        do {
+            guard let summary = try engine.finish() else { return }
+            finishedSession = session
+            showSummary(summary, display: display)
+        } catch {
+            showError = true
         }
     }
 

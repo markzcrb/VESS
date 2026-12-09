@@ -41,6 +41,19 @@ final class StrengthSessionUITests: XCTestCase {
         field.typeText(text)
     }
 
+    /// "Finish workout?" (sets left unchecked): Finish.
+    @MainActor
+    private func confirmFinish(_ app: XCUIApplication) {
+        let byID = app.buttons["strength.finish.confirm"]
+        if byID.waitForExistence(timeout: 3) {
+            byID.tap()
+            return
+        }
+        let inSheet = app.sheets.buttons["Finish"]
+        XCTAssertTrue(inSheet.waitForExistence(timeout: 3), "Finish asks first while sets are unchecked")
+        inSheet.tap()
+    }
+
     @MainActor
     private func dismissKeyboard(_ app: XCUIApplication) {
         let done = app.buttons["keyboard.done"]
@@ -98,6 +111,7 @@ final class StrengthSessionUITests: XCTestCase {
 
         // Finish saves; the summary takes W01's place (not over it); Done closes it.
         app.buttons["strength.finish"].tap()
+        confirmFinish(app)
         let done = app.buttons["strength.summary.done"]
         XCTAssertTrue(done.waitForExistence(timeout: 5), "The summary opens")
         XCTAssertFalse(addExercise.exists, "W01 has closed under the summary")
@@ -229,6 +243,7 @@ final class StrengthSessionUITests: XCTestCase {
         XCTAssertTrue(skip.waitForNonExistence(timeout: 5))
 
         app.buttons["strength.finish"].tap()
+        confirmFinish(app)
         let done = app.buttons["strength.summary.done"]
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         try shot("4-summary")

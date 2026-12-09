@@ -4,11 +4,11 @@
     "" : {
 
     },
-    "%@ · best %@" : {
-      "comment" : "Workout summary: an exercise's done sets and its best set, such as 3 sets · best 60 kg × 8."
+    "Finish workout?" : {
+      "comment" : "W01: asks before finishing while some sets are still unchecked."
     },
-    "<1 min" : {
-      "comment" : "A strength session shorter than a minute, in Activity and the workout summary."
+    "Sets you haven't checked aren't saved." : {
+      "comment" : "W01 › Finish workout?: unchecked sets are left out of the saved workout."
     },
     "—" : {
 
@@ -246,6 +246,9 @@
     },
     "%@ · As needed" : {
 
+    },
+    "%@ · best %@" : {
+      "comment" : "Workout summary: an exercise's done sets and its best set, such as 3 sets · best 60 kg × 8."
     },
     "%@ · counts as %@ ml" : {
       "localizations" : {
@@ -743,21 +746,6 @@
           }
         }
       }
-    },
-    "%@ of %@ g so far. A dinner with about %@ g of protein gets you close to your target." : {
-
-    },
-    "%@ of %@ g so far. A dinner with about %@ g of protein gets you closer to your target." : {
-
-    },
-    "%@ of %@ g so far. A meal with about %@ g of protein gets you close to your target." : {
-
-    },
-    "%@ of %@ g so far. A meal with about %@ g of protein gets you closer to your target." : {
-
-    },
-    "%@ of %@ g so far. You're at today's protein target." : {
-
     },
     "%@ of %@ grams" : {
       "localizations" : {
@@ -1361,9 +1349,6 @@
     },
     "%lld min" : {
 
-    },
-    "%lld min · %@" : {
-      "comment" : "Activity: a strength session's duration and total volume, such as 52 min · 4 820 kg."
     },
     "%lld min · %@ kcal · %@ g protein" : {
       "localizations" : {
@@ -2116,6 +2101,9 @@
     },
     "+250 ml" : {
 
+    },
+    "<1 min" : {
+      "comment" : "A strength session shorter than a minute, in Activity and the workout summary."
     },
     "−15 s" : {
       "comment" : "W02: takes 15 seconds off the rest."
@@ -5087,9 +5075,6 @@
 
     },
     "Icon" : {
-
-    },
-    "Ideas from your pantry" : {
 
     },
     "If you leave UMEVA during a rest, a notification says when it's over. iOS asks next; the timer works either way." : {
@@ -8559,9 +8544,6 @@
 
     },
     "Today's drinks" : {
-
-    },
-    "Today's protein" : {
 
     },
     "today's summary" : {
