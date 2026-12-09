@@ -44,7 +44,8 @@ final class StrengthSessionUITests: XCTestCase {
     /// "Finish workout?" (sets left unchecked): Finish.
     @MainActor
     private func confirmFinish(_ app: XCUIApplication) {
-        let byID = app.buttons["strength.finish.confirm"]
+        // The dialog's button is exposed twice (nested): either one finishes.
+        let byID = app.buttons["strength.finish.confirm"].firstMatch
         if byID.waitForExistence(timeout: 3) {
             byID.tap()
             return
