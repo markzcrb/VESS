@@ -162,6 +162,63 @@ final class StrengthSessionUITests: XCTestCase {
         XCTAssertFalse(start.exists, "the Add sheet is gone")
     }
 
+    /// Add › Workout › Strength › Repeat last: after one finished session, the
+    /// Add sheet offers it, and W01 opens with that session's exercise.
+    @MainActor
+    func testAddSheetRepeatLast() throws {
+        let moment = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 6, hour: 18, minute: 40)) ?? .now
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-appearance", "dark",
+                               "-add.lastType", "workout", "-add.lastTypeAt", String(moment.timeIntervalSince1970)]
+        app.launch()
+        let add = app.tabBars.buttons["Add"]
+        let tile = app.buttons["addWorkout.type.strength"]
+        let start = app.buttons["add.workout.strength.start"]
+        let repeatLast = app.buttons["add.workout.strength.repeatLast"]
+
+        // No finished session yet: no Repeat last.
+        XCTAssertTrue(add.waitForExistence(timeout: 15), "Missing \(add)")
+        add.tap()
+        XCTAssertTrue(tile.waitForExistence(timeout: 10), "Add opens on Workout")
+        tile.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertFalse(repeatLast.exists, "nothing to repeat yet")
+        start.tap()
+
+        // One set of Bench press, then Finish (sets left unchecked: confirm) › Done.
+        let addExercise = app.buttons["strength.addExercise"]
+        XCTAssertTrue(addExercise.waitForExistence(timeout: 10), "W01 opens")
+        addExercise.tap()
+        let search = app.textFields["strength.picker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Bench press")
+        let bench = app.buttons["strength.picker.bench-press"]
+        XCTAssertTrue(bench.waitForExistence(timeout: 5))
+        bench.tap()
+        replace(app.textFields["strength.set.0.0.kg"], with: "60", in: app)
+        replace(app.textFields["strength.set.0.0.reps"], with: "8", in: app)
+        dismissKeyboard(app)
+        app.buttons["strength.set.0.0.check"].tap()
+        app.buttons["strength.finish"].tap()
+        confirmFinish(app)
+        let done = app.buttons["strength.summary.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5), "The summary opens")
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5))
+
+        // Add › Strength now offers Repeat last; it opens W01 with Bench press.
+        add.tap()
+        XCTAssertTrue(tile.waitForExistence(timeout: 10))
+        tile.tap()
+        XCTAssertTrue(repeatLast.waitForExistence(timeout: 5), "Repeat last after a finished session")
+        repeatLast.tap()
+        XCTAssertTrue(addExercise.waitForExistence(timeout: 10), "W01 opens")
+        XCTAssertFalse(repeatLast.exists, "the Add sheet is gone")
+        XCTAssertTrue(app.textFields["strength.set.0.0.kg"].waitForExistence(timeout: 5), "Bench press is back, its sets with it")
+        XCTAssertTrue(app.staticTexts["Bench press"].exists)
+    }
+
     /// Captures: the Strength state of the Add › Workout sheet, Dark and Light,
     /// into Redesign/Captures/add-strength.
     @MainActor
