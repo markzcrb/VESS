@@ -153,7 +153,8 @@ struct StrengthSessionView: View {
 
     private var header: some View {
         HStack(spacing: VESSSpacing.sm) {
-            if let endsAt = engine.restEndsAt {
+            // W02 shows the same countdown: one timer on screen at a time.
+            if let endsAt = engine.restEndsAt, !showsRest {
                 TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
                     let left = endsAt.timeIntervalSince(AppClock.now)
                     if left > 0 { restPill(left) }
