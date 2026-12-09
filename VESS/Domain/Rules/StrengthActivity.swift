@@ -68,7 +68,9 @@ nonisolated enum StrengthActivity {
     static func entries(workouts: [Workout], sessions: [WorkoutSession], since start: Date,
                         weightKilograms: Double?) -> [Entry] {
         let fromWorkouts = workouts.map(Entry.workout)
-        let fromSessions = sessions.compactMap { session($0, weightKilograms: weightKilograms) }.map(Entry.strength)
+        // Filtered before summarising: Activity asks several times per render.
+        let fromSessions = sessions.filter { ($0.end ?? .distantPast) >= start }
+            .compactMap { session($0, weightKilograms: weightKilograms) }.map(Entry.strength)
         return (fromWorkouts + fromSessions)
             .filter { ($0.completedAt ?? .distantPast) >= start }
             .sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
