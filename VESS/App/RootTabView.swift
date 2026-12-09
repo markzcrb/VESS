@@ -244,7 +244,8 @@ struct RootTabView: View {
             // (at 1 s it landed right on them); a "+" before then just
             // builds the sheet itself.
             try? await Task.sleep(for: .seconds(4))
-            guard addRequest == nil else { return }
+            // Not under any sheet: W01 doesn't need a hidden Add sheet built.
+            guard sheet == nil else { return }
             isPrewarming = true
         }
     }
