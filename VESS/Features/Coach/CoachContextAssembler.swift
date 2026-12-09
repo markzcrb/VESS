@@ -88,4 +88,18 @@ enum CoachContextAssembler {
         )
         return CoachContextBuilder.build(input)
     }
+
+    /// This week's strength block, only with `CoachWorkoutBlock.isEnabled`
+    /// (off). Not part of `CoachContext` or any request yet.
+    static func workoutBlock(store: LocalStore, planned: [CoachWorkoutBlock.PlannedInput], now: Date, calendar: Calendar) -> CoachWorkoutBlock.Block? {
+        guard CoachWorkoutBlock.isEnabled else { return nil }
+        let custom = store.customExercises
+        return CoachWorkoutBlock.build(
+            sessions: store.finishedWorkoutSessions,
+            planned: planned,
+            muscleGroup: { id in ExerciseLibrary.exercise(id: id)?.muscleGroup ?? custom.first { $0.id == id }?.muscleGroup },
+            now: now,
+            calendar: calendar
+        )
+    }
 }

@@ -35,10 +35,11 @@ nonisolated enum AIProcessor: Sendable {
 
     /// What has to have been allowed for a feature. A feature asks again
     /// when the processor changes, or when what it sends grows (Coach 2:
-    /// sleep, heart, stress, weight, drinks and the 30-day series).
+    /// sleep, heart, stress, weight, drinks and the 30-day series; Coach 3:
+    /// strength sessions and planned days, `CoachWorkoutBlock`).
     static func consentVersion(for feature: AIFeature) -> Int {
         let scope = switch feature {
-        case .coach: 2
+        case .coach: 3
         case .photo, .chef: 1
         }
         // Processor 1's consents were stored as 1 (photo, Chef) and 2 (Coach);
