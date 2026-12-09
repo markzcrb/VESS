@@ -120,6 +120,7 @@ struct StrengthExerciseBlock: View {
             }
             .pickerStyle(.menu)
             Button("History", systemImage: "chart.line.uptrend.xyaxis", action: onHistory)
+                .accessibilityIdentifier("strength.menu.history")
             Button(exercise.note == nil ? "Add note" : "Edit note", systemImage: "note.text", action: onNote)
             Divider()
             Button("Remove", systemImage: "trash", role: .destructive, action: onRemove)

@@ -80,7 +80,12 @@ final class StrengthStatsUITests: XCTestCase {
         let menu = app.buttons["strength.menu.0"]
         XCTAssertTrue(menu.waitForExistence(timeout: 5), "The exercise's menu")
         menu.tap()
-        let history = app.buttons["History"]
+        // "History" also matches SwiftUI's copy of the item inside the session, so look in
+        // the open menu (a collection view) first; the identifier is the fallback.
+        let inMenu = app.collectionViews.buttons["History"]
+        let history = inMenu.waitForExistence(timeout: 5)
+            ? inMenu
+            : app.descendants(matching: .any).matching(identifier: "strength.menu.history").firstMatch
         XCTAssertTrue(history.waitForExistence(timeout: 5), "History is in the menu")
         history.tap()
         XCTAssertTrue(waitForW03(app), "W03 opens from the session menu")
