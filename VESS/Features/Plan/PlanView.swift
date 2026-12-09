@@ -67,6 +67,14 @@ struct PlanView: View {
                 .onChange(of: reselect) {
                     withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { scroll.scrollTo(edge: .top) }
                 }
+                #if DEBUG
+                // `-planTraining`: Week scrolled to Training this week (captures).
+                .task {
+                    guard PlanDemo.scrollsToTraining else { return }
+                    try? await Task.sleep(for: .seconds(1))
+                    proxy.scrollTo(PlanTrainingSection.anchor, anchor: .top)
+                }
+                #endif
                 // A day picked in the strip or grid brings its section up.
                 .onChange(of: scrollTarget) { _, target in
                     guard let target else { return }
@@ -213,6 +221,7 @@ struct PlanView: View {
 
         if isEmptyFuture && !showMonth {
             emptyWeek(plan, planned: planned, start: start)
+            PlanTrainingSection(weekStart: start)
         } else {
             VESSRowGroup {
                 if !isPastWeek {
@@ -251,6 +260,8 @@ struct PlanView: View {
                         daySection(day)
                     }
                 } else {
+                    PlanTrainingSection(weekStart: start)
+
                     featuredRecipe(plan)
 
                     ForEach(plan.days, id: \.date) { day in
@@ -792,7 +803,9 @@ enum PlanDemo {
         guard let index = arguments.firstIndex(of: "-planWeekOffset"), index + 1 < arguments.count else { return nil }
         return Int(arguments[index + 1])
     }()
-    static var isOn: Bool { isSegmentDemo || weekOffset != nil }
+    /// `-planTraining`: Plan › Week, scrolled to Training this week.
+    static let scrollsToTraining = ProcessInfo.processInfo.arguments.contains("-planTraining")
+    static var isOn: Bool { isSegmentDemo || weekOffset != nil || scrollsToTraining }
     static var played = false
 }
 #endif

@@ -78,6 +78,10 @@ struct AppRootView: View {
         if ProcessInfo.processInfo.arguments.contains("-strengthStatsDemo"), let store {
             StrengthDemo.seedHistory(store: store)
         }
+        // Captures and UI tests: R07's training week.
+        if ProcessInfo.processInfo.arguments.contains("-strengthPlanDemo"), let store {
+            StrengthDemo.seedPlan(store: store)
+        }
         #endif
         _isOpening = State(initialValue: store == nil)
         _showsSplash = State(initialValue: store == nil)

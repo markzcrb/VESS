@@ -1,6 +1,166 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Training this week" : {
+      "comment" : "Plan › Week (R07): section header over the training cards."
+    },
+    "Add a template" : {
+      "comment" : "Plan › Week (R07): button under the training cards that opens New template."
+    },
+    "Planned" : {
+      "comment" : "Plan › Week (R07): status tag on a training card for a later day (shown in caps)."
+    },
+    "Starts this workout" : {
+      "comment" : "VoiceOver hint on today's training card: starts the session from its template."
+    },
+    "Resumes the workout in progress" : {
+      "comment" : "VoiceOver hint on today's training card while a session is open."
+    },
+    "Opens the training week" : {
+      "comment" : "VoiceOver hint on a planned training card: opens the week editor."
+    },
+    "%@ · %lld exercises · %lld min" : {
+      "comment" : "R07 DONE card: first exercise names, how many exercises, minutes, such as Bench press, Barbell row, Pull-up · 6 exercises · 52 min.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %#@exercises@ · %3$lld min"
+          },
+          "substitutions" : {
+            "exercises" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg exercise"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg exercises"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ · ~%lld min" : {
+      "comment" : "R07 TODAY card: first exercise names and the template's usual minutes, such as Back squat, Romanian deadlift, Walking lunge · ~55 min."
+    },
+    "Template · %lld exercises · ~%lld min" : {
+      "comment" : "R07 PLANNED card: a template, how many exercises, its usual minutes, such as Template · 7 exercises · ~60 min.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Template · %#@exercises@ · ~%2$lld min"
+          },
+          "substitutions" : {
+            "exercises" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg exercise"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg exercises"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Template · %lld exercises" : {
+      "comment" : "R07 PLANNED card for a template with no sessions yet, such as Template · 7 exercises.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Template · %lld exercise"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Template · %lld exercises"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Training week" : {
+      "comment" : "Title of the sheet that edits the training week (R07 Edit)."
+    },
+    "Each day repeats every week. Pick a template, another activity or rest." : {
+      "comment" : "Training week sheet: the line above the weekdays."
+    },
+    "Other activity" : {
+      "comment" : "Training week sheet: a day choice for a simple planned activity with a name and minutes, such as Easy walk."
+    },
+    "Easy walk" : {
+      "comment" : "Training week sheet: placeholder in the activity name field."
+    },
+    "Minutes" : {
+      "comment" : "Training week sheet: label of the planned activity's minutes field."
+    },
+    "New template" : {
+      "comment" : "Title of the sheet that creates a strength template (Plan › Week, Add a template)."
+    },
+    "Upper body" : {
+      "comment" : "New template sheet: placeholder in the name field, an example template name."
+    },
+    "Exercises" : {
+      "comment" : "New template sheet: section header over the chosen exercises."
+    },
+    "Add the exercises you do in this workout, and how many sets of each." : {
+      "comment" : "New template sheet: shown before any exercise is added."
+    },
+    "%lld sets" : {
+      "comment" : "New template sheet: an exercise's target sets, such as 3 sets.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld set"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sets"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld min · %@" : {
       "comment" : "Activity: a strength session's duration and total volume, such as 52 min · 4 820 kg."
     },

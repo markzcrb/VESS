@@ -337,6 +337,7 @@ struct ActivityView: View {
     /// Strength (W01) first, then Log a workout.
     private var workoutButtons: some View {
         VStack(spacing: VESSSpacing.sm) {
+            plannedThisWeek
             NavigationLink(value: ActivityRoute.strengthStats) {
                 VESSListRow(systemImage: "chart.line.uptrend.xyaxis", title: Text("Strength statistics"))
             }
@@ -362,6 +363,35 @@ struct ActivityView: View {
                 .accessibilityIdentifier("activity.repeatStrength")
             }
             logWorkoutButton
+        }
+    }
+
+    /// The training week's days still ahead (Plan › Week, R07), by the same rule.
+    @ViewBuilder
+    private var plannedThisWeek: some View {
+        let now = AppClock.now
+        let upcoming = TrainingWeek.upcoming(TrainingWeek.cards(
+            plan: store.trainingPlan, templates: store.workoutTemplates, sessions: store.finishedWorkoutSessions,
+            weekStart: calendar.startOfWeek(for: now), now: now, calendar: calendar
+        ))
+        if !upcoming.isEmpty {
+            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                VESSSectionHeader(title: "This week")
+                VESSRowGroup {
+                    ForEach(upcoming) { card in
+                        VESSListRow(
+                            title: Text(verbatim: card.title),
+                            subtitle: TrainingDayCard.detail(card),
+                            value: calendar.isDate(card.date, inSameDayAs: now)
+                                ? Text("Today") : Text(card.date, format: .dateTime.weekday(.abbreviated)),
+                            showsChevron: false
+                        )
+                    }
+                }
+                .vessHairlineBottom()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("activity.trainingWeek")
         }
     }
 

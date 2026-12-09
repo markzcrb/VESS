@@ -82,6 +82,7 @@ final class LocalStore {
             StoredSupplementLog.self, StoredCoachMessage.self, StoredRecipe.self,
             StoredSoberTracker.self, StoredSoberEvent.self,
             StoredWorkoutSession.self, StoredWorkoutTemplate.self, StoredCustomExercise.self,
+            StoredTrainingPlan.self,
         ])
     }
 
@@ -518,6 +519,25 @@ final class LocalStore {
         try context.delete(model: StoredWorkoutTemplate.self, where: #Predicate { $0.id == id })
         try save()
     }
+
+    /// The training week (R07); empty until the user plans a day.
+    var trainingPlan: TrainingPlan {
+        _ = revision
+        return fetchDecoded(FetchDescriptor<StoredTrainingPlan>(), as: TrainingPlan.self) { $0.payload }.first ?? TrainingPlan()
+    }
+
+    func save(_ plan: TrainingPlan) throws {
+        let payload = try encoder.encode(plan)
+        let id = Self.trainingPlanID
+        if let existing = try context.fetch(FetchDescriptor<StoredTrainingPlan>(predicate: #Predicate { $0.id == id })).first {
+            existing.payload = payload
+        } else {
+            context.insert(StoredTrainingPlan(id: id, payload: payload))
+        }
+        try save()
+    }
+
+    private static let trainingPlanID = "training-plan"
 
     /// The user's own exercises.
     var customExercises: [StrengthExercise] {
@@ -957,7 +977,8 @@ final class LocalStore {
             soberEvents: soberEvents,
             strengthSessions: fetchDecoded(FetchDescriptor<StoredWorkoutSession>(sortBy: [SortDescriptor(\.start)]), as: WorkoutSession.self) { $0.payload },
             strengthTemplates: workoutTemplates,
-            customExercises: customExercises
+            customExercises: customExercises,
+            trainingPlan: trainingPlan
         )
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
@@ -993,6 +1014,8 @@ final class LocalStore {
         let strengthSessions: [WorkoutSession]
         let strengthTemplates: [WorkoutTemplate]
         let customExercises: [StrengthExercise]
+        /// The training week: a template or a planned activity per weekday.
+        let trainingPlan: TrainingPlan
     }
 
     // MARK: Account data
@@ -1019,6 +1042,7 @@ final class LocalStore {
         try context.delete(model: StoredWorkoutSession.self)
         try context.delete(model: StoredWorkoutTemplate.self)
         try context.delete(model: StoredCustomExercise.self)
+        try context.delete(model: StoredTrainingPlan.self)
         try save()
         profile = nil
         insights = []

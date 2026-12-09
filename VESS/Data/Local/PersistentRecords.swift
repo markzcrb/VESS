@@ -308,3 +308,15 @@ final class StoredCustomExercise {
         self.payload = payload
     }
 }
+
+/// The training week (1.1): one record, the plan as a whole. Additive.
+@Model
+final class StoredTrainingPlan {
+    @Attribute(.unique) var id: String
+    var payload: Data
+
+    init(id: String, payload: Data) {
+        self.id = id
+        self.payload = payload
+    }
+}

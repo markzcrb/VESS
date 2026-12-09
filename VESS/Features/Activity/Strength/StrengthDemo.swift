@@ -76,6 +76,58 @@ enum StrengthDemo {
         }
     }
 
+    /// `-strengthPlanDemo`: R07's training week. Templates Upper body (6
+    /// exercises), Lower body (5) and Full body (7), each with sessions in
+    /// earlier weeks for their "~N min"; Upper body done on this week's
+    /// Monday (when that is before today); the plan: Monday Upper body,
+    /// today Lower body, Friday Full body, Sunday Easy walk 40 min.
+    static func seedPlan(store: LocalStore) {
+        let calendar = Calendar.current
+        let now = AppClock.now
+        let today = calendar.startOfDay(for: now)
+        func exercises(_ ids: [String]) -> [StrengthExercise] { ids.compactMap { ExerciseLibrary.exercise(id: $0) } }
+        func template(_ name: String, _ ids: [String], sets: Int) -> WorkoutTemplate {
+            WorkoutTemplate(name: name, exercises: exercises(ids).map {
+                TemplateExercise(exerciseId: $0.id, exerciseName: $0.name, isBodyweight: $0.isBodyweight, targetSets: sets,
+                                 restSeconds: WorkoutExercise.defaultRestSeconds)
+            }, createdAt: now.addingTimeInterval(-60 * 86_400))
+        }
+        let upper = template("Upper body", ["bench-press", "barbell-row", "pull-up", "overhead-press", "lat-pulldown", "barbell-curl"], sets: 3)
+        let lower = template("Lower body", ["back-squat", "romanian-deadlift", "walking-lunge", "leg-press", "leg-extension"], sets: 3)
+        let full = template("Full body", ["deadlift", "bench-press", "back-squat", "pull-up", "overhead-press", "barbell-row", "walking-lunge"], sets: 3)
+        func session(_ template: WorkoutTemplate, start: Date, minutes: Double) -> WorkoutSession {
+            WorkoutSession(title: template.name, start: start, end: start.addingTimeInterval(minutes * 60), templateId: template.id,
+                           exercises: exercises(template.exercises.map(\.exerciseId)).map { exercise in
+                               WorkoutExercise(exercise: exercise, sets: (0..<3).map {
+                                   SetEntry(index: $0, weightKg: exercise.isBodyweight ? nil : 60, reps: 8, isDone: true)
+                               })
+                           })
+        }
+        func weekday(_ number: Int) -> Date? {
+            TrainingWeek.days(weekStart: calendar.startOfWeek(for: now), calendar: calendar)
+                .first { calendar.component(.weekday, from: $0) == number }
+        }
+        do {
+            for template in [upper, lower, full] { try store.save(template) }
+            // Earlier weeks: Lower body 54 and 56 min (~55), Full body 60 min, Upper body 50 min.
+            for (template, minutes, daysAgo) in [(lower, 54.0, 9), (lower, 56.0, 16), (full, 60.0, 12), (upper, 50.0, 14)] {
+                let start = today.addingTimeInterval(-Double(daysAgo) * 86_400 + 7 * 3_600)
+                try store.save(session(template, start: start, minutes: minutes))
+            }
+            if let monday = weekday(2), monday < today {
+                try store.save(session(upper, start: monday.addingTimeInterval(7.5 * 3_600), minutes: 52))
+            }
+            var plan = TrainingPlan()
+            plan.set(.template(upper.id), on: 2)
+            plan.set(.template(full.id), on: 6)
+            plan.set(.activity(name: "Easy walk", minutes: 40), on: 1)
+            plan.set(.template(lower.id), on: calendar.component(.weekday, from: today))
+            try store.save(plan)
+        } catch {
+            Logger(subsystem: AppLog.subsystem, category: "Strength").error("Strength plan demo failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
     static func seed(store: LocalStore, engine: StrengthSessionEngine) {
         guard let bench = ExerciseLibrary.exercise(id: "bench-press"),
               let pullUp = ExerciseLibrary.exercise(id: "pull-up") else { return }

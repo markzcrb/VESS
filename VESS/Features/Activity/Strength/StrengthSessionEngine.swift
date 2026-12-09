@@ -93,6 +93,20 @@ final class StrengthSessionEngine {
         }
     }
 
+    /// A new session from a template (Plan › Week, R07): its name and
+    /// exercises with their target sets and rest, prefilled from last time
+    /// as `addExercise` does. An open session is resumed instead.
+    func start(from template: WorkoutTemplate) {
+        start(title: template.name, templateId: template.id)
+        guard session?.templateId == template.id, session?.exercises.isEmpty == true else { return }
+        for exercise in template.exercises {
+            let library = store.strengthExercise(id: exercise.exerciseId)
+                ?? StrengthExercise(id: exercise.exerciseId, name: exercise.exerciseName, muscleGroup: .fullBody,
+                                    equipment: .other, isBodyweight: exercise.isBodyweight, isCustom: true)
+            addExercise(library, targetSets: exercise.targetSets, restSeconds: exercise.restSeconds)
+        }
+    }
+
     // MARK: Exercises
 
     /// Adds an exercise with last time's sets prefilled (Previous), topped up
