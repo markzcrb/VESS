@@ -125,9 +125,9 @@ final class StrengthSessionUITests: XCTestCase {
         XCTAssertTrue(app.buttons["activity.repeatStrength"].exists, "Repeat last is offered after a finished session")
     }
 
-    /// Add › Workout › Strength: Start workout closes the sheet and opens W01;
-    /// "Log without tracking" brings the duration form back. Add opens on
-    /// Workout (the type used within the last hour of the demo clock).
+    /// Add › Workout: the strength card starts W01 without a tile, and closes
+    /// the sheet; the Strength tile only logs a past workout (the duration
+    /// form). Add opens on Workout (the type used within the last hour of the demo clock).
     @MainActor
     func testAddSheetStrengthStartsSession() throws {
         let moment = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 6, hour: 18, minute: 40)) ?? .now
@@ -141,20 +141,16 @@ final class StrengthSessionUITests: XCTestCase {
 
         let strengthTile = app.buttons["addWorkout.type.strength"]
         XCTAssertTrue(strengthTile.waitForExistence(timeout: 10), "Add opens on Workout")
-        strengthTile.tap()
-
-        // The other types keep the form; Strength offers the session instead.
-        let logWithout = app.buttons["add.workout.strength.logWithoutTracking"]
-        XCTAssertTrue(logWithout.waitForExistence(timeout: 5), "Strength offers Log without tracking")
-        XCTAssertFalse(app.buttons["addWorkout.save"].exists, "no duration button while tracking")
-        logWithout.tap()
-        XCTAssertTrue(app.buttons["addWorkout.save"].waitForExistence(timeout: 5), "the duration form is back")
-        app.buttons["addWorkout.type.walking"].tap()
-        strengthTile.tap()
-
         let start = app.buttons["add.workout.strength.start"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5), "Missing \(start)")
+        XCTAssertTrue(start.waitForExistence(timeout: 5), "The strength card is there without a tile")
         XCTAssertEqual(start.label, "Start strength workout")
+
+        // The Strength tile logs a past workout, like every other type.
+        strengthTile.tap()
+        let save = app.buttons["addWorkout.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "Strength shows the duration form")
+        XCTAssertTrue(save.label.contains("strength session"), "Got \(save.label)")
+
         start.tap()
 
         let addExercise = app.buttons["strength.addExercise"]
@@ -162,8 +158,8 @@ final class StrengthSessionUITests: XCTestCase {
         XCTAssertFalse(start.exists, "the Add sheet is gone")
     }
 
-    /// Add › Workout › Strength › Repeat last: after one finished session, the
-    /// Add sheet offers it, and W01 opens with that session's exercise.
+    /// Add › Workout › Repeat last: after one finished session, the
+    /// Add sheet's strength card offers it, and W01 opens with that session's exercise.
     @MainActor
     func testAddSheetRepeatLast() throws {
         let moment = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 6, hour: 18, minute: 40)) ?? .now
@@ -180,7 +176,6 @@ final class StrengthSessionUITests: XCTestCase {
         XCTAssertTrue(add.waitForExistence(timeout: 15), "Missing \(add)")
         add.tap()
         XCTAssertTrue(tile.waitForExistence(timeout: 10), "Add opens on Workout")
-        tile.tap()
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         XCTAssertFalse(repeatLast.exists, "nothing to repeat yet")
         start.tap()
@@ -207,10 +202,9 @@ final class StrengthSessionUITests: XCTestCase {
         done.tap()
         XCTAssertTrue(done.waitForNonExistence(timeout: 5))
 
-        // Add › Strength now offers Repeat last; it opens W01 with Bench press.
+        // Add › Workout now offers Repeat last; it opens W01 with Bench press.
         add.tap()
         XCTAssertTrue(tile.waitForExistence(timeout: 10))
-        tile.tap()
         XCTAssertTrue(repeatLast.waitForExistence(timeout: 5), "Repeat last after a finished session")
         repeatLast.tap()
         XCTAssertTrue(addExercise.waitForExistence(timeout: 10), "W01 opens")
@@ -219,7 +213,7 @@ final class StrengthSessionUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Bench press"].exists)
     }
 
-    /// Captures: the Strength state of the Add › Workout sheet, Dark and Light,
+    /// Captures: the strength card on the Add › Workout sheet, Dark and Light,
     /// into Redesign/Captures/add-strength.
     @MainActor
     func testCaptureAddStrengthState() throws {
@@ -236,10 +230,7 @@ final class StrengthSessionUITests: XCTestCase {
             let add = app.tabBars.buttons["Add"]
             XCTAssertTrue(add.waitForExistence(timeout: 15), "Missing \(add)")
             add.tap()
-            let tile = app.buttons["addWorkout.type.strength"]
-            XCTAssertTrue(tile.waitForExistence(timeout: 10), "Add opens on Workout")
-            tile.tap()
-            XCTAssertTrue(app.buttons["add.workout.strength.start"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["add.workout.strength.start"].waitForExistence(timeout: 10), "Add opens on Workout")
             Thread.sleep(forTimeInterval: 1.5)
             try XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appending(path: "strength-\(look).png"))
             app.terminate()
@@ -266,11 +257,8 @@ final class StrengthSessionUITests: XCTestCase {
         let add = app.tabBars.buttons["Add"]
         XCTAssertTrue(add.waitForExistence(timeout: 15), "Missing \(add)")
         add.tap()
-        let tile = app.buttons["addWorkout.type.strength"]
-        XCTAssertTrue(tile.waitForExistence(timeout: 10), "Add opens on Workout")
-        tile.tap()
         let start = app.buttons["add.workout.strength.start"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "Add opens on Workout")
         try shot("1-add-strength")
         start.tap()
 

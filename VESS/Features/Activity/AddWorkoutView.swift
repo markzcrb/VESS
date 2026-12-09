@@ -27,8 +27,6 @@ struct AddWorkoutView: View {
     @State private var startTime = AppClock.now.addingTimeInterval(-3600)
     @State private var showTimePicker = false
     @State private var showError = false
-    /// Strength only: the duration form instead of the live session.
-    @State private var logsWithoutTracking = false
 
     private let calendar = Calendar.current
     private static let presets = [15, 30, 45, 60]
@@ -36,7 +34,6 @@ struct AddWorkoutView: View {
     private static let durationRange = 5...600
 
     var body: some View {
-        let tracksStrength = type == .strength && !logsWithoutTracking
         let estimate = store.profile.flatMap {
             WorkoutEnergy.estimate(type: type, effort: effort, minutes: minutes, weightKilograms: $0.weightKilograms)
         }
@@ -53,23 +50,20 @@ struct AddWorkoutView: View {
                         .accessibilityAddTraits(.isHeader)
                 }
 
+                strengthCard
                 section("Type") { typeCards }
-                if tracksStrength {
-                    strengthStart
-                } else {
-                    section("Duration") { duration }
-                    section("Effort") {
-                        VESSSegmented(selection: $effort, options: WorkoutEffort.allCases.map { ($0, $0.title) })
-                    }
-                    section("When") { whenControl }
-
-                    // At accessibility sizes the estimate sits here, so the pinned
-                    // area is only the button and the form keeps room to scroll.
-                    if dynamicTypeSize.isAccessibilitySize {
-                        estimateLine(estimate)
-                    }
-                    ActivityFootnote(text: Text("Energy is estimated from duration and effort, not measured. UMEVA never estimates steps."))
+                section("Duration") { duration }
+                section("Effort") {
+                    VESSSegmented(selection: $effort, options: WorkoutEffort.allCases.map { ($0, $0.title) })
                 }
+                section("When") { whenControl }
+
+                // At accessibility sizes the estimate sits here, so the pinned
+                // area is only the button and the form keeps room to scroll.
+                if dynamicTypeSize.isAccessibilitySize {
+                    estimateLine(estimate)
+                }
+                ActivityFootnote(text: Text("Energy is estimated from duration and effort, not measured. UMEVA never estimates steps."))
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .vessContentTop(VESSSpacing.xs)
@@ -79,32 +73,17 @@ struct AddWorkoutView: View {
         .vessStandaloneTitle("Add workout", embedded: embedded)
         .vessBottomAction(background: VESSColor.background) {
             VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                if tracksStrength {
-                    Button { startWorkout() } label: {
-                        Text(strength.isActive ? "Continue workout" : "Start strength workout")
-                    }
-                    .buttonStyle(.vessPrimary)
-                    .accessibilityIdentifier("add.workout.strength.start")
-                    if !strength.isActive, strength.lastFinishedSession != nil {
-                        Button("Repeat last") { repeatLastWorkout() }
-                            .buttonStyle(.vessQuiet)
-                            .accessibilityIdentifier("add.workout.strength.repeatLast")
-                    }
-                } else {
-                    if !dynamicTypeSize.isAccessibilitySize {
-                        estimateLine(estimate)
-                    }
-                    Button { save(estimate: estimate) } label: {
-                        // A non-breaking hyphen keeps "30-minute" together.
-                        Text("Add \(minutes)\u{2011}minute \(Text(type.sessionNoun))")
-                    }
-                    .buttonStyle(.vessPrimary)
-                    .accessibilityIdentifier("addWorkout.save")
+                if !dynamicTypeSize.isAccessibilitySize {
+                    estimateLine(estimate)
                 }
+                Button { save(estimate: estimate) } label: {
+                    // A non-breaking hyphen keeps "30-minute" together.
+                    Text("Add \(minutes)\u{2011}minute \(Text(type.sessionNoun))")
+                }
+                .buttonStyle(.vessPrimary)
+                .accessibilityIdentifier("addWorkout.save")
             }
         }
-        // Coming back to Strength offers the live session again.
-        .onChange(of: type) { _, _ in logsWithoutTracking = false }
         .vessErrorAlert(isPresented: $showError)
     }
 
@@ -126,38 +105,22 @@ struct AddWorkoutView: View {
         .accessibilityIdentifier("addWorkout.estimate")
     }
 
-    /// Strength: start the live session (W01), a saved template, or fall back to the duration form.
-    private var strengthStart: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.lg) {
-            Text("Log sets as you go. Time and volume are counted for you.")
-                .vessTextStyle(.bodyM)
-                .foregroundStyle(VESSColor.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            // With a session open, a template would only resume it: Continue is the one way in.
-            let templates = strength.isActive ? [] : store.workoutTemplates
-            if !templates.isEmpty {
-                section("Templates") {
-                    VStack(spacing: 0) {
-                        ForEach(templates) { template in
-                            Button { startWorkout(from: template) } label: {
-                                VESSListRow(
-                                    systemImage: "dumbbell",
-                                    title: Text(verbatim: template.name),
-                                    subtitle: Text("\(template.exercises.count) exercises")
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .vessHairlineBottom()
-                            .accessibilityIdentifier("add.workout.strength.template.\(template.id.uuidString)")
-                        }
-                    }
+    /// The live strength session (W01): start, continue or repeat the last one.
+    /// The type tiles below only log a workout that's already done.
+    private var strengthCard: some View {
+        VESSCard {
+            VStack(spacing: VESSSpacing.sm) {
+                Button { startWorkout() } label: {
+                    Text(strength.isActive ? "Continue workout" : "Start strength workout")
+                }
+                .buttonStyle(.vessPrimary)
+                .accessibilityIdentifier("add.workout.strength.start")
+                if !strength.isActive, strength.lastFinishedSession != nil {
+                    Button("Repeat last") { repeatLastWorkout() }
+                        .buttonStyle(.vessSecondary)
+                        .accessibilityIdentifier("add.workout.strength.repeatLast")
                 }
             }
-            Button("Log without tracking") {
-                withAnimation(reduceMotion ? nil : VESSMotion.selection) { logsWithoutTracking = true }
-            }
-            .buttonStyle(.vessQuiet)
-            .accessibilityIdentifier("add.workout.strength.logWithoutTracking")
         }
     }
 
@@ -253,12 +216,8 @@ struct AddWorkoutView: View {
 
     /// Starts W01, or resumes the open session: the engine never opens a second one.
     /// `RootTabView` swaps this sheet for W01, so there is no `dismiss()`.
-    private func startWorkout(from template: WorkoutTemplate? = nil) {
-        if let template {
-            strength.start(from: template)
-        } else {
-            strength.start(title: String(localized: "Strength", comment: "The title of a new strength workout."))
-        }
+    private func startWorkout() {
+        strength.start(title: String(localized: "Strength", comment: "The title of a new strength workout."))
         openStrength()
     }
 
