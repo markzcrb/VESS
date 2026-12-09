@@ -243,7 +243,7 @@ struct AddWorkoutView: View {
     // MARK: Actions
 
     /// Starts W01, or resumes the open session: the engine never opens a second one.
-    /// The sheet closes first; `RootTabView` shows W01 once it is gone.
+    /// `RootTabView` swaps this sheet for W01, so there is no `dismiss()`.
     private func startWorkout(from template: WorkoutTemplate? = nil) {
         if let template {
             strength.start(from: template)
@@ -251,7 +251,6 @@ struct AddWorkoutView: View {
             strength.start(title: String(localized: "Strength", comment: "The title of a new strength workout."))
         }
         openStrength()
-        dismiss()
     }
 
     private func save(estimate: Double?) {

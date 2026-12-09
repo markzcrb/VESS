@@ -16,7 +16,10 @@ enum AppTab: Hashable {
 /// own `NavigationStack`.
 struct RootTabView: View {
     @State private var selection: AppTab = .today
-    @State private var addRequest: AddFoodRequest?
+    /// The one sheet over the tabs: the Add sheet or W01. A single item, so
+    /// going from Add to the session is a swap SwiftUI sequences itself, not
+    /// a second sheet presented while the first is still going down.
+    @State private var sheet: RootSheet?
     /// The Add sheet is on its way down: a new "+" waits for it to finish.
     @State private var isAddDismissing = false
     /// A "+" made while the sheet was going down, shown once it's gone.
@@ -32,10 +35,6 @@ struct RootTabView: View {
     @State private var coachRequests = 0
     /// Counts Today › Diary taps; Nutrition shows today on each.
     @State private var diaryRequests = 0
-    /// W01, the strength session sheet. Closing it keeps the session.
-    @State private var showsStrength = false
-    /// W01 was asked for while the Add sheet was open.
-    @State private var opensStrengthAfterAdd = false
     #if DEBUG
     @State private var demoScreenShown = false
     @State private var shareDemoShown = false
@@ -138,16 +137,10 @@ struct RootTabView: View {
             selection = .nutrition
         })
         .environment(\.vessOpenStrength, VESSOpenStrengthAction {
-            // From the Add sheet: W01 follows once that sheet is gone.
-            if isAddDismissing || addRequest != nil {
-                opensStrengthAfterAdd = true
-            } else {
-                showsStrength = true
-            }
+            // From the Add sheet this swaps it for W01; a queued "+" is moot.
+            pendingAdd = nil
+            showsStrength = true
         })
-        .sheet(isPresented: $showsStrength) {
-            StrengthSessionView()
-        }
         #if DEBUG
         // Captures and UI tests: R08 over the app (`-strengthShareDemo`).
         .sheet(isPresented: $shareDemoShown) {
@@ -168,39 +161,31 @@ struct RootTabView: View {
         .task {
             guard !didResumeStrength else { return }
             didResumeStrength = true
-            if strength.resume() { showsStrength = true }
+            if strength.resume(), sheet == nil { showsStrength = true }
         }
         // Finished or discarded: W01 closes, with any sheet over it.
         .onChange(of: strength.isActive) { _, isActive in
             if !isActive { showsStrength = false }
         }
         .sheet(item: Binding(
-            get: { addRequest },
+            get: { sheet },
             set: { new in
                 // Dismissal starts here; it finishes in onDismiss.
                 if new == nil, addRequest != nil { isAddDismissing = true }
-                addRequest = new
+                sheet = new
             }
         ), onDismiss: {
             isAddDismissing = false
-            if opensStrengthAfterAdd {
-                opensStrengthAfterAdd = false
-                // W01 covers the tabs, so a "+" tapped meanwhile is dropped.
-                pendingAdd = nil
-                // Not in this callback: the Add sheet's dismissal is still
-                // finishing, and a sheet presented now is silently dropped.
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(150))
-                    // Not if Add came back meanwhile: two sheets on one view drop one.
-                    if strength.isActive, addRequest == nil, !isAddDismissing { showsStrength = true }
-                }
-            }
             if let pendingAdd {
                 self.pendingAdd = nil
-                addRequest = pendingAdd
+                // Never over W01: it has just taken the Add sheet's place.
+                if !showsStrength { addRequest = pendingAdd }
             }
-        }) { request in
-            AddSheet(request: request)
+        }) { item in
+            switch item {
+            case .add(let request): AddSheet(request: request)
+            case .strength: StrengthSessionView()
+            }
         }
         // Pre-warm (first "+" took 1–1.5 s): a few seconds after launch,
         // build the sheet's content and search field one time, invisibly,
@@ -302,9 +287,40 @@ struct RootTabView: View {
         return image
     }
 
+    /// The Add sheet's request, if it is the sheet shown. Setting `nil`
+    /// closes only the Add sheet, never W01.
+    private var addRequest: AddFoodRequest? {
+        get {
+            if case .add(let request) = sheet { request } else { nil }
+        }
+        nonmutating set {
+            if let newValue {
+                sheet = .add(newValue)
+            } else if case .add = sheet {
+                sheet = nil
+            }
+        }
+    }
+
+    /// W01, the strength session. Closing it keeps the session.
+    private var showsStrength: Bool {
+        get {
+            if case .strength = sheet { true } else { false }
+        }
+        nonmutating set {
+            if newValue {
+                sheet = .strength
+            } else if case .strength = sheet {
+                sheet = nil
+            }
+        }
+    }
+
     /// Opens the Add sheet, or, while the last one is still going down,
     /// opens it the moment that finishes, so a "+" is never lost.
     private func requestAdd(_ type: AddType?) {
+        // W01 is on screen: Add waits for the session to close.
+        guard !showsStrength else { return }
         let request = AddFoodRequest(meal: .likely(at: AppClock.now, calendar: calendar), day: AppClock.now, type: type)
         if AddSheet.initialType(for: request) == .photo {
             CameraTiming.tapped()
@@ -440,3 +456,16 @@ extension SwipeDemo {
     }
 }
 #endif
+
+/// What the root sheet shows: one item, so Add and W01 never compete.
+private enum RootSheet: Identifiable {
+    case add(AddFoodRequest)
+    case strength
+
+    var id: String {
+        switch self {
+        case .add(let request): "add-\(request.id)"
+        case .strength: "strength"
+        }
+    }
+}
