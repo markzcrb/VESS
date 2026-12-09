@@ -5488,6 +5488,9 @@
     "Log periods and see an estimate. Stays on this iPhone unless you share it with Coach." : {
 
     },
+    "Log sets as you go. Time and volume are counted for you." : {
+      "comment" : "Add › Workout › Strength: the line under Type explaining the live session."
+    },
     "Log three period starts to see an estimate" : {
 
     },
@@ -7932,9 +7935,6 @@
     },
     "Start tracking" : {
 
-    },
-    "Start workout" : {
-      "comment" : "Add › Workout › Strength: primary button that opens the live strength session."
     },
     "Started %@" : {
 

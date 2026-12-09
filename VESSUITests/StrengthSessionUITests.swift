@@ -138,7 +138,7 @@ final class StrengthSessionUITests: XCTestCase {
 
         let start = app.buttons["add.workout.strength.start"]
         XCTAssertTrue(start.waitForExistence(timeout: 5), "Missing \(start)")
-        XCTAssertEqual(start.label, "Start workout")
+        XCTAssertEqual(start.label, "Start strength workout")
         start.tap()
 
         let addExercise = app.buttons["strength.addExercise"]

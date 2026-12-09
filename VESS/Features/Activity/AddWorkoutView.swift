@@ -81,10 +81,15 @@ struct AddWorkoutView: View {
             VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                 if tracksStrength {
                     Button { startWorkout() } label: {
-                        Text(strength.isActive ? "Continue workout" : "Start workout")
+                        Text(strength.isActive ? "Continue workout" : "Start strength workout")
                     }
                     .buttonStyle(.vessPrimary)
                     .accessibilityIdentifier("add.workout.strength.start")
+                    if !strength.isActive, strength.lastFinishedSession != nil {
+                        Button("Repeat last") { repeatLastWorkout() }
+                            .buttonStyle(.vessQuiet)
+                            .accessibilityIdentifier("add.workout.strength.repeatLast")
+                    }
                 } else {
                     if !dynamicTypeSize.isAccessibilitySize {
                         estimateLine(estimate)
@@ -124,6 +129,10 @@ struct AddWorkoutView: View {
     /// Strength: start the live session (W01), a saved template, or fall back to the duration form.
     private var strengthStart: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.lg) {
+            Text("Log sets as you go. Time and volume are counted for you.")
+                .vessTextStyle(.bodyM)
+                .foregroundStyle(VESSColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
             // With a session open, a template would only resume it: Continue is the one way in.
             let templates = strength.isActive ? [] : store.workoutTemplates
             if !templates.isEmpty {
@@ -250,6 +259,12 @@ struct AddWorkoutView: View {
         } else {
             strength.start(title: String(localized: "Strength", comment: "The title of a new strength workout."))
         }
+        openStrength()
+    }
+
+    /// A new session with the last finished one's exercises, then W01.
+    private func repeatLastWorkout() {
+        strength.repeatLast()
         openStrength()
     }
 
