@@ -1,4 +1,3 @@
-import Charts
 import SwiftUI
 
 /// A stat card: a title with its change against the previous period, the
@@ -70,34 +69,45 @@ struct VESSSparklineCard: View {
     }
 }
 
-/// A small line over a series, with its last value marked. No axes.
+/// A small line over a series, with its last value marked. No axes. Drawn,
+/// not charted: Swift Charts exposes one accessibility child per point, and
+/// the card already speaks the summary as one element.
 struct VESSSparkline: View {
     let series: [Double]
 
     @ScaledMetric(relativeTo: .body) private var height: CGFloat = 48
+    private let lineWidth: CGFloat = 1.5
+    private let dotDiameter: CGFloat = 5
 
     var body: some View {
-        let low = series.min() ?? 0
-        let high = series.max() ?? 1
-        let pad = max((high - low) * 0.1, 0.5)
-
-        Chart {
-            ForEach(Array(series.enumerated()), id: \.offset) { index, value in
-                LineMark(x: .value("Index", index), y: .value("Value", value))
-                    .foregroundStyle(VESSColor.activity)
-                    .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+        Canvas { context, size in
+            let points = Self.points(of: series, in: size, inset: dotDiameter)
+            guard let last = points.last else { return }
+            if points.count > 1 {
+                var line = Path()
+                line.addLines(points)
+                context.stroke(line, with: .color(VESSColor.activity),
+                               style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
             }
-            if let last = series.last {
-                PointMark(x: .value("Index", series.count - 1), y: .value("Value", last))
-                    .foregroundStyle(VESSColor.activity)
-                    .symbolSize(24)
-            }
+            let dot = CGRect(x: last.x - dotDiameter / 2, y: last.y - dotDiameter / 2, width: dotDiameter, height: dotDiameter)
+            context.fill(Path(ellipseIn: dot), with: .color(VESSColor.activity))
         }
-        .chartXAxis(.hidden)
-        .chartYAxis(.hidden)
-        .chartYScale(domain: (low - pad)...(high + pad))
         .frame(height: height)
         .accessibilityHidden(true)
+    }
+
+    /// The series scaled into `size`, oldest on the left. A flat series sits
+    /// on the middle line; one value sits at the right end.
+    static func points(of series: [Double], in size: CGSize, inset: CGFloat) -> [CGPoint] {
+        guard let low = series.min(), let high = series.max() else { return [] }
+        let width = max(size.width - 2 * inset, 0)
+        let heightRange = max(size.height - 2 * inset, 0)
+        let span = high - low
+        return series.enumerated().map { index, value in
+            let x = series.count > 1 ? inset + width * CGFloat(index) / CGFloat(series.count - 1) : size.width - inset
+            let y = span > 0 ? inset + heightRange * (1 - CGFloat((value - low) / span)) : size.height / 2
+            return CGPoint(x: x, y: y)
+        }
     }
 }
 
