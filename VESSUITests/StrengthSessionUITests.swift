@@ -173,4 +173,71 @@ final class StrengthSessionUITests: XCTestCase {
             app.terminate()
         }
     }
+
+    /// Captures after the device fixes, Dark, into Redesign/Captures/strength-device-fixes:
+    /// Add › Strength, W01, Rest (W02), the summary and the Activity row.
+    @MainActor
+    func testCaptureDeviceFixes() throws {
+        let moment = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 6, hour: 18, minute: 40)) ?? .now
+        let folder = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Redesign/Captures/strength-device-fixes")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        func shot(_ name: String) throws {
+            Thread.sleep(forTimeInterval: 1.5)
+            try XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-appearance", "dark",
+                               "-add.lastType", "workout", "-add.lastTypeAt", String(moment.timeIntervalSince1970)]
+        app.launch()
+        let add = app.tabBars.buttons["Add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 15), "Missing \(add)")
+        add.tap()
+        let tile = app.buttons["addWorkout.type.strength"]
+        XCTAssertTrue(tile.waitForExistence(timeout: 10), "Add opens on Workout")
+        tile.tap()
+        let start = app.buttons["add.workout.strength.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        try shot("1-add-strength")
+        start.tap()
+
+        let addExercise = app.buttons["strength.addExercise"]
+        XCTAssertTrue(addExercise.waitForExistence(timeout: 10), "W01 opens")
+        addExercise.tap()
+        let search = app.textFields["strength.picker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Bench press")
+        let bench = app.buttons["strength.picker.bench-press"]
+        XCTAssertTrue(bench.waitForExistence(timeout: 5))
+        bench.tap()
+        replace(app.textFields["strength.set.0.0.kg"], with: "60", in: app)
+        replace(app.textFields["strength.set.0.0.reps"], with: "8", in: app)
+        dismissKeyboard(app)
+        app.buttons["strength.set.0.0.check"].tap()
+        let rest = app.buttons["strength.rest"]
+        XCTAssertTrue(rest.waitForExistence(timeout: 5))
+        try shot("2-w01")
+
+        rest.tap()
+        let skip = app.buttons["strength.rest.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        XCTAssertFalse(rest.exists, "the pill hides while the rest timer is open")
+        try shot("3-rest")
+        skip.tap()
+        XCTAssertTrue(skip.waitForNonExistence(timeout: 5))
+
+        app.buttons["strength.finish"].tap()
+        let done = app.buttons["strength.summary.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        try shot("4-summary")
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5))
+
+        let again = openActivity(app)
+        XCTAssertTrue(again.exists)
+        app.swipeUp()
+        try shot("5-activity")
+    }
 }
