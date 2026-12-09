@@ -102,49 +102,6 @@ struct StrengthDisplay {
     }
 }
 
-/// The protein card under the session: today's protein against the target,
-/// from the day's totals (`DaySummary`). `nil` without a protein target.
-struct StrengthProteinNote {
-    let eatenGrams: Double
-    let targetGrams: Double
-    /// From 15:00 the next meal is dinner; before then, "a meal".
-    let isDinnerNext: Bool
-
-    /// A meal's worth: the suggestion never asks for more than this at once.
-    static let mealGrams = 40.0
-
-    init?(profile: UserProfile?, entries: [FoodLogEntry], drinks: [HydrationLog], now: Date, calendar: Calendar) {
-        guard let profile, profile.nutritionTargets.proteinGrams > 0 else { return nil }
-        let summary = DaySummary(entries: entries, hydrationLogs: drinks, targets: profile.nutritionTargets,
-                                 waterTargetMilliliters: profile.waterTargetMilliliters, day: now, now: now, calendar: calendar)
-        eatenGrams = summary.consumed.proteinGrams
-        targetGrams = profile.nutritionTargets.proteinGrams
-        isDinnerNext = calendar.component(.hour, from: now) >= 15
-    }
-
-    var text: Text {
-        let eaten = VESSFormat.grams(eatenGrams)
-        let target = VESSFormat.grams(targetGrams)
-        let remaining = targetGrams - eatenGrams
-        guard remaining >= 5 else {
-            return Text("\(eaten) of \(target) g so far. You're at today's protein target.")
-        }
-        // Rounded to 5 g, and never more than a meal's worth.
-        let suggested = min((remaining / 5).rounded() * 5, Self.mealGrams)
-        let grams = VESSFormat.grams(max(suggested, 5))
-        switch (remaining > Self.mealGrams + 5, isDinnerNext) {
-        case (true, true):
-            return Text("\(eaten) of \(target) g so far. A dinner with about \(grams) g of protein gets you closer to your target.")
-        case (true, false):
-            return Text("\(eaten) of \(target) g so far. A meal with about \(grams) g of protein gets you closer to your target.")
-        case (false, true):
-            return Text("\(eaten) of \(target) g so far. A dinner with about \(grams) g of protein gets you close to your target.")
-        case (false, false):
-            return Text("\(eaten) of \(target) g so far. A meal with about \(grams) g of protein gets you close to your target.")
-        }
-    }
-}
-
 extension MuscleGroup {
     var title: LocalizedStringResource {
         switch self {

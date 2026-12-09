@@ -2,7 +2,7 @@ import SwiftUI
 
 /// W01: the strength session in progress, as a full-height sheet. The rest
 /// pill and Finish on top, the day and session, every exercise's set table,
-/// Add exercise, a quiet session note and today's protein. Renders
+/// Add exercise and a quiet session note. Renders
 /// `StrengthSessionEngine` and calls it; the sheet closing keeps the session.
 struct StrengthSessionView: View {
     @Environment(StrengthSessionEngine.self) private var engine
@@ -40,13 +40,10 @@ struct StrengthSessionView: View {
     @State private var confirmsDiscard = false
     @State private var summary: SummaryItem?
     @State private var showError = false
-    @State private var opensChef = false
     @State private var showsRest = false
     @State private var explainsRestNotification = false
     @State private var successTicks = 0
     @State private var recordTicks = 0
-
-    private let calendar = Calendar.current
 
     private var display: StrengthDisplay {
         StrengthDisplay(unit: store.profile?.strengthWeightUnit)
@@ -75,7 +72,6 @@ struct StrengthSessionView: View {
                         Button("Add exercise") { picker = .add }
                             .buttonStyle(.vessSecondary)
                             .accessibilityIdentifier("strength.addExercise")
-                        proteinCard
                     }
                     .padding(.horizontal, VESSSpacing.screenInset)
                     .padding(.top, VESSSpacing.md)
@@ -90,14 +86,6 @@ struct StrengthSessionView: View {
             .safeAreaInset(edge: .top, spacing: 0) { header }
             .toolbar(.hidden, for: .navigationBar)
             .vessKeyboardDoneButton()
-            .navigationDestination(isPresented: $opensChef) {
-                ScrollView {
-                    AIChefContent(initialSort: .protein) { opensChef = false }
-                        .padding(.horizontal, VESSSpacing.screenInset)
-                        .padding(.bottom, VESSSpacing.huge)
-                }
-                .vessSheetPush("AI Chef", onClose: nil, background: VESSColor.card)
-            }
         }
         .vessHaptic(.success, trigger: successTicks)
         .vessHaptic(.record, trigger: recordTicks)
@@ -251,22 +239,6 @@ struct StrengthSessionView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(note.map { Text("Workout note, \($0)") } ?? Text("Add a workout note"))
         .accessibilityIdentifier("strength.note")
-    }
-
-    // MARK: Protein
-
-    @ViewBuilder
-    private var proteinCard: some View {
-        let now = AppClock.now
-        if let note = StrengthProteinNote(profile: store.profile,
-                                          entries: store.foodEntries(on: now, calendar: calendar),
-                                          drinks: store.hydrationLogs(on: now, calendar: calendar),
-                                          now: now, calendar: calendar) {
-            VESSInsightCard(kicker: Text("Today's protein"), text: note.text, linkTitle: "Ideas from your pantry") {
-                opensChef = true
-            }
-            .accessibilityIdentifier("strength.protein")
-        }
     }
 
     // MARK: Actions
