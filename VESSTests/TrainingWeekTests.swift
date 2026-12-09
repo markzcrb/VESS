@@ -114,6 +114,22 @@ struct TrainingWeekTests {
         #expect(TrainingWeek.typicalMinutes(templateId: UUID(), sessions: sessions) == nil)
     }
 
+    @Test("A session left open overnight counts 4 hours on its DONE card and in ~minutes")
+    func overnightSessionCapped() throws {
+        let cal = calendar(firstWeekday: 2)
+        let full = template("Full body", exercises: ["Deadlift"])
+        let overnight = session("Full body", start: try TestClock.date(2026, 12, 14, 19), minutes: 14 * 60, templateId: full.id)
+        let normal = session("Full body", start: try TestClock.date(2026, 12, 7, 7), minutes: 60, templateId: full.id)
+        let cards = TrainingWeek.cards(plan: TrainingPlan(), templates: [full], sessions: [overnight],
+                                       weekStart: cal.startOfWeek(for: try now), now: try now, calendar: cal)
+        guard case .session(_, _, _, let minutes) = try #require(cards.first).kind else {
+            Issue.record("Expected a DONE card")
+            return
+        }
+        #expect(minutes == StrengthActivity.maxMinutes)
+        #expect(TrainingWeek.typicalMinutes(templateId: full.id, sessions: [overnight, normal]) == (StrengthActivity.maxMinutes + 60) / 2)
+    }
+
     @Test("Plan edits: one item per weekday, rest removes it")
     func planSetting() {
         var plan = TrainingPlan()

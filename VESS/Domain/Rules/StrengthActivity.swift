@@ -55,6 +55,11 @@ nonisolated enum StrengthActivity {
     /// The most one session counts for in Activity: 4 hours.
     static let maxMinutes = 240
 
+    /// A finished session's minutes, at most `maxMinutes`: for Activity and the Plan tab.
+    static func cappedMinutes(start: Date, end: Date) -> Double {
+        min(max(0, end.timeIntervalSince(start)) / 60, Double(maxMinutes))
+    }
+
     /// `nil` for the open (unfinished) session.
     static func session(_ session: WorkoutSession, weightKilograms: Double?) -> Session? {
         guard let end = session.end else { return nil }

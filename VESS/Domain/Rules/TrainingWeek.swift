@@ -52,7 +52,7 @@ nonisolated enum TrainingWeek {
     static func typicalMinutes(templateId: UUID, sessions: [WorkoutSession]) -> Int? {
         let minutes = sessions.compactMap { session -> Double? in
             guard session.templateId == templateId, let end = session.end else { return nil }
-            return end.timeIntervalSince(session.start) / 60
+            return StrengthActivity.cappedMinutes(start: session.start, end: end)
         }
         guard !minutes.isEmpty else { return nil }
         return Int((minutes.reduce(0, +) / Double(minutes.count)).rounded())
@@ -71,7 +71,7 @@ nonisolated enum TrainingWeek {
                 return Card(date: day, title: session.title,
                             kind: .session(id: session.id, exerciseNames: names(session.exercises.map(\.exerciseName)),
                                            exerciseCount: session.exercises.count,
-                                           minutes: Int((end.timeIntervalSince(session.start) / 60).rounded())),
+                                           minutes: Int(StrengthActivity.cappedMinutes(start: session.start, end: end).rounded())),
                             status: .done)
             }
             guard let item = plan.item(on: calendar.component(.weekday, from: day)) else { return nil }
