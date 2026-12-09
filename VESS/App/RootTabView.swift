@@ -125,22 +125,12 @@ struct RootTabView: View {
         .vessHaptic(.selection, trigger: selection)
         .vessHaptic(.add, trigger: addTaps)
         // Entry points elsewhere open the same sheet on their type.
-        .environment(\.vessOpenAdd, VESSOpenAddAction { type in
-            requestAdd(type)
-        })
-        .environment(\.vessOpenCoach, VESSOpenCoachAction {
-            selection = .today
-            coachRequests += 1
-        })
-        .environment(\.vessOpenDiary, VESSOpenDiaryAction {
-            diaryRequests += 1
-            selection = .nutrition
-        })
-        .environment(\.vessOpenStrength, openStrength)
+        .vessRootActions(rootActions)
         #if DEBUG
         // Captures and UI tests: R08 over the app (`-strengthShareDemo`).
         .sheet(isPresented: $shareDemoShown) {
             StrengthShareDemoSheet()
+                .vessRootActions(rootActions)
         }
         // Captures: W03 or W04 over the app (`-strengthScreen w03|w04`).
         .fullScreenCover(isPresented: $demoScreenShown) {
@@ -151,6 +141,7 @@ struct RootTabView: View {
                     StrengthStatsView()
                 }
             }
+            .vessRootActions(rootActions)
         }
         #endif
         // A session left open (the app was closed or killed) comes back on launch.
@@ -186,12 +177,8 @@ struct RootTabView: View {
                 }
             }
             // Sheet content doesn't inherit the modifiers above `.sheet`:
-            // Add › Workout › Strength needs the real action to swap to W01.
-            .environment(\.vessOpenStrength, openStrength)
-            // W01 › Finish: the saved session's summary takes W01's place.
-            .environment(\.vessShowStrengthSummary, VESSShowStrengthSummaryAction { summary, display in
-                sheet = .summary(StrengthSummaryItem(summary: summary, display: display))
-            })
+            // the same actions again (Add › Strength › Start, UMEVA+ › Ask Coach).
+            .vessRootActions(rootActions)
         }
         // Pre-warm (first "+" took 1–1.5 s): a few seconds after launch,
         // build the sheet's content and search field one time, invisibly,
@@ -200,6 +187,7 @@ struct RootTabView: View {
             if isPrewarming {
                 AddSheet(request: AddFoodRequest(meal: .likely(at: AppClock.now, calendar: calendar), day: AppClock.now, type: .food))
                     .environment(\.vessAddSheetPrewarm, true)
+                    .vessRootActions(rootActions)
                     .frame(width: 1, height: 1)
                     .opacity(0.01)
                     .allowsHitTesting(false)
@@ -323,13 +311,40 @@ struct RootTabView: View {
         }
     }
 
-    /// Opens W01. From the Add sheet this swaps it for W01 as one
-    /// presentation; a queued "+" is moot.
-    private var openStrength: VESSOpenStrengthAction {
-        VESSOpenStrengthAction {
-            pendingAdd = nil
-            showsStrength = true
-        }
+    /// The app-wide actions, for the tabs and for every root sheet and cover:
+    /// presented content doesn't inherit the environment set around `.sheet`.
+    private var rootActions: VESSRootActions {
+        VESSRootActions(
+            openAdd: VESSOpenAddAction { type in requestAdd(type) },
+            openCoach: VESSOpenCoachAction {
+                // From a sheet (UMEVA+ › Ask Coach in Add): close it first.
+                closeRootSheet()
+                selection = .today
+                coachRequests += 1
+            },
+            openDiary: VESSOpenDiaryAction {
+                closeRootSheet()
+                diaryRequests += 1
+                selection = .nutrition
+            },
+            // From the Add sheet this swaps it for W01 as one presentation;
+            // a queued "+" is moot.
+            openStrength: VESSOpenStrengthAction {
+                pendingAdd = nil
+                showsStrength = true
+            },
+            // W01 › Finish: the saved session's summary takes W01's place.
+            showStrengthSummary: VESSShowStrengthSummaryAction { summary, display in
+                sheet = .summary(StrengthSummaryItem(summary: summary, display: display))
+            }
+        )
+    }
+
+    /// Closes the root sheet, with anything over it, as a swipe down would.
+    private func closeRootSheet() {
+        guard sheet != nil else { return }
+        if addRequest != nil { isAddDismissing = true }
+        sheet = nil
     }
 
     /// Opens the Add sheet, or, while the last one is still going down,
@@ -418,6 +433,26 @@ struct VESSOpenStrengthAction {
 
 extension EnvironmentValues {
     @Entry var vessOpenStrength: VESSOpenStrengthAction = .none
+}
+
+/// The actions `RootTabView` puts in the environment, applied as one set
+/// wherever it presents content.
+struct VESSRootActions {
+    let openAdd: VESSOpenAddAction
+    let openCoach: VESSOpenCoachAction
+    let openDiary: VESSOpenDiaryAction
+    let openStrength: VESSOpenStrengthAction
+    let showStrengthSummary: VESSShowStrengthSummaryAction
+}
+
+extension View {
+    func vessRootActions(_ actions: VESSRootActions) -> some View {
+        environment(\.vessOpenAdd, actions.openAdd)
+            .environment(\.vessOpenCoach, actions.openCoach)
+            .environment(\.vessOpenDiary, actions.openDiary)
+            .environment(\.vessOpenStrength, actions.openStrength)
+            .environment(\.vessShowStrengthSummary, actions.showStrengthSummary)
+    }
 }
 
 /// W01 › Finish: swaps W01 for the summary of the session just saved, as
