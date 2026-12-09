@@ -23,7 +23,7 @@ struct PlanTrainingSection: View {
                                        weekStart: weekStart, now: AppClock.now, calendar: calendar)
 
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            VESSSectionHeader(title: "Training this week", actionTitle: "Edit") { showEdit = true }
+            VESSSectionHeader(title: "Training this week", actionTitle: "Edit", action: { showEdit = true })
                 .accessibilityIdentifier("plan.training.edit")
             ForEach(cards) { card in
                 cardButton(card, templates: templates)

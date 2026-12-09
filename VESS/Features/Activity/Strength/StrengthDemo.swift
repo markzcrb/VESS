@@ -15,6 +15,10 @@ import OSLog
 enum StrengthDemo {
     static var opensRest: Bool { ProcessInfo.processInfo.arguments.contains("-strengthRestDemo") }
 
+    /// `-strengthShareDemo`: R08's Share workout sheet over the app, with
+    /// its demo session (`ShareCardContent.demo`).
+    static var opensShare: Bool { ProcessInfo.processInfo.arguments.contains("-strengthShareDemo") }
+
     /// `-strengthStatsDemo`: six months of finished sessions for W03 and W04
     /// (bench press e1RM rising from about 80 to 94 kg). `-strengthScreen w03`
     /// or `w04` opens that screen over the app, for captures.

@@ -1,6 +1,65 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Share" : {
+      "comment" : "Strength: opens Share workout from the finished-workout summary, and R08's button that opens the system share sheet."
+    },
+    "Share workout" : {
+      "comment" : "Title of the R08 sheet that makes a workout image."
+    },
+    "With background" : {
+      "comment" : "R08: the image option with the dark card behind the stats."
+    },
+    "Transparent" : {
+      "comment" : "R08: the image option with no background, for the user's own photo."
+    },
+    "Transparent leaves out the background, so you can place the stats and logo on your own photo." : {
+      "comment" : "R08: helper text under the background options."
+    },
+    "Save image" : {
+      "comment" : "R08: saves the workout image to Photos."
+    },
+    "Saved to Photos." : {
+      "comment" : "R08: shown after the workout image was saved."
+    },
+    "Couldn't save the image. Try again." : {
+      "comment" : "R08: shown when saving the workout image to Photos failed."
+    },
+    "UMEVA can't save to Photos" : {
+      "comment" : "R08: alert title when Photos access to add images was not allowed."
+    },
+    "To save workout images, allow UMEVA to add photos in Settings › Apps › UMEVA › Photos." : {
+      "comment" : "R08: alert message when Photos access was not allowed."
+    },
+    "New best · %@ %@ × %lld" : {
+      "comment" : "R08 card pill (shown in caps): the exercise, weight with unit and reps of the new best, such as New best · Back squat 100 kg × 5."
+    },
+    "Volume %@" : {
+      "comment" : "VoiceOver, R08 card: the total volume, such as Volume 8 420 kg."
+    },
+    "%lld exercises" : {
+      "comment" : "VoiceOver, R08 card: how many exercises, such as 5 exercises.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercise"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercises"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Training this week" : {
       "comment" : "Plan › Week (R07): section header over the training cards."
     },

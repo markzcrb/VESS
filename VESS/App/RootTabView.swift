@@ -36,6 +36,7 @@ struct RootTabView: View {
     @State private var showsStrength = false
     #if DEBUG
     @State private var demoScreenShown = false
+    @State private var shareDemoShown = false
     #endif
     @State private var didResumeStrength = false
     @Environment(StrengthSessionEngine.self) private var strength
@@ -117,6 +118,7 @@ struct RootTabView: View {
             // `-planSegmentDemo`, `-planWeekOffset N`: Plan.
             if PlanDemo.isOn { selection = .plan }
             if StrengthDemo.screen != nil { demoScreenShown = true }
+            if StrengthDemo.opensShare { shareDemoShown = true }
         }
         #endif
         .vessHaptic(.selection, trigger: selection)
@@ -140,6 +142,10 @@ struct RootTabView: View {
             StrengthSessionView()
         }
         #if DEBUG
+        // Captures and UI tests: R08 over the app (`-strengthShareDemo`).
+        .sheet(isPresented: $shareDemoShown) {
+            StrengthShareDemoSheet()
+        }
         // Captures: W03 or W04 over the app (`-strengthScreen w03|w04`).
         .fullScreenCover(isPresented: $demoScreenShown) {
             NavigationStack {

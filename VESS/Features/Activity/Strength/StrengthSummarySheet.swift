@@ -10,6 +10,7 @@ struct StrengthSummarySheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var showError = false
+    @State private var showShare = false
 
     var body: some View {
         NavigationStack {
@@ -57,8 +58,13 @@ struct StrengthSummarySheet: View {
                 .buttonStyle(.vessPrimary)
                 .accessibilityIdentifier("strength.summary.done")
             }
-            .vessSheetHeader("Workout", leading: .close { dismiss() })
+            .vessSheetHeader("Workout", leading: .close { dismiss() },
+                             trailing: AnyView(VESSSheetHeaderAction(title: "Share") { showShare = true }
+                                 .accessibilityIdentifier("strength.summary.share")))
             .vessErrorAlert(isPresented: $showError)
+        }
+        .sheet(isPresented: $showShare) {
+            StrengthShareSheet(content: ShareCardContent(summary: summary, unit: display.unit))
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
@@ -67,8 +73,7 @@ struct StrengthSummarySheet: View {
 
     /// "4 820 kg": warm-ups and bodyweight sets add nothing.
     private var volume: String {
-        VESSFormat.number(display.unit.display(fromKilograms: summary.totalVolumeKg), fractionLength: 0...0)
-            + VESSFormat.unitSpace + String(localized: display.unitTitle)
+        display.volume(summary.totalVolumeKg)
     }
 
     private func bestSet(_ line: WorkoutSummary.ExerciseLine) -> Text? {
