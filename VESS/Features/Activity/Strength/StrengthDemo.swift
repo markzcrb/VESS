@@ -25,6 +25,13 @@ enum StrengthDemo {
     }
 
     static func seedHistory(store: LocalStore) {
+        // `-strengthUnit lb`: the profile shows pounds.
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-strengthUnit"), index + 1 < arguments.count, arguments[index + 1] == "lb",
+           var profile = store.profile {
+            profile.strengthWeightUnit = .pounds
+            try? store.saveProfile(profile)
+        }
         let ids = ["bench-press", "barbell-row", "overhead-press", "barbell-curl", "back-squat", "deadlift", "romanian-deadlift", "pull-up"]
         let library = ids.compactMap { ExerciseLibrary.exercise(id: $0) }
         func exercise(_ id: String) -> StrengthExercise? { library.first { $0.id == id } }
