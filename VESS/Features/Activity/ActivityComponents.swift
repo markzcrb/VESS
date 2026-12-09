@@ -345,7 +345,8 @@ struct ActivityStrengthRow: View {
     }
 
     private var subtitle: Text {
-        Text("\(session.minutes)\u{00A0}min · \(display.volume(session.volumeKg))")
+        let length = session.minutes < 1 ? Text(verbatim: StrengthDisplay.underAMinute) : Text("\(session.minutes)\u{00A0}min")
+        return Text("\(length) · \(display.volume(session.volumeKg))")
     }
 
     private var energyValue: String? {

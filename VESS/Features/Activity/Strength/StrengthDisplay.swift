@@ -83,6 +83,16 @@ struct StrengthDisplay {
         return exercise.sets[...offset].filter { !$0.isWarmup }.count
     }
 
+    /// "<1 min": a session that rounds to zero minutes.
+    static var underAMinute: String {
+        String(localized: "<1\u{00A0}min", comment: "A strength session shorter than a minute, in Activity and the workout summary.")
+    }
+
+    /// A session's length: "<1 min", "52 min", "1 h 05".
+    static func duration(_ seconds: TimeInterval) -> String {
+        (seconds / 60).rounded() < 1 ? underAMinute : VESSFormat.duration(minutes: seconds / 60)
+    }
+
     /// "1:12" or "1:02:15".
     static func clock(_ seconds: TimeInterval) -> String {
         let duration = Duration.seconds(max(0, seconds.rounded(.down)))
