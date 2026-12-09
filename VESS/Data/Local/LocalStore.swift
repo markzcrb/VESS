@@ -459,6 +459,17 @@ final class LocalStore {
         return fetchDecoded(descriptor, as: WorkoutSession.self) { $0.payload }
     }
 
+    /// The most recent finished session only: one row, for "Repeat last".
+    var lastFinishedWorkoutSession: WorkoutSession? {
+        _ = revision
+        var descriptor = FetchDescriptor<StoredWorkoutSession>(
+            predicate: #Predicate { $0.end != nil },
+            sortBy: [SortDescriptor(\.start, order: .reverse)]
+        )
+        descriptor.fetchLimit = 1
+        return fetchDecoded(descriptor, as: WorkoutSession.self) { $0.payload }.first
+    }
+
     /// The session in progress, if one was left open (the app was closed or killed).
     /// `StrengthSessionEngine.start` resumes it rather than opening a second one.
     var activeWorkoutSession: WorkoutSession? {

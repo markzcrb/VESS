@@ -31,6 +31,8 @@ final class StrengthSessionEngine {
     private var history: [WorkoutSession] = []
     private var bestByExercise: [String: Double] = [:]
     private var lastByExercise: [String: WorkoutExercise] = [:]
+    /// `lastFinishedSession` as of a store change: views read it on every redraw.
+    @ObservationIgnored private var lastFinishedCache: (change: Int, session: WorkoutSession?)?
 
     init(store: LocalStore, now: @escaping () -> Date = { AppClock.now }) {
         self.store = store
@@ -77,9 +79,14 @@ final class StrengthSessionEngine {
         persist()
     }
 
-    /// The last finished session, for "Repeat last".
+    /// The last finished session, for "Repeat last". Fetched again only after
+    /// the store changes; reading `changeCount` keeps views observing it.
     var lastFinishedSession: WorkoutSession? {
-        store.finishedWorkoutSessions.first
+        let change = store.changeCount
+        if let cache = lastFinishedCache, cache.change == change { return cache.session }
+        let last = store.lastFinishedWorkoutSession
+        lastFinishedCache = (change, last)
+        return last
     }
 
     /// A new session with the last one's exercises, prefilled from it.
