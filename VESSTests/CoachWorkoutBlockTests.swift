@@ -89,6 +89,29 @@ struct CoachWorkoutBlockTests {
         #expect(block.planned.first?.minutes == 40)
     }
 
+    @Test("A session started before the week, ended inside it, belongs to the week before", arguments: [1, 2])
+    func weekDecidedByStart(firstWeekday: Int) throws {
+        var calendar = calendar
+        calendar.firstWeekday = firstWeekday
+        let weekStart = calendar.startOfWeek(for: try now)
+        let start = weekStart.addingTimeInterval(-30 * 60)
+        #expect(CoachWorkoutBlock.build(sessions: [session(start, minutes: 60, [(bench, [set(80, 5)])])], planned: [],
+                                        muscleGroup: muscleGroup, now: try now, calendar: calendar) == nil)
+    }
+
+    @Test("A bodyweight new best has no e1RM, so it isn't sent as 0")
+    func bodyweightBestSkipped() throws {
+        let pullUp = StrengthExercise(id: "pull-up", name: "Pull-up", muscleGroup: .back, equipment: .bodyweight, isBodyweight: true, isCustom: false)
+        let bodyweight = SetEntry(index: 0, weightKg: nil, reps: 12, isDone: true, isWarmup: false)
+        let block = try #require(CoachWorkoutBlock.build(
+            sessions: [
+                session(try TestClock.date(2026, 11, 30, 18), [(pullUp, [SetEntry(index: 0, weightKg: nil, reps: 8, isDone: true, isWarmup: false)])]),
+                session(try TestClock.date(2026, 12, 7, 18), [(pullUp, [bodyweight])]),
+            ],
+            planned: [], muscleGroup: { _ in .back }, now: try now, calendar: calendar))
+        #expect(block.sessions.first?.newBests.allSatisfy { $0.e1rmKg > 0 } == true)
+    }
+
     @Test("Nothing this week gives no block")
     func empty() throws {
         let old = try TestClock.date(2026, 11, 2, 18)

@@ -58,7 +58,8 @@ nonisolated enum CoachWorkoutBlock {
         let finished = sessions.filter(\.isFinished).sorted { $0.start < $1.start }
 
         let thisWeek = finished.enumerated().compactMap { offset, session -> Session? in
-            guard let end = session.end, end >= weekStart, end <= now else { return nil }
+            // The start decides the week, as it decides `date`.
+            guard let end = session.end, session.start >= weekStart, end <= now else { return nil }
             let summary = StrengthRules.summary(of: session, history: Array(finished[..<offset]), end: end)
             var groups: [String] = []
             for exercise in session.exercises {
@@ -71,8 +72,9 @@ nonisolated enum CoachWorkoutBlock {
                 muscleGroups: groups,
                 sets: summary.setCount,
                 volumeKg: Int(summary.totalVolumeKg.rounded()),
-                newBests: summary.newBests.map {
-                    Best(exercise: capped($0.name), e1rmKg: Int(($0.bestEstimatedOneRepMax ?? 0).rounded()))
+                // Only bests with an e1RM; a bodyweight best has none to send.
+                newBests: summary.newBests.compactMap { line in
+                    line.bestEstimatedOneRepMax.map { Best(exercise: capped(line.name), e1rmKg: Int($0.rounded())) }
                 }
             )
         }
