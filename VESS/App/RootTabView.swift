@@ -185,7 +185,15 @@ struct RootTabView: View {
             isAddDismissing = false
             if opensStrengthAfterAdd {
                 opensStrengthAfterAdd = false
-                if strength.isActive { showsStrength = true }
+                // W01 covers the tabs, so a "+" tapped meanwhile is dropped.
+                pendingAdd = nil
+                // Not in this callback: the Add sheet's dismissal is still
+                // finishing, and a sheet presented now is silently dropped.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(150))
+                    // Not if Add came back meanwhile: two sheets on one view drop one.
+                    if strength.isActive, addRequest == nil, !isAddDismissing { showsStrength = true }
+                }
             }
             if let pendingAdd {
                 self.pendingAdd = nil
