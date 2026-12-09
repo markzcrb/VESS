@@ -13,6 +13,7 @@ struct StrengthShareSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.vessHaptics) private var haptics
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var isTransparent = false
     @State private var image: WorkoutShareImage?
     @State private var saveMessage: Text?
@@ -24,11 +25,21 @@ struct StrengthShareSheet: View {
             ScrollView {
                 VStack(spacing: VESSSpacing.lg) {
                     preview
-                    HStack(spacing: VESSSpacing.xs) {
-                        VESSChip(title: "With background", isSelected: !isTransparent) { isTransparent = false }
-                            .accessibilityIdentifier("strength.share.background")
-                        VESSChip(title: "Transparent", isSelected: isTransparent) { isTransparent = true }
-                            .accessibilityIdentifier("strength.share.transparent")
+                    if dynamicTypeSize.isAccessibilitySize {
+                        // Chips break mid-word at these sizes: one option per row.
+                        VStack(spacing: 0) {
+                            VESSOptionRow(title: "With background", isSelected: !isTransparent) { isTransparent = false }
+                                .accessibilityIdentifier("strength.share.background")
+                            VESSOptionRow(title: "Transparent", isSelected: isTransparent) { isTransparent = true }
+                                .accessibilityIdentifier("strength.share.transparent")
+                        }
+                    } else {
+                        HStack(spacing: VESSSpacing.xs) {
+                            VESSChip(title: "With background", isSelected: !isTransparent) { isTransparent = false }
+                                .accessibilityIdentifier("strength.share.background")
+                            VESSChip(title: "Transparent", isSelected: isTransparent) { isTransparent = true }
+                                .accessibilityIdentifier("strength.share.transparent")
+                        }
                     }
                     Text("Transparent leaves out the background, so you can place the stats and logo on your own photo.")
                         .vessTextStyle(.caption)
@@ -84,9 +95,10 @@ struct StrengthShareSheet: View {
                 if isTransparent {
                     RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous)
                         .fill(VESSColor.sunken)
-                        .overlay(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous).strokeBorder(VESSColor.divider))
                 }
             }
+            // The card's fill matches the sheet's in Dark; the hairline sets it apart (R08). Preview only.
+            .overlay(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous).strokeBorder(VESSColor.divider))
             .environment(\.colorScheme, .dark)
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
