@@ -256,8 +256,9 @@ struct StrengthEngineTests {
         relaunched.start(title: "Strength")
         #expect(relaunched.session?.id == first.id)
 
-        // Finishing leaves nothing open: there was never a second session.
-        _ = try relaunched.finish()
+        // Discarding leaves nothing open: there was never a second session.
+        // (`finish()` keeps an empty session open and returns nil.)
+        try relaunched.discard()
         #expect(store.activeWorkoutSession == nil)
         #expect(store.finishedWorkoutSessions.isEmpty, "an empty session saves nothing")
     }
