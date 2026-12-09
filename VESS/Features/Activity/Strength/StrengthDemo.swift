@@ -24,6 +24,13 @@ enum StrengthDemo {
         return arguments[index + 1]
     }
 
+    /// `-strengthStatsScroll <id>`: W04 scrolls to that card or section.
+    static var statsScroll: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-strengthStatsScroll"), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
+
     static func seedHistory(store: LocalStore) {
         // `-strengthUnit lb`: the profile shows pounds.
         let arguments = ProcessInfo.processInfo.arguments

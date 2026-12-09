@@ -18,6 +18,7 @@ struct StrengthStatsView: View {
         let groups = store.strengthExercises.reduce(into: [String: MuscleGroup]()) { $0[$1.id] = $1.muscleGroup }
         let stats = StrengthStats.compute(sessions: sessions, muscleGroups: groups, range: range, now: now, calendar: calendar)
 
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: VESSSpacing.section) {
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
@@ -33,8 +34,9 @@ struct StrengthStatsView: View {
                 }
                 if stats.hasEnoughData {
                     cards(stats, display: display)
-                    if !stats.muscleShares.isEmpty { muscleSection(stats.muscleShares) }
+                    if !stats.muscleShares.isEmpty { muscleSection(stats.muscleShares).id("muscle") }
                     recordsSection(StrengthStats.personalRecords(sessions: sessions, range: range, now: now, calendar: calendar), display: display)
+                        .id("records")
                 } else {
                     Text("Not enough sessions yet. Statistics need three strength sessions in this range.")
                         .vessTextStyle(.bodyM)
@@ -51,6 +53,15 @@ struct StrengthStatsView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
+        }
+        #if DEBUG
+        // Captures: `-strengthStatsScroll workouts|duration|volume|sets|reps|repsPerSet|muscle|records`.
+        .task {
+            guard let target = StrengthDemo.statsScroll else { return }
+            try? await Task.sleep(for: .milliseconds(800))
+            proxy.scrollTo(target, anchor: .top)
+        }
+        #endif
         }
         .vessScreenBackground(.activity, clipsUnderBar: false)
         .vessScrollEdgeEffect(.soft, for: .top)
@@ -107,6 +118,7 @@ struct StrengthStatsView: View {
         VESSSparklineCard(title: title, value: value, unit: unit, change: change?.mark, series: stat.series,
                           spokenValue: spoken(value: value, unit: unit, change: change))
             .accessibilityIdentifier("strength.stats.card.\(id)")
+            .id(id)
     }
 
     /// "48 210 kg, up 18 percent on the previous period".
