@@ -35,6 +35,18 @@ struct StrengthActivityTests {
         #expect(item.end == start.addingTimeInterval(52.4 * 60))
     }
 
+    @Test("A session left open overnight counts 4 hours for minutes and energy; its real end stays")
+    func overnightSessionCapped() throws {
+        let start = try TestClock.date(2026, 12, 8, 19)
+        let item = try #require(StrengthActivity.session(session(start: start, minutes: 14 * 60), weightKilograms: 80))
+        #expect(item.minutes == 240)
+        #expect(item.estimatedKilocalories == WorkoutEnergy.estimate(type: .strength, effort: .moderate, minutes: 240, weightKilograms: 80))
+        #expect(item.end == start.addingTimeInterval(14 * 60 * 60))
+        // Just under the cap is untouched.
+        let normal = try #require(StrengthActivity.session(session(start: start, minutes: 239), weightKilograms: 80))
+        #expect(normal.minutes == 239)
+    }
+
     @Test("Energy is the WorkoutEnergy estimate for strength at moderate effort, and needs a body weight")
     func energyIsAnEstimate() throws {
         let start = try TestClock.date(2026, 12, 9, 7)

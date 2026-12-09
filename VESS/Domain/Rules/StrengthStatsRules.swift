@@ -304,7 +304,10 @@ nonisolated struct StrengthStats: Hashable, Sendable {
     }
 
     private static func averageDuration(_ sessions: [WorkoutSession]) -> Double? {
-        let durations = sessions.compactMap { session in session.end.map { max(0, $0.timeIntervalSince(session.start)) / 60 } }
+        // Each session counts at most 4 hours, as everywhere in Activity.
+        let durations = sessions.compactMap { session in
+            session.end.map { min(max(0, $0.timeIntervalSince(session.start)) / 60, Double(StrengthActivity.maxMinutes)) }
+        }
         return durations.isEmpty ? nil : durations.reduce(0, +) / Double(durations.count)
     }
 

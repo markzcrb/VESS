@@ -236,6 +236,16 @@ struct StrengthStatsTests {
         ]
     }
 
+    @Test("A session left open overnight counts 4 hours in the average duration")
+    func averageDurationCapped() throws {
+        let sessions = [
+            session(try TestClock.date(2026, 12, 7, 19), minutes: 14 * 60, [(bench, [set(70, 8)])]),
+            session(try TestClock.date(2026, 12, 8), minutes: 60, [(bench, [set(70, 8)])]),
+        ]
+        let stats = StrengthStats.compute(sessions: sessions, muscleGroups: ["bench-press": .chest], range: .month, now: try now, calendar: calendar)
+        #expect(stats.averageDurationMinutes.value.isApproximately((240 + 60) / 2))
+    }
+
     @Test("Statistics count working sets, reps and volume, and compare with the previous period of the same length")
     func statistics() throws {
         let stats = StrengthStats.compute(sessions: try sampleSessions(), muscleGroups: ["bench-press": .chest, "squat": .legs],
