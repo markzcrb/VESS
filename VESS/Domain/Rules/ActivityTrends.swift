@@ -130,12 +130,18 @@ nonisolated enum ActivityTrends {
 
     /// Types by how often they appear, most first; ties go to the most recent.
     static func typesByFrequency(_ workouts: [Workout]) -> [(type: WorkoutType, count: Int)] {
+        typesByFrequency(workouts.map { (type: $0.type, completedAt: $0.completedAt) })
+    }
+
+    /// The same for anything with a type and a time, such as Activity's
+    /// rows with strength sessions (`StrengthActivity.Entry`).
+    static func typesByFrequency(_ items: [(type: WorkoutType, completedAt: Date?)]) -> [(type: WorkoutType, count: Int)] {
         struct Group {
             let type: WorkoutType
             let count: Int
             let latest: Date
         }
-        let groups: [Group] = Dictionary(grouping: workouts, by: \.type).map { type, items in
+        let groups: [Group] = Dictionary(grouping: items, by: \.type).map { type, items in
             Group(type: type, count: items.count, latest: items.compactMap(\.completedAt).max() ?? .distantPast)
         }
         let sorted = groups.sorted { lhs, rhs in

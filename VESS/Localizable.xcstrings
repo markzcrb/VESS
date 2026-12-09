@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld min · %@" : {
+      "comment" : "Activity: a strength session's duration and total volume, such as 52 min · 4 820 kg."
+    },
     "Strength statistics" : {
       "comment" : "Activity: the row under Workouts that opens W04."
     },

@@ -18,7 +18,8 @@ struct ActivityView: View {
     private let calendar = Calendar.current
 
     var body: some View {
-        let data = ActivityData(snapshot: health.state.snapshot, entered: store.workouts, now: AppClock.now, calendar: calendar)
+        let data = ActivityData(snapshot: health.state.snapshot, entered: store.workouts, now: AppClock.now, calendar: calendar,
+                                sessions: store.finishedWorkoutSessions, weightKilograms: store.profile?.weightKilograms)
 
         ScrollView {
             VStack(alignment: .leading, spacing: VESSSpacing.section) {
@@ -67,7 +68,7 @@ struct ActivityView: View {
         } else {
             nil
         }
-        let todayWorkouts = data.workouts(since: data.today)
+        let todayWorkouts = data.entries(since: data.today)
 
         VESSScoreRing(
             value: VESSFormat.steps(Double(snapshot.steps)),
@@ -128,7 +129,7 @@ struct ActivityView: View {
             .accessibilityValue(Text(days.map { "\($0.day.formatted(.dateTime.weekday(.wide))) \(VESSFormat.steps($0.value ?? 0))" }.joined(separator: ", ")))
         }
 
-        workoutsSection(workouts: data.workouts(since: data.day(offset: -6)), data: data)
+        workoutsSection(workouts: data.entries(since: data.day(offset: -6)), data: data)
 
         ActivityFootnote(text: Text("Energy for entered workouts is an estimate from duration and effort, not a measurement. UMEVA never estimates steps."))
         workoutButtons
@@ -271,7 +272,7 @@ struct ActivityView: View {
                     value: Text(lastKnown.activeEnergyKilocalories.map { "\(VESSFormat.calories($0))\u{00A0}kcal" } ?? "—"),
                     showsChevron: false
                 )
-                VESSListRow(title: Text("Workouts"), value: Text("\(data.workouts(since: data.today).count)"), showsChevron: false)
+                VESSListRow(title: Text("Workouts"), value: Text("\(data.entries(since: data.today).count)"), showsChevron: false)
             }
             .vessHairlineBottom()
 
@@ -299,7 +300,7 @@ struct ActivityView: View {
 
     @ViewBuilder
     private func enteredSection(title: LocalizedStringResource, data: ActivityData) -> some View {
-        let entered = data.entered.filter { ($0.completedAt ?? .distantPast) >= data.day(offset: -6) }
+        let entered = data.enteredEntries(since: data.day(offset: -6))
         if !entered.isEmpty {
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 VESSSectionHeader(title: title)
@@ -309,7 +310,7 @@ struct ActivityView: View {
         }
     }
 
-    private func workoutsSection(workouts: [Workout], data: ActivityData) -> some View {
+    private func workoutsSection(workouts: [StrengthActivity.Entry], data: ActivityData) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             ActivitySectionHeader(title: "Workouts", linkTitle: "History", route: .history)
             if workouts.isEmpty {
@@ -324,10 +325,10 @@ struct ActivityView: View {
         }
     }
 
-    private func workoutRows(_ workouts: [Workout], data: ActivityData) -> some View {
+    private func workoutRows(_ workouts: [StrengthActivity.Entry], data: ActivityData) -> some View {
         VESSRowGroup {
-            ForEach(workouts) { workout in
-                ActivityWorkoutLink(workout: workout, day: workout.completedAt.map { data.shortDay($0) })
+            ForEach(workouts) { entry in
+                ActivityEntryLink(entry: entry, day: entry.completedAt.map { data.shortDay($0) })
             }
         }
         .vessHairlineBottom()

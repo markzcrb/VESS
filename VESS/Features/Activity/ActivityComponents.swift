@@ -7,17 +7,27 @@ struct ActivityData {
     let entered: [Workout]
     let now: Date
     let calendar: Calendar
+    /// Finished strength sessions (`store.finishedWorkoutSessions`). Shown
+    /// here only; they never join `entered` (see `StrengthActivity`).
+    var sessions: [WorkoutSession] = []
+    /// For the sessions' energy estimate.
+    var weightKilograms: Double? = nil
 
     var today: Date { calendar.startOfDay(for: now) }
 
     /// Values are known up to the last sync, so "so far" comparisons stop there.
     var dataTime: Date { snapshot?.updatedAt ?? now }
 
-    /// Recorded and entered workouts that finished on or after `start`, newest first.
-    func workouts(since start: Date) -> [Workout] {
-        ((snapshot?.workouts ?? []) + entered)
-            .filter { ($0.completedAt ?? .distantPast) >= start }
-            .sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
+    /// Recorded and entered workouts and strength sessions that finished on
+    /// or after `start`, newest first: what Activity's lists and counts show.
+    func entries(since start: Date) -> [StrengthActivity.Entry] {
+        StrengthActivity.entries(workouts: (snapshot?.workouts ?? []) + entered, sessions: sessions,
+                                 since: start, weightKilograms: weightKilograms)
+    }
+
+    /// Only what the user entered in UMEVA: entered workouts and strength sessions.
+    func enteredEntries(since start: Date) -> [StrengthActivity.Entry] {
+        StrengthActivity.entries(workouts: entered, sessions: sessions, since: start, weightKilograms: weightKilograms)
     }
 
     func day(offset: Int) -> Date {
@@ -228,6 +238,130 @@ struct ActivityWorkoutRow: View {
         guard let kcal = workout.activeEnergyKilocalories else { return nil }
         let value = VESSFormat.calories(kcal)
         return workout.isRecorded ? value : "≈\u{00A0}\(value)"
+    }
+}
+
+// MARK: - Activity entry
+
+/// A row in an Activity workout list: a workout to its detail screen, or a
+/// strength session. Sessions have no detail screen yet, so their row
+/// doesn't open anything and has no chevron; they don't swipe to delete.
+struct ActivityEntryLink: View {
+    let entry: StrengthActivity.Entry
+    var day: Text?
+
+    @Environment(LocalStore.self) private var store
+
+    var body: some View {
+        switch entry {
+        case .workout(let workout):
+            ActivityWorkoutLink(workout: workout, day: day)
+        case .strength(let session):
+            ActivityStrengthRow(session: session, day: day, display: StrengthDisplay(unit: store.profile?.strengthWeightUnit))
+        }
+    }
+}
+
+/// "Wed · Upper body [ENTERED] · 52 min · 4 820 kg · ≈ 260 kcal": a finished
+/// strength session, laid out like `ActivityWorkoutRow`. Energy is the
+/// `WorkoutEnergy` estimate, so it always shows "≈".
+struct ActivityStrengthRow: View {
+    let session: StrengthActivity.Session
+    var day: Text?
+    let display: StrengthDisplay
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                    day?
+                        .vessTextStyle(.bodyS)
+                        .foregroundStyle(VESSColor.tertiaryText)
+                    title
+                    tag
+                    subtitle
+                        .vessTextStyle(.bodyS)
+                        .foregroundStyle(VESSColor.secondaryText)
+                    Text("\(energyValue ?? "—")\u{00A0}kcal")
+                        .vessTextStyle(.bodyS)
+                        .foregroundStyle(VESSColor.secondaryText)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                inline
+            }
+        }
+        .padding(.vertical, VESSSpacing.sm + 2)
+        .frame(minHeight: VESSSize.rowHeight)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spokenLabel)
+        .accessibilityIdentifier("activity.strengthSession")
+    }
+
+    private var inline: some View {
+        HStack(alignment: .center, spacing: VESSSpacing.md) {
+            if let day {
+                day
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(VESSColor.tertiaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(width: VESSSpacing.huge, alignment: .leading)
+            }
+            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: VESSSpacing.xs) { title; tag }
+                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) { title; tag }
+                }
+                subtitle
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: VESSSpacing.xs)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(verbatim: energyValue ?? "—")
+                    .vessTextStyle(.numberRow)
+                    .foregroundStyle(VESSColor.text)
+                Text("kcal")
+                    .vessTextStyle(.caption)
+                    .foregroundStyle(VESSColor.secondaryText)
+            }
+        }
+    }
+
+    private var title: some View {
+        Text(verbatim: session.title)
+            .vessTextStyle(.bodyMStrong)
+            .foregroundStyle(VESSColor.text)
+    }
+
+    private var tag: some View {
+        VESSTag(text: Text("Entered"), tone: .neutral)
+    }
+
+    private var subtitle: Text {
+        Text("\(session.minutes)\u{00A0}min · \(display.volume(session.volumeKg))")
+    }
+
+    private var energyValue: String? {
+        session.estimatedKilocalories.map { "≈\u{00A0}\(VESSFormat.calories($0))" }
+    }
+
+    /// "Upper body, Wednesday, 52 min · 4 820 kg, about 260 kcal, Entered".
+    private var spokenLabel: Text {
+        var parts = [Text(verbatim: session.title)]
+        if let day { parts.append(day) }
+        parts.append(subtitle)
+        if let kcal = session.estimatedKilocalories {
+            parts.append(Text("about \(VESSFormat.calories(kcal))\u{00A0}kcal"))
+        }
+        parts.append(Text("Entered"))
+        return parts.dropFirst().reduce(parts[0]) { Text("\($0), \($1)") }
     }
 }
 

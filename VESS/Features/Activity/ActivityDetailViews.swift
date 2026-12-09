@@ -315,9 +315,10 @@ struct ActivityHistoryView: View {
     private let calendar = Calendar.current
 
     var body: some View {
-        let data = ActivityData(snapshot: health.state.snapshot, entered: store.workouts, now: AppClock.now, calendar: calendar)
+        let data = ActivityData(snapshot: health.state.snapshot, entered: store.workouts, now: AppClock.now, calendar: calendar,
+                                sessions: store.finishedWorkoutSessions, weightKilograms: store.profile?.weightKilograms)
         let days = (0..<14).map { data.day(offset: -$0) }
-        let workouts = data.workouts(since: data.day(offset: -13))
+        let workouts = data.entries(since: data.day(offset: -13))
 
         ScrollView {
             VStack(alignment: .leading, spacing: VESSSpacing.xl) {
@@ -346,7 +347,7 @@ struct ActivityHistoryView: View {
         .vessHidesTabBar()
     }
 
-    private func daySection(_ day: Date, steps: Double?, workouts: [Workout], data: ActivityData) -> some View {
+    private func daySection(_ day: Date, steps: Double?, workouts: [StrengthActivity.Entry], data: ActivityData) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
                 if let steps {
@@ -375,8 +376,8 @@ struct ActivityHistoryView: View {
                     // (shown above), and rest days aren't something you mark.
                     VESSRow(title: Text("No workout")) { EmptyView() } trailing: { EmptyView() }
                 } else {
-                    ForEach(workouts) { workout in
-                        ActivityWorkoutLink(workout: workout)
+                    ForEach(workouts) { entry in
+                        ActivityEntryLink(entry: entry)
                     }
                 }
             }
@@ -420,12 +421,13 @@ struct ActivityStatisticsView: View {
     private let calendar = Calendar.current
 
     var body: some View {
-        let data = ActivityData(snapshot: health.state.snapshot, entered: store.workouts, now: AppClock.now, calendar: calendar)
+        let data = ActivityData(snapshot: health.state.snapshot, entered: store.workouts, now: AppClock.now, calendar: calendar,
+                                sessions: store.finishedWorkoutSessions, weightKilograms: store.profile?.weightKilograms)
         let days = period == .week ? 7 : 30
         let hourly = data.snapshot?.hourlySteps ?? []
         let totals = ActivityTrends.dailyTotals(hourly, days: days, endingOn: data.now, calendar: calendar)
         let comparison = ActivityTrends.periodComparison(hourly, days: days, endingOn: data.now, calendar: calendar)
-        let workouts = data.workouts(since: data.day(offset: -(days - 1)))
+        let workouts = data.entries(since: data.day(offset: -(days - 1)))
         let pattern = ActivityTrends.weeklyPattern(hourly, before: data.now, calendar: calendar)
 
         ScrollView {
@@ -452,7 +454,7 @@ struct ActivityStatisticsView: View {
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
                     VESSSectionHeader(title: "Workouts")
                     stat("\(workouts.count)", caption: Text("in \(days) days"))
-                    if let text = Self.frequencyText(ActivityTrends.typesByFrequency(workouts)) {
+                    if let text = Self.frequencyText(ActivityTrends.typesByFrequency(workouts.map { (type: $0.type, completedAt: $0.completedAt) })) {
                         sentence(text)
                     }
                 }

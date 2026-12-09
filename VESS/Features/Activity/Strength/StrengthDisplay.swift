@@ -30,6 +30,11 @@ struct StrengthDisplay {
         VESSFormat.number(unit.display(fromKilograms: kilograms), fractionLength: 0...0) + VESSFormat.unitSpace + String(localized: unitTitle)
     }
 
+    /// Total volume, whole, with its unit: "4 820 kg".
+    func volume(_ kilograms: Double) -> String {
+        VESSFormat.number(unit.display(fromKilograms: kilograms), fractionLength: 0...0) + VESSFormat.unitSpace + String(localized: unitTitle)
+    }
+
     /// What the user typed, in kilograms; `nil` when empty or not a number.
     func kilograms(fromTyped text: String) -> Double? {
         VESSFormat.number(from: text).map(unit.kilograms(fromDisplay:))
