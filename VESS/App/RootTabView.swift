@@ -182,11 +182,16 @@ struct RootTabView: View {
                 switch item {
                 case .add(let request): AddSheet(request: request)
                 case .strength: StrengthSessionView()
+                case .summary(let item): StrengthSummarySheet(summary: item.summary, display: item.display)
                 }
             }
             // Sheet content doesn't inherit the modifiers above `.sheet`:
             // Add › Workout › Strength needs the real action to swap to W01.
             .environment(\.vessOpenStrength, openStrength)
+            // W01 › Finish: the saved session's summary takes W01's place.
+            .environment(\.vessShowStrengthSummary, VESSShowStrengthSummaryAction { summary, display in
+                sheet = .summary(StrengthSummaryItem(summary: summary, display: display))
+            })
         }
         // Pre-warm (first "+" took 1–1.5 s): a few seconds after launch,
         // build the sheet's content and search field one time, invisibly,
@@ -415,6 +420,20 @@ extension EnvironmentValues {
     @Entry var vessOpenStrength: VESSOpenStrengthAction = .none
 }
 
+/// W01 › Finish: swaps W01 for the summary of the session just saved, as
+/// one presentation. Set by `RootTabView` on its sheet's content.
+struct VESSShowStrengthSummaryAction {
+    let handler: (WorkoutSummary, StrengthDisplay) -> Void
+
+    func callAsFunction(_ summary: WorkoutSummary, display: StrengthDisplay) { handler(summary, display) }
+
+    static let none = VESSShowStrengthSummaryAction { _, _ in }
+}
+
+extension EnvironmentValues {
+    @Entry var vessShowStrengthSummary: VESSShowStrengthSummaryAction = .none
+}
+
 /// Today › Diary: switches to the Nutrition tab, on today. Set by
 /// `RootTabView`; call it like a function, `openDiary()`.
 struct VESSOpenDiaryAction {
@@ -468,15 +487,24 @@ extension SwipeDemo {
 }
 #endif
 
-/// What the root sheet shows: one item, so Add and W01 never compete.
+/// What the root sheet shows: one item, so Add, W01 and the summary never compete.
 private enum RootSheet: Identifiable {
     case add(AddFoodRequest)
     case strength
+    case summary(StrengthSummaryItem)
 
     var id: String {
         switch self {
         case .add(let request): "add-\(request.id)"
         case .strength: "strength"
+        case .summary(let item): "summary-\(item.id)"
         }
     }
+}
+
+/// A finished session's summary, in the root sheet.
+private struct StrengthSummaryItem {
+    let id = UUID()
+    let summary: WorkoutSummary
+    let display: StrengthDisplay
 }

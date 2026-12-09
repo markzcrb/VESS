@@ -10,6 +10,7 @@ struct StrengthSessionView: View {
     @Environment(ReminderService.self) private var reminders
     @Environment(FoodLogUndo.self) private var undo
     @Environment(\.vessHaptics) private var haptics
+    @Environment(\.vessShowStrengthSummary) private var showSummary
 
     private enum PickerRequest: Identifiable {
         case add
@@ -28,17 +29,13 @@ struct StrengthSessionView: View {
         case exercise(UUID)
     }
 
-    private struct SummaryItem: Identifiable {
-        let id = UUID()
-        let summary: WorkoutSummary
-    }
-
     @State private var picker: PickerRequest?
     @State private var history: StrengthExerciseRoute?
     @State private var noteTarget: NoteTarget?
     @State private var noteText = ""
     @State private var confirmsDiscard = false
-    @State private var summary: SummaryItem?
+    /// The session just finished, drawn while W01 goes down, so it never shows empty.
+    @State private var finishedSession: WorkoutSession?
     @State private var showError = false
     @State private var showsRest = false
     @State private var explainsRestNotification = false
@@ -52,7 +49,7 @@ struct StrengthSessionView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                if let session = engine.session {
+                if let session = engine.session ?? finishedSession {
                     VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                         titleBlock(session)
                         ForEach(Array(session.exercises.enumerated()), id: \.element.id) { position, exercise in
@@ -111,17 +108,6 @@ struct StrengthSessionView: View {
             showsRest = true
         }
         #endif
-        .sheet(item: $summary) { item in
-            StrengthSummarySheet(summary: item.summary, display: display) {
-                do {
-                    // W01 closes when the session ends (RootTabView).
-                    try engine.finish()
-                    return true
-                } catch {
-                    return false
-                }
-            }
-        }
         .alert("Note", isPresented: Binding(get: { noteTarget != nil }, set: { if !$0 { noteTarget = nil } })) {
             TextField("Note", text: $noteText, axis: .vertical)
             Button("Save", action: saveNote)
@@ -273,8 +259,16 @@ struct StrengthSessionView: View {
     private func finish() {
         if engine.doneSetCount == 0 {
             confirmsDiscard = true
-        } else if let current = engine.summary() {
-            summary = SummaryItem(summary: current)
+        } else {
+            // Saved here; RootTabView swaps W01 for the summary in one presentation.
+            let session = engine.session
+            do {
+                guard let summary = try engine.finish() else { return }
+                finishedSession = session
+                showSummary(summary, display: display)
+            } catch {
+                showError = true
+            }
         }
     }
 

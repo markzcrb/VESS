@@ -96,12 +96,13 @@ final class StrengthSessionUITests: XCTestCase {
         check2.tap()
         XCTAssertTrue(check2.isSelected, "Set 2 is done")
 
-        // Finish › summary › Done saves and closes W01.
+        // Finish saves; the summary takes W01's place (not over it); Done closes it.
         app.buttons["strength.finish"].tap()
         let done = app.buttons["strength.summary.done"]
         XCTAssertTrue(done.waitForExistence(timeout: 5), "The summary opens")
+        XCTAssertFalse(addExercise.exists, "W01 has closed under the summary")
         done.tap()
-        XCTAssertTrue(addExercise.waitForNonExistence(timeout: 5), "W01 closes")
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5), "The summary closes")
 
         let startAgain = app.buttons["activity.startStrength"]
         XCTAssertTrue(startAgain.waitForExistence(timeout: 5))

@@ -1,15 +1,12 @@
 import SwiftUI
 
-/// Finish (W01): duration, sets, volume and new bests from
-/// `StrengthSessionEngine.summary()`. Done saves the session and closes W01.
+/// Finish (W01): duration, sets, volume and new bests of the session just
+/// saved (`StrengthSessionEngine.finish()`). It takes W01's place; Done closes it.
 struct StrengthSummarySheet: View {
     let summary: WorkoutSummary
     let display: StrengthDisplay
-    /// Saves; `false` if the save failed (the sheet stays and the error shows).
-    let onDone: () -> Bool
 
     @Environment(\.dismiss) private var dismiss
-    @State private var showError = false
     @State private var showShare = false
 
     var body: some View {
@@ -52,16 +49,13 @@ struct StrengthSummarySheet: View {
             }
             .background(VESSColor.card)
             .vessBottomAction {
-                Button("Done") {
-                    if onDone() { dismiss() } else { showError = true }
-                }
+                Button("Done") { dismiss() }
                 .buttonStyle(.vessPrimary)
                 .accessibilityIdentifier("strength.summary.done")
             }
             .vessSheetHeader("Workout", leading: .close { dismiss() },
                              trailing: AnyView(VESSSheetHeaderAction(title: "Share") { showShare = true }
                                  .accessibilityIdentifier("strength.summary.share")))
-            .vessErrorAlert(isPresented: $showError)
         }
         .sheet(isPresented: $showShare) {
             StrengthShareSheet(content: ShareCardContent(summary: summary, unit: display.unit))
@@ -92,7 +86,7 @@ struct StrengthSummarySheet: View {
                                         exercises: [.init(exerciseId: "bench-press", name: "Bench press", setCount: 3, bestSet: bench,
                                                           bestEstimatedOneRepMax: 94.25, isNewBest: true)]),
                 display: StrengthDisplay(unit: nil)
-            ) { true }
+            )
         }
         .preferredColorScheme(.dark)
 }
