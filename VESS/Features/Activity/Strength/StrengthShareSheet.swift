@@ -226,7 +226,7 @@ struct StrengthShareCard: View {
         var parts = [
             Text(content.date, format: .dateTime.weekday(.wide)),
             Text(verbatim: content.title),
-            Text("\(content.minutes) minutes"),
+            content.minutes < 1 ? Text("less than a minute") : Text("\(content.minutes) minutes"),
             Text("Volume \(volume(content))"),
             Text("\(content.setCount) sets"),
             Text("\(content.exerciseCount) exercises"),

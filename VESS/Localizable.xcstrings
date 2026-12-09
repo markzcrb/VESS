@@ -10,6 +10,9 @@
     "Sets you haven't checked aren't saved." : {
       "comment" : "W01 › Finish workout?: unchecked sets are left out of the saved workout."
     },
+    "less than a minute" : {
+      "comment" : "Share card, VoiceOver: a strength session shorter than a minute."
+    },
     "—" : {
 
     },
