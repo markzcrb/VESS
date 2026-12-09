@@ -335,11 +335,6 @@ final class StrengthSessionEngine {
         return StrengthRules.isNewBest(set, in: exercise, historyBest: bestByExercise[exercise.exerciseId])
     }
 
-    /// What Finish would save, as of now.
-    func summary() -> WorkoutSummary? {
-        session.map { StrengthRules.summary(of: StrengthRules.trimmedForFinish($0), history: history, end: now()) }
-    }
-
     // MARK: Finish
 
     /// Ends and saves the session (done sets only). `nil` with no done sets:
