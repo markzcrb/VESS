@@ -136,11 +136,7 @@ struct RootTabView: View {
             diaryRequests += 1
             selection = .nutrition
         })
-        .environment(\.vessOpenStrength, VESSOpenStrengthAction {
-            // From the Add sheet this swaps it for W01; a queued "+" is moot.
-            pendingAdd = nil
-            showsStrength = true
-        })
+        .environment(\.vessOpenStrength, openStrength)
         #if DEBUG
         // Captures and UI tests: R08 over the app (`-strengthShareDemo`).
         .sheet(isPresented: $shareDemoShown) {
@@ -182,10 +178,15 @@ struct RootTabView: View {
                 if !showsStrength { addRequest = pendingAdd }
             }
         }) { item in
-            switch item {
-            case .add(let request): AddSheet(request: request)
-            case .strength: StrengthSessionView()
+            Group {
+                switch item {
+                case .add(let request): AddSheet(request: request)
+                case .strength: StrengthSessionView()
+                }
             }
+            // Sheet content doesn't inherit the modifiers above `.sheet`:
+            // Add › Workout › Strength needs the real action to swap to W01.
+            .environment(\.vessOpenStrength, openStrength)
         }
         // Pre-warm (first "+" took 1–1.5 s): a few seconds after launch,
         // build the sheet's content and search field one time, invisibly,
@@ -313,6 +314,15 @@ struct RootTabView: View {
             } else if case .strength = sheet {
                 sheet = nil
             }
+        }
+    }
+
+    /// Opens W01. From the Add sheet this swaps it for W01 as one
+    /// presentation; a queued "+" is moot.
+    private var openStrength: VESSOpenStrengthAction {
+        VESSOpenStrengthAction {
+            pendingAdd = nil
+            showsStrength = true
         }
     }
 
