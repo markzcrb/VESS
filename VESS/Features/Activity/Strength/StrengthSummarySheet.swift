@@ -243,35 +243,32 @@ private struct StrengthSummaryEnergyCard: View {
     private var value: String { VESSFormat.calories(kilocalories) }
 }
 
-/// What the energy number is, and isn't.
+/// What the energy number is, and isn't. The standard sheet header (✕ and
+/// the caps title), sized to its text.
 private struct StrengthSummaryInfoSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @State private var textHeight: CGFloat = 0
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: VESSSpacing.lg) {
-                    Text("How we count")
-                        .vessTextStyle(.editorialM)
-                        .foregroundStyle(VESSColor.text)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("An estimate from your workout's length, a typical value for moderate strength training (MET \(met)), and your body weight. It's a general average, not a measurement.",
-                         comment: "Workout summary › How we count. The MET is a number such as 5.0.")
-                        .vessTextStyle(.bodyM)
-                        .foregroundStyle(VESSColor.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(VESSSpacing.screenInset)
+                Text("An estimate from your workout's length, a typical value for moderate strength training (MET \(met)), and your body weight. It's a general average, not a measurement.",
+                     comment: "Workout summary › How we count. The MET is a number such as 5.0.")
+                    .vessTextStyle(.bodyM)
+                    .foregroundStyle(VESSColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, VESSSpacing.screenInset)
+                    .padding(.top, VESSSpacing.xs)
+                    .padding(.bottom, VESSSpacing.xl)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { textHeight = $0 }
             }
             .background(VESSColor.card)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    VESSSheetCloseButton { dismiss() }
-                }
-                .vessSharedBackgroundHidden()
-            }
+            .vessSheetHeader("How we count", leading: .close { dismiss() })
         }
-        .presentationDetents([.medium, .large])
+        // As tall as the text (up to large); medium until it's measured.
+        .presentationDetents(textHeight > 0 ? [.height(textHeight + VESSSheetHeader.height)] : [.medium])
+        .presentationDragIndicator(.visible)
         .presentationCornerRadius(VESSRadius.sheet)
     }
 
