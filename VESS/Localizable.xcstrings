@@ -4,15 +4,6 @@
     "" : {
 
     },
-    "Finish workout?" : {
-      "comment" : "W01: asks before finishing while some sets are still unchecked."
-    },
-    "Sets you haven't checked aren't saved." : {
-      "comment" : "W01 › Finish workout?: unchecked sets are left out of the saved workout."
-    },
-    "less than a minute" : {
-      "comment" : "Share card, VoiceOver: a strength session shorter than a minute."
-    },
     "—" : {
 
     },
@@ -677,7 +668,7 @@
 
     },
     "%@ left" : {
-
+      "comment" : "VoiceOver, W01's rest bar: 1 minute, 43 seconds left."
     },
     "%@ left of %@" : {
       "comment" : "VoiceOver, the W02 ring: 1 minute, 12 seconds left of 2 minutes."
@@ -1407,6 +1398,7 @@
       }
     },
     "%lld of %lld" : {
+      "comment" : "W01: sets done of all the session's sets, such as 4 of 12.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2547,9 +2539,6 @@
     "Add a name so you can find it again." : {
 
     },
-    "Add a note" : {
-
-    },
     "Add a note (optional)" : {
 
     },
@@ -2564,9 +2553,6 @@
     },
     "Add a template" : {
       "comment" : "Plan › Week (R07): button under the training cards that opens New template."
-    },
-    "Add a workout note" : {
-
     },
     "Add allergen" : {
 
@@ -2661,6 +2647,9 @@
     },
     "Add workout" : {
 
+    },
+    "Add your first exercise. Sets, rest and bests follow from there." : {
+      "comment" : "W01 empty state, above the Add exercise button."
     },
     "Add your own" : {
 
@@ -4367,6 +4356,9 @@
     "Finish" : {
 
     },
+    "Finish workout?" : {
+      "comment" : "W01: asks before finishing while some sets are still unchecked."
+    },
     "fish" : {
 
     },
@@ -5413,6 +5405,9 @@
     "Less" : {
 
     },
+    "less than a minute" : {
+      "comment" : "Share card, VoiceOver: a strength session shorter than a minute."
+    },
     "Less volume than the previous period." : {
       "comment" : "W04 headline."
     },
@@ -5482,9 +5477,6 @@
     "Log periods and see an estimate. Stays on this iPhone unless you share it with Coach." : {
 
     },
-    "Log sets as you go. Time and volume are counted for you." : {
-      "comment" : "Add › Workout › Strength: the line under Type explaining the live session."
-    },
     "Log three period starts to see an estimate" : {
 
     },
@@ -5493,9 +5485,6 @@
     },
     "Log today" : {
 
-    },
-    "Log without tracking" : {
-      "comment" : "Add › Workout › Strength: text link that shows the duration and effort form instead of the live session."
     },
     "Log your first meal and your Fuel score starts building." : {
 
@@ -5776,6 +5765,9 @@
     },
     "minimally processed" : {
 
+    },
+    "Minimize workout" : {
+      "comment" : "VoiceOver, W01: the chevron that closes the workout sheet; the workout keeps running."
     },
     "minutes" : {
 
@@ -6698,6 +6690,9 @@
     "Opens the month" : {
 
     },
+    "Opens the rest timer." : {
+      "comment" : "VoiceOver hint, W01 rest bar: tapping it opens the full rest timer."
+    },
     "Opens the training week" : {
       "comment" : "VoiceOver hint on a planned training card: opens the week editor."
     },
@@ -7294,9 +7289,6 @@
     "Rest" : {
       "comment" : "W02: the rest timer sheet's title, and the ring's VoiceOver label."
     },
-    "Rest %@" : {
-      "comment" : "The rest countdown in the strength session header, such as Rest 1:12."
-    },
     "Rest is over" : {
       "comment" : "The local notification at the end of a strength rest, shown only while UMEVA is in the background."
     },
@@ -7567,9 +7559,6 @@
     "Set %lld" : {
       "comment" : "A working set's name, such as Set 2: for VoiceOver, and the next set after a rest."
     },
-    "Set %lld · %@" : {
-      "comment" : "The next strength set: its number and weight × reps, such as Set 3 · 72,5 kg × 8."
-    },
     "Set in You › Body and stored on this iPhone. While it's on, Coach's summary says so, so Coach never suggests losing weight." : {
 
     },
@@ -7581,6 +7570,9 @@
     },
     "Sets by muscle group" : {
       "comment" : "W04 section header."
+    },
+    "Sets you haven't checked aren't saved." : {
+      "comment" : "W01 › Finish workout?: unchecked sets are left out of the saved workout."
     },
     "Sex" : {
 
@@ -7933,9 +7925,6 @@
     "Started %@" : {
 
     },
-    "Started %@ · %@ · %@" : {
-      "comment" : "Strength session caption: start time, time since then, and the sets done (Started 18:04 · 32:15 · 7 of 12 sets)."
-    },
     "Starting estimates from your answers, not medical advice. Targets are a guide, not a grade." : {
 
     },
@@ -8240,9 +8229,6 @@
           }
         }
       }
-    },
-    "Templates" : {
-      "comment" : "Add › Workout › Strength: section header over the saved templates that start a session."
     },
     "Terms of Use" : {
 
@@ -9100,12 +9086,6 @@
     "Walking heart rate" : {
 
     },
-    "Warm-up" : {
-      "comment" : "The next strength set is a warm-up, with no weight or reps entered yet."
-    },
-    "Warm-up · %@" : {
-      "comment" : "The next strength set is a warm-up: weight × reps, such as Warm-up · 40 kg × 10."
-    },
     "Warm-up set" : {
 
     },
@@ -9332,8 +9312,8 @@
     "Workout" : {
 
     },
-    "Workout note, %@" : {
-
+    "Workout time" : {
+      "comment" : "VoiceOver, W01: the running clock of the strength session."
     },
     "Workouts" : {
 

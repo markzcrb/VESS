@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// W01: the strength session in progress, as a full-height sheet. The rest
-/// pill and Finish on top, the day and session, every exercise's set table,
-/// Add exercise and a quiet session note. Renders
-/// `StrengthSessionEngine` and calls it; the sheet closing keeps the session.
+/// W01: the strength session in progress, as a full-height sheet. Minimize
+/// and Finish on top, the day and the running clock, three stat tiles, every
+/// exercise as a card, and a docked bar: the clock and Add exercise, or the
+/// rest with −15 s, +15 s and Skip. Renders `StrengthSessionEngine` and
+/// calls it; the sheet closing (Minimize) keeps the session.
 struct StrengthSessionView: View {
     @Environment(StrengthSessionEngine.self) private var engine
     @Environment(LocalStore.self) private var store
@@ -11,6 +12,9 @@ struct StrengthSessionView: View {
     @Environment(FoodLogUndo.self) private var undo
     @Environment(\.vessHaptics) private var haptics
     @Environment(\.vessShowStrengthSummary) private var showSummary
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum PickerRequest: Identifiable {
         case add
@@ -24,14 +28,10 @@ struct StrengthSessionView: View {
         }
     }
 
-    private enum NoteTarget: Equatable {
-        case session
-        case exercise(UUID)
-    }
-
     @State private var picker: PickerRequest?
     @State private var history: StrengthExerciseRoute?
-    @State private var noteTarget: NoteTarget?
+    /// The exercise whose note is being edited.
+    @State private var noteExercise: UUID?
     @State private var noteText = ""
     @State private var confirmsDiscard = false
     @State private var confirmsFinish = false
@@ -47,41 +47,52 @@ struct StrengthSessionView: View {
         StrengthDisplay(unit: store.profile?.strengthWeightUnit)
     }
 
+    private var hasExercises: Bool {
+        !(engine.session?.exercises.isEmpty ?? true)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 if let session = engine.session ?? finishedSession {
                     VStack(alignment: .leading, spacing: VESSSpacing.xl) {
-                        titleBlock(session)
-                        ForEach(Array(session.exercises.enumerated()), id: \.element.id) { position, exercise in
-                            StrengthExerciseBlock(
-                                exercise: exercise,
-                                position: position,
-                                isFirst: position == 0,
-                                isLast: position == session.exercises.count - 1,
-                                display: display,
-                                onReplace: { picker = .replace(exercise.id) },
-                                onNote: { editNote(.exercise(exercise.id), current: exercise.note) },
-                                onHistory: { history = StrengthExerciseRoute(id: exercise.exerciseId, name: exercise.exerciseName) },
-                                onRemove: { remove(exercise) },
-                                onCheck: played
-                            )
+                        hero(session)
+                        if session.exercises.isEmpty {
+                            emptyState
+                        } else {
+                            stats(session)
+                            VStack(spacing: VESSSpacing.sm) {
+                                ForEach(Array(session.exercises.enumerated()), id: \.element.id) { position, exercise in
+                                    StrengthExerciseBlock(
+                                        exercise: exercise,
+                                        position: position,
+                                        isFirst: position == 0,
+                                        isLast: position == session.exercises.count - 1,
+                                        display: display,
+                                        onReplace: { picker = .replace(exercise.id) },
+                                        onNote: { editNote(exercise) },
+                                        onHistory: { history = StrengthExerciseRoute(id: exercise.exerciseId, name: exercise.exerciseName) },
+                                        onRemove: { remove(exercise) },
+                                        onCheck: played
+                                    )
+                                }
+                            }
                         }
-                        Button("Add exercise") { picker = .add }
-                            .buttonStyle(.vessSecondary)
-                            .accessibilityIdentifier("strength.addExercise")
                     }
                     .padding(.horizontal, VESSSpacing.screenInset)
-                    .padding(.top, VESSSpacing.md)
-                    .padding(.bottom, VESSSpacing.huge)
+                    .padding(.top, VESSSpacing.xs)
+                    .padding(.bottom, VESSSpacing.xl)
                 }
             }
             .scrollDismissesKeyboard(.interactively)
             // Undo for a deleted set or exercise, on this sheet.
             .vessFoodUndoToast()
             .vessSwipeActionsGroup()
-            .background(VESSColor.card)
+            .background(VESSColor.background)
             .safeAreaInset(edge: .top, spacing: 0) { header }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if hasExercises { dock }
+            }
             .toolbar(.hidden, for: .navigationBar)
             .vessKeyboardDoneButton()
         }
@@ -109,7 +120,7 @@ struct StrengthSessionView: View {
             showsRest = true
         }
         #endif
-        .alert("Note", isPresented: Binding(get: { noteTarget != nil }, set: { if !$0 { noteTarget = nil } })) {
+        .alert("Note", isPresented: Binding(get: { noteExercise != nil }, set: { if !$0 { noteExercise = nil } })) {
             TextField("Note", text: $noteText, axis: .vertical)
             Button("Save", action: saveNote)
             Button("Cancel", role: .cancel) {}
@@ -149,100 +160,136 @@ struct StrengthSessionView: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(VESSRadius.sheet)
-        .presentationBackground(VESSColor.card)
+        .presentationBackground(VESSColor.background)
     }
 
     // MARK: Header
 
+    /// Minimize (the session keeps running) and Finish.
     private var header: some View {
         HStack(spacing: VESSSpacing.sm) {
-            // W02 shows the same countdown: one timer on screen at a time.
-            if let endsAt = engine.restEndsAt, !showsRest {
-                TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
-                    let left = endsAt.timeIntervalSince(AppClock.now)
-                    if left > 0 { restPill(left) }
-                }
-            }
+            VESSIconButton(systemImage: "chevron.down", label: "Minimize workout") { dismiss() }
+                .accessibilityIdentifier("strength.minimize")
             Spacer(minLength: 0)
+            // With nothing to save yet, Add exercise is the one primary action.
             Button("Finish", action: finish)
-                .buttonStyle(.vessPrimary)
+                .buttonStyle(VESSButtonStyle(variant: hasExercises ? .primary : .secondary))
                 .fixedSize()
                 .accessibilityIdentifier("strength.finish")
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .padding(.horizontal, VESSSpacing.screenInset)
+        .padding(.horizontal, VESSSpacing.screenInset - VESSSpacing.xxs)
         .padding(.top, VESSSpacing.xl)
         .padding(.bottom, VESSSpacing.xs)
-        .background(VESSColor.card)
+        .background(VESSColor.background)
     }
 
-    /// "Rest 1:12". Opens the rest timer (W02).
-    private func restPill(_ left: TimeInterval) -> some View {
-        Button {
-            showsRest = true
-        } label: {
-            Label {
-                Text("Rest \(StrengthDisplay.clock(left.rounded(.up)))")
-                    .monospacedDigit()
-            } icon: {
-                Image(systemName: "clock")
-            }
-            .vessTextStyle(.bodyMStrong)
-            .foregroundStyle(VESSColor.accent)
-            .padding(.horizontal, VESSSpacing.md)
-            .frame(minHeight: VESSSetTable.restPillHeight)
-            .background(VESSColor.tintLink, in: Capsule())
-            .frame(minHeight: VESSHitTarget.minimum)
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("strength.rest")
-    }
+    // MARK: Hero
 
-    // MARK: Title
-
-    private func titleBlock(_ session: WorkoutSession) -> some View {
+    /// "Wednesday · Upper body" over the running clock.
+    private func hero(_ session: WorkoutSession) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             Text("\(Text(session.start, format: .dateTime.weekday(.wide))) · \(session.title)")
-                .vessTextStyle(.displayM)
-                .foregroundStyle(VESSColor.text)
+                .vessTextStyle(.bodyS)
+                .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
-                let elapsed = StrengthDisplay.clock(AppClock.now.timeIntervalSince(session.start))
-                Text("Started \(VESSFormat.time(session.start)) · \(elapsed) · \(Text("\(engine.doneSetCount) of \(engine.totalSetCount) sets"))")
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .monospacedDigit()
-                    .fixedSize(horizontal: false, vertical: true)
+                let elapsed = AppClock.now.timeIntervalSince(session.start)
+                Text(verbatim: StrengthDisplay.clock(elapsed))
+                    .vessTextStyle(.timerHero)
+                    .foregroundStyle(VESSColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .accessibilityLabel(Text("Workout time"))
+                    .accessibilityValue(Text(verbatim: StrengthDisplay.spoken(elapsed)))
             }
-            sessionNote(session.note)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Volume of the done working sets, sets done of all, and exercises.
+    private func stats(_ session: WorkoutSession) -> some View {
+        let sets = session.exercises.flatMap(\.sets)
+        let done = StrengthRules.doneSetCount(session)
+        let volume = sets.reduce(0) { $0 + $1.volumeKg }
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: VESSSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: VESSSpacing.xs))
+        return layout {
+            VESSStatTile(title: "Volume", value: Text(verbatim: display.volume(volume)))
+            VESSStatTile(title: "Sets",
+                         value: Text("\(done) of \(sets.count)", comment: "W01: sets done of all the session's sets, such as 4 of 12."),
+                         spokenValue: Text("\(done) of \(sets.count) sets"))
+            VESSStatTile(title: "Exercises", value: Text(verbatim: "\(session.exercises.count)"))
         }
     }
 
-    /// Quiet: "Add a note", or the note itself, which opens it to edit.
-    private func sessionNote(_ note: String?) -> some View {
-        Button {
-            editNote(.session, current: note)
-        } label: {
-            Group {
-                if let note {
-                    Text(verbatim: note)
-                        .foregroundStyle(VESSColor.secondaryText)
-                } else {
-                    Label("Add a note", systemImage: "square.and.pencil")
-                        .foregroundStyle(VESSColor.tertiaryText)
-                }
-            }
-            .vessTextStyle(.bodyS)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum, alignment: .leading)
-            .contentShape(Rectangle())
+    // MARK: Empty
+
+    private var emptyState: some View {
+        VStack(spacing: VESSSpacing.lg) {
+            Image(systemName: "dumbbell")
+                .font(.title2)
+                .foregroundStyle(VESSColor.secondaryText)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .frame(width: VESSSize.emptyStateMark, height: VESSSize.emptyStateMark)
+                .background(Circle().fill(VESSColor.fill))
+                .accessibilityHidden(true)
+            Text("Add your first exercise. Sets, rest and bests follow from there.")
+                .vessTextStyle(.bodyM)
+                .foregroundStyle(VESSColor.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Add exercise") { picker = .add }
+                .buttonStyle(.vessPrimary)
+                .accessibilityIdentifier("strength.addExercise")
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(note.map { Text("Workout note, \($0)") } ?? Text("Add a workout note"))
-        .accessibilityIdentifier("strength.note")
+        .frame(maxWidth: .infinity)
+        .padding(.top, VESSSpacing.xxl)
+    }
+
+    // MARK: Dock
+
+    /// The workout clock and Add exercise, or the rest. One countdown on
+    /// screen: with the full rest timer (W02) open, the bar shows the clock.
+    private var dock: some View {
+        VESSDockedBar {
+            TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
+                let now = AppClock.now
+                Group {
+                    if let rest = engine.rest, !showsRest, rest.remaining(at: now) > 0 {
+                        StrengthRestBar(rest: rest, now: now) { showsRest = true }
+                    } else if let session = engine.session {
+                        clockBar(session, now: now)
+                    }
+                }
+                .animation(reduceMotion ? nil : VESSMotion.selection, value: engine.rest == nil || showsRest)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private func clockBar(_ session: WorkoutSession, now: Date) -> some View {
+        let elapsed = now.timeIntervalSince(session.start)
+        return HStack(spacing: VESSSpacing.sm) {
+            Text(verbatim: StrengthDisplay.clock(elapsed))
+                .vessTextStyle(.timerBar)
+                .foregroundStyle(VESSColor.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .accessibilityLabel(Text("Workout time"))
+                .accessibilityValue(Text(verbatim: StrengthDisplay.spoken(elapsed)))
+            Spacer(minLength: 0)
+            Button { picker = .add } label: {
+                Label("Add exercise", systemImage: "plus")
+            }
+            .buttonStyle(.vessSecondary)
+            .fixedSize()
+            .accessibilityIdentifier("strength.addExercise")
+        }
+        .transition(.opacity)
     }
 
     // MARK: Actions
@@ -304,18 +351,14 @@ struct StrengthSessionView: View {
         }
     }
 
-    private func editNote(_ target: NoteTarget, current: String?) {
-        noteText = current ?? ""
-        noteTarget = target
+    private func editNote(_ exercise: WorkoutExercise) {
+        noteText = exercise.note ?? ""
+        noteExercise = exercise.id
     }
 
     private func saveNote() {
-        switch noteTarget {
-        case .session: engine.setSessionNote(noteText)
-        case .exercise(let id): engine.setNote(noteText, exerciseID: id)
-        case nil: break
-        }
-        noteTarget = nil
+        if let noteExercise { engine.setNote(noteText, exerciseID: noteExercise) }
+        noteExercise = nil
     }
 }
 

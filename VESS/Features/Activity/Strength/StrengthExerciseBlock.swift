@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// One exercise in W01: its name, e1RM or Bodyweight pill and menu, the
-/// note, the set table and "Add set". Renders the engine's state and calls
-/// it; sheets and dialogs for the menu live in `StrengthSessionView`.
+/// One exercise in W01, as a card: its name, e1RM or Bodyweight pill and
+/// menu, the note, the set table and "Add set". Renders the engine's state
+/// and calls it; sheets and dialogs for the menu live in `StrengthSessionView`.
 struct StrengthExerciseBlock: View {
     let exercise: WorkoutExercise
     /// Its position in the session, for the UI tests' identifiers.
@@ -58,6 +58,10 @@ struct StrengthExerciseBlock: View {
             .accessibilityLabel(Text("Add set to \(exercise.exerciseName)"))
             .accessibilityIdentifier("strength.addSet.\(position)")
         }
+        .padding(.horizontal, VESSSetTable.cardInset)
+        .padding(.top, VESSSpacing.md)
+        .padding(.bottom, VESSSpacing.xxs)
+        .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
     }
 
     // MARK: Head
@@ -80,6 +84,7 @@ struct StrengthExerciseBlock: View {
                 pill
                 menu
             }
+            .padding(.leading, VESSSpacing.xxs)
         }
     }
 
@@ -203,7 +208,7 @@ private struct StrengthSetHeader: View {
     }
 }
 
-/// One set: number (or W), Previous, weight and reps boxes and ✓. Done sets
+/// One set: number (or W) in a round badge, Previous, weight and reps pills and ✓. Done sets
 /// sit on a green tint; a new best gets its pill underneath. Swipe left to
 /// delete, long-press to toggle warm-up.
 private struct StrengthSetRow: View {
@@ -290,6 +295,11 @@ private struct StrengthSetRow: View {
         Text(verbatim: number.map { "\($0)" } ?? String(localized: "W", comment: "A warm-up set in the strength set table. One letter."))
             .vessTextStyle(.numberS)
             .foregroundStyle(isNewBest ? VESSColor.statusOptimalText : (number == nil ? VESSColor.secondaryText : VESSColor.text))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(width: VESSSetTable.setBadge, height: VESSSetTable.setBadge)
+            .background(Circle().fill(set.isDone ? Color.clear : VESSColor.fill))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(setName)
             .accessibilityValue(previous.map { Text("Previous \(display.previous($0))") } ?? Text("No previous set"))
@@ -358,11 +368,10 @@ private struct StrengthSetRow: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .foregroundStyle(set.isDone ? VESSColor.onAccent : VESSColor.tertiaryText)
                 .frame(width: VESSSetTable.checkSize, height: VESSSetTable.checkSize)
-                .background(set.isDone ? VESSColor.statusOptimal : VESSColor.fill,
-                            in: RoundedRectangle(cornerRadius: VESSRadius.small, style: .continuous))
+                .background(set.isDone ? VESSColor.statusOptimal : VESSColor.fill, in: Circle())
                 .animation(reduceMotion ? nil : VESSMotion.selection, value: set.isDone)
                 .frame(width: VESSHitTarget.minimum, height: VESSHitTarget.minimum)
-                .contentShape(Rectangle())
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(setName) done"))
@@ -390,7 +399,7 @@ private struct StrengthNumberField: View {
     @ScaledMetric(relativeTo: .title3) private var height = VESSSetTable.cellHeight
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: VESSRadius.small, style: .continuous)
+        let shape = Capsule()
 
         TextField(text: $text, prompt: Text(verbatim: "")) { label }
             .keyboardType(isDecimal ? .decimalPad : .numberPad)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// W02: the rest after a checked set, opened from W01's rest pill. The time
+/// W02: the rest after a checked set, opened from W01's rest bar. The time
 /// left in a ring, −15 s, +15 s and Skip, and the set that comes next.
 /// Closes itself once the rest is over, skipped or gone.
 struct StrengthRestSheet: View {
@@ -97,14 +97,9 @@ struct StrengthRestSheet: View {
         .frame(width: VESSSize.restRing, height: VESSSize.restRing)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Rest"))
-        .accessibilityValue(Text("\(Self.spoken(left)) left of \(Self.spoken(rest.duration))",
+        .accessibilityValue(Text("\(StrengthDisplay.spoken(left)) left of \(StrengthDisplay.spoken(rest.duration))",
                                  comment: "VoiceOver, the W02 ring: 1 minute, 12 seconds left of 2 minutes."))
         .accessibilityAddTraits(.updatesFrequently)
-    }
-
-    /// "1 minute, 12 seconds", "2 minutes".
-    private static func spoken(_ seconds: TimeInterval) -> String {
-        Duration.seconds(max(0, seconds.rounded())).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
     }
 
     // MARK: Buttons
@@ -145,6 +140,89 @@ struct StrengthRestSheet: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
+    }
+}
+
+/// The rest in W01's docked bar: a small ring and the countdown, which opens
+/// W02, then −15 s, +15 s and Skip.
+struct StrengthRestBar: View {
+    let rest: RestTimer
+    let now: Date
+    let onExpand: () -> Void
+
+    @Environment(StrengthSessionEngine.self) private var engine
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        let layout = isStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: VESSSpacing.sm))
+        layout {
+            countdown
+            if !isStacked { Spacer(minLength: 0) }
+            controls.layoutPriority(1)
+        }
+        .transition(.opacity)
+    }
+
+    private var countdown: some View {
+        let left = rest.remaining(at: now).rounded(.up)
+        // Animated, the arc glides to where it will be at the next tick.
+        let progress = reduceMotion ? rest.fractionLeft(at: now) : rest.fractionLeft(at: now.addingTimeInterval(1))
+        return Button(action: onExpand) {
+            HStack(spacing: VESSSpacing.sm) {
+                VESSRingShape(progress: progress, tint: VESSColor.accent,
+                              lineWidth: VESSRing.lineWidth(diameter: VESSDock.ring, innerRadiusRatio: VESSDock.ringInnerRadiusRatio))
+                    .animation(reduceMotion ? nil : .linear(duration: 1), value: progress)
+                    .frame(width: VESSDock.ring, height: VESSDock.ring)
+                Text(verbatim: StrengthDisplay.clock(left))
+                    .vessTextStyle(.timerBar)
+                    .foregroundStyle(VESSColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .frame(minHeight: VESSHitTarget.minimum)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Rest"))
+        .accessibilityValue(Text("\(StrengthDisplay.spoken(left)) left", comment: "VoiceOver, W01's rest bar: 1 minute, 43 seconds left."))
+        .accessibilityHint(Text("Opens the rest timer."))
+        .accessibilityAddTraits([.isButton, .updatesFrequently])
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: engine.adjustRest(by: RestTimer.step)
+            case .decrement: engine.adjustRest(by: -RestTimer.step)
+            @unknown default: break
+            }
+        }
+        .accessibilityIdentifier("strength.rest")
+    }
+
+    private var controls: some View {
+        HStack(spacing: VESSSpacing.xs) {
+            VESSIconButton(systemImage: "gobackward.15", label: "15 seconds less") {
+                engine.adjustRest(by: -RestTimer.step)
+            }
+            .accessibilityIdentifier("strength.rest.minus")
+            VESSIconButton(systemImage: "goforward.15", label: "15 seconds more") {
+                engine.adjustRest(by: RestTimer.step)
+            }
+            .accessibilityIdentifier("strength.rest.plus")
+            Button {
+                engine.skipRest()
+            } label: {
+                Text("Skip", comment: "W02: ends the rest now.")
+            }
+            .buttonStyle(.vessQuick)
+            .lineLimit(1)
+            .fixedSize()
+            .accessibilityLabel(Text("Skip rest"))
+            .accessibilityIdentifier("strength.rest.skip")
+        }
     }
 }
 

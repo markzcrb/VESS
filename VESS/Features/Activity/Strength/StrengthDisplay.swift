@@ -46,16 +46,6 @@ struct StrengthDisplay {
         return "\(weight) × \(set.reps)"
     }
 
-    /// The set after the rest, for W02 and the Live Activity: "Set 3 · 72,5 kg × 8".
-    func nextSet(_ set: SetEntry, in exercise: WorkoutExercise) -> String {
-        switch (Self.workingNumber(of: set, in: exercise), load(set)) {
-        case let (number?, load?): String(localized: "Set \(number) · \(load)", comment: "The next strength set: its number and weight × reps, such as Set 3 · 72,5 kg × 8.")
-        case let (number?, nil): String(localized: "Set \(number)", comment: "A working set's name, such as Set 2: for VoiceOver, and the next set after a rest.")
-        case let (nil, load?): String(localized: "Warm-up · \(load)", comment: "The next strength set is a warm-up: weight × reps, such as Warm-up · 40 kg × 10.")
-        case (nil, nil): String(localized: "Warm-up", comment: "The next strength set is a warm-up, with no weight or reps entered yet.")
-        }
-    }
-
     /// "Next: Bench press · set 3 · 72,5 kg × 8".
     func nextSetFull(_ set: SetEntry, in exercise: WorkoutExercise) -> String {
         let name = exercise.exerciseName
@@ -91,6 +81,11 @@ struct StrengthDisplay {
     /// A session's length: "<1 min", "52 min", "1 h 05".
     static func duration(_ seconds: TimeInterval) -> String {
         (seconds / 60).rounded() < 1 ? underAMinute : VESSFormat.duration(minutes: seconds / 60)
+    }
+
+    /// For VoiceOver: "1 minute, 12 seconds", "2 minutes".
+    static func spoken(_ seconds: TimeInterval) -> String {
+        Duration.seconds(max(0, seconds.rounded())).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
     }
 
     /// "1:12" or "1:02:15".
