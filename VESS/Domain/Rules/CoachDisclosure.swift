@@ -27,6 +27,8 @@ nonisolated enum CoachDisclosure {
         Item(label: "drinks and caffeine", keys: ["drinks_today", "caffeine"]),
         Item(label: "steps, active energy and workouts", keys: ["steps_by_day", "steps_7d_total", "steps_7d_avg_known_days",
                                                                "active_energy", "workouts", "workouts_last_7_days"]),
+        Item(label: "this week's strength workouts: sessions (date, minutes and muscle groups), sets, volume, personal bests and planned days",
+             keys: ["strength"]),
         Item(label: "sleep, resting heart rate, heart rate variability and the stress estimate", keys: ["sleep", "resting_hr", "hrv", "stress"]),
         Item(label: "weight, goal weight and BMI", keys: ["body"]),
         Item(label: "habits and supplements", keys: ["habits_today", "habits_completion_7d_pct", "supplements_today"]),
