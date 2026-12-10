@@ -156,32 +156,48 @@ struct StrengthRestBar: View {
 
     var body: some View {
         let isStacked = dynamicTypeSize.isAccessibilitySize
-        let layout = isStacked
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.xs))
-            : AnyLayout(HStackLayout(spacing: VESSSpacing.sm))
-        layout {
-            countdown
-            if !isStacked { Spacer(minLength: 0) }
-            controls.layoutPriority(1)
+        Group {
+            if isStacked {
+                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                    countdown(showsRing: true)
+                    controls
+                }
+            } else {
+                // The countdown never truncates: without room, the small ring goes first.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: VESSSpacing.sm) {
+                        countdown(showsRing: true)
+                        Spacer(minLength: 0)
+                        controls
+                    }
+                    HStack(spacing: VESSSpacing.sm) {
+                        countdown(showsRing: false)
+                        Spacer(minLength: 0)
+                        controls
+                    }
+                }
+            }
         }
         .transition(.opacity)
     }
 
-    private var countdown: some View {
+    private func countdown(showsRing: Bool) -> some View {
         let left = rest.remaining(at: now).rounded(.up)
         // Animated, the arc glides to where it will be at the next tick.
         let progress = reduceMotion ? rest.fractionLeft(at: now) : rest.fractionLeft(at: now.addingTimeInterval(1))
         return Button(action: onExpand) {
             HStack(spacing: VESSSpacing.sm) {
-                VESSRingShape(progress: progress, tint: VESSColor.accent,
-                              lineWidth: VESSRing.lineWidth(diameter: VESSDock.ring, innerRadiusRatio: VESSDock.ringInnerRadiusRatio))
-                    .animation(reduceMotion ? nil : .linear(duration: 1), value: progress)
-                    .frame(width: VESSDock.ring, height: VESSDock.ring)
+                if showsRing {
+                    VESSRingShape(progress: progress, tint: VESSColor.accent,
+                                  lineWidth: VESSRing.lineWidth(diameter: VESSDock.ring, innerRadiusRatio: VESSDock.ringInnerRadiusRatio))
+                        .animation(reduceMotion ? nil : .linear(duration: 1), value: progress)
+                        .frame(width: VESSDock.ring, height: VESSDock.ring)
+                }
                 Text(verbatim: StrengthDisplay.clock(left))
                     .vessTextStyle(.timerBar)
                     .foregroundStyle(VESSColor.text)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .fixedSize()
             }
             .frame(minHeight: VESSHitTarget.minimum)
             .contentShape(Rectangle())
@@ -204,13 +220,28 @@ struct StrengthRestBar: View {
 
     private var controls: some View {
         HStack(spacing: VESSSpacing.xs) {
-            VESSIconButton(systemImage: "gobackward.15", label: "15 seconds less") {
+            // Text, as in the full rest timer (W02).
+            Button {
                 engine.adjustRest(by: -RestTimer.step)
+            } label: {
+                Text("−15 s", comment: "W02: takes 15 seconds off the rest.")
+                    .monospacedDigit()
             }
+            .buttonStyle(.vessQuick)
+            .lineLimit(1)
+            .fixedSize()
+            .accessibilityLabel(Text("15 seconds less"))
             .accessibilityIdentifier("strength.rest.minus")
-            VESSIconButton(systemImage: "goforward.15", label: "15 seconds more") {
+            Button {
                 engine.adjustRest(by: RestTimer.step)
+            } label: {
+                Text("+15 s", comment: "W02: adds 15 seconds to the rest.")
+                    .monospacedDigit()
             }
+            .buttonStyle(.vessQuick)
+            .lineLimit(1)
+            .fixedSize()
+            .accessibilityLabel(Text("15 seconds more"))
             .accessibilityIdentifier("strength.rest.plus")
             Button {
                 engine.skipRest()
