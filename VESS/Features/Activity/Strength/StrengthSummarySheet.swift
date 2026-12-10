@@ -246,7 +246,7 @@ private struct StrengthSummaryInfoSheet: View {
                         .vessTextStyle(.editorialM)
                         .foregroundStyle(VESSColor.text)
                         .accessibilityAddTraits(.isHeader)
-                    Text("An estimate from duration, a MET of \(met) for moderate strength training, and your body weight. It isn't measured.",
+                    Text("An estimate from your workout's length, a typical value for moderate strength training (MET \(met)), and your body weight. It's a general average, not a measurement.",
                          comment: "Workout summary › How we count. The MET is a number such as 5.0.")
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.text)
