@@ -226,7 +226,7 @@ private struct DesignSystemGallery: View {
     }
 
     private static let scale: [(style: VESSTextStyle, sample: String)] = [
-        (.displayHero, "78"), (.displayTimer, "1:12"), (.displayL, "312"), (.displayM, "1,840"), (.titleL, "Good evening, Mark"),
+        (.displayHero, "78"), (.displayTimer, "1:12"), (.timerHero, "32:15"), (.timerBar, "1:43"), (.displayL, "312"), (.displayM, "1,840"), (.titleL, "Good evening, Mark"),
         (.numberRow, "108\u{00A0}g"), (.numberS, "620\u{00A0}kcal"), (.bodyM, "Protein is on track for today"),
         (.bodyMStrong, "Miso-glazed cod with greens"), (.bodyS, "Saved meal · 3 items"), (.caption, "Last synced 17:12"),
         (.labelCaps, "Heart of the breakdown"), (.labelCapsS, "Refreshed daily"), (.labelCapsLink, "Break down my day"),

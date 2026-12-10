@@ -56,17 +56,28 @@ enum VESSSize {
 }
 
 /// The strength set table (W01): SET, PREVIOUS, weight, REPS and ✓ columns
-/// on a 362 pt row. PREVIOUS takes what is left.
+/// inside an exercise card on a 362 pt screen. PREVIOUS takes what is left.
 enum VESSSetTable {
     static let rowHeight: CGFloat = 48
-    /// Input boxes and the ✓ button.
+    /// Input pills and the ✓ button.
     static let cellHeight: CGFloat = 36
     static let setColumn: CGFloat = 36
-    static let weightColumn: CGFloat = 78
-    static let repsColumn: CGFloat = 70
+    /// The round badge with the set number.
+    static let setBadge: CGFloat = 28
+    static let weightColumn: CGFloat = 72
+    static let repsColumn: CGFloat = 64
     static let checkSize: CGFloat = 36
-    /// The rest pill in the session header.
-    static let restPillHeight: CGFloat = 36
+    /// The card's inner inset beside the rows.
+    static let cardInset: CGFloat = VESSSpacing.sm
+}
+
+/// The docked bar at the bottom of W01 (the workout clock or the rest).
+enum VESSDock {
+    static let minHeight: CGFloat = 64
+    /// The rest's small ring in the bar.
+    static let ring: CGFloat = 40
+    /// The ring's stroke: thicker than the 9.5 % rule, so it reads at 40 pt.
+    static let ringInnerRadiusRatio: CGFloat = 0.85
 }
 
 /// `VESSSwipeActions` geometry (iOS 26 Notes: round buttons with a label

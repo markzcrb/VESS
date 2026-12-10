@@ -12,6 +12,11 @@ enum VESSTextStyle: CaseIterable {
     case displayHero
     /// A countdown inside a ring, such as the rest timer's "1:12" (W02).
     case displayTimer
+    /// A workout's running clock, such as W01's "32:15". SF Pro Rounded.
+    /// Callers cap it at `.accessibility2` and keep it on one line.
+    case timerHero
+    /// A clock in a docked bar, such as W01's rest countdown "1:43". SF Pro Rounded.
+    case timerBar
     /// Large values, such as "312" on Food detail.
     case displayL
     /// Medium values, such as "1,840" on Today's intake.
@@ -49,6 +54,7 @@ enum VESSTextStyle: CaseIterable {
         let lineHeight: CGFloat?
         let relativeTo: Font.TextStyle
         var serif = false
+        var rounded = false
         var uppercase = false
         var numeric = false
     }
@@ -57,6 +63,8 @@ enum VESSTextStyle: CaseIterable {
         switch self {
         case .displayHero: Spec(size: 76, weight: .bold, trackingPercent: -3, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .displayTimer: Spec(size: 60, weight: .bold, trackingPercent: -3, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
+        case .timerHero: Spec(size: 64, weight: .heavy, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, rounded: true, numeric: true)
+        case .timerBar: Spec(size: 28, weight: .bold, trackingPercent: -1, lineHeight: nil, relativeTo: .title, rounded: true, numeric: true)
         case .displayL: Spec(size: 48, weight: .bold, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .displayM: Spec(size: 32, weight: .semibold, trackingPercent: -1.5, lineHeight: nil, relativeTo: .title, numeric: true)
         case .titleL: Spec(size: 22, weight: .semibold, trackingPercent: -0.5, lineHeight: nil, relativeTo: .title2)
@@ -119,7 +127,7 @@ private struct VESSTextStyleModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let spec = style.spec
-        var font = Font.system(size: size, weight: spec.weight, design: spec.serif ? .serif : .default)
+        var font = Font.system(size: size, weight: spec.weight, design: spec.serif ? .serif : (spec.rounded ? .rounded : .default))
         if spec.numeric { font = font.monospacedDigit() }
         // Extra leading beyond the font's natural line height (about 1.19 × size).
         let scale = size / spec.size
