@@ -119,6 +119,44 @@ struct CoachWorkoutBlockTests {
                                         muscleGroup: muscleGroup, now: try now, calendar: calendar) == nil)
     }
 
+    /// The "context" object of a Coach request built with `strength`.
+    private func requestContext(strength: CoachWorkoutBlock.Block?) throws -> [String: Any] {
+        let data = MockData(now: try now, calendar: calendar)
+        let input = CoachContextInput(
+            now: try now, calendar: calendar, name: data.profile.name,
+            targets: data.profile.nutritionTargets, waterTargetMilliliters: data.profile.waterTargetMilliliters,
+            stepsTarget: data.profile.dailyStepsTarget, entries: [], drinks: [], hourlySteps: nil,
+            habitsDone: [], habitsOpen: [], workouts: [], supplementsTaken: [], supplementsDue: [], cycle: nil,
+            strength: strength
+        )
+        let question = CoachMessage(id: UUID(), role: .user, text: "How was my training week?", createdAt: try now)
+        let body = CoachRequest.body(history: [question], context: CoachContextBuilder.build(input), locale: "en")
+        let object = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        return try #require(object["context"] as? [String: Any])
+    }
+
+    @Test("The request's context carries the block under the top-level key \"strength\"")
+    func sentUnderStrengthKey() throws {
+        let monday = try TestClock.date(2026, 12, 7, 18)
+        let block = CoachWorkoutBlock.build(sessions: [session(monday, [(bench, [set(80, 5)])])], planned: [],
+                                            muscleGroup: muscleGroup, now: try now, calendar: calendar)
+        let context = try requestContext(strength: try #require(block))
+        let strength = try #require(context["strength"] as? [String: Any])
+        let sessions = try #require(strength["sessions"] as? [[String: Any]])
+        #expect(sessions.first?["date"] as? String == "2026-12-07")
+        #expect(sessions.first?["volume_kg"] as? Int == 400)
+        #expect(strength["planned"] as? [Any] != nil)
+    }
+
+    @Test("No sessions or planned days this week: no \"strength\" key at all")
+    func absentWithoutSessions() throws {
+        let block = CoachWorkoutBlock.build(sessions: [], planned: [], muscleGroup: muscleGroup, now: try now, calendar: calendar)
+        #expect(block == nil)
+        let context = try requestContext(strength: block)
+        #expect(context["strength"] == nil)
+        #expect(context["targets"] != nil)
+    }
+
     @Test("A block over 1500 characters is dropped whole, not cut")
     func capDropsBlock() throws {
         let day = try TestClock.date(2026, 12, 10)
