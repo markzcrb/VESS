@@ -185,9 +185,13 @@ struct StrengthSessionView: View {
             VESSIconButton(systemImage: "chevron.down", label: "Minimize workout") { dismiss() }
                 .accessibilityIdentifier("strength.minimize")
             Spacer(minLength: 0)
-            // With nothing to save yet, Add exercise is the one primary action.
-            Button("Finish", action: finish)
-                .buttonStyle(VESSButtonStyle(variant: hasExercises ? .primary : .secondary))
+            // Nothing checked yet means nothing to save: a muted Discard (with
+            // its confirm sheet), so Add exercise stays the one primary action.
+            // From the first checked set on, Finish is primary, rest or not.
+            // The finished session too, so the label doesn't flip while W01 goes down.
+            let canSave = (engine.session ?? finishedSession).map(StrengthRules.doneSetCount) ?? 0 > 0
+            Button(canSave ? "Finish" : "Discard", action: finish)
+                .buttonStyle(VESSButtonStyle(variant: canSave ? .primary : .secondary))
                 .fixedSize()
                 .accessibilityIdentifier("strength.finish")
         }
