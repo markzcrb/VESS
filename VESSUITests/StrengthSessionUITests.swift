@@ -434,4 +434,48 @@ final class StrengthSessionUITests: XCTestCase {
             app.terminate()
         }
     }
+
+    /// Captures: the workout summary, Dark and Light, into Redesign/Captures/strength-redesign.
+    /// No drags: Bench press's first set is on screen as soon as it's added.
+    @MainActor
+    func testCaptureSummary() throws {
+        let moment = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 6, hour: 18, minute: 40)) ?? .now
+        let folder = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Redesign/Captures/strength-redesign")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for look in ["dark", "light"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-uiTesting", "-seedSampleData", "-demoClock", "-appearance", look,
+                                   "-add.lastType", "workout", "-add.lastTypeAt", String(moment.timeIntervalSince1970)]
+            app.launch()
+            let add = app.tabBars.buttons["Add"]
+            XCTAssertTrue(add.waitForExistence(timeout: 15), "Missing \(add)")
+            add.tap()
+            let start = app.buttons["add.workout.strength.start"]
+            XCTAssertTrue(start.waitForExistence(timeout: 10))
+            start.tap()
+            let addExercise = app.buttons["strength.addExercise"]
+            XCTAssertTrue(addExercise.waitForExistence(timeout: 10), "W01 opens")
+            addExercise.tap()
+            let search = app.textFields["strength.picker.search"]
+            XCTAssertTrue(search.waitForExistence(timeout: 5))
+            search.tap()
+            search.typeText("Bench press")
+            let bench = app.buttons["strength.picker.bench-press"]
+            XCTAssertTrue(bench.waitForExistence(timeout: 5))
+            bench.tap()
+            replace(app.textFields["strength.set.0.0.kg"], with: "60", in: app)
+            replace(app.textFields["strength.set.0.0.reps"], with: "8", in: app)
+            dismissKeyboard(app)
+            app.buttons["strength.set.0.0.check"].tap()
+            app.buttons["strength.finish"].tap()
+            confirmFinish(app)
+            let done = app.buttons["strength.summary.done"]
+            XCTAssertTrue(done.waitForExistence(timeout: 5), "The summary opens")
+            Thread.sleep(forTimeInterval: 1.5)
+            try XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appending(path: "summary-\(look).png"))
+            app.terminate()
+        }
+    }
 }
