@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Finish (W01): the session just saved (`StrengthSessionEngine.finish()`),
-/// in numbers. A header card with the name and four tiles, the exercises,
-/// new bests and the energy estimate. It takes W01's place; Done closes it,
+/// in numbers. The name and date, four tiles, the exercises with their best
+/// sets (new bests tagged) and the energy estimate. It takes W01's place; Done closes it,
 /// Share makes the card, the trash deletes the saved session.
 struct StrengthSummarySheet: View {
     let summary: WorkoutSummary
@@ -26,26 +26,18 @@ struct StrengthSummarySheet: View {
                             VESSSectionHeader(title: "Exercises")
                             VESSRowGroup {
                                 ForEach(summary.exercises, id: \.exerciseId) { line in
-                                    VESSListRow(title: Text(verbatim: line.name), subtitle: exerciseDetail(line), showsChevron: false)
+                                    VESSListRow(title: Text(verbatim: line.name), subtitle: exerciseDetail(line),
+                                                value: line.bestSet.flatMap(display.load).map { Text(verbatim: $0) },
+                                                showsChevron: false) {
+                                        if line.isNewBest {
+                                            VESSTag(text: Text("New best"), tone: .positive)
+                                        }
+                                    }
                                 }
                             }
                             .vessHairlineBottom()
                         }
                         .accessibilityIdentifier("strength.summary.exercises")
-                    }
-
-                    if !summary.newBests.isEmpty {
-                        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                            VESSSectionHeader(title: "New bests")
-                            VESSRowGroup {
-                                ForEach(summary.newBests, id: \.exerciseId) { line in
-                                    VESSListRow(title: Text(verbatim: line.name), subtitle: bestSet(line),
-                                                value: line.bestEstimatedOneRepMax.map { Text("e1RM \(display.estimate($0))") },
-                                                showsChevron: false)
-                                }
-                            }
-                            .vessHairlineBottom()
-                        }
                     }
 
                     if let kilocalories = StrengthActivity.estimatedKilocalories(duration: summary.duration,
@@ -110,16 +102,13 @@ struct StrengthSummarySheet: View {
         }
     }
 
-    /// "3 sets · best 60 kg × 8"; only the count without a best set.
+    /// "3 sets", and for a new best its estimate: "3 sets · e1RM 94 kg".
+    /// The best set itself sits right of the row.
     private func exerciseDetail(_ line: WorkoutSummary.ExerciseLine) -> Text {
         let sets = Text("\(line.setCount) sets")
-        guard let best = line.bestSet.flatMap(display.load) else { return sets }
-        return Text("\(sets) · best \(best)", comment: "Workout summary: an exercise's done sets and its best set, such as 3 sets · best 60 kg × 8.")
-    }
-
-    private func bestSet(_ line: WorkoutSummary.ExerciseLine) -> Text? {
-        guard let set = line.bestSet, let weight = set.weightKg else { return nil }
-        return Text("\(display.weightWithUnit(weight)) × \(set.reps)")
+        guard line.isNewBest, let estimate = line.bestEstimatedOneRepMax else { return sets }
+        return Text("\(sets) · e1RM \(display.estimate(estimate))",
+                    comment: "Workout summary: an exercise's done sets and its new best estimated one-rep max, such as 3 sets · e1RM 94 kg.")
     }
 }
 
@@ -135,8 +124,7 @@ private struct StrengthSummaryHeaderCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VESSCard {
-            VStack(alignment: .leading, spacing: VESSSpacing.lg) {
+        VStack(alignment: .leading, spacing: VESSSpacing.lg) {
                 VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                     title
                         .vessTextStyle(.titleL)
@@ -150,9 +138,7 @@ private struct StrengthSummaryHeaderCard: View {
                 }
                 .accessibilityElement(children: .combine)
 
-                VESSHairline()
-
-                Grid(alignment: .topLeading, horizontalSpacing: VESSSpacing.md, verticalSpacing: VESSSpacing.lg) {
+                Grid(alignment: .topLeading, horizontalSpacing: VESSSpacing.xs, verticalSpacing: VESSSpacing.xs) {
                     if dynamicTypeSize.isAccessibilitySize {
                         ForEach(tiles) { tile in GridRow { tile } }
                     } else {
@@ -160,7 +146,6 @@ private struct StrengthSummaryHeaderCard: View {
                         GridRow { tiles[2]; tiles[3] }
                     }
                 }
-            }
         }
     }
 
@@ -175,7 +160,7 @@ private struct StrengthSummaryHeaderCard: View {
     private var tiles: [StrengthSummaryTile] {
         [
             StrengthSummaryTile(id: "duration", label: "Duration", value: StrengthDisplay.duration(summary.duration)),
-            StrengthSummaryTile(id: "start", label: "Start time", value: VESSFormat.time(summary.date)),
+            StrengthSummaryTile(id: "start", label: "Start", value: VESSFormat.time(summary.date)),
             summary.isBodyweightOnlyWithoutWeight
                 ? StrengthSummaryTile(id: "volume", label: "Volume", value: "—", caption: "Bodyweight")
                 : StrengthSummaryTile(id: "volume", label: "Volume", value: display.volume(summary.totalVolumeKg)),
@@ -186,7 +171,8 @@ private struct StrengthSummaryHeaderCard: View {
     }
 }
 
-/// One number in the header card: a caps label over the value.
+/// One of the four tiles: its own card, a caps label over a large rounded
+/// value (as W01's tiles and hero clock).
 private struct StrengthSummaryTile: View, Identifiable {
     let id: String
     let label: LocalizedStringResource
@@ -194,22 +180,25 @@ private struct StrengthSummaryTile: View, Identifiable {
     var caption: LocalizedStringResource?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            Text(label)
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
-            Text(verbatim: value)
-                .vessTextStyle(.numberRow)
-                .foregroundStyle(VESSColor.text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            if let caption {
-                Text(caption)
-                    .vessTextStyle(.caption)
+        VESSCard(padding: VESSSpacing.md) {
+            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                Text(label)
+                    .vessTextStyle(.labelCaps)
                     .foregroundStyle(VESSColor.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Text(verbatim: value)
+                    .vessTextStyle(.statValue)
+                    .foregroundStyle(VESSColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if let caption {
+                    Text(caption)
+                        .vessTextStyle(.caption)
+                        .foregroundStyle(VESSColor.secondaryText)
+                }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("strength.summary.\(id)")
     }

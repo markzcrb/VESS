@@ -241,9 +241,6 @@
     "%@ · As needed" : {
 
     },
-    "%@ · best %@" : {
-      "comment" : "Workout summary: an exercise's done sets and its best set, such as 3 sets · best 60 kg × 8."
-    },
     "%@ · counts as %@ ml" : {
       "localizations" : {
         "en" : {
@@ -256,6 +253,17 @@
     },
     "%@ · Daily" : {
 
+    },
+    "%@ · e1RM %@" : {
+      "comment" : "Workout summary: an exercise's done sets and its new best estimated one-rep max, such as 3 sets · e1RM 94 kg.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · e1RM %2$@"
+          }
+        }
+      }
     },
     "%@ · eaten" : {
 
@@ -5995,14 +6003,14 @@
     "New" : {
 
     },
+    "New best" : {
+
+    },
     "New best · %@ %@ × %lld" : {
       "comment" : "R08 card pill (shown in caps): the exercise, weight with unit and reps of the new best, such as New best · Back squat 100 kg × 5."
     },
     "New best · %@ × %lld · e1RM %@" : {
       "comment" : "Under a strength set that beats every earlier estimate: New best · 72,5 kg × 9 · e1RM 94 kg."
-    },
-    "New bests" : {
-
     },
     "New drink" : {
 
@@ -7925,6 +7933,9 @@
     "Standard drink: 10 g of alcohol" : {
 
     },
+    "Start" : {
+
+    },
     "Start a tracker" : {
 
     },
@@ -7936,9 +7947,6 @@
     },
     "Start strength workout" : {
 
-    },
-    "Start time" : {
-      "comment" : "Workout summary: the tile with the time the session started."
     },
     "Start tracking" : {
 
