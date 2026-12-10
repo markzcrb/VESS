@@ -83,6 +83,14 @@ struct StrengthSessionView: View {
                                     )
                                 }
                             }
+                            // The dock holds the rest now: Add exercise stays reachable here.
+                            if engine.rest != nil, !showsRest {
+                                Button { picker = .add } label: {
+                                    Label("Add exercise", systemImage: "plus")
+                                }
+                                .buttonStyle(.vessSecondary)
+                                .accessibilityIdentifier("strength.addExercise.duringRest")
+                            }
                         }
                     }
                     .padding(.horizontal, VESSSpacing.screenInset)
