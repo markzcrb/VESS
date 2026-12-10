@@ -95,8 +95,15 @@ nonisolated enum CoachWorkoutBlock {
         return (try? encoder.encode(block)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
     }
 
+    /// A user-typed name as Coach gets it: control characters become
+    /// spaces and "<" / ">" go, so a name can't close the server's
+    /// `<context>` tag; runs of spaces become one; then capped.
     static func capped(_ name: String) -> String {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let characters = name.unicodeScalars.compactMap { scalar -> Character? in
+            if CharacterSet.controlCharacters.contains(scalar) { return " " }
+            return scalar == "<" || scalar == ">" ? nil : Character(scalar)
+        }
+        let trimmed = String(characters).split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return trimmed.count <= maxNameLength ? trimmed : String(trimmed.prefix(maxNameLength))
     }
 
