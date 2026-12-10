@@ -115,6 +115,9 @@ private struct RestTitle: View {
             }
             .foregroundStyle(Palette.text)
             .lineLimit(1)
+            // Large text sizes: shrink rather than truncate "Rest is over".
+            .minimumScaleFactor(0.6)
+            .layoutPriority(1)
         }
     }
 }
