@@ -1,13 +1,12 @@
 import Foundation
 
-/// The strength summary Coach may get later: this week's finished sessions
-/// (date, minutes, muscle groups, working sets, volume, new bests) and the
-/// planned days. Never notes or session titles. Prepared only: nothing
-/// sends it while `isEnabled` is false; it waits for the server side and
-/// the consent wording (`CoachDisclosure`).
+/// The strength summary Coach gets under "strength": this week's finished
+/// sessions (date, minutes, muscle groups, working sets, volume, new bests)
+/// and the planned days. Never notes or session titles. Covered by Coach
+/// consent 103 (`CoachDisclosure`).
 nonisolated enum CoachWorkoutBlock {
-    /// Off: the block isn't added to any Coach request.
-    static let isEnabled = false
+    /// On: the block is added to every Coach request that has one.
+    static let isEnabled = true
     /// The whole block, as JSON; a longer one is dropped, not cut.
     static let maxCharacters = 1500
     /// Template and planned-item names, which the user types.

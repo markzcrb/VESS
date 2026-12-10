@@ -97,7 +97,7 @@ nonisolated enum TrainingWeek {
 
     /// The week's planned days for `CoachWorkoutBlock.build(planned:)`: each
     /// planned template (with its "~N min") or activity, deleted templates
-    /// left out. Not called by Coach yet.
+    /// left out.
     static func plannedInputs(plan: TrainingPlan, templates: [WorkoutTemplate], sessions: [WorkoutSession],
                               weekStart: Date, calendar: Calendar) -> [CoachWorkoutBlock.PlannedInput] {
         days(weekStart: weekStart, calendar: calendar).compactMap { day in

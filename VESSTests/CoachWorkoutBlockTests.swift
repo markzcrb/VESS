@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import VESS
 
-@Suite("Coach workout block (prepared, not sent)")
+@Suite("Coach workout block")
 struct CoachWorkoutBlockTests {
     private let calendar = TestClock.utc
     private let bench = StrengthExercise(id: "bench-press", name: "Bench press", muscleGroup: .chest, equipment: .barbell, isBodyweight: false, isCustom: false)
@@ -24,9 +24,9 @@ struct CoachWorkoutBlockTests {
         SetEntry(index: 0, weightKg: kg, reps: reps, isDone: true, isWarmup: warmup)
     }
 
-    @Test("The flag is off, so nothing is added to Coach requests")
-    func flagOff() {
-        #expect(CoachWorkoutBlock.isEnabled == false)
+    @Test("The flag is on, so the block goes with Coach requests")
+    func flagOn() {
+        #expect(CoachWorkoutBlock.isEnabled)
     }
 
     @Test("Coach consent moved to 103, so everyone is asked again; photo and Chef stay")

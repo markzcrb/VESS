@@ -84,18 +84,22 @@ enum CoachContextAssembler {
             bmi: BodyRules.showsBMI(profile: profile, now: now, calendar: calendar) ? BodyRules.bmi(profile: profile, health: health?.latestWeight) : nil,
             habitCompletion7d: habitDays > 0 ? Double(habitDaysDone) / Double(habitDays) : nil,
             plannedMealsToday: store.plannedMeals(from: today, to: tomorrow),
-            pantryUseSoon: useSoon
+            pantryUseSoon: useSoon,
+            strength: workoutBlock(store: store, now: now, calendar: calendar)
         )
         return CoachContextBuilder.build(input)
     }
 
-    /// This week's strength block, only with `CoachWorkoutBlock.isEnabled`
-    /// (off). Not part of `CoachContext` or any request yet.
-    static func workoutBlock(store: LocalStore, planned: [CoachWorkoutBlock.PlannedInput], now: Date, calendar: Calendar) -> CoachWorkoutBlock.Block? {
+    /// This week's strength block under "strength", only with
+    /// `CoachWorkoutBlock.isEnabled`.
+    static func workoutBlock(store: LocalStore, now: Date, calendar: Calendar) -> CoachWorkoutBlock.Block? {
         guard CoachWorkoutBlock.isEnabled else { return nil }
         let custom = store.customExercises
+        let sessions = store.finishedWorkoutSessions
+        let planned = TrainingWeek.plannedInputs(plan: store.trainingPlan, templates: store.workoutTemplates, sessions: sessions,
+                                                 weekStart: calendar.startOfWeek(for: now), calendar: calendar)
         return CoachWorkoutBlock.build(
-            sessions: store.finishedWorkoutSessions,
+            sessions: sessions,
             planned: planned,
             muscleGroup: { id in ExerciseLibrary.exercise(id: id)?.muscleGroup ?? custom.first { $0.id == id }?.muscleGroup },
             now: now,

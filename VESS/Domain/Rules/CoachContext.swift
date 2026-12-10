@@ -92,6 +92,9 @@ nonisolated struct CoachContext: Codable, Equatable, Sendable {
     /// Today's vitamins, minerals and the other fats from the logged foods,
     /// keyed with their unit ("vitamin_c_mg"); absent when no food has any.
     var micronutrientsToday: Micronutrients? = nil
+    /// This week's strength sessions and planned days (`CoachWorkoutBlock`);
+    /// absent when there are none. The server rule reads this key.
+    var strength: CoachWorkoutBlock.Block? = nil
 
     struct Micronutrients: Codable, Equatable, Sendable {
         var values: [String: Double]
@@ -207,7 +210,7 @@ nonisolated struct CoachContext: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case date, time, name, targets, today, cycle, pregnant, sober, diet, prefer, allergens, avoid
-        case micronutrientsToday = "micronutrients_today"
+        case micronutrientsToday = "micronutrients_today", strength
         case carbs, fat, fiber, sugar, caffeine, workouts, sleep, hrv, stress, body
         case drinksToday = "drinks_today", activeEnergy = "active_energy", restingHr = "resting_hr"
         case habitsCompletion7dPct = "habits_completion_7d_pct", plannedMealsToday = "planned_meals_today"
@@ -266,6 +269,8 @@ nonisolated struct CoachContextInput: Sendable {
     var plannedMealsToday: [PlannedMeal] = []
     /// Pantry items to use soon (today to 3 days, or past their date).
     var pantryUseSoon: [String] = []
+    /// This week's strength block (`CoachWorkoutBlock.build`), already capped.
+    var strength: CoachWorkoutBlock.Block? = nil
 
     struct CycleShare: Sendable {
         var cycleDay: Int?
@@ -415,6 +420,7 @@ nonisolated enum CoachContextBuilder {
         addMetrics(&result, input: input)
         // Already consented nutrition data: what today's foods add up to.
         result.micronutrientsToday = .from(NutrientTotals.total(todayEntries.map(\.nutrition)))
+        result.strength = input.strength
         return fitted(result)
     }
 
