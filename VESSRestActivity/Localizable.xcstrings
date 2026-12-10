@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Go" : {
+      "comment" : "Live Activity, compact Dynamic Island: the rest is over, time for the next set. Keep it very short."
+    },
     "Rest" : {
       "comment" : "Live Activity: the rest between strength sets."
     },

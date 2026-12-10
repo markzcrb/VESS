@@ -7,7 +7,9 @@ import WidgetKit
 /// only lays them out and counts down by the system clock.
 ///
 /// One hierarchy everywhere: timer glyph and "Rest" with the countdown on
-/// the same row, then the next set and a bar draining with the rest.
+/// the same row, then the next set and a bar draining with the rest. Once
+/// over: one checkmark and "Rest is over", the next set, no bar; "Go" in
+/// the compact island.
 struct VESSRestActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RestActivityAttributes.self) { context in
@@ -37,9 +39,16 @@ struct VESSRestActivity: Widget {
             } compactLeading: {
                 RestGlyph(rest: rest)
             } compactTrailing: {
-                RestCountdown(rest: rest, placeholder: Metrics.compactCountdown)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Palette.accent)
+                Group {
+                    if rest.isRunning {
+                        RestCountdown(rest: rest, placeholder: Metrics.compactCountdown)
+                    } else {
+                        Text("Go", comment: "Live Activity, compact Dynamic Island: the rest is over, time for the next set. Keep it very short.")
+                            .accessibilityLabel(Text("Rest is over", comment: "Live Activity: the rest between strength sets has ended."))
+                    }
+                }
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.accent)
             } minimal: {
                 RestRing(rest: rest)
             }
@@ -122,20 +131,25 @@ private struct RestTitle: View {
     }
 }
 
-/// "Next: Bench press · set 3 · 72.5 kg × 8" (or the exercise once every set
-/// is done) over a bar that drains with the rest.
+/// "Next: Bench press · set 3 · 72.5 kg × 8" (or, resting after the last
+/// set, the exercise) over a bar that drains with the rest. Once over: the
+/// next set alone, nothing when every set is done.
 private struct RestDetail: View {
     let context: ActivityViewContext<RestActivityAttributes>
     let rest: RestPhase
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.rowSpacing) {
-            Text(verbatim: context.state.nextSetFull ?? context.state.exerciseName)
-                .font(.subheadline)
-                .foregroundStyle(Palette.secondaryText)
-                .monospacedDigit()
-                .lineLimit(1)
-            RestBar(rest: rest)
+            if let line = context.state.nextSetFull ?? (rest.isRunning ? context.state.exerciseName : nil) {
+                Text(verbatim: line)
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.secondaryText)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+            if case .running(let interval) = rest {
+                RestBar(interval: interval)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -143,7 +157,7 @@ private struct RestDetail: View {
 
 /// "1:43" counting down, trailing-aligned in a slot as wide as `placeholder`
 /// at the current font: the digits don't shift and the timer text doesn't
-/// claim the whole row. A checkmark once over.
+/// claim the whole row. Nothing once over: the title's checkmark says it.
 private struct RestCountdown: View {
     let rest: RestPhase
     let placeholder: String
@@ -159,8 +173,7 @@ private struct RestCountdown: View {
                 }
                 .monospacedDigit()
         case .over:
-            Image(systemName: "checkmark")
-                .accessibilityLabel(Text("Rest is over", comment: "Live Activity: the rest between strength sets has ended."))
+            EmptyView()
         }
     }
 }
@@ -191,22 +204,15 @@ private struct RestRing: View {
     }
 }
 
-/// The share of the rest still to go as a line; an empty track once over.
+/// The share of the rest still to go as a line.
 private struct RestBar: View {
-    let rest: RestPhase
+    let interval: ClosedRange<Date>
 
     var body: some View {
-        Group {
-            switch rest {
-            case .running(let interval):
-                ProgressView(timerInterval: interval, countsDown: true) {
-                    EmptyView()
-                } currentValueLabel: {
-                    EmptyView()
-                }
-            case .over:
-                ProgressView(value: 0)
-            }
+        ProgressView(timerInterval: interval, countsDown: true) {
+            EmptyView()
+        } currentValueLabel: {
+            EmptyView()
         }
         .progressViewStyle(.linear)
         .tint(Palette.accent)
@@ -250,6 +256,10 @@ private extension RestActivityAttributes.ContentState {
         restStartedAt: nil, restEndsAt: nil,
         exerciseName: "Chest dip", nextSetFull: "Next: Chest dip · set 2 · 8 reps"
     )
+    /// Over after the last set: no next set.
+    static let allDone = RestActivityAttributes.ContentState(
+        restStartedAt: nil, restEndsAt: nil, exerciseName: "Chest dip", nextSetFull: nil
+    )
 }
 
 #Preview("Lock Screen", as: .content, using: RestActivityAttributes.preview) {
@@ -257,6 +267,7 @@ private extension RestActivityAttributes.ContentState {
 } contentStates: {
     RestActivityAttributes.ContentState.resting
     RestActivityAttributes.ContentState.over
+    RestActivityAttributes.ContentState.allDone
 }
 
 #Preview("Island compact", as: .dynamicIsland(.compact), using: RestActivityAttributes.preview) {
@@ -264,6 +275,7 @@ private extension RestActivityAttributes.ContentState {
 } contentStates: {
     RestActivityAttributes.ContentState.resting
     RestActivityAttributes.ContentState.over
+    RestActivityAttributes.ContentState.allDone
 }
 
 #Preview("Island expanded", as: .dynamicIsland(.expanded), using: RestActivityAttributes.preview) {
@@ -271,6 +283,7 @@ private extension RestActivityAttributes.ContentState {
 } contentStates: {
     RestActivityAttributes.ContentState.resting
     RestActivityAttributes.ContentState.over
+    RestActivityAttributes.ContentState.allDone
 }
 
 #Preview("Island minimal", as: .dynamicIsland(.minimal), using: RestActivityAttributes.preview) {
@@ -278,4 +291,5 @@ private extension RestActivityAttributes.ContentState {
 } contentStates: {
     RestActivityAttributes.ContentState.resting
     RestActivityAttributes.ContentState.over
+    RestActivityAttributes.ContentState.allDone
 }
