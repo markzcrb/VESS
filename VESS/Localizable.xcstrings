@@ -36,7 +36,7 @@
       }
     },
     "%@ · %@" : {
-      "comment" : "A caption of two parts separated by a middle dot, such as Estimated 1RM · 31 Oct, or 31 Oct · 72,5 kg × 9.\nW03 record row: the date and the set, such as 31 Oct · 72,5 kg × 9.\nW03: the chart value's caption: what it is and its date, such as Estimated 1RM · 31 Oct.\nW03: the value's caption with the change over the range, such as Estimated 1RM · 31 Oct · +9,5 kg in 3 months.",
+      "comment" : "A caption of two parts separated by a middle dot, such as Estimated 1RM · 31 Oct, or 31 Oct · 72,5 kg × 9.\nW03 record row: the date and the set, such as 31 Oct · 72,5 kg × 9.\nW03: the chart value's caption: what it is and its date, such as Estimated 1RM · 31 Oct.\nW03: the value's caption with the change over the range, such as Estimated 1RM · 31 Oct · +9,5 kg in 3 months.\nWorkout summary: the day and start time, such as Thursday, 10 Dec · 3:39 PM.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8035,7 +8035,7 @@
       "comment" : "Activity: the row under Workouts that opens W04."
     },
     "Strength workout" : {
-      "comment" : "Workout summary: the small caps label above the session's name."
+      "comment" : "Workout summary: the title of a session started without a name."
     },
     "Stress" : {
 

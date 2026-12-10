@@ -65,7 +65,8 @@ struct StrengthSummarySheet: View {
                 .buttonStyle(.vessPrimary)
                 .accessibilityIdentifier("strength.summary.done")
             }
-            .vessSheetHeader("Workout", leading: .none, trailing: AnyView(headerActions))
+            // Delete and Share apart, one each side of the title.
+            .vessSheetHeader("Workout", leading: .action(AnyView(deleteButton)), trailing: AnyView(shareButton))
         }
         .sheet(isPresented: $showShare) {
             StrengthShareSheet(content: ShareCardContent(summary: summary, unit: display.unit))
@@ -89,13 +90,14 @@ struct StrengthSummarySheet: View {
         .presentationCornerRadius(VESSRadius.sheet)
     }
 
-    private var headerActions: some View {
-        HStack(spacing: 0) {
-            VESSIconButton(systemImage: "trash", label: "Delete workout") { confirmsDelete = true }
-                .accessibilityIdentifier("strength.summary.delete")
-            VESSSheetHeaderAction(title: "Share") { showShare = true }
-                .accessibilityIdentifier("strength.summary.share")
-        }
+    private var deleteButton: some View {
+        VESSIconButton(systemImage: "trash", label: "Delete workout") { confirmsDelete = true }
+            .accessibilityIdentifier("strength.summary.delete")
+    }
+
+    private var shareButton: some View {
+        VESSSheetHeaderAction(title: "Share") { showShare = true }
+            .accessibilityIdentifier("strength.summary.share")
     }
 
     /// Deletes the saved session, then closes; on failure it stays, with the error.
@@ -123,8 +125,9 @@ struct StrengthSummarySheet: View {
 
 // MARK: - Header card
 
-/// "STRENGTH WORKOUT", the session's name and four tiles: duration, start
-/// time, volume and sets. Two columns; one at accessibility sizes.
+/// "Strength workout" (or the session's own name, such as "Upper body"),
+/// the date line "Thursday, 10 Dec · 3:39 PM", and four tiles: duration,
+/// start time, volume and sets. Two columns; one at accessibility sizes.
 private struct StrengthSummaryHeaderCard: View {
     let summary: WorkoutSummary
     let display: StrengthDisplay
@@ -135,14 +138,15 @@ private struct StrengthSummaryHeaderCard: View {
         VESSCard {
             VStack(alignment: .leading, spacing: VESSSpacing.lg) {
                 VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                    Text("Strength workout", comment: "Workout summary: the small caps label above the session's name.")
-                        .vessTextStyle(.labelCaps)
-                        .foregroundStyle(VESSColor.secondaryText)
-                    Text(verbatim: summary.title)
+                    title
                         .vessTextStyle(.titleL)
                         .foregroundStyle(VESSColor.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
+                    Text("\(summary.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))) · \(VESSFormat.time(summary.date))",
+                         comment: "Workout summary: the day and start time, such as Thursday, 10 Dec · 3:39 PM.")
+                        .vessTextStyle(.bodyS)
+                        .foregroundStyle(VESSColor.secondaryText)
                 }
                 .accessibilityElement(children: .combine)
 
@@ -158,6 +162,14 @@ private struct StrengthSummaryHeaderCard: View {
                 }
             }
         }
+    }
+
+    /// A session started without a name is called "Strength": it reads
+    /// "Strength workout" here rather than "Strength" twice.
+    private var title: Text {
+        summary.title == String(localized: "Strength", comment: "The title of a new strength workout.")
+            ? Text("Strength workout", comment: "Workout summary: the title of a session started without a name.")
+            : Text(verbatim: summary.title)
     }
 
     private var tiles: [StrengthSummaryTile] {

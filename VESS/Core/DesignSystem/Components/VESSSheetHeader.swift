@@ -11,6 +11,9 @@ struct VESSSheetHeader: View {
     enum Leading {
         case close(() -> Void)
         case back(() -> Void)
+        /// A sheet without ✕ that needs a leading action instead, such as
+        /// the workout summary's delete (its trailing slot holds Share).
+        case action(AnyView)
         case none
     }
 
@@ -92,6 +95,8 @@ struct VESSSheetHeader: View {
         case .back(let action):
             VESSIconButton(systemImage: "chevron.left", label: "Back", action: action)
                 .accessibilityIdentifier("sheet.back")
+        case .action(let view):
+            view
         case .none:
             Color.clear.frame(width: VESSHitTarget.minimum, height: VESSHitTarget.minimum)
         }
