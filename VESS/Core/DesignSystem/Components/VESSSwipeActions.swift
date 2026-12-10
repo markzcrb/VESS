@@ -70,6 +70,9 @@ struct VESSSwipeActions<Content: View>: View {
     /// they stay separate for VoiceOver, and the caller puts the actions on
     /// one of them.
     var combinesForAccessibility = true
+    /// `false` for rows too short for a label under the button (a set row in
+    /// a card): the symbol alone, the action's title stays for VoiceOver.
+    var showsCaptions = true
     @ViewBuilder let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -150,7 +153,7 @@ struct VESSSwipeActions<Content: View>: View {
             revealWidth: revealWidth,
             actions: actions,
             diameter: diameter,
-            showsCaptions: showsCaptions,
+            showsCaptions: captionsShown,
             pill: committing ?? fullSwipeAction?.id,
             arm: isPastCommit || committing != nil ? 1 : 0,
             reduceMotion: reduceMotion,
@@ -166,13 +169,13 @@ struct VESSSwipeActions<Content: View>: View {
     /// The buttons fit the row: never more than the scaled 52 pt, and smaller
     /// in a short row, leaving room for the label.
     private var diameter: CGFloat {
-        let label = showsCaptions ? scaledLabelLine + VESSSwipeLayout.labelGap : 0
+        let label = captionsShown ? scaledLabelLine + VESSSwipeLayout.labelGap : 0
         let room = size.height - label - 2 * VESSSwipeLayout.verticalInset
         return min(scaledDiameter, max(VESSSwipeLayout.minimumButtonDiameter, room))
     }
 
     /// At accessibility sizes the captions go; VoiceOver has the titles.
-    private var showsCaptions: Bool { !dynamicTypeSize.isAccessibilitySize }
+    private var captionsShown: Bool { showsCaptions && !dynamicTypeSize.isAccessibilitySize }
 
     private var revealWidth: CGFloat {
         let count = CGFloat(actions.count)

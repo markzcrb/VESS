@@ -62,6 +62,8 @@ struct StrengthExerciseBlock: View {
         .padding(.top, VESSSpacing.md)
         .padding(.bottom, VESSSpacing.xxs)
         .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+        // A swiped set row slides under the card's edge, not past it.
+        .clipShape(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
     }
 
     // MARK: Head
@@ -230,8 +232,10 @@ private struct StrengthSetRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            VESSSwipeActions(actions: [.delete("Delete set", action: delete)],
-                             combinesForAccessibility: false) {
+            // On the card's colour, symbol only: the row is too short for a
+            // full "Delete" under the button; VoiceOver reads "Delete set".
+            VESSSwipeActions(background: VESSColor.card, actions: [.delete("Delete set", action: delete)],
+                             combinesForAccessibility: false, showsCaptions: false) {
                 row
                     .background {
                         RoundedRectangle(cornerRadius: VESSRadius.thumbnail, style: .continuous)
