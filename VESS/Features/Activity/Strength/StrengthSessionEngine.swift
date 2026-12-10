@@ -41,6 +41,9 @@ final class StrengthSessionEngine {
 
     var isActive: Bool { session != nil }
 
+    /// The profile's body weight: the load of bodyweight sets in volume and e1RM.
+    var bodyWeightKg: Double? { store.profile?.weightKilograms }
+
     var doneSetCount: Int { session.map(StrengthRules.doneSetCount) ?? 0 }
 
     var totalSetCount: Int { session?.exercises.reduce(0) { $0 + $1.sets.count } ?? 0 }
@@ -339,7 +342,7 @@ final class StrengthSessionEngine {
 
     func isNewBest(setID: UUID, exerciseID: UUID) -> Bool {
         guard let exercise = exercise(id: exerciseID), let set = exercise.sets.first(where: { $0.id == setID }) else { return false }
-        return StrengthRules.isNewBest(set, in: exercise, historyBest: bestByExercise[exercise.exerciseId])
+        return StrengthRules.isNewBest(set, in: exercise, historyBest: bestByExercise[exercise.exerciseId], bodyWeightKg: bodyWeightKg)
     }
 
     // MARK: Finish
@@ -358,7 +361,7 @@ final class StrengthSessionEngine {
         try store.save(finished)
         session = nil
         return StrengthRules.summary(of: finished, history: history, end: end,
-                                     totalSetCount: StrengthRules.workingSetCount(open))
+                                     totalSetCount: StrengthRules.workingSetCount(open), bodyWeightKg: bodyWeightKg)
     }
 
     /// Deletes the open session. Throws if the delete fails; it then stays open.
@@ -383,7 +386,7 @@ final class StrengthSessionEngine {
         for finished in history {
             for exercise in finished.exercises {
                 if lastByExercise[exercise.exerciseId] == nil { lastByExercise[exercise.exerciseId] = exercise }
-                if let best = exercise.sets.compactMap(StrengthRules.estimatedOneRepMax).max() {
+                if let best = exercise.sets.compactMap({ StrengthRules.estimatedOneRepMax($0, bodyWeightKg: bodyWeightKg) }).max() {
                     bestByExercise[exercise.exerciseId] = max(best, bestByExercise[exercise.exerciseId] ?? 0)
                 }
             }

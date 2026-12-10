@@ -60,7 +60,7 @@ nonisolated enum CoachWorkoutBlock {
         let thisWeek = finished.enumerated().compactMap { offset, session -> Session? in
             // The start decides the week, as it decides `date`.
             guard let end = session.end, session.start >= weekStart, end <= now else { return nil }
-            let summary = StrengthRules.summary(of: session, history: Array(finished[..<offset]), end: end)
+            let summary = StrengthRules.summary(of: session, history: Array(finished[..<offset]), end: end, bodyWeightKg: nil)
             var groups: [String] = []
             for exercise in session.exercises {
                 guard let group = muscleGroup(exercise.exerciseId)?.rawValue, !groups.contains(group) else { continue }

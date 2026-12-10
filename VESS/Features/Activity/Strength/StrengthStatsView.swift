@@ -16,7 +16,8 @@ struct StrengthStatsView: View {
         let now = AppClock.now
         let sessions = store.finishedWorkoutSessions
         let groups = store.strengthExercises.reduce(into: [String: MuscleGroup]()) { $0[$1.id] = $1.muscleGroup }
-        let stats = StrengthStats.compute(sessions: sessions, muscleGroups: groups, range: range, now: now, calendar: calendar)
+        let stats = StrengthStats.compute(sessions: sessions, muscleGroups: groups, range: range, now: now, calendar: calendar,
+                                          bodyWeightKg: store.profile?.weightKilograms)
 
         ScrollViewReader { proxy in
         ScrollView {
@@ -35,7 +36,8 @@ struct StrengthStatsView: View {
                 if stats.hasEnoughData {
                     cards(stats, display: display)
                     if !stats.muscleShares.isEmpty { muscleSection(stats.muscleShares).id("muscle") }
-                    recordsSection(StrengthStats.personalRecords(sessions: sessions, range: range, now: now, calendar: calendar), display: display)
+                    recordsSection(StrengthStats.personalRecords(sessions: sessions, range: range, now: now, calendar: calendar,
+                                                                bodyWeightKg: store.profile?.weightKilograms), display: display)
                         .id("records")
                 } else {
                     Text("Not enough sessions yet. Statistics need three strength sessions in this range.")

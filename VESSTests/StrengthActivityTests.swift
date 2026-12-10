@@ -25,12 +25,13 @@ struct StrengthActivityTests {
                 notes: nil, templateID: nil, effort: source == .entered ? .hard : nil, source: source, activeEnergyKilocalories: 300)
     }
 
-    @Test("Duration and volume: done working sets only; warm-ups, undone and bodyweight sets add nothing")
+    @Test("Duration and volume: done working sets only; warm-ups and undone sets add nothing; bodyweight sets count the body weight")
     func durationAndVolume() throws {
         let start = try TestClock.date(2026, 12, 9, 7)
         let item = try #require(StrengthActivity.session(session(start: start, minutes: 52.4), weightKilograms: 80))
         #expect(item.minutes == 52)
-        #expect(item.volumeKg == 1_000)
+        #expect(item.volumeKg == 1_000 + 80 * 8)
+        #expect(try #require(StrengthActivity.session(session(start: start, minutes: 52.4), weightKilograms: nil)).volumeKg == 1_000)
         #expect(item.title == "Lower body")
         #expect(item.end == start.addingTimeInterval(52.4 * 60))
     }

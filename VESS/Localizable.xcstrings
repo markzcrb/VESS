@@ -9071,6 +9071,9 @@
     "Volume per week" : {
       "comment" : "W03: what the volume value adds up, one week (6M range)."
     },
+    "Volume, bodyweight" : {
+
+    },
     "vs 30 g a day" : {
 
     },

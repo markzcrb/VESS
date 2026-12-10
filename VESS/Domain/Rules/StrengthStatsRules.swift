@@ -59,18 +59,20 @@ nonisolated struct ExerciseSessionRecord: Identifiable, Hashable, Sendable {
     let date: Date
     /// Done sets in the order they were done, warm-ups included (history shows them).
     let sets: [SetEntry]
+    /// The profile's body weight: the load of bodyweight sets in e1RM and volume.
+    var bodyWeightKg: Double? = nil
 
     var id: UUID { sessionId }
 
     var workingSets: [SetEntry] { sets.filter { !$0.isWarmup } }
 
     /// The best Epley estimate among the working sets; `nil` with none eligible.
-    var estimatedOneRepMax: Double? { workingSets.compactMap(StrengthRules.estimatedOneRepMax).max() }
+    var estimatedOneRepMax: Double? { workingSets.compactMap { StrengthRules.estimatedOneRepMax($0, bodyWeightKg: bodyWeightKg) }.max() }
 
     /// The heaviest working set's weight; `nil` for bodyweight-only sessions.
     var heaviestKg: Double? { workingSets.compactMap(\.weightKg).filter { $0 > 0 }.max() }
 
-    var volumeKg: Double { sets.reduce(0) { $0 + $1.volumeKg } }
+    var volumeKg: Double { sets.reduce(0) { $0 + $1.volumeKg(bodyWeightKg: bodyWeightKg) } }
 }
 
 nonisolated enum ExerciseMetric: String, CaseIterable, Sendable {
@@ -107,10 +109,10 @@ nonisolated struct TrendLine: Hashable, Sendable {
 nonisolated enum StrengthProgress {
     /// The sessions of one exercise, oldest first. `sessions` may hold any
     /// sessions; unfinished ones and sessions without done sets are skipped.
-    static func records(of exerciseId: String, in sessions: [WorkoutSession]) -> [ExerciseSessionRecord] {
+    static func records(of exerciseId: String, in sessions: [WorkoutSession], bodyWeightKg: Double? = nil) -> [ExerciseSessionRecord] {
         sessions.filter(\.isFinished).compactMap { session in
             let sets = session.exercises.filter { $0.exerciseId == exerciseId }.flatMap(\.sets).filter(\.isDone)
-            return sets.isEmpty ? nil : ExerciseSessionRecord(sessionId: session.id, date: session.start, sets: sets)
+            return sets.isEmpty ? nil : ExerciseSessionRecord(sessionId: session.id, date: session.start, sets: sets, bodyWeightKg: bodyWeightKg)
         }
         .sorted { $0.date < $1.date }
     }
@@ -184,7 +186,7 @@ nonisolated enum StrengthProgress {
         for record in records.sorted(by: { $0.date < $1.date }) {
             for set in record.workingSets {
                 guard let weight = set.weightKg, weight > 0, set.reps > 0 else { continue }
-                if let estimate = StrengthRules.estimatedOneRepMax(set), beats(estimate, bestE1RM?.valueKg) {
+                if let estimate = StrengthRules.estimatedOneRepMax(set, bodyWeightKg: nil), beats(estimate, bestE1RM?.valueKg) {
                     bestE1RM = ExerciseRecord(valueKg: estimate, weightKg: weight, reps: set.reps, date: record.date)
                 }
                 let sameWeight = heaviest.map { abs(weight - $0.weightKg) <= tolerance } ?? false
@@ -258,7 +260,7 @@ nonisolated struct StrengthStats: Hashable, Sendable {
     /// `muscleGroups` maps exercise ids to groups; ids it doesn't know (a
     /// deleted custom exercise) are left out of the shares.
     static func compute(sessions: [WorkoutSession], muscleGroups: [String: MuscleGroup], range: StrengthRange,
-                        now: Date, calendar: Calendar) -> StrengthStats {
+                        now: Date, calendar: Calendar, bodyWeightKg: Double? = nil) -> StrengthStats {
         let finished = sessions.filter { $0.isFinished && $0.start <= now }
         let start = range.startDate(now: now, calendar: calendar) ?? finished.map(\.start).min() ?? now
         let current = finished.filter { $0.start >= start }
@@ -288,7 +290,7 @@ nonisolated struct StrengthStats: Hashable, Sendable {
         }
         let workouts = card({ Double($0.count) / weeks }, perBucket: { sessions, bucket in Double(sessions.count) / (bucketDays(bucket) / 7) })
         let duration = card(averageDuration)
-        let volume = card { $0.reduce(0) { $0 + $1.exercises.flatMap(\.sets).reduce(0) { $0 + $1.volumeKg } } }
+        let volume = card { $0.reduce(0) { $0 + $1.exercises.flatMap(\.sets).reduce(0) { $0 + $1.volumeKg(bodyWeightKg: bodyWeightKg) } } }
         let setCount = card { Double(workingSets(in: $0).count) }
         let repCount = card { Double(workingSets(in: $0).reduce(0) { $0 + $1.reps }) }
         let repsPer = card(repsPerSet)
@@ -385,12 +387,13 @@ extension StrengthStats {
     /// Exercises whose best e1RM to date was set inside the range, newest
     /// first. The all-time best counts, so an old record never reappears.
     /// A tie keeps the earlier session. Warm-ups never count.
-    static func personalRecords(sessions: [WorkoutSession], range: StrengthRange, now: Date, calendar: Calendar) -> [PersonalRecord] {
+    static func personalRecords(sessions: [WorkoutSession], range: StrengthRange, now: Date, calendar: Calendar,
+                                bodyWeightKg: Double? = nil) -> [PersonalRecord] {
         let finished = sessions.filter { $0.isFinished && $0.start <= now }.sorted { $0.start < $1.start }
         var best: [String: PersonalRecord] = [:]
         for session in finished {
             for exercise in session.exercises {
-                guard let value = exercise.sets.compactMap(StrengthRules.estimatedOneRepMax).max() else { continue }
+                guard let value = exercise.sets.compactMap({ StrengthRules.estimatedOneRepMax($0, bodyWeightKg: bodyWeightKg) }).max() else { continue }
                 if StrengthProgress.beats(value, best[exercise.exerciseId]?.estimatedOneRepMaxKg) {
                     best[exercise.exerciseId] = PersonalRecord(exerciseId: exercise.exerciseId, exerciseName: exercise.exerciseName,
                                                                estimatedOneRepMaxKg: value, date: session.start)

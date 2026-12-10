@@ -35,10 +35,10 @@ struct StrengthModelTests {
 
     @Test("Volume counts done working sets only")
     func volume() {
-        #expect(SetEntry(index: 0, weightKg: 72.5, reps: 8, isDone: true).volumeKg == 580)
-        #expect(SetEntry(index: 0, weightKg: 72.5, reps: 8, isDone: false).volumeKg == 0)
-        #expect(SetEntry(index: 0, weightKg: 40, reps: 10, isDone: true, isWarmup: true).volumeKg == 0)
-        #expect(SetEntry(index: 0, weightKg: nil, reps: 10, isDone: true).volumeKg == 0)
+        #expect(SetEntry(index: 0, weightKg: 72.5, reps: 8, isDone: true).volumeKg(bodyWeightKg: nil) == 580)
+        #expect(SetEntry(index: 0, weightKg: 72.5, reps: 8, isDone: false).volumeKg(bodyWeightKg: nil) == 0)
+        #expect(SetEntry(index: 0, weightKg: 40, reps: 10, isDone: true, isWarmup: true).volumeKg(bodyWeightKg: nil) == 0)
+        #expect(SetEntry(index: 0, weightKg: nil, reps: 10, isDone: true).volumeKg(bodyWeightKg: nil) == 0)
     }
 
     @Test("Pounds are a display unit; kilograms are stored")

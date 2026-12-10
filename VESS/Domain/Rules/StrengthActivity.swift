@@ -76,7 +76,7 @@ nonisolated enum StrengthActivity {
     /// `nil` for the open (unfinished) session.
     static func session(_ session: WorkoutSession, weightKilograms: Double?) -> Session? {
         guard let end = session.end else { return nil }
-        let summary = StrengthRules.summary(of: session, history: [], end: end)
+        let summary = StrengthRules.summary(of: session, history: [], end: end, bodyWeightKg: weightKilograms)
         // A session left open (overnight, say) counts at most 4 hours in
         // Activity and its energy; the session screen keeps the real time.
         let minutes = Self.minutes(duration: summary.duration)

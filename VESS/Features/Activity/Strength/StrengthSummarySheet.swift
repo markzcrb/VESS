@@ -164,7 +164,9 @@ private struct StrengthSummaryHeaderCard: View {
         [
             StrengthSummaryTile(id: "duration", label: "Duration", value: StrengthDisplay.duration(summary.duration)),
             StrengthSummaryTile(id: "start", label: "Start time", value: VESSFormat.time(summary.date)),
-            StrengthSummaryTile(id: "volume", label: "Volume", value: display.volume(summary.totalVolumeKg)),
+            summary.isBodyweightOnlyWithoutWeight
+                ? StrengthSummaryTile(id: "volume", label: "Volume", value: "—", caption: "Bodyweight")
+                : StrengthSummaryTile(id: "volume", label: "Volume", value: display.volume(summary.totalVolumeKg)),
             StrengthSummaryTile(id: "sets", label: "Sets",
                                 value: String(localized: "\(summary.setCount) of \(summary.totalSetCount)",
                                               comment: "Workout summary: done working sets of all working sets, such as 7 of 9.")),
@@ -177,6 +179,7 @@ private struct StrengthSummaryTile: View, Identifiable {
     let id: String
     let label: LocalizedStringResource
     let value: String
+    var caption: LocalizedStringResource?
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
@@ -188,6 +191,11 @@ private struct StrengthSummaryTile: View, Identifiable {
                 .foregroundStyle(VESSColor.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+            if let caption {
+                Text(caption)
+                    .vessTextStyle(.caption)
+                    .foregroundStyle(VESSColor.secondaryText)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

@@ -25,7 +25,7 @@ struct ShareCardTests {
             WorkoutExercise(exercise: lunge, sets: [done(newBests ? 42 : 30, 10)]),
             WorkoutExercise(exercise: pullUp, sets: [done(nil, 8)]),
         ])
-        return StrengthRules.summary(of: session, history: history, end: start.addingTimeInterval(52 * 60))
+        return StrengthRules.summary(of: session, history: history, end: start.addingTimeInterval(52 * 60), bodyWeightKg: nil)
     }
 
     @Test("Fields: date, title, minutes, volume, sets and exercises, in kilograms")
@@ -34,7 +34,7 @@ struct ShareCardTests {
         #expect(content.date == (try TestClock.date(2026, 12, 9, 7)))
         #expect(content.title == "Lower body")
         #expect(content.minutes == 52)
-        #expect(content.volume == 100 * 5 * 2 + 42 * 10)
+        #expect(content.volume == Double(100 * 5 * 2 + 42 * 10))
         #expect(content.setCount == 4)
         #expect(content.exerciseCount == 3)
         #expect(content.unit == .kilograms)
@@ -56,7 +56,7 @@ struct ShareCardTests {
     @Test("Pounds: volume and the new best's weight convert")
     func pounds() throws {
         let content = ShareCardContent(summary: try summary(newBests: true), unit: .pounds)
-        #expect(content.volume.isApproximately(1_420 * WeightUnit.poundsPerKilogram))
+        #expect(try #require(content.volume).isApproximately(1_420 * WeightUnit.poundsPerKilogram))
         #expect(try #require(content.newBest?.weight).isApproximately(220.462, tolerance: 0.01))
         #expect(content.unit == .pounds)
     }

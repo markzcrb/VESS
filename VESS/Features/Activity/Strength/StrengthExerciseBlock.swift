@@ -242,9 +242,9 @@ private struct StrengthSetRow: View {
                     .padding(.vertical, VESSSpacing.xxs / 2)
                     .onLongPressGesture { engine.toggleWarmup(setID: set.id, exerciseID: exercise.id) }
             }
-            if isNewBest, let weight = set.weightKg {
-                let estimate = StrengthRules.estimatedOneRepMax(set).map(display.estimate) ?? ""
-                VESSPill(text: Text("New best · \(display.weightWithUnit(weight)) × \(set.reps) · e1RM \(estimate)"), tone: .positive)
+            if isNewBest, let estimate = StrengthRules.estimatedOneRepMax(set, bodyWeightKg: engine.bodyWeightKg).map(display.estimate) {
+                let weight = set.weightKg.map(display.weightWithUnit) ?? String(localized: "BW", comment: "Bodyweight, in the strength set table. Keep it two or three letters.")
+                VESSPill(text: Text("New best · \(weight) × \(set.reps) · e1RM \(estimate)"), tone: .positive)
                     .padding(.bottom, VESSSpacing.xxs)
                     .transition(.opacity)
             }

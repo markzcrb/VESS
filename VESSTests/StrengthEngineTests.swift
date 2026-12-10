@@ -8,23 +8,78 @@ struct StrengthRulesTests {
     @Test("Epley: 100 kg × 5 is about 116.7 kg; 1 rep is about the weight × 1.033")
     func epley() {
         let five = SetEntry(index: 0, weightKg: 100, reps: 5, isDone: true)
-        #expect(StrengthRules.estimatedOneRepMax(five)?.isApproximately(116.667, tolerance: 0.001) == true)
+        #expect(StrengthRules.estimatedOneRepMax(five, bodyWeightKg: nil)?.isApproximately(116.667, tolerance: 0.001) == true)
         let one = SetEntry(index: 0, weightKg: 100, reps: 1, isDone: true)
-        #expect(StrengthRules.estimatedOneRepMax(one)?.isApproximately(103.333, tolerance: 0.001) == true)
+        #expect(StrengthRules.estimatedOneRepMax(one, bodyWeightKg: nil)?.isApproximately(103.333, tolerance: 0.001) == true)
     }
 
     @Test("No e1RM for warm-ups, undone sets, bodyweight sets, or reps outside 1–12")
     func e1RMLimits() {
-        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 5, isDone: true, isWarmup: true)) == nil)
-        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 5, isDone: false)) == nil)
-        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: nil, reps: 5, isDone: true)) == nil)
-        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 13, isDone: true)) == nil)
-        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 0, isDone: true)) == nil)
-        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 12, isDone: true)) != nil)
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 5, isDone: true, isWarmup: true), bodyWeightKg: nil) == nil)
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 5, isDone: false), bodyWeightKg: nil) == nil)
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: nil, reps: 5, isDone: true), bodyWeightKg: nil) == nil)
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 13, isDone: true), bodyWeightKg: nil) == nil)
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 0, isDone: true), bodyWeightKg: nil) == nil)
+        #expect(StrengthRules.estimatedOneRepMax(SetEntry(index: 0, weightKg: 60, reps: 12, isDone: true), bodyWeightKg: nil) != nil)
     }
 }
 
 @MainActor
+@Suite("Bodyweight sets")
+struct StrengthBodyweightTests {
+    private let pullUp = StrengthExercise(id: "pull-up", name: "Pull-up", muscleGroup: .back, equipment: .bodyweight, isBodyweight: true, isCustom: false)
+
+    private func session(end: Date?) throws -> WorkoutSession {
+        let start = try TestClock.date(2026, 12, 10, 15)
+        return WorkoutSession(title: "Strength", start: start, end: end, exercises: [
+            WorkoutExercise(exercise: pullUp, sets: [SetEntry(index: 0, weightKg: nil, reps: 10, isDone: true),
+                                                     SetEntry(index: 1, weightKg: nil, reps: 8, isDone: false)]),
+        ])
+    }
+
+    @Test("With a body weight, BW × 10 counts body weight × reps in volume, e1RM, summary, share card and stats")
+    func withBodyWeight() throws {
+        let set = SetEntry(index: 0, weightKg: nil, reps: 10, isDone: true)
+        #expect(set.volumeKg(bodyWeightKg: 80) == 800)
+        #expect(try #require(StrengthRules.estimatedOneRepMax(set, bodyWeightKg: 80)).isApproximately(106.667, tolerance: 0.001))
+        // Added weight is the set's own; body weight only fills a set without one.
+        #expect(SetEntry(index: 0, weightKg: 10, reps: 5, isDone: true).volumeKg(bodyWeightKg: 80) == 50)
+
+        let start = try TestClock.date(2026, 12, 10, 15)
+        let finished = try session(end: start.addingTimeInterval(1_800))
+        let summary = StrengthRules.summary(of: finished, history: [], end: start.addingTimeInterval(1_800), bodyWeightKg: 80)
+        #expect(summary.totalVolumeKg == 800)
+        #expect(!summary.isBodyweightOnlyWithoutWeight)
+        #expect(summary.exercises[0].bestEstimatedOneRepMax != nil)
+        #expect(ShareCardContent(summary: summary, unit: .kilograms).volume == 800)
+        #expect(StrengthActivity.session(finished, weightKilograms: 80)?.volumeKg == 800)
+
+        let stats = StrengthStats.compute(sessions: [finished], muscleGroups: [:], range: .month,
+                                          now: start.addingTimeInterval(3_600), calendar: TestClock.utc, bodyWeightKg: 80)
+        #expect(stats.volumeKg.value == 800)
+        let records = StrengthStats.personalRecords(sessions: [finished], range: .all, now: start.addingTimeInterval(3_600),
+                                                    calendar: TestClock.utc, bodyWeightKg: 80)
+        #expect(records.map(\.exerciseId) == [pullUp.id])
+    }
+
+    @Test("Without a body weight, BW sets count reps only: no volume, no e1RM, the summary and card say so instead of 0 kg")
+    func withoutBodyWeight() throws {
+        let set = SetEntry(index: 0, weightKg: nil, reps: 10, isDone: true)
+        #expect(set.volumeKg(bodyWeightKg: nil) == 0)
+        #expect(StrengthRules.estimatedOneRepMax(set, bodyWeightKg: nil) == nil)
+
+        let start = try TestClock.date(2026, 12, 10, 15)
+        let finished = try session(end: start.addingTimeInterval(1_800))
+        let summary = StrengthRules.summary(of: finished, history: [], end: start.addingTimeInterval(1_800), bodyWeightKg: nil)
+        #expect(summary.setCount == 1)
+        #expect(summary.isBodyweightOnlyWithoutWeight)
+        #expect(summary.exercises[0].bestSet?.reps == 10, "the best set is the one with the most reps")
+        let card = ShareCardContent(summary: summary, unit: .kilograms)
+        #expect(card.volume == nil)
+        #expect(StrengthShareCard.volume(card) == "—")
+    }
+}
+
 @Suite("Strength session engine")
 struct StrengthEngineTests {
     private let bench = StrengthExercise(id: "bench-press", name: "Bench press", muscleGroup: .chest, equipment: .barbell, isBodyweight: false, isCustom: false)

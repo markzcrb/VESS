@@ -110,10 +110,17 @@ nonisolated struct SetEntry: Identifiable, Codable, Hashable, Sendable {
         self.completedAt = completedAt
     }
 
-    /// Weight × reps for done working sets; warm-ups and bodyweight sets add nothing.
-    var volumeKg: Double {
-        guard isDone, !isWarmup, let weightKg else { return 0 }
-        return weightKg * Double(reps)
+    /// The load the set moved: its weight, or `bodyWeightKg` for a bodyweight
+    /// set (no weight). `nil` for a bodyweight set without a body weight.
+    func loadKg(bodyWeightKg: Double?) -> Double? {
+        weightKg ?? bodyWeightKg
+    }
+
+    /// Load × reps for done working sets; warm-ups add nothing, nor does a
+    /// bodyweight set without a body weight (only its reps count then).
+    func volumeKg(bodyWeightKg: Double?) -> Double {
+        guard isDone, !isWarmup, let load = loadKg(bodyWeightKg: bodyWeightKg) else { return 0 }
+        return load * Double(reps)
     }
 }
 

@@ -27,7 +27,8 @@ struct StrengthExerciseDetailView: View {
 
     var body: some View {
         let display = StrengthDisplay(unit: store.profile?.strengthWeightUnit)
-        let records = StrengthProgress.records(of: exerciseId, in: store.finishedWorkoutSessions)
+        let records = StrengthProgress.records(of: exerciseId, in: store.finishedWorkoutSessions,
+                                               bodyWeightKg: store.profile?.weightKilograms)
         let series = StrengthExerciseSeries(records: records, metric: metric, range: range, now: AppClock.now, calendar: calendar)
 
         ScrollView {

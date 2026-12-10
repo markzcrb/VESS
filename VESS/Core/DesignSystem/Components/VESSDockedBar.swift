@@ -42,6 +42,8 @@ struct VESSStatTile: View {
     let value: Text
     /// What VoiceOver reads instead of the value, such as "4 of 12 sets".
     var spokenValue: Text?
+    /// A short line under the value, such as "Bodyweight" under a "—" volume.
+    var caption: Text?
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
@@ -54,13 +56,19 @@ struct VESSStatTile: View {
                 .foregroundStyle(VESSColor.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+            if let caption {
+                caption
+                    .vessTextStyle(.caption)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .lineLimit(1)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(VESSSpacing.sm)
         .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title))
-        .accessibilityValue(spokenValue ?? value)
+        .accessibilityValue(spokenValue ?? caption ?? value)
     }
 }
 

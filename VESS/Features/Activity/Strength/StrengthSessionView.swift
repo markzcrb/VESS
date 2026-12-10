@@ -227,12 +227,18 @@ struct StrengthSessionView: View {
     private func stats(_ session: WorkoutSession) -> some View {
         let sets = session.exercises.flatMap(\.sets)
         let done = StrengthRules.doneSetCount(session)
-        let volume = sets.reduce(0) { $0 + $1.volumeKg }
+        let volume = sets.reduce(0) { $0 + $1.volumeKg(bodyWeightKg: engine.bodyWeightKg) }
+        // Done working sets but no volume: bodyweight sets without a body weight.
+        let bodyweightOnly = volume == 0 && sets.contains { $0.isDone && !$0.isWarmup }
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: VESSSpacing.xs))
             : AnyLayout(HStackLayout(spacing: VESSSpacing.xs))
         return layout {
-            VESSStatTile(title: "Volume", value: Text(verbatim: display.volume(volume)))
+            if bodyweightOnly {
+                VESSStatTile(title: "Volume", value: Text(verbatim: "—"), caption: Text("Bodyweight"))
+            } else {
+                VESSStatTile(title: "Volume", value: Text(verbatim: display.volume(volume)))
+            }
             VESSStatTile(title: "Sets",
                          value: Text("\(done) of \(sets.count)", comment: "W01: sets done of all the session's sets, such as 4 of 12."),
                          spokenValue: Text("\(done) of \(sets.count) sets"))

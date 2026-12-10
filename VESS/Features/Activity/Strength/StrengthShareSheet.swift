@@ -209,9 +209,10 @@ struct StrengthShareCard: View {
         }
     }
 
-    /// "8 420 kg", whole.
+    /// "8 420 kg", whole; "—" for bodyweight sets without a body weight.
     static func volume(_ content: ShareCardContent) -> String {
-        VESSFormat.number(content.volume, fractionLength: 0...0) + VESSFormat.unitSpace + String(localized: StrengthDisplay(unit: content.unit).unitTitle)
+        guard let volume = content.volume else { return "—" }
+        return VESSFormat.number(volume, fractionLength: 0...0) + VESSFormat.unitSpace + String(localized: StrengthDisplay(unit: content.unit).unitTitle)
     }
 
     /// "New best · Back squat 100 kg × 5" (shown in caps).
@@ -227,7 +228,7 @@ struct StrengthShareCard: View {
             Text(content.date, format: .dateTime.weekday(.wide)),
             Text(verbatim: content.title),
             content.minutes < 1 ? Text("less than a minute") : Text("\(content.minutes) minutes"),
-            Text("Volume \(volume(content))"),
+            content.volume == nil ? Text("Volume, bodyweight") : Text("Volume \(volume(content))"),
             Text("\(content.setCount) sets"),
             Text("\(content.exerciseCount) exercises"),
         ]
@@ -295,7 +296,7 @@ extension ShareCardContent {
         let squatSet = SetEntry(index: 2, weightKg: 100, reps: 5, isDone: true)
         func line(_ id: String, _ name: String, sets: Int, best: SetEntry? = nil, isNewBest: Bool = false) -> WorkoutSummary.ExerciseLine {
             .init(exerciseId: id, name: name, setCount: sets, bestSet: best,
-                  bestEstimatedOneRepMax: best.flatMap(StrengthRules.estimatedOneRepMax), isNewBest: isNewBest)
+                  bestEstimatedOneRepMax: best.flatMap { StrengthRules.estimatedOneRepMax($0, bodyWeightKg: nil) }, isNewBest: isNewBest)
         }
         let summary = WorkoutSummary(sessionId: UUID(), title: "Lower body", date: start, duration: 52 * 60, totalVolumeKg: 8_420, setCount: 18, totalSetCount: 18, exercises: [
             line("back-squat", "Back squat", sets: 4, best: squatSet, isNewBest: true),

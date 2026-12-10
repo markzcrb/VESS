@@ -346,6 +346,8 @@ struct ActivityStrengthRow: View {
 
     private var subtitle: Text {
         let length = session.minutes < 1 ? Text(verbatim: StrengthDisplay.underAMinute) : Text("\(session.minutes)\u{00A0}min")
+        // Bodyweight sets without a body weight have no volume: minutes only, never "0 kg".
+        guard session.volumeKg > 0 else { return length }
         return Text("\(length) · \(display.volume(session.volumeKg))")
     }
 

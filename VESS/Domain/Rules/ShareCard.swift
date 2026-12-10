@@ -15,8 +15,9 @@ nonisolated struct ShareCardContent: Equatable, Sendable {
     let date: Date
     let title: String
     let minutes: Int
-    /// Done working sets × weight, in `unit`.
-    let volume: Double
+    /// Done working sets × load, in `unit`; `nil` when only bodyweight sets
+    /// were done and no body weight is set (the card shows "—", never 0).
+    let volume: Double?
     let unit: WeightUnit
     let setCount: Int
     let exerciseCount: Int
@@ -27,7 +28,7 @@ nonisolated struct ShareCardContent: Equatable, Sendable {
         date = summary.date
         title = summary.title
         minutes = Int((summary.duration / 60).rounded())
-        volume = unit.display(fromKilograms: summary.totalVolumeKg)
+        volume = summary.isBodyweightOnlyWithoutWeight ? nil : unit.display(fromKilograms: summary.totalVolumeKg)
         self.unit = unit
         setCount = summary.setCount
         exerciseCount = summary.exercises.count
