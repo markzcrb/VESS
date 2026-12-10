@@ -2368,6 +2368,9 @@
     "about %@ kcal" : {
 
     },
+    "About %@ kilocalories, an estimate" : {
+      "comment" : "VoiceOver: the workout summary's energy estimate, such as About 310 kilocalories, an estimate."
+    },
     "About %@ less than your usual %@." : {
       "localizations" : {
         "en" : {
@@ -2894,6 +2897,9 @@
     },
     "An estimate from Apple Watch data compared with your own baseline, not a medical measurement. If stress feels hard to manage, talk to someone you trust or a professional." : {
 
+    },
+    "An estimate from duration, a MET of %@ for moderate strength training, and your body weight. It isn't measured." : {
+      "comment" : "Workout summary › How we count. The MET is a number such as 5.0."
     },
     "An estimate from your last ^[%lld cycle](inflect: true), which average %lld days. It can be off." : {
       "localizations" : {
@@ -3794,6 +3800,9 @@
     },
     "Delete tracker" : {
 
+    },
+    "Delete workout" : {
+      "comment" : "Workout summary: VoiceOver label of the trash button in the header."
     },
     "Delete your account?" : {
 
@@ -5011,6 +5020,9 @@
     "How was my stress today?" : {
 
     },
+    "How we count" : {
+      "comment" : "Workout summary: the energy info button's VoiceOver label and the info sheet's title."
+    },
     "How were my workouts this week?" : {
 
     },
@@ -5198,6 +5210,9 @@
     "It's a rough guide: it doesn't tell muscle from fat. UMEVA shows it only to adults, never during pregnancy, and never sets goals from it alone." : {
 
     },
+    "It's removed from Activity and your history on this iPhone." : {
+      "comment" : "Workout summary: the delete confirmation's message."
+    },
     "It's removed from this iPhone. Meals you logged from it stay in your log." : {
 
     },
@@ -5245,6 +5260,9 @@
     },
     "kcal vs your target" : {
 
+    },
+    "Keep" : {
+      "comment" : "Workout summary: the delete confirmation's cancel button; keeps the workout."
     },
     "Keep data on this iPhone" : {
 
@@ -7919,6 +7937,9 @@
     "Start strength workout" : {
 
     },
+    "Start time" : {
+      "comment" : "Workout summary: the tile with the time the session started."
+    },
     "Start tracking" : {
 
     },
@@ -8012,6 +8033,9 @@
     },
     "Strength statistics" : {
       "comment" : "Activity: the row under Workouts that opens W04."
+    },
+    "Strength workout" : {
+      "comment" : "Workout summary: the small caps label above the session's name."
     },
     "Stress" : {
 
