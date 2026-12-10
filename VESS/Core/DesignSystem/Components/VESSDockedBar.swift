@@ -47,12 +47,15 @@ struct VESSStatTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            // Tightens, then shrinks a little, so "EXERCISES" fits a third of an SE.
             Text(title)
                 .vessTextStyle(.labelCapsS)
                 .foregroundStyle(VESSColor.secondaryText)
                 .lineLimit(1)
+                .allowsTightening(true)
+                .minimumScaleFactor(0.75)
             value
-                .vessTextStyle(.numberRow)
+                .vessTextStyle(.statValue)
                 .foregroundStyle(VESSColor.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

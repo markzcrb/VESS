@@ -17,6 +17,8 @@ enum VESSTextStyle: CaseIterable {
     case timerHero
     /// A clock in a docked bar, such as W01's rest countdown "1:43". SF Pro Rounded.
     case timerBar
+    /// A stat tile's value, such as W01's "480 kg": the hero clock's SF Pro Rounded Heavy.
+    case statValue
     /// Large values, such as "312" on Food detail.
     case displayL
     /// Medium values, such as "1,840" on Today's intake.
@@ -64,6 +66,7 @@ enum VESSTextStyle: CaseIterable {
         case .displayHero: Spec(size: 76, weight: .bold, trackingPercent: -3, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .displayTimer: Spec(size: 60, weight: .bold, trackingPercent: -3, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .timerHero: Spec(size: 64, weight: .heavy, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, rounded: true, numeric: true)
+        case .statValue: Spec(size: 22, weight: .heavy, trackingPercent: -1, lineHeight: nil, relativeTo: .title2, rounded: true, numeric: true)
         case .timerBar: Spec(size: 28, weight: .bold, trackingPercent: -1, lineHeight: nil, relativeTo: .title, rounded: true, numeric: true)
         case .displayL: Spec(size: 48, weight: .bold, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .displayM: Spec(size: 32, weight: .semibold, trackingPercent: -1.5, lineHeight: nil, relativeTo: .title, numeric: true)
