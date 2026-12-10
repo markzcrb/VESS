@@ -199,7 +199,10 @@ private struct StrengthSummaryTile: View, Identifiable {
                 }
             }
         }
-        .accessibilityElement(children: .combine)
+        // The caption ("Bodyweight") instead of a spoken dash.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(caption.map { Text($0) } ?? Text(verbatim: value))
         .accessibilityIdentifier("strength.summary.\(id)")
     }
 }
