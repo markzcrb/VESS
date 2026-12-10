@@ -15,6 +15,7 @@ private struct DesignSystemGallery: View {
     @State private var weight = "78.4"
     @State private var allergies: Set<Allergen> = [.nuts]
     @State private var goal: WellnessGoal? = .maintainWeight
+    @State private var showsConfirm = false
 
     private let calendar = Calendar.current
 
@@ -197,6 +198,17 @@ private struct DesignSystemGallery: View {
             Button("Disabled") {}
                 .buttonStyle(.vessPrimary)
                 .disabled(true)
+            Button("Discard") {}
+                .buttonStyle(.vessDestructive)
+            Button { showsConfirm = true } label: { Text(verbatim: "Confirm sheet") }
+                .buttonStyle(.vessSecondary)
+                .vessConfirmSheet(
+                    isPresented: $showsConfirm,
+                    systemImage: "flag.checkered",
+                    title: "Finish workout?",
+                    message: "Sets you haven't checked aren't saved.",
+                    confirmTitle: "Finish"
+                ) {}
         }
     }
 

@@ -117,19 +117,27 @@ struct StrengthSessionView: View {
             Text("Notes stay on this iPhone.")
         }
         // Only with sets left unchecked: those aren't saved.
-        .confirmationDialog("Finish workout?", isPresented: $confirmsFinish, titleVisibility: .visible) {
-            Button("Finish", action: save)
-                .accessibilityIdentifier("strength.finish.confirm")
-            Button("Keep going", role: .cancel) {}
-        } message: {
-            Text("Sets you haven't checked aren't saved.")
-        }
-        .confirmationDialog("Discard this workout?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
-            Button("Discard", role: .destructive, action: discard)
-            Button("Keep going", role: .cancel) {}
-        } message: {
-            Text("No set is checked yet, so there is nothing to save.")
-        }
+        .vessConfirmSheet(
+            isPresented: $confirmsFinish,
+            systemImage: "flag.checkered",
+            title: "Finish workout?",
+            message: "Sets you haven't checked aren't saved.",
+            confirmTitle: "Finish",
+            confirmIdentifier: "strength.finish.confirm",
+            cancelIdentifier: "strength.finish.keepGoing",
+            action: save
+        )
+        .vessConfirmSheet(
+            isPresented: $confirmsDiscard,
+            systemImage: "trash",
+            title: "Discard this workout?",
+            message: "No set is checked yet, so there is nothing to save.",
+            confirmTitle: "Discard",
+            role: .destructive,
+            confirmIdentifier: "strength.discard.confirm",
+            cancelIdentifier: "strength.discard.keepGoing",
+            action: discard
+        )
         // Before the system prompt, once: only Continue, which always goes on
         // to it (App Review 5.1.1(iv)). The timer runs whatever is chosen.
         .alert("Know when your rest is over", isPresented: $explainsRestNotification) {

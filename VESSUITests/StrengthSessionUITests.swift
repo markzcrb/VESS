@@ -44,15 +44,9 @@ final class StrengthSessionUITests: XCTestCase {
     /// "Finish workout?" (sets left unchecked): Finish.
     @MainActor
     private func confirmFinish(_ app: XCUIApplication) {
-        // The dialog's button is exposed twice (nested): either one finishes.
-        let byID = app.buttons["strength.finish.confirm"].firstMatch
-        if byID.waitForExistence(timeout: 3) {
-            byID.tap()
-            return
-        }
-        let inSheet = app.sheets.buttons["Finish"]
-        XCTAssertTrue(inSheet.waitForExistence(timeout: 3), "Finish asks first while sets are unchecked")
-        inSheet.tap()
+        let confirm = app.buttons["strength.finish.confirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Finish asks first while sets are unchecked")
+        confirm.tap()
     }
 
     @MainActor
@@ -109,6 +103,15 @@ final class StrengthSessionUITests: XCTestCase {
         let check2 = app.buttons["strength.set.0.1.check"]
         check2.tap()
         XCTAssertTrue(check2.isSelected, "Set 2 is done")
+
+        // Finish asks first (sets left unchecked): Keep going closes the sheet
+        // and W01 stays; Finish again, then confirm.
+        app.buttons["strength.finish"].tap()
+        let keepGoing = app.buttons["strength.finish.keepGoing"].firstMatch
+        XCTAssertTrue(keepGoing.waitForExistence(timeout: 5), "The confirmation offers Keep going")
+        keepGoing.tap()
+        XCTAssertTrue(keepGoing.waitForNonExistence(timeout: 5), "Keep going closes the confirmation")
+        XCTAssertTrue(addExercise.exists, "W01 stays open")
 
         // Finish saves; the summary takes W01's place (not over it); Done closes it.
         app.buttons["strength.finish"].tap()

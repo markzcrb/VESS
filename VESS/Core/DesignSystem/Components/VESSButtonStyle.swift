@@ -14,6 +14,9 @@ struct VESSButtonStyle: ButtonStyle {
         case quiet
         /// Compact raised capsule for inline quick actions such as "+250 ml".
         case quick
+        /// Full width on `criticalFill`: confirms that something is deleted or
+        /// discarded. Only in a confirmation, never as a screen's main action.
+        case destructive
     }
 
     let variant: Variant
@@ -40,7 +43,7 @@ struct VESSButtonStyle: ButtonStyle {
     }
 
     private var isFullWidth: Bool {
-        variant == .primary || variant == .secondary
+        variant == .primary || variant == .secondary || variant == .destructive
     }
 
     private var minHeight: CGFloat {
@@ -53,17 +56,20 @@ struct VESSButtonStyle: ButtonStyle {
         case .primary: VESSColor.onAccent
         case .secondary, .quick: VESSColor.text
         case .quiet: VESSColor.accent
+        case .destructive: VESSColor.onActionFill
         }
     }
 
     @ViewBuilder
     private var background: some View {
         switch variant {
-        case .primary where !isEnabled:
+        case .primary where !isEnabled, .destructive where !isEnabled:
             Capsule().fill(VESSColor.fill)
                 .overlay(Capsule().strokeBorder(VESSColor.divider))
         case .primary:
             Capsule().fill(VESSColor.accentFill)
+        case .destructive:
+            Capsule().fill(VESSColor.criticalFill)
         case .secondary, .quick:
             Capsule().fill(VESSColor.fill)
                 .overlay(Capsule().strokeBorder(VESSColor.divider))
@@ -78,6 +84,7 @@ extension ButtonStyle where Self == VESSButtonStyle {
     static var vessSecondary: VESSButtonStyle { VESSButtonStyle(variant: .secondary) }
     static var vessQuiet: VESSButtonStyle { VESSButtonStyle(variant: .quiet) }
     static var vessQuick: VESSButtonStyle { VESSButtonStyle(variant: .quick) }
+    static var vessDestructive: VESSButtonStyle { VESSButtonStyle(variant: .destructive) }
 }
 
 /// A round icon button: raised circle with a hairline, or filled (for example

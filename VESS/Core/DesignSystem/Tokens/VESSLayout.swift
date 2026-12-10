@@ -45,6 +45,8 @@ enum VESSSize {
     static let iconButton: CGFloat = 40
     /// The monogram in an empty state (Coach).
     static let emptyStateMark: CGFloat = 48
+    /// The symbol's circle at the top of a confirmation sheet.
+    static let confirmMark: CGFloat = 56
     static let addButton: CGFloat = 62
     static let rowIcon: CGFloat = 20
     /// The canvas fade behind the floating tab bar, from the bar's top up.
