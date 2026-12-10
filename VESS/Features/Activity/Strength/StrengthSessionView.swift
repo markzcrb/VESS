@@ -48,7 +48,13 @@ struct StrengthSessionView: View {
     }
 
     private var hasExercises: Bool {
-        !(engine.session?.exercises.isEmpty ?? true)
+        !((engine.session ?? finishedSession)?.exercises.isEmpty ?? true)
+    }
+
+    /// With exercises, or while a rest runs (its countdown and Skip stay
+    /// reachable even if the last exercise was removed).
+    private var showsDock: Bool {
+        hasExercises || engine.rest != nil
     }
 
     var body: some View {
@@ -91,7 +97,7 @@ struct StrengthSessionView: View {
             .background(VESSColor.background)
             .safeAreaInset(edge: .top, spacing: 0) { header }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if hasExercises { dock }
+                if showsDock { dock }
             }
             .toolbar(.hidden, for: .navigationBar)
             .vessKeyboardDoneButton()
@@ -261,7 +267,7 @@ struct StrengthSessionView: View {
                 Group {
                     if let rest = engine.rest, !showsRest, rest.remaining(at: now) > 0 {
                         StrengthRestBar(rest: rest, now: now) { showsRest = true }
-                    } else if let session = engine.session {
+                    } else if let session = engine.session ?? finishedSession {
                         clockBar(session, now: now)
                     }
                 }
