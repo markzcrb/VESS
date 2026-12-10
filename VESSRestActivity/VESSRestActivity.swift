@@ -182,7 +182,11 @@ private struct RestRing: View {
             .tint(Palette.accent)
             .accessibilityHidden(true)
         case .over:
-            RestGlyph(rest: rest)
+            // The glyph is hidden from VoiceOver elsewhere; here it's all there is.
+            Image(systemName: "checkmark")
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.accent)
+                .accessibilityLabel(Text("Rest is over", comment: "Live Activity: the rest between strength sets has ended."))
         }
     }
 }
