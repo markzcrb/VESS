@@ -210,8 +210,13 @@ struct StrengthEngineTests {
         engine.setReps(9, setID: exercise.sets[1].id, exerciseID: exercise.id)
         engine.toggleDone(setID: exercise.sets[1].id, exerciseID: exercise.id)
 
+        let open = try #require(engine.session)
+        let workingSets = open.exercises.flatMap(\.sets).filter { !$0.isWarmup }.count
+        #expect(workingSets > 1, "undone working sets are part of the total")
         let summary = try #require(try engine.finish())
         #expect(!engine.isActive && store.activeWorkoutSession == nil)
+        #expect(summary.sessionId == open.id)
+        #expect(summary.totalSetCount == workingSets, "the total counts the working sets before Finish trimmed the undone ones")
         #expect(summary.title == "Upper body" && summary.date == now)
         #expect(summary.setCount == 1 && summary.totalVolumeKg == 652.5)
         #expect(summary.exercises.map(\.name) == ["Bench press"])
@@ -220,6 +225,7 @@ struct StrengthEngineTests {
 
         let saved = try #require(store.finishedWorkoutSessions.first)
         #expect(saved.exercises.count == 1 && saved.exercises[0].sets.count == 1 && saved.exercises[0].sets[0].index == 0)
+        #expect(saved.id == summary.sessionId)
     }
 
     @Test("Discarding deletes the open session")

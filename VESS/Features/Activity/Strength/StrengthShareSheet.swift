@@ -297,7 +297,7 @@ extension ShareCardContent {
             .init(exerciseId: id, name: name, setCount: sets, bestSet: best,
                   bestEstimatedOneRepMax: best.flatMap(StrengthRules.estimatedOneRepMax), isNewBest: isNewBest)
         }
-        let summary = WorkoutSummary(title: "Lower body", date: start, duration: 52 * 60, totalVolumeKg: 8_420, setCount: 18, exercises: [
+        let summary = WorkoutSummary(sessionId: UUID(), title: "Lower body", date: start, duration: 52 * 60, totalVolumeKg: 8_420, setCount: 18, totalSetCount: 18, exercises: [
             line("back-squat", "Back squat", sets: 4, best: squatSet, isNewBest: true),
             line("romanian-deadlift", "Romanian deadlift", sets: 4),
             line("walking-lunge", "Walking lunge", sets: 4),

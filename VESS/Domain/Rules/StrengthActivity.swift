@@ -60,16 +60,27 @@ nonisolated enum StrengthActivity {
         min(max(0, end.timeIntervalSince(start)) / 60, Double(maxMinutes))
     }
 
+    /// A session's whole minutes, at most `maxMinutes`.
+    static func minutes(duration: TimeInterval) -> Int {
+        min(Int((duration / 60).rounded()), maxMinutes)
+    }
+
+    /// The energy estimate Activity shows for a session: strength at
+    /// `assumedEffort` for its (capped) minutes. `nil` without a body weight.
+    static func estimatedKilocalories(duration: TimeInterval, weightKilograms: Double?) -> Double? {
+        weightKilograms.flatMap {
+            WorkoutEnergy.estimate(type: .strength, effort: assumedEffort, minutes: minutes(duration: duration), weightKilograms: $0)
+        }
+    }
+
     /// `nil` for the open (unfinished) session.
     static func session(_ session: WorkoutSession, weightKilograms: Double?) -> Session? {
         guard let end = session.end else { return nil }
         let summary = StrengthRules.summary(of: session, history: [], end: end)
         // A session left open (overnight, say) counts at most 4 hours in
         // Activity and its energy; the session screen keeps the real time.
-        let minutes = min(Int((summary.duration / 60).rounded()), maxMinutes)
-        let energy = weightKilograms.flatMap {
-            WorkoutEnergy.estimate(type: .strength, effort: assumedEffort, minutes: minutes, weightKilograms: $0)
-        }
+        let minutes = Self.minutes(duration: summary.duration)
+        let energy = estimatedKilocalories(duration: summary.duration, weightKilograms: weightKilograms)
         return Session(id: session.id, title: session.title, start: session.start, end: end, minutes: minutes,
                        volumeKg: summary.totalVolumeKg, estimatedKilocalories: energy)
     }

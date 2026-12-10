@@ -349,13 +349,16 @@ final class StrengthSessionEngine {
     /// the session then stays open, as it is.
     @discardableResult
     func finish() throws -> WorkoutSummary? {
-        guard var finished = session.map(StrengthRules.trimmedForFinish), !finished.exercises.isEmpty else { return nil }
+        guard let open = session else { return nil }
+        var finished = StrengthRules.trimmedForFinish(open)
+        guard !finished.exercises.isEmpty else { return nil }
         let end = now()
         finished.end = end
         finished.rest = nil
         try store.save(finished)
         session = nil
-        return StrengthRules.summary(of: finished, history: history, end: end)
+        return StrengthRules.summary(of: finished, history: history, end: end,
+                                     totalSetCount: StrengthRules.workingSetCount(open))
     }
 
     /// Deletes the open session. Throws if the delete fails; it then stays open.

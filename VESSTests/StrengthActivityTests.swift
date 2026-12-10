@@ -57,6 +57,11 @@ struct StrengthActivityTests {
         #expect(item.estimatedKilocalories == 400)
         let noWeight = try #require(StrengthActivity.session(session(start: start, minutes: 60), weightKilograms: nil))
         #expect(noWeight.estimatedKilocalories == nil)
+        // The workout summary uses the same estimate, from the duration alone.
+        #expect(StrengthActivity.estimatedKilocalories(duration: 60 * 60, weightKilograms: 80) == expected)
+        #expect(StrengthActivity.estimatedKilocalories(duration: 14 * 60 * 60, weightKilograms: 80)
+            == WorkoutEnergy.estimate(type: .strength, effort: .moderate, minutes: 240, weightKilograms: 80))
+        #expect(StrengthActivity.estimatedKilocalories(duration: 60 * 60, weightKilograms: nil) == nil)
     }
 
     @Test("An open session is not shown or counted")

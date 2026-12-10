@@ -62,9 +62,17 @@ nonisolated enum StrengthRules {
         session.exercises.reduce(0) { $0 + $1.sets.filter(\.isDone).count }
     }
 
+    /// Working sets (warm-ups left out), done or not: the summary's "of y".
+    static func workingSetCount(_ session: WorkoutSession) -> Int {
+        session.exercises.reduce(0) { $0 + $1.sets.filter { !$0.isWarmup }.count }
+    }
+
     /// The finished-session summary and, later, the share card (Figma R08).
-    /// `history` holds the sessions before this one.
-    static func summary(of session: WorkoutSession, history: [WorkoutSession], end: Date) -> WorkoutSummary {
+    /// `history` holds the sessions before this one. `totalSetCount` is the
+    /// working sets before Finish trimmed the undone ones; without it, the
+    /// session's own.
+    static func summary(of session: WorkoutSession, history: [WorkoutSession], end: Date,
+                        totalSetCount: Int? = nil) -> WorkoutSummary {
         let exercises = session.exercises.compactMap { exercise -> WorkoutSummary.ExerciseLine? in
             let done = exercise.sets.filter(\.isDone)
             guard !done.isEmpty else { return nil }
@@ -81,8 +89,9 @@ nonisolated enum StrengthRules {
         }
         let sets = exercises.reduce(0) { $0 + $1.setCount }
         let volume = session.exercises.flatMap(\.sets).reduce(0) { $0 + $1.volumeKg }
-        return WorkoutSummary(title: session.title, date: session.start, duration: max(0, end.timeIntervalSince(session.start)),
-                              totalVolumeKg: volume, setCount: sets, exercises: exercises)
+        return WorkoutSummary(sessionId: session.id, title: session.title, date: session.start,
+                              duration: max(0, end.timeIntervalSince(session.start)), totalVolumeKg: volume, setCount: sets,
+                              totalSetCount: max(sets, totalSetCount ?? workingSetCount(session)), exercises: exercises)
     }
 }
 
@@ -97,12 +106,16 @@ nonisolated struct WorkoutSummary: Hashable, Sendable {
         let isNewBest: Bool
     }
 
+    /// The saved session's id: the summary can delete it.
+    let sessionId: UUID
     let title: String
     let date: Date
     let duration: TimeInterval
     let totalVolumeKg: Double
     /// Done working sets; warm-ups are left out, as they are from volume and bests.
     let setCount: Int
+    /// Working sets in the session, done or not ("7 of 9").
+    let totalSetCount: Int
     let exercises: [ExerciseLine]
 
     var newBests: [ExerciseLine] { exercises.filter(\.isNewBest) }
