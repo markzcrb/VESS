@@ -80,7 +80,6 @@ final class RestActivityController {
             restStartedAt: rest?.startedAt,
             restEndsAt: rest?.endsAt,
             exerciseName: name,
-            nextSet: next.map { display.nextSet($0.set, in: $0.exercise) },
             nextSetFull: next.map { display.nextSetFull($0.set, in: $0.exercise) }
         )
     }

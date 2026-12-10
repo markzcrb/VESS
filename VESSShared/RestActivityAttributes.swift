@@ -16,8 +16,6 @@ nonisolated struct RestActivityAttributes: ActivityAttributes {
         var restEndsAt: Date?
         /// "Bench press": the exercise whose set started the rest.
         var exerciseName: String
-        /// "Set 3 · 72.5 kg × 8", or `nil` when every set is done.
-        var nextSet: String?
         /// "Next: Bench press · set 3 · 72.5 kg × 8", or `nil` when every set is done.
         var nextSetFull: String?
 

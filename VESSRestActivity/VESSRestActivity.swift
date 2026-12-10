@@ -5,6 +5,9 @@ import WidgetKit
 /// The strength session's rest (W02) on the Lock Screen and in the Dynamic
 /// Island. The app sends finished strings (`RestActivityAttributes`); this
 /// only lays them out and counts down by the system clock.
+///
+/// One hierarchy everywhere: timer glyph and "Rest" with the countdown on
+/// the same row, then the next set and a bar draining with the rest.
 struct VESSRestActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RestActivityAttributes.self) { context in
@@ -15,47 +18,30 @@ struct VESSRestActivity: Widget {
             let rest = RestPhase(context: context)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Rest", comment: "Live Activity: the rest between strength sets.")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Palette.secondaryText)
-                        RestCountdown(rest: rest)
-                            .font(.title.weight(.bold))
-                    }
-                    .padding(.leading, Metrics.expandedInset)
+                    RestTitle(rest: rest)
+                        .font(.headline)
+                        .frame(maxHeight: .infinity, alignment: .center)
+                        .padding(.leading, Metrics.expandedInset)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    RestRing(rest: rest)
-                        .frame(width: Metrics.expandedRing, height: Metrics.expandedRing)
+                    RestCountdown(rest: rest, placeholder: Metrics.wideCountdown)
+                        .font(.title.weight(.semibold))
+                        .foregroundStyle(Palette.accent)
+                        .frame(maxHeight: .infinity, alignment: .center)
                         .padding(.trailing, Metrics.expandedInset)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: context.state.exerciseName)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Palette.text)
-                        if let nextSet = context.state.nextSet {
-                            Text(verbatim: nextSet)
-                                .font(.subheadline)
-                                .foregroundStyle(Palette.secondaryText)
-                        }
-                    }
-                    .lineLimit(1)
-                    .monospacedDigit()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, Metrics.expandedInset)
+                    RestDetail(context: context, rest: rest)
+                        .padding(.horizontal, Metrics.expandedInset)
                 }
             } compactLeading: {
-                RestRing(rest: rest)
-                    .frame(width: Metrics.compactRing, height: Metrics.compactRing)
+                RestGlyph(rest: rest)
             } compactTrailing: {
-                RestCountdown(rest: rest, isCompact: true)
+                RestCountdown(rest: rest, placeholder: Metrics.compactCountdown)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Palette.accent)
-                    .frame(width: Metrics.compactCountdown)
             } minimal: {
                 RestRing(rest: rest)
-                    .frame(width: Metrics.compactRing, height: Metrics.compactRing)
             }
             .keylineTint(Palette.accent)
         }
@@ -75,6 +61,10 @@ private enum RestPhase {
             self = .over
         }
     }
+
+    var isRunning: Bool {
+        if case .running = self { true } else { false }
+    }
 }
 
 private struct RestLockScreenView: View {
@@ -82,57 +72,120 @@ private struct RestLockScreenView: View {
 
     var body: some View {
         let rest = RestPhase(context: context)
-        HStack(alignment: .center, spacing: Metrics.lockSpacing) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: context.state.exerciseName)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Palette.secondaryText)
-                    .lineLimit(1)
-                RestCountdown(rest: rest)
-                    .font(.system(.largeTitle, weight: .bold))
+        VStack(alignment: .leading, spacing: Metrics.rowSpacing) {
+            HStack(alignment: .firstTextBaseline) {
+                RestTitle(rest: rest)
+                    .font(.headline)
+                Spacer(minLength: Metrics.rowSpacing)
+                RestCountdown(rest: rest, placeholder: Metrics.wideCountdown)
+                    .font(.largeTitle.weight(.semibold))
                     .foregroundStyle(Palette.text)
-                if let nextSetFull = context.state.nextSetFull {
-                    Text(verbatim: nextSetFull)
-                        .font(.subheadline)
-                        .foregroundStyle(Palette.secondaryText)
-                        .monospacedDigit()
-                        .lineLimit(2)
-                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            RestRing(rest: rest)
-                .frame(width: Metrics.lockRing, height: Metrics.lockRing)
+            RestDetail(context: context, rest: rest)
         }
         .padding(Metrics.lockPadding)
     }
 }
 
-/// "1:12" counting down, or "Rest is over".
-private struct RestCountdown: View {
+/// The timer glyph in the accent; a checkmark once the rest is over.
+private struct RestGlyph: View {
     let rest: RestPhase
-    var isCompact = false
 
     var body: some View {
-        switch rest {
-        case .running(let interval):
-            Text(timerInterval: interval, countsDown: true, showsHours: false)
-                .monospacedDigit()
-                .multilineTextAlignment(isCompact ? .trailing : .leading)
-        case .over:
-            if isCompact {
-                Image(systemName: "checkmark")
-                    .accessibilityLabel(Text("Rest is over", comment: "Live Activity: the rest between strength sets has ended."))
-            } else {
-                Text("Rest is over", comment: "Live Activity: the rest between strength sets has ended.")
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+        Image(systemName: rest.isRunning ? "timer" : "checkmark")
+            .fontWeight(.semibold)
+            .foregroundStyle(Palette.accent)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Glyph and "Rest", or glyph and "Rest is over".
+private struct RestTitle: View {
+    let rest: RestPhase
+
+    var body: some View {
+        HStack(spacing: Metrics.glyphSpacing) {
+            RestGlyph(rest: rest)
+            Group {
+                if rest.isRunning {
+                    Text("Rest", comment: "Live Activity: the rest between strength sets.")
+                } else {
+                    Text("Rest is over", comment: "Live Activity: the rest between strength sets has ended.")
+                }
             }
+            .foregroundStyle(Palette.text)
+            .lineLimit(1)
         }
     }
 }
 
-/// The share of the rest still to go, in the accent; an empty track once over.
+/// "Next: Bench press · set 3 · 72.5 kg × 8" (or the exercise once every set
+/// is done) over a bar that drains with the rest.
+private struct RestDetail: View {
+    let context: ActivityViewContext<RestActivityAttributes>
+    let rest: RestPhase
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.rowSpacing) {
+            Text(verbatim: context.state.nextSetFull ?? context.state.exerciseName)
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondaryText)
+                .monospacedDigit()
+                .lineLimit(1)
+            RestBar(rest: rest)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// "1:43" counting down, trailing-aligned in a slot as wide as `placeholder`
+/// at the current font: the digits don't shift and the timer text doesn't
+/// claim the whole row. A checkmark once over.
+private struct RestCountdown: View {
+    let rest: RestPhase
+    let placeholder: String
+
+    var body: some View {
+        switch rest {
+        case .running(let interval):
+            Text(verbatim: placeholder)
+                .hidden()
+                .overlay(alignment: .trailing) {
+                    Text(timerInterval: interval, countsDown: true, showsHours: false)
+                        .multilineTextAlignment(.trailing)
+                }
+                .monospacedDigit()
+        case .over:
+            Image(systemName: "checkmark")
+                .accessibilityLabel(Text("Rest is over", comment: "Live Activity: the rest between strength sets has ended."))
+        }
+    }
+}
+
+/// The share of the rest still to go as a ring (minimal island); the
+/// checkmark once over.
 private struct RestRing: View {
+    let rest: RestPhase
+
+    var body: some View {
+        switch rest {
+        case .running(let interval):
+            ProgressView(timerInterval: interval, countsDown: true) {
+                EmptyView()
+            } currentValueLabel: {
+                EmptyView()
+            }
+            .progressViewStyle(.circular)
+            .tint(Palette.accent)
+            .accessibilityHidden(true)
+        case .over:
+            RestGlyph(rest: rest)
+        }
+    }
+}
+
+/// The share of the rest still to go as a line; an empty track once over.
+private struct RestBar: View {
     let rest: RestPhase
 
     var body: some View {
@@ -148,7 +201,7 @@ private struct RestRing: View {
                 ProgressView(value: 0)
             }
         }
-        .progressViewStyle(.circular)
+        .progressViewStyle(.linear)
         .tint(Palette.accent)
         .accessibilityHidden(true)
     }
@@ -165,22 +218,57 @@ private enum Palette {
 
 private enum Metrics {
     static let lockPadding: CGFloat = 16
-    static let lockSpacing: CGFloat = 16
-    static let lockRing: CGFloat = 52
-    static let expandedRing: CGFloat = 44
-    static let expandedInset: CGFloat = 4
-    static let compactRing: CGFloat = 20
-    /// Fits "0:00" at the compact font; the timer text otherwise claims more.
-    static let compactCountdown: CGFloat = 44
+    static let rowSpacing: CGFloat = 8
+    static let glyphSpacing: CGFloat = 6
+    static let expandedInset: CGFloat = 6
+    /// Width slots for the countdown (monospaced digits): up to 59:59 where
+    /// there is room, up to 9:59 in the compact island.
+    static let wideCountdown = "00:00"
+    static let compactCountdown = "0:00"
 }
 
-#Preview("Lock Screen", as: .content, using: RestActivityAttributes(sessionTitle: "Upper body")) {
+// MARK: - Previews
+
+private extension RestActivityAttributes {
+    static let preview = RestActivityAttributes(sessionTitle: "Upper body")
+}
+
+private extension RestActivityAttributes.ContentState {
+    /// Chest dip, set 2 next, 1:43 of a 2:00 rest left.
+    static let resting = RestActivityAttributes.ContentState(
+        restStartedAt: .now.addingTimeInterval(-17), restEndsAt: .now.addingTimeInterval(103),
+        exerciseName: "Chest dip", nextSetFull: "Next: Chest dip · set 2 · 8 reps"
+    )
+    static let over = RestActivityAttributes.ContentState(
+        restStartedAt: nil, restEndsAt: nil,
+        exerciseName: "Chest dip", nextSetFull: "Next: Chest dip · set 2 · 8 reps"
+    )
+}
+
+#Preview("Lock Screen", as: .content, using: RestActivityAttributes.preview) {
     VESSRestActivity()
 } contentStates: {
-    RestActivityAttributes.ContentState(restStartedAt: .now.addingTimeInterval(-48), restEndsAt: .now.addingTimeInterval(72),
-                                        exerciseName: "Bench press", nextSet: "Set 3 · 72.5 kg × 8",
-                                        nextSetFull: "Next: Bench press · set 3 · 72.5 kg × 8")
-    RestActivityAttributes.ContentState(restStartedAt: nil, restEndsAt: nil,
-                                        exerciseName: "Bench press", nextSet: "Set 3 · 72.5 kg × 8",
-                                        nextSetFull: "Next: Bench press · set 3 · 72.5 kg × 8")
+    RestActivityAttributes.ContentState.resting
+    RestActivityAttributes.ContentState.over
+}
+
+#Preview("Island compact", as: .dynamicIsland(.compact), using: RestActivityAttributes.preview) {
+    VESSRestActivity()
+} contentStates: {
+    RestActivityAttributes.ContentState.resting
+    RestActivityAttributes.ContentState.over
+}
+
+#Preview("Island expanded", as: .dynamicIsland(.expanded), using: RestActivityAttributes.preview) {
+    VESSRestActivity()
+} contentStates: {
+    RestActivityAttributes.ContentState.resting
+    RestActivityAttributes.ContentState.over
+}
+
+#Preview("Island minimal", as: .dynamicIsland(.minimal), using: RestActivityAttributes.preview) {
+    VESSRestActivity()
+} contentStates: {
+    RestActivityAttributes.ContentState.resting
+    RestActivityAttributes.ContentState.over
 }
