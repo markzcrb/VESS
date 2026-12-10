@@ -57,10 +57,10 @@ struct StrengthSessionView: View {
                 if let session = engine.session ?? finishedSession {
                     VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                         hero(session)
+                        stats(session)
                         if session.exercises.isEmpty {
                             emptyState
                         } else {
-                            stats(session)
                             VStack(spacing: VESSSpacing.sm) {
                                 ForEach(Array(session.exercises.enumerated()), id: \.element.id) { position, exercise in
                                     StrengthExerciseBlock(
@@ -247,7 +247,7 @@ struct StrengthSessionView: View {
                 .accessibilityIdentifier("strength.addExercise")
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, VESSSpacing.xxl)
+        .padding(.top, VESSSpacing.md)
     }
 
     // MARK: Dock
