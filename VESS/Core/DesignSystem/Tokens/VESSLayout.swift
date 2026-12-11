@@ -228,6 +228,9 @@ enum VESSMotion {
     static let splashUndraw: TimeInterval = splashLetterDuration + 4 * splashLetterStagger
     static let splashUndrawProgress = Animation.linear(duration: splashUndraw)
     static let splashReveal = Animation.easeOut(duration: 0.25)
+    /// The root sheet's content swapping in place (Add › Start → W01,
+    /// W01 › Finish → summary): a cross-fade, so it stays under Reduce Motion.
+    static let sheetContentSwap = Animation.easeInOut(duration: 0.2)
     /// What replaces movement under Reduce Motion.
     static let reducedCrossfade = Animation.easeInOut(duration: 0.2)
     /// A Plan segment coming in: the old one is gone at once, so nothing

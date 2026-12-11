@@ -169,12 +169,20 @@ struct RootTabView: View {
                 if !showsStrength { addRequest = pendingAdd }
             }
         }) { item in
-            Group {
-                switch item {
-                case .add(let request): AddSheet(request: request)
-                case .strength: StrengthSessionView()
-                case .summary(let item): StrengthSummarySheet(summary: item.summary, display: item.display)
+            // One presentation for all three: Add › Start swaps to W01, and
+            // W01 › Finish to the summary, inside the same sheet, cross-fading
+            // (a different sheet id made SwiftUI dismiss and re-present,
+            // showing Today in between). Each item still builds fresh content.
+            ZStack {
+                Group {
+                    switch item {
+                    case .add(let request): AddSheet(request: request)
+                    case .strength: StrengthSessionView()
+                    case .summary(let item): StrengthSummarySheet(summary: item.summary, display: item.display)
+                    }
                 }
+                .id(item.contentID)
+                .transition(.opacity)
             }
             // Sheet content doesn't inherit the modifiers above `.sheet`:
             // the same actions again (Add › Strength › Start, UMEVA+ › Ask Coach).
@@ -331,11 +339,13 @@ struct RootTabView: View {
             // a queued "+" is moot.
             openStrength: VESSOpenStrengthAction {
                 pendingAdd = nil
-                showsStrength = true
+                withAnimation(VESSMotion.sheetContentSwap) { showsStrength = true }
             },
             // W01 › Finish: the saved session's summary takes W01's place.
             showStrengthSummary: VESSShowStrengthSummaryAction { summary, display in
-                sheet = .summary(StrengthSummaryItem(summary: summary, display: display))
+                withAnimation(VESSMotion.sheetContentSwap) {
+                    sheet = .summary(StrengthSummaryItem(summary: summary, display: display))
+                }
             }
         )
     }
@@ -528,7 +538,13 @@ private enum RootSheet: Identifiable {
     case strength
     case summary(StrengthSummaryItem)
 
-    var id: String {
+    /// The same for every case: going from one to another swaps the content
+    /// of the sheet on screen instead of dismissing it and presenting anew.
+    /// Only `nil` closes the sheet.
+    var id: String { "root" }
+
+    /// The content's identity inside the sheet (`.id`), so each item starts fresh.
+    var contentID: String {
         switch self {
         case .add(let request): "add-\(request.id)"
         case .strength: "strength"
