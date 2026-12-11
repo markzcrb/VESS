@@ -81,6 +81,8 @@ struct StrengthSessionView: View {
                                         onRemove: { remove(exercise) },
                                         onCheck: played
                                     )
+                                    // A picked exercise comes in instead of jumping into place.
+                                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: VESSMotion.cardInsertScale, anchor: .top)))
                                 }
                             }
                             // The dock holds the rest now: Add exercise stays reachable here.
@@ -115,7 +117,11 @@ struct StrengthSessionView: View {
         .sheet(item: $picker) { request in
             switch request {
             case .add:
-                StrengthExercisePicker(title: "Add exercise") { engine.addExercise($0) }
+                StrengthExercisePicker(title: "Add exercise") { exercise in
+                    withAnimation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.cardInsert) {
+                        engine.addExercise(exercise)
+                    }
+                }
             case .replace(let id):
                 StrengthExercisePicker(title: "Replace exercise") { engine.replaceExercise(id: id, with: $0) }
             }

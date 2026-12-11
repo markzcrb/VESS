@@ -231,6 +231,10 @@ enum VESSMotion {
     /// The root sheet's content swapping in place (Add › Start → W01,
     /// W01 › Finish → summary): a cross-fade, so it stays under Reduce Motion.
     static let sheetContentSwap = Animation.easeInOut(duration: 0.2)
+    /// W01: a picked exercise's card fades in from a slightly smaller
+    /// size. Reduce Motion: `reducedCrossfade`, opacity only.
+    static let cardInsert = Animation.spring(response: 0.35, dampingFraction: 0.9)
+    static let cardInsertScale: CGFloat = 0.96
     /// What replaces movement under Reduce Motion.
     static let reducedCrossfade = Animation.easeInOut(duration: 0.2)
     /// A Plan segment coming in: the old one is gone at once, so nothing

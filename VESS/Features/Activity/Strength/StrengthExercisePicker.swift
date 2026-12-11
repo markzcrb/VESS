@@ -11,13 +11,20 @@ struct StrengthExercisePicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var detail: StrengthExerciseRoute?
+    /// The store's list, read once: the picker adds no exercises, and a
+    /// fetch and sort on every keystroke isn't needed.
+    @State private var exercises: [StrengthExercise]?
 
     var body: some View {
-        let groups = Self.grouped(store.strengthExercises, query: query)
+        let all = exercises ?? store.strengthExercises
+        let groups = Self.grouped(all, query: query)
 
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+                // Lazy: only the groups on screen are built for the first
+                // frame. Eager, all 124 rows were, and the sheet's slide was
+                // half over by the time that frame landed.
+                LazyVStack(alignment: .leading, spacing: VESSSpacing.xl) {
                     VESSSearchField(prompt: "Search exercises", text: $query)
                         .accessibilityIdentifier("strength.picker.search")
                     if groups.isEmpty {
@@ -71,6 +78,7 @@ struct StrengthExercisePicker: View {
             .background(VESSColor.card)
             .vessSheetHeader(title, leading: .close { dismiss() })
         }
+        .onAppear { if exercises == nil { exercises = all } }
         .sheet(item: $detail) { route in
             StrengthExerciseDetailSheet(exerciseId: route.id, exerciseName: route.name)
         }
