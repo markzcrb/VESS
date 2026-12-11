@@ -40,6 +40,7 @@ struct StrengthSessionView: View {
     @State private var showError = false
     @State private var showsRest = false
     @State private var explainsRestNotification = false
+    @State private var keyboard = NumberPadFocus.shared
     @State private var successTicks = 0
     @State private var recordTicks = 0
 
@@ -105,8 +106,17 @@ struct StrengthSessionView: View {
             .vessSwipeActionsGroup()
             .background(VESSColor.background)
             .safeAreaInset(edge: .top, spacing: 0) { header }
+            // Out of the layout while a field is edited: riding up with the
+            // keyboard, the dock covered the row being edited. It fades out
+            // as editing begins (before the keyboard rises) and back in
+            // when it ends.
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if showsDock { dock }
+                ZStack {
+                    if showsDock, !keyboard.isEditingText {
+                        dock.transition(.opacity)
+                    }
+                }
+                .animation(VESSMotion.dockKeyboardFade, value: keyboard.isEditingText)
             }
             .toolbar(.hidden, for: .navigationBar)
             .vessKeyboardDoneButton()

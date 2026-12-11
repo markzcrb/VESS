@@ -169,6 +169,11 @@ final class NumberPadFocus {
     static let shared = NumberPadFocus()
 
     private(set) var isNumberPad = false
+    /// Any text field or view is being edited, from its begin editing to
+    /// its end (kept while focus moves between fields). Set before the
+    /// keyboard starts to rise, and with a hardware keyboard too, so a bar
+    /// docked at the bottom (W01's) can step aside.
+    private(set) var isEditingText = false
     /// The field being edited has a number pad (Done may still be waiting).
     @ObservationIgnored private var editsNumberPad = false
     @ObservationIgnored private var isKeyboardUp = false
@@ -195,6 +200,7 @@ final class NumberPadFocus {
                     let type = (note.object as? UITextField)?.keyboardType ?? (note.object as? UITextView)?.keyboardType
                     let focus = NumberPadFocus.shared
                     focus.field = note.object as? UIView
+                    if !focus.isEditingText { focus.isEditingText = true }
                     focus.editsNumberPad = type.map(NumberPadFocus.isNumberPad) ?? false
                     if !focus.editsNumberPad {
                         focus.isNumberPad = false
@@ -230,7 +236,11 @@ final class NumberPadFocus {
                     // editing (focus moving between number fields keeps Done).
                     DispatchQueue.main.async {
                         MainActor.assumeIsolated {
-                            if NumberPadFocus.shared.field == nil { NumberPadFocus.shared.isNumberPad = false }
+                            let focus = NumberPadFocus.shared
+                            if focus.field == nil {
+                                focus.isNumberPad = false
+                                if focus.isEditingText { focus.isEditingText = false }
+                            }
                         }
                     }
                 }

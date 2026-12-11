@@ -239,6 +239,9 @@ enum VESSMotion {
     /// spring for the cross-fade and the bar's width. Reduce Motion:
     /// `reducedCrossfade`.
     static let dockSwap = Animation.spring(response: 0.35, dampingFraction: 0.9)
+    /// W01's dock fading out while a field is edited, and back in after.
+    /// Opacity only, so the same with Reduce Motion.
+    static let dockKeyboardFade = Animation.easeInOut(duration: 0.15)
     /// What replaces movement under Reduce Motion.
     static let reducedCrossfade = Animation.easeInOut(duration: 0.2)
     /// A Plan segment coming in: the old one is gone at once, so nothing
