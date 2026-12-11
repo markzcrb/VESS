@@ -178,7 +178,6 @@ struct StrengthRestBar: View {
                 }
             }
         }
-        .transition(.opacity)
     }
 
     private func countdown(showsRing: Bool) -> some View {

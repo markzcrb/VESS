@@ -281,22 +281,32 @@ struct StrengthSessionView: View {
 
     // MARK: Dock
 
-    /// The workout clock, or the rest. One countdown on
-    /// screen: with the full rest timer (W02) open, the bar shows the clock.
+    /// The workout clock, or the rest. One countdown on screen: with the
+    /// full rest timer (W02) open, the bar shows the clock. The engine ends
+    /// the rest at zero (`AppRootView.endRest`), which swaps the bar back.
+    /// The choice is made here, outside the per-second timelines, so the
+    /// swap is one animated change: a cross-fade, and the bar widening from
+    /// the clock to the rest's controls (`VESSMotion.dockSwap`).
     private var dock: some View {
-        VESSDockedBar {
-            TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
-                let now = AppClock.now
-                Group {
-                    if let rest = engine.rest, !showsRest, rest.remaining(at: now) > 0 {
-                        StrengthRestBar(rest: rest, now: now) { showsRest = true }
-                    } else if let session = engine.session ?? finishedSession {
-                        clockBar(session, now: now)
+        let rest = showsRest ? nil : engine.rest
+        let session = engine.session ?? finishedSession
+        // Reduce Motion: always full width, so the swap is only a cross-fade.
+        return VESSDockedBar(fillsWidth: rest != nil || reduceMotion) {
+            ZStack {
+                if let rest {
+                    TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
+                        StrengthRestBar(rest: rest, now: AppClock.now) { showsRest = true }
                     }
+                    .transition(.opacity)
+                } else if let session {
+                    TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
+                        clockBar(session, now: AppClock.now)
+                    }
+                    .transition(.opacity)
                 }
-                .animation(reduceMotion ? nil : VESSMotion.selection, value: engine.rest == nil || showsRest)
             }
         }
+        .animation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.dockSwap, value: rest != nil)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
@@ -310,9 +320,7 @@ struct StrengthSessionView: View {
                 .minimumScaleFactor(0.6)
                 .accessibilityLabel(Text("Workout time"))
                 .accessibilityValue(Text(verbatim: StrengthDisplay.spoken(elapsed)))
-            Spacer(minLength: 0)
         }
-        .transition(.opacity)
     }
 
     // MARK: Actions

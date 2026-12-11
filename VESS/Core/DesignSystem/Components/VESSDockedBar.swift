@@ -7,15 +7,26 @@ import SwiftUI
 ///     .safeAreaInset(edge: .bottom, spacing: 0) {
 ///         VESSDockedBar { … }
 ///     }
+///
+/// `fillsWidth: false` hugs the content, centred; animate a change of it
+/// and the bar's width follows. Below the accessibility sizes the height is
+/// pinned to `VESSDock.minHeight`, so swapping the content never moves it.
 struct VESSDockedBar<Content: View>: View {
+    var fillsWidth = true
     @ViewBuilder let content: Content
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
+        let pinsHeight = !dynamicTypeSize.isAccessibilitySize
         content
             .padding(.horizontal, VESSSpacing.md)
             .padding(.vertical, VESSSpacing.xs)
-            .frame(maxWidth: .infinity, minHeight: VESSDock.minHeight)
+            .frame(maxWidth: fillsWidth ? .infinity : nil,
+                   minHeight: VESSDock.minHeight,
+                   maxHeight: pinsHeight ? VESSDock.minHeight : nil)
             .modifier(DockedGlass())
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.bottom, VESSSpacing.xs)
     }
