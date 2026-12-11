@@ -144,10 +144,10 @@ struct StrengthRestSheet: View {
 }
 
 /// The rest in W01's docked bar: a small ring and the countdown, which opens
-/// W02, then −15 s, +15 s and Skip.
+/// W02, then −15 s, +15 s and Skip. Only the countdown ticks each second
+/// (its own timeline); the layout and the buttons stay put.
 struct StrengthRestBar: View {
     let rest: RestTimer
-    let now: Date
     let onExpand: () -> Void
 
     @Environment(StrengthSessionEngine.self) private var engine
@@ -181,6 +181,12 @@ struct StrengthRestBar: View {
     }
 
     private func countdown(showsRing: Bool) -> some View {
+        TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
+            countdown(showsRing: showsRing, now: AppClock.now)
+        }
+    }
+
+    private func countdown(showsRing: Bool, now: Date) -> some View {
         let left = rest.remaining(at: now).rounded(.up)
         // Animated, the arc glides to where it will be at the next tick.
         let progress = reduceMotion ? rest.fractionLeft(at: now) : rest.fractionLeft(at: now.addingTimeInterval(1))
@@ -197,6 +203,7 @@ struct StrengthRestBar: View {
                     .foregroundStyle(VESSColor.text)
                     .lineLimit(1)
                     .fixedSize()
+                    .vessNumericText(value: left)
             }
             .frame(minHeight: VESSHitTarget.minimum)
             .contentShape(Rectangle())

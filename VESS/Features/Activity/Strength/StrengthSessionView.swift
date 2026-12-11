@@ -227,17 +227,8 @@ struct StrengthSessionView: View {
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
-                let elapsed = AppClock.now.timeIntervalSince(session.start)
-                Text(verbatim: StrengthDisplay.clock(elapsed))
-                    .vessTextStyle(.timerHero)
-                    .foregroundStyle(VESSColor.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .accessibilityLabel(Text("Workout time"))
-                    .accessibilityValue(Text(verbatim: StrengthDisplay.spoken(elapsed)))
-            }
+            StrengthWorkoutClock(start: session.start, style: .timerHero, minimumScaleFactor: 0.5)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -294,9 +285,10 @@ struct StrengthSessionView: View {
     /// The workout clock, or the rest. One countdown on screen: with the
     /// full rest timer (W02) open, the bar shows the clock. The engine ends
     /// the rest at zero (`AppRootView.endRest`), which swaps the bar back.
-    /// The choice is made here, outside the per-second timelines, so the
-    /// swap is one animated change: a cross-fade, and the bar widening from
-    /// the clock to the rest's controls (`VESSMotion.dockSwap`).
+    /// The choice is made here, outside the per-second timelines (each
+    /// side's clock owns its own), so the swap is one animated change: a
+    /// cross-fade, and the bar widening from the clock to the rest's
+    /// controls (`VESSMotion.dockSwap`).
     private var dock: some View {
         let rest = showsRest ? nil : engine.rest
         let session = engine.session ?? finishedSession
@@ -304,33 +296,16 @@ struct StrengthSessionView: View {
         return VESSDockedBar(fillsWidth: rest != nil || reduceMotion) {
             ZStack {
                 if let rest {
-                    TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
-                        StrengthRestBar(rest: rest, now: AppClock.now) { showsRest = true }
-                    }
-                    .transition(.opacity)
+                    StrengthRestBar(rest: rest) { showsRest = true }
+                        .transition(.opacity)
                 } else if let session {
-                    TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
-                        clockBar(session, now: AppClock.now)
-                    }
-                    .transition(.opacity)
+                    StrengthWorkoutClock(start: session.start, style: .timerBar, minimumScaleFactor: 0.6)
+                        .transition(.opacity)
                 }
             }
         }
         .animation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.dockSwap, value: rest != nil)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-    }
-
-    private func clockBar(_ session: WorkoutSession, now: Date) -> some View {
-        let elapsed = now.timeIntervalSince(session.start)
-        return HStack(spacing: VESSSpacing.sm) {
-            Text(verbatim: StrengthDisplay.clock(elapsed))
-                .vessTextStyle(.timerBar)
-                .foregroundStyle(VESSColor.text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .accessibilityLabel(Text("Workout time"))
-                .accessibilityValue(Text(verbatim: StrengthDisplay.spoken(elapsed)))
-        }
     }
 
     // MARK: Actions
@@ -400,6 +375,29 @@ struct StrengthSessionView: View {
     private func saveNote() {
         if let noteExercise { engine.setNote(noteText, exerciseID: noteExercise) }
         noteExercise = nil
+    }
+}
+
+/// W01's running workout clock, in the hero and in the dock. It owns its
+/// per-second timeline, so a tick redraws only this text; the digits roll
+/// (`vessNumericText`, instant with Reduce Motion).
+struct StrengthWorkoutClock: View {
+    let start: Date
+    let style: VESSTextStyle
+    var minimumScaleFactor: CGFloat = 1
+
+    var body: some View {
+        TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
+            let elapsed = AppClock.now.timeIntervalSince(start)
+            Text(verbatim: StrengthDisplay.clock(elapsed))
+                .vessTextStyle(style)
+                .foregroundStyle(VESSColor.text)
+                .lineLimit(1)
+                .minimumScaleFactor(minimumScaleFactor)
+                .vessNumericText(value: Int(elapsed))
+                .accessibilityLabel(Text("Workout time"))
+                .accessibilityValue(Text(verbatim: StrengthDisplay.spoken(elapsed)))
+        }
     }
 }
 
