@@ -84,14 +84,15 @@ final class StrengthSessionUITests: XCTestCase {
         check1.tap()
         XCTAssertTrue(check1.isSelected, "Set 1 is done")
 
-        // The check starts the rest in the bottom bar, in place of Add
-        // exercise; tapping the bar opens W02 and the bar's countdown hides
-        // (one timer on screen); Skip ends it.
+        // The check starts the rest in the bottom bar, in place of the
+        // clock; Add exercise stays at the end of the list. Tapping the bar
+        // opens W02 and the bar's countdown hides (one timer on screen);
+        // Skip ends it.
         let rest = app.descendants(matching: .any)["strength.rest"]
         XCTAssertTrue(rest.waitForExistence(timeout: 5), "The rest bar appears after a set is checked")
         XCTAssertTrue(app.buttons["strength.rest.plus"].exists, "+15 s in the bar")
         XCTAssertTrue(app.buttons["strength.rest.minus"].exists, "−15 s in the bar")
-        XCTAssertFalse(addExercise.exists, "the bar shows the rest instead of Add exercise")
+        XCTAssertTrue(addExercise.exists, "Add exercise stays at the end of the list during the rest")
         rest.tap()
         let restSheet = app.descendants(matching: .any)["strength.restSheet"]
         XCTAssertTrue(restSheet.waitForExistence(timeout: 5), "The rest timer opens")
@@ -103,7 +104,7 @@ final class StrengthSessionUITests: XCTestCase {
         skip.tap()
         XCTAssertTrue(restSheet.waitForNonExistence(timeout: 5), "Skip closes the rest timer")
         XCTAssertFalse(rest.exists, "and the rest is over")
-        XCTAssertTrue(addExercise.waitForExistence(timeout: 5), "the bar offers Add exercise again")
+        XCTAssertTrue(addExercise.exists, "Add exercise is still at the end of the list")
 
         // Set 2: the same values, then checked.
         replace(app.textFields["strength.set.0.1.kg"], with: "60", in: app)

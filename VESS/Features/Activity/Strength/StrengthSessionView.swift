@@ -2,8 +2,8 @@ import SwiftUI
 
 /// W01: the strength session in progress, as a full-height sheet. Minimize
 /// and Finish on top, the day and the running clock, three stat tiles, every
-/// exercise as a card, and a docked bar: the clock and Add exercise, or the
-/// rest with −15 s, +15 s and Skip. Renders `StrengthSessionEngine` and
+/// exercise as a card with Add exercise after them, and a docked bar: the
+/// clock, or the rest with −15 s, +15 s and Skip. Renders `StrengthSessionEngine` and
 /// calls it; the sheet closing (Minimize) keeps the session.
 struct StrengthSessionView: View {
     @Environment(StrengthSessionEngine.self) private var engine
@@ -85,14 +85,13 @@ struct StrengthSessionView: View {
                                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: VESSMotion.cardInsertScale, anchor: .top)))
                                 }
                             }
-                            // The dock holds the rest now: Add exercise stays reachable here.
-                            if engine.rest != nil, !showsRest {
-                                Button { picker = .add } label: {
-                                    Label("Add exercise", systemImage: "plus")
-                                }
-                                .buttonStyle(.vessSecondary)
-                                .accessibilityIdentifier("strength.addExercise.duringRest")
+                            // Always here, at the end of the list, so nothing
+                            // reflows when a rest starts or ends.
+                            Button { picker = .add } label: {
+                                Label("Add exercise", systemImage: "plus")
                             }
+                            .buttonStyle(.vessSecondary)
+                            .accessibilityIdentifier("strength.addExercise")
                         }
                     }
                     .padding(.horizontal, VESSSpacing.screenInset)
@@ -282,7 +281,7 @@ struct StrengthSessionView: View {
 
     // MARK: Dock
 
-    /// The workout clock and Add exercise, or the rest. One countdown on
+    /// The workout clock, or the rest. One countdown on
     /// screen: with the full rest timer (W02) open, the bar shows the clock.
     private var dock: some View {
         VESSDockedBar {
@@ -312,12 +311,6 @@ struct StrengthSessionView: View {
                 .accessibilityLabel(Text("Workout time"))
                 .accessibilityValue(Text(verbatim: StrengthDisplay.spoken(elapsed)))
             Spacer(minLength: 0)
-            Button { picker = .add } label: {
-                Label("Add exercise", systemImage: "plus")
-            }
-            .buttonStyle(.vessSecondary)
-            .fixedSize()
-            .accessibilityIdentifier("strength.addExercise")
         }
         .transition(.opacity)
     }
