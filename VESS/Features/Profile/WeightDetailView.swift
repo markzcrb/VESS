@@ -54,8 +54,9 @@ struct WeightDetailView: View {
                 .padding(.vertical, VESSSpacing.lg)
             }
         }
-        .background(VESSColor.background)
+        .vessScreenBackground()
         .vessDetailTitle("Weight")
+        .vessHidesTabBar()
     }
 
     @ViewBuilder
