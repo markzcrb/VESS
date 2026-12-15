@@ -91,7 +91,8 @@ final class NavigationStabilityUITests: XCTestCase {
     /// You › Notifications › back, 10 times: the You list stays where it
     /// was, and a tap afterwards opens the row that was tapped. (The sweep
     /// once saw the rows land 49 pt lower after a back, and a tap open Habits
-    /// instead of Supplements.)
+    /// instead of Supplements.) Help is Notifications' neighbour since the
+    /// You rows moved into cards.
     @MainActor
     func testYouScrollPositionSurvivesBack() throws {
         let app = launch()
@@ -99,12 +100,12 @@ final class NavigationStabilityUITests: XCTestCase {
         XCTAssertTrue(youTab.waitForExistence(timeout: 10))
         youTab.tap()
         let notifications = app.buttons["Notifications"].firstMatch
-        let supplements = app.buttons["Supplements"].firstMatch
-        for _ in 0..<8 where !(notifications.isHittable && supplements.isHittable) {
+        let help = app.buttons["Help"].firstMatch
+        for _ in 0..<8 where !(notifications.isHittable && help.isHittable) {
             app.swipeUp()
         }
-        XCTAssertTrue(notifications.isHittable && supplements.isHittable, "Can't reach the rows")
-        let before = supplements.frame.minY
+        XCTAssertTrue(notifications.isHittable && help.isHittable, "Can't reach the rows")
+        let before = help.frame.minY
 
         for round in 1...10 {
             notifications.tap()
@@ -114,10 +115,10 @@ final class NavigationStabilityUITests: XCTestCase {
             XCTAssertTrue(youTab.waitForExistence(timeout: 5))
             // Let the pop and the tab bar's return settle.
             Thread.sleep(forTimeInterval: 0.6)
-            XCTAssertEqual(supplements.frame.minY, before, accuracy: 1, "The You list moved after back (\(round))")
+            XCTAssertEqual(help.frame.minY, before, accuracy: 1, "The You list moved after back (\(round))")
         }
 
-        supplements.tap()
-        XCTAssertTrue(app.navigationBars["Supplements"].waitForExistence(timeout: 5), "The tap didn't open Supplements")
+        help.tap()
+        XCTAssertTrue(app.navigationBars["Help"].waitForExistence(timeout: 5), "The tap didn't open Help")
     }
 }

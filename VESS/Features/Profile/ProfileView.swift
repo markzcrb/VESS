@@ -407,11 +407,14 @@ struct ProfileToggleRow: View {
     var subtitle: Text?
     @Binding var isOn: Bool
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         Toggle(isOn: $isOn) {
-            // The icon sits by the title, not centred on a long subtitle.
+            // The icon sits by the title, not centred on a long subtitle;
+            // at accessibility sizes it goes, as in VESSListRow.
             HStack(alignment: .top, spacing: VESSRow<EmptyView, EmptyView>.leadingGap) {
-                if let systemImage { VESSRowIcon(systemImage: systemImage) }
+                if let systemImage, !dynamicTypeSize.isAccessibilitySize { VESSRowIcon(systemImage: systemImage) }
                 VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                     title
                         .vessTextStyle(.bodyM)

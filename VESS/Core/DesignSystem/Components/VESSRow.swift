@@ -39,10 +39,14 @@ struct VESSCardGroup<Content: View>: View {
     @ViewBuilder let content: Content
 
     @ScaledMetric(relativeTo: .body) private var iconWidth = VESSSize.rowIcon
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous)
-        VESSRowGroup(dividerInset: iconWidth + VESSRow<EmptyView, EmptyView>.leadingGap) { content }
+        // Rows drop their icons at accessibility sizes, so the hairlines
+        // run from the card's inset there.
+        let inset = dynamicTypeSize.isAccessibilitySize ? 0 : iconWidth + VESSRow<EmptyView, EmptyView>.leadingGap
+        VESSRowGroup(dividerInset: inset) { content }
             .padding(.horizontal, VESSSpacing.md)
             .background(VESSColor.card, in: shape)
             .overlay(shape.strokeBorder(VESSColor.divider, lineWidth: 1))
@@ -157,7 +161,9 @@ struct VESSListRow<Trailing: View>: View {
 
         HStack(spacing: VESSSpacing.xs) {
             VESSRow(title: title, subtitle: subtitle, subtitleLineLimit: subtitleLineLimit) {
-                if let systemImage { VESSRowIcon(systemImage: systemImage) }
+                // At accessibility sizes the icon goes, as in VESSStatusRow,
+                // so titles keep the width and never break mid-word.
+                if let systemImage, !isStacked { VESSRowIcon(systemImage: systemImage) }
             } trailing: {
                 HStack(spacing: VESSSpacing.xs) {
                     value?

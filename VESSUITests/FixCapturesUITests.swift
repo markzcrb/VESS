@@ -58,7 +58,9 @@ final class FixCapturesUITests: XCTestCase {
             let app = launch(appearance, extra)
             tap(app.tabBars.buttons["You"], in: app)
             XCTAssertTrue(app.staticTexts["you.header"].firstMatch.waitForExistence(timeout: 10) || app.otherElements["you.header"].waitForExistence(timeout: 5))
-            for page in 1...(name.hasPrefix("ax5") ? 6 : 3) {
+            // Let You settle before the first swipe, or page 2 repeats page 1.
+            Thread.sleep(forTimeInterval: 1.5)
+            for page in 1...(name.hasPrefix("ax5") ? 10 : 4) {
                 try capture("you-cards", "you-\(page)-\(name)")
                 app.swipeUp()
             }
