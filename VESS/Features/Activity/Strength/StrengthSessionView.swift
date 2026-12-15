@@ -29,6 +29,8 @@ struct StrengthSessionView: View {
     }
 
     @State private var picker: PickerRequest?
+    /// What the picker chose, applied when it has gone down (`applyPick`).
+    @State private var pendingPick: (PickerRequest, StrengthExercise)?
     @State private var history: StrengthExerciseRoute?
     /// The exercise whose note is being edited.
     @State private var noteExercise: UUID?
@@ -156,20 +158,15 @@ struct StrengthSessionView: View {
         }
         .vessHaptic(.success, trigger: successTicks)
         .vessHaptic(.record, trigger: recordTicks)
-        .sheet(item: $picker) { request in
+        // The pick is applied once the picker is fully down: applied while
+        // it slid down, the new card's layout stalled the dismissal and the
+        // sheet jumped.
+        .sheet(item: $picker, onDismiss: applyPick) { request in
             switch request {
             case .add:
-                StrengthExercisePicker(title: "Add exercise") { exercise in
-                    // Reduce Motion: the first exercise replaces the empty
-                    // state in one cross-fade; later ones fade on their own
-                    // (the card's transition) while the list moves at once.
-                    let reduced = hasExercises ? nil : VESSMotion.reducedCrossfade
-                    withAnimation(reduceMotion ? reduced : VESSMotion.cardInsert) {
-                        engine.addExercise(exercise)
-                    }
-                }
+                StrengthExercisePicker(title: "Add exercise") { pendingPick = (.add, $0) }
             case .replace(let id):
-                StrengthExercisePicker(title: "Replace exercise") { engine.replaceExercise(id: id, with: $0) }
+                StrengthExercisePicker(title: "Replace exercise") { pendingPick = (.replace(id), $0) }
             }
         }
         .sheet(item: $history) { route in
@@ -361,6 +358,23 @@ struct StrengthSessionView: View {
     }
 
     // MARK: Actions
+
+    private func applyPick() {
+        guard let (request, exercise) = pendingPick else { return }
+        pendingPick = nil
+        switch request {
+        case .add:
+            // Reduce Motion: the first exercise replaces the empty state in
+            // one cross-fade; later ones fade on their own (the card's
+            // transition) while the list moves at once.
+            let reduced = hasExercises ? nil : VESSMotion.reducedCrossfade
+            withAnimation(reduceMotion ? reduced : VESSMotion.cardInsert) {
+                engine.addExercise(exercise)
+            }
+        case .replace(let id):
+            engine.replaceExercise(id: id, with: exercise)
+        }
+    }
 
     private func played(_ check: StrengthSessionEngine.SetCheck) {
         guard case .done(let isNewBest) = check else { return }
