@@ -375,11 +375,13 @@ nonisolated struct HealthKitService: HealthService {
     private func weights(since start: Date) async throws -> [BodyMassSample] {
         let query = HKSampleQueryDescriptor(
             predicates: [.quantitySample(type: HKQuantityType(.bodyMass), predicate: HKQuery.predicateForSamples(withStart: start, end: nil))],
-            sortDescriptors: [SortDescriptor(\.endDate)],
+            // Newest first, so a busy source loses its oldest readings, not
+            // its latest; returned oldest first.
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
             limit: 500
         )
         do {
-            return try await query.result(for: store).map {
+            return try await query.result(for: store).reversed().map {
                 BodyMassSample(kilograms: $0.quantity.doubleValue(for: .gramUnit(with: .kilo)), measuredAt: $0.endDate)
             }
         } catch let error as HKError where error.code == .errorNoData {
