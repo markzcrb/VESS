@@ -281,7 +281,7 @@ private struct ChoosingIndex: Identifiable {
 /// "Resets at 02:00": when the AI limits count again (00:00 UTC), in the
 /// user's time.
 /// Today's AI uses are used up. Free: the free line and "Get more with UMEVA+";
-/// UMEVA+: "You've used today's 15. Resets at 1:00." The number is the
+/// UMEVA+: "You've used today's 30. Resets at 1:00." The number is the
 /// server's limit for the account's plan.
 enum AILimitText {
     static func reached(_ feature: AIFeature, plan: PlanStore, now: Date) -> String {
