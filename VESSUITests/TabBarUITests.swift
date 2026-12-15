@@ -260,7 +260,7 @@ final class TabBarUITests: XCTestCase {
         let app = launch()
         tab(app, "You")
         let cards = [("you.header", "Body"), ("you.stats.sleep", "Sleep"), ("you.stats.heart", "Heart"), ("you.stats.steps", "Steps"),
-                     ("you.stats.nutrition", "Fuel"), ("you.stats.water", "Hydration"), ("you.stats.weight", "Body")]
+                     ("you.stats.nutrition", "Fuel"), ("you.stats.water", "Hydration"), ("you.stats.weight", "Weight")]
         for (id, title) in cards {
             checkPushes(app, title: title, root: "You") {
                 let card = app.buttons[id].firstMatch

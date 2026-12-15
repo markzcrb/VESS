@@ -361,6 +361,61 @@ nonisolated enum BodyRules {
     }
 }
 
+// MARK: - Weight trend
+
+/// You › Weight: the weighings in a period and a smoothed trend through
+/// them. The trend at each weighing is the mean of every weighing in the
+/// 7 days up to it, so one day's reading moves it less. Facts only: no
+/// verdict, no goal, and nothing at all during pregnancy (`shows`).
+nonisolated enum WeightTrend {
+    nonisolated enum Period: Int, CaseIterable, Sendable {
+        case week = 7, month = 30, quarter = 90
+        var days: Int { rawValue }
+    }
+
+    static let smoothingDays = 7
+
+    /// No trend or change during pregnancy.
+    static func shows(profile: UserProfile) -> Bool { !profile.pregnant }
+
+    /// The trend at each weighing, oldest first. `weights` oldest first.
+    static func smoothed(_ weights: [BodyMassSample], calendar: Calendar) -> [TimedValue] {
+        weights.map { sample in
+            let from = calendar.date(byAdding: .day, value: -smoothingDays, to: sample.measuredAt) ?? sample.measuredAt
+            let window = weights.filter { $0.measuredAt > from && $0.measuredAt <= sample.measuredAt }
+            let mean = window.reduce(0) { $0 + $1.kilograms } / Double(max(window.count, 1))
+            return TimedValue(date: sample.measuredAt, value: mean)
+        }
+    }
+
+    /// The first moment of a period: midnight `days - 1` days before today.
+    static func start(of period: Period, now: Date, calendar: Calendar) -> Date {
+        let today = calendar.startOfDay(for: now)
+        return calendar.date(byAdding: .day, value: -(period.days - 1), to: today) ?? today
+    }
+
+    /// The weighings in the period, oldest first.
+    static func weighings(_ weights: [BodyMassSample], in period: Period, now: Date, calendar: Calendar) -> [BodyMassSample] {
+        let start = start(of: period, now: now, calendar: calendar)
+        return weights.filter { $0.measuredAt >= start && $0.measuredAt <= now }
+    }
+
+    /// The trend line in the period, smoothed over the whole history so the
+    /// period's first point counts the days just before it.
+    static func line(_ weights: [BodyMassSample], in period: Period, now: Date, calendar: Calendar) -> [TimedValue] {
+        let start = start(of: period, now: now, calendar: calendar)
+        return smoothed(weights, calendar: calendar).filter { $0.date >= start && $0.date <= now }
+    }
+
+    /// The trend's change over the period: last point minus first. `nil`
+    /// with fewer than two weighings on different days in the period.
+    static func change(_ weights: [BodyMassSample], in period: Period, now: Date, calendar: Calendar) -> Double? {
+        let line = line(weights, in: period, now: now, calendar: calendar)
+        guard let first = line.first, let last = line.last, !calendar.isDate(first.date, inSameDayAs: last.date) else { return nil }
+        return last.value - first.value
+    }
+}
+
 // MARK: - Patterns
 
 /// Patterns between days, as Insights shows them: only with at least five

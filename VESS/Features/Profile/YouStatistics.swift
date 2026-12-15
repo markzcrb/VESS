@@ -356,17 +356,23 @@ struct YouStatistics: View {
         if kilograms > 0 {
             let value = VESSFormat.quantity(kilograms)
             let fromHealth = latest.map { $0.measuredAt > profile.updatedAt } ?? false
-            let monthAgo = calendar.date(byAdding: .day, value: -30, to: now) ?? now
-            let recent = (health.state.snapshot?.weights ?? []).filter { $0.measuredAt >= monthAgo }
-            let detail = weightSource(fromHealth ? latest : nil)
+            let history = health.state.snapshot?.weightHistory ?? []
+            // Nothing about change during pregnancy.
+            let showsTrend = WeightTrend.shows(profile: profile)
+            let change = showsTrend ? WeightTrend.change(history, in: .month, now: now, calendar: calendar) : nil
+            let line = showsTrend ? WeightTrend.line(history, in: .month, now: now, calendar: calendar) : []
+            let detail: Text = change.map { change in
+                let kg = change.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)))
+                return abs(change) < 0.05 ? Text("30-day trend: no change") : Text("30-day trend: \(kg)\u{00A0}kg")
+            } ?? weightSource(fromHealth ? latest : nil)
             VESSStatCard(
                 systemImage: "scalemass.fill", title: "Weight", tint: VESSColor.secondaryText,
                 content: .value(VESSStatValue(text: String(localized: "\(value)\u{00A0}kg"), numbers: [value]), detail: detail),
                 accessibilityLabel: Text("Weight, \(value) kilograms, \(detail)"),
-                action: { path.append(ProfileRoute.body) }
+                action: { path.append(ProfileRoute.weight) }
             ) {
-                if recent.count >= 2 {
-                    VESSMiniLine(values: recent.map(\.kilograms), tint: VESSColor.text, connectsGaps: true)
+                if line.count >= 2 {
+                    VESSMiniLine(values: line.map(\.value), tint: VESSColor.text, connectsGaps: true)
                 }
             }
             .accessibilityIdentifier("you.stats.weight")

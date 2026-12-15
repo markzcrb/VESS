@@ -268,7 +268,7 @@ struct ProfileView: View {
 
 /// The You screens, pushed by value on the You stack.
 enum ProfileRoute: Hashable {
-    case goals, body, nutrition, supplements, appleHealth, notifications, privacy, settings, help, habits, account, sober, shopping, sources
+    case goals, body, weight, nutrition, supplements, appleHealth, notifications, privacy, settings, help, habits, account, sober, shopping, sources
     case helpArticle(HelpArticle)
 }
 
@@ -278,6 +278,7 @@ extension View {
             switch route {
             case .goals: GoalsView()
             case .body: BodyView()
+            case .weight: WeightDetailView()
             case .nutrition: NutritionPreferencesView()
             case .supplements: SupplementsView()
             case .appleHealth: AppleHealthView()
