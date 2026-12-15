@@ -127,6 +127,8 @@ struct CoachView: View {
             chartDetail(metric)
         }
         .sheet(isPresented: $showSignIn) { AISignInSheet() }
+        // From the limit line in the footer or the failure row.
+        .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
         .vessAIConsent(.coach, isPresented: $showConsent) {
             // A new question, or the Retry that asked for consent again.
             if let question = pendingQuestion { send(question) } else { request() }
@@ -197,7 +199,7 @@ struct CoachView: View {
                     .buttonStyle(.vessQuick)
             case .dailyLimit:
                 if AILimitText.offersPlus(planStore) {
-                    Button("Get UMEVA+") { showPlus = true }
+                    Button("Get more with UMEVA+") { showPlus = true }
                         .buttonStyle(.vessQuick)
                         .accessibilityIdentifier("coach.getPlus")
                 }
@@ -205,7 +207,6 @@ struct CoachView: View {
                 EmptyView()
             }
         }
-        .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
     }
 
     // MARK: Composer
@@ -292,19 +293,28 @@ struct CoachView: View {
     }
 
     private var footer: some View {
-        Group {
-            if let left = remainingToday, account.isSignedIn {
-                Text("^[\(left) question](inflect: true) left today · \(AIQuotaText.resets(after: AppClock.now)) Coach can make mistakes.")
-            } else {
-                Text("Coach can make mistakes. Check anything important.")
+        VStack(spacing: VESSSpacing.xs) {
+            Group {
+                if let left = remainingToday, account.isSignedIn {
+                    Text("^[\(left) question](inflect: true) left today · \(AIQuotaText.resets(after: AppClock.now)) Coach can make mistakes.")
+                } else {
+                    Text("Coach can make mistakes. Check anything important.")
+                }
+            }
+            .vessTextStyle(.caption)
+            .foregroundStyle(VESSColor.tertiaryText)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .accessibilityIdentifier("coach.footer")
+            // None left on the free plan: the way to more, unless the
+            // failure row above already offers it.
+            if remainingToday == 0, account.isSignedIn, failure != .dailyLimit, AILimitText.offersPlus(planStore) {
+                Button("Get more with UMEVA+") { showPlus = true }
+                    .buttonStyle(.vessQuick)
+                    .accessibilityIdentifier("coach.footer.getPlus")
             }
         }
-        .vessTextStyle(.caption)
-        .foregroundStyle(VESSColor.tertiaryText)
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity)
-        .accessibilityIdentifier("coach.footer")
     }
 
     // MARK: Sending

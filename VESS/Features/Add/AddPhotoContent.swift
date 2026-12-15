@@ -321,6 +321,12 @@ struct AddPhotoContent: View {
                         .foregroundStyle(VESSColor.text)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
+                    // Free plan: the way to more first; UMEVA+ sees only the reset time.
+                    if AILimitText.offersPlus(planStore) {
+                        Button("Get more with UMEVA+") { showPlus = true }
+                            .buttonStyle(.vessPrimary)
+                            .accessibilityIdentifier("photo.outOfEstimates.getPlus")
+                    }
                     Button("Log manually", action: onSearchInstead)
                         .buttonStyle(.vessSecondary)
                         .accessibilityIdentifier("photo.logManually")
@@ -680,7 +686,7 @@ struct AddPhotoContent: View {
                     .buttonStyle(.vessPrimary)
             } else if error == .dailyLimit {
                 if AILimitText.offersPlus(planStore) {
-                    Button("Get UMEVA+") { showPlus = true }
+                    Button("Get more with UMEVA+") { showPlus = true }
                         .buttonStyle(.vessPrimary)
                         .accessibilityIdentifier("photo.getPlus")
                 }
