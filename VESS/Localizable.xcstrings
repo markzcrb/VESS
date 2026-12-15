@@ -8203,6 +8203,9 @@
     "Strength statistics" : {
       "comment" : "Activity: the row under Workouts that opens W04."
     },
+    "Strength units" : {
+
+    },
     "Strength workout" : {
       "comment" : "Workout summary: the title of a session started without a name."
     },
@@ -9075,9 +9078,6 @@
     "Unit: %@" : {
 
     },
-    "Units" : {
-
-    },
     "Unlock" : {
 
     },
@@ -9178,9 +9178,6 @@
 
     },
     "use today" : {
-
-    },
-    "Used for strength weights" : {
 
     },
     "Used it all" : {

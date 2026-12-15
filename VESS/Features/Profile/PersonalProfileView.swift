@@ -116,7 +116,7 @@ struct PersonalProfileView: View {
                         Button { update { $0.activityLevel = level } } label: { Text(level.title) }
                     }
                 }
-                menuRow(title: "Units", subtitle: "Used for strength weights", value: Text(unitTitle(profile.strengthWeightUnit ?? .kilograms)), id: "profile.units") {
+                menuRow(title: "Strength units", value: Text(unitTitle(profile.strengthWeightUnit ?? .kilograms)), id: "profile.units") {
                     ForEach(WeightUnit.allCases, id: \.self) { unit in
                         Button { update { $0.strengthWeightUnit = unit } } label: { Text(unitTitle(unit)) }
                     }
