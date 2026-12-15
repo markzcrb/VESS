@@ -130,12 +130,13 @@ private struct WeightTrendChart: View {
         let low = ((values.min() ?? 0) - 0.5).rounded(.down)
         let high = ((values.max() ?? 0) + 0.5).rounded(.up)
         Chart {
-            ForEach(weighings, id: \.measuredAt) { sample in
+            // By position: two sources can share a timestamp.
+            ForEach(Array(weighings.enumerated()), id: \.offset) { _, sample in
                 PointMark(x: .value("Day", sample.measuredAt), y: .value("Weight", sample.kilograms))
                     .foregroundStyle(VESSColor.secondaryText)
                     .symbolSize(24)
             }
-            ForEach(line, id: \.date) { point in
+            ForEach(Array(line.enumerated()), id: \.offset) { _, point in
                 LineMark(x: .value("Day", point.date), y: .value("Trend", point.value))
                     .foregroundStyle(VESSColor.text)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
