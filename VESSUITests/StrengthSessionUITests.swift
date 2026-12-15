@@ -85,14 +85,14 @@ final class StrengthSessionUITests: XCTestCase {
         XCTAssertTrue(check1.isSelected, "Set 1 is done")
 
         // The check starts the rest in the bottom bar, in place of the
-        // clock; Add exercise stays at the end of the list. Tapping the bar
+        // clock and Add exercise, which moves to the end of the list. Tapping the bar
         // opens W02 and the bar's countdown hides (one timer on screen);
         // Skip ends it.
         let rest = app.descendants(matching: .any)["strength.rest"]
         XCTAssertTrue(rest.waitForExistence(timeout: 5), "The rest bar appears after a set is checked")
         XCTAssertTrue(app.buttons["strength.rest.plus"].exists, "+15 s in the bar")
         XCTAssertTrue(app.buttons["strength.rest.minus"].exists, "−15 s in the bar")
-        XCTAssertTrue(addExercise.exists, "Add exercise stays at the end of the list during the rest")
+        XCTAssertTrue(addExercise.waitForExistence(timeout: 5), "Add exercise moves to the end of the list during the rest")
 
         // While a field is edited the dock is gone entirely (no bar riding
         // up with the keyboard); Done brings it back.
@@ -111,7 +111,7 @@ final class StrengthSessionUITests: XCTestCase {
         skip.tap()
         XCTAssertTrue(restSheet.waitForNonExistence(timeout: 5), "Skip closes the rest timer")
         XCTAssertFalse(rest.exists, "and the rest is over")
-        XCTAssertTrue(addExercise.exists, "Add exercise is still at the end of the list")
+        XCTAssertTrue(addExercise.waitForExistence(timeout: 5), "Add exercise is back in the dock next to the clock")
 
         // Set 2: the same values, then checked.
         replace(app.textFields["strength.set.0.1.kg"], with: "60", in: app)

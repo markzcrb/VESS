@@ -174,6 +174,10 @@ final class NumberPadFocus {
     /// keyboard starts to rise, and with a hardware keyboard too, so a bar
     /// docked at the bottom (W01's) can step aside.
     private(set) var isEditingText = false
+    /// A software keyboard is on screen or on its way: from keyboardWillShow
+    /// to keyboardDidHide, so a bar docked at the bottom comes back only
+    /// once the keyboard is fully down.
+    private(set) var isKeyboardShown = false
     /// The field being edited has a number pad (Done may still be waiting).
     @ObservationIgnored private var editsNumberPad = false
     @ObservationIgnored private var isKeyboardUp = false
@@ -247,7 +251,17 @@ final class NumberPadFocus {
             }
         }
         center.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { NumberPadFocus.shared.isKeyboardComing = true }
+            MainActor.assumeIsolated {
+                let focus = NumberPadFocus.shared
+                focus.isKeyboardComing = true
+                if !focus.isKeyboardShown { focus.isKeyboardShown = true }
+            }
+        }
+        center.addObserver(forName: UIResponder.keyboardDidHideNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                let focus = NumberPadFocus.shared
+                if focus.isKeyboardShown { focus.isKeyboardShown = false }
+            }
         }
         center.addObserver(forName: UIResponder.keyboardDidShowNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {

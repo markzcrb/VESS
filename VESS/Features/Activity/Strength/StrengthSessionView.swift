@@ -2,9 +2,9 @@ import SwiftUI
 
 /// W01: the strength session in progress, as a full-height sheet. Minimize
 /// and Finish on top, the day and the running clock, three stat tiles, every
-/// exercise as a card with Add exercise after them, and a docked bar: the
-/// clock, or the rest with −15 s, +15 s and Skip. Renders `StrengthSessionEngine` and
-/// calls it; the sheet closing (Minimize) keeps the session.
+/// exercise as a card, and a docked bar: the clock and Add exercise, or
+/// the rest with −15 s, +15 s and Skip (Add exercise then sits after the
+/// last card). Renders `StrengthSessionEngine` and calls it; the sheet closing (Minimize) keeps the session.
 struct StrengthSessionView: View {
     @Environment(StrengthSessionEngine.self) private var engine
     @Environment(LocalStore.self) private var store
@@ -60,6 +60,16 @@ struct StrengthSessionView: View {
         hasExercises || engine.rest != nil
     }
 
+    /// A field is edited or the keyboard is still on screen.
+    private var keyboardHidesDock: Bool {
+        keyboard.isEditingText || keyboard.isKeyboardShown
+    }
+
+    /// The dock shows the rest (not the clock and Add exercise).
+    private var restInDock: Bool {
+        engine.rest != nil && !showsRest
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -93,13 +103,19 @@ struct StrengthSessionView: View {
                                         : .opacity.combined(with: .scale(scale: VESSMotion.cardInsertScale, anchor: .top)))
                                 }
                             }
-                            // Always here, at the end of the list, so nothing
-                            // reflows when a rest starts or ends.
+                            // The dock offers Add exercise next to the clock; while
+                            // it shows the rest, Add exercise is here instead. Its
+                            // room is always kept, so nothing reflows when a rest
+                            // starts or ends.
+                            let addInList = restInDock
                             Button { picker = .add } label: {
                                 Label("Add exercise", systemImage: "plus")
                             }
                             .buttonStyle(.vessSecondary)
                             .accessibilityIdentifier("strength.addExercise")
+                            .opacity(addInList ? 1 : 0)
+                            .disabled(!addInList)
+                            .accessibilityHidden(!addInList)
                         }
                     }
                     .padding(.horizontal, VESSSpacing.screenInset)
@@ -117,22 +133,22 @@ struct StrengthSessionView: View {
             // field is edited, so the edited row scrolls in right above the
             // keyboard.
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if showsDock, !keyboard.isEditingText {
+                if showsDock, !keyboardHidesDock {
                     Color.clear.frame(height: dockHeight)
                 }
             }
             // The dock itself ignores the keyboard, so it never rides up with
-            // it as a floating pill: it fades out where it is (behind the
-            // keyboard) as editing begins and back in when editing ends.
+            // it. It leaves at once as editing begins (no fade, so no frame of
+            // it over the rising keyboard) and fades back in only once the
+            // keyboard is fully down.
             .overlay(alignment: .bottom) {
                 ZStack {
-                    if showsDock, !keyboard.isEditingText {
+                    if showsDock, !keyboardHidesDock {
                         dock
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { dockHeight = $0 }
-                            .transition(reduceMotion ? .opacity.animation(VESSMotion.dockKeyboardFade) : .opacity)
+                            .transition(.asymmetric(insertion: .opacity.animation(VESSMotion.dockKeyboardFade), removal: .identity))
                     }
                 }
-                .animation(VESSMotion.dockKeyboardFade, value: keyboard.isEditingText)
                 .ignoresSafeArea(.keyboard, edges: .bottom)
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -303,25 +319,33 @@ struct StrengthSessionView: View {
 
     // MARK: Dock
 
-    /// The workout clock, or the rest. One countdown on screen: with the
+    /// The workout clock and Add exercise, or the rest. One countdown on screen: with the
     /// full rest timer (W02) open, the bar shows the clock. The engine ends
     /// the rest at zero (`AppRootView.endRest`), which swaps the bar back.
     /// The choice is made here, outside the per-second timelines (each
     /// side's clock owns its own), so the swap is one animated change: a
-    /// cross-fade, and the bar widening from the clock to the rest's
-    /// controls (`VESSMotion.dockSwap`).
+    /// cross-fade in a full-width bar (`VESSMotion.dockSwap`).
     private var dock: some View {
         let rest = showsRest ? nil : engine.rest
         let session = engine.session ?? finishedSession
-        // Reduce Motion: always full width, so the swap is only a cross-fade.
-        return VESSDockedBar(fillsWidth: rest != nil || reduceMotion) {
+        // Always full width, so the bar never resizes as the clock ticks.
+        return VESSDockedBar {
             ZStack {
                 if let rest {
                     StrengthRestBar(rest: rest) { showsRest = true }
                         .transition(dockContentTransition)
                 } else if let session {
-                    StrengthWorkoutClock(start: session.start, style: .timerBar, minimumScaleFactor: 0.6)
-                        .transition(dockContentTransition)
+                    HStack(spacing: VESSSpacing.sm) {
+                        StrengthWorkoutClock(start: session.start, style: .timerBar, minimumScaleFactor: 0.6)
+                        Spacer(minLength: 0)
+                        Button { picker = .add } label: {
+                            Label("Add exercise", systemImage: "plus")
+                        }
+                        .buttonStyle(.vessSecondary)
+                        .fixedSize()
+                        .accessibilityIdentifier("strength.addExercise")
+                    }
+                    .transition(dockContentTransition)
                 }
             }
         }
