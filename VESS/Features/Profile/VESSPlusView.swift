@@ -30,8 +30,8 @@ struct VESSPlusView: View {
         /// DEBUG fallbacks when StoreKit has no product (Release shows "—").
         var fallbackPrice: Decimal {
             switch self {
-            case .monthly: 9.99
-            case .annual: 49.99
+            case .monthly: 6.99
+            case .annual: 39.99
             }
         }
 
@@ -273,7 +273,7 @@ struct VESSPlusView: View {
                 } else if isSubscribed {
                     Text("You have UMEVA+")
                 } else {
-                    // "Start free trial", or "Subscribe for 49,99 €/year" without one.
+                    // "Start free trial", or "Subscribe for 39,99 €/year" without one.
                     Text(verbatim: copy(plan).buttonTitle)
                 }
             }
@@ -384,12 +384,12 @@ struct VESSPlusView: View {
         return (try? Decimal(product.displayPrice, format: product.priceFormatStyle)) ?? product.price
     }
 
-    /// The per-month line and the saving (58, rounded down), or `nil`.
+    /// The per-month line and the saving (52, rounded down), or `nil`.
     private var annualExtras: PlusPricing.AnnualExtras? {
         PlusPricing.annualExtras(monthly: amount(.monthly), annual: amount(.annual))
     }
 
-    /// "4,17 €": the annual price over 12 months, in the product's currency.
+    /// "3,33 €": the annual price over 12 months, in the product's currency.
     private func monthlyEquivalent(_ perMonth: Decimal) -> String {
         if let product = products[Plan.annual.productID] {
             return perMonth.formatted(product.priceFormatStyle)
@@ -397,7 +397,7 @@ struct VESSPlusView: View {
         return perMonth.formatted(.currency(code: "EUR"))
     }
 
-    /// The storefront's locale, so "58 %" is written like "49,99 €".
+    /// The storefront's locale, so "52 %" is written like "39,99 €".
     private var priceLocale: Locale {
         products[Plan.annual.productID]?.priceFormatStyle.locale ?? .current
     }

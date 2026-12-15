@@ -16,20 +16,20 @@ struct PlusPricingTests {
 
     // MARK: Saving and per month
 
-    @Test("The saving against 12 months, rounded down: 9,99 € and 49,99 € save 58 %", arguments: [
-        (Decimal(string: "9.99")!, Decimal(string: "49.99")!, 58),   // 58.30 %
-        (Decimal(string: "7.99")!, Decimal(string: "49.99")!, 47),   // 47.86 %, never 48
+    @Test("The saving against 12 months, rounded down: 6,99 € and 39,99 € save 52 %", arguments: [
+        (Decimal(string: "6.99")!, Decimal(string: "39.99")!, 52),   // 52.32 %
+        (Decimal(10), Decimal(string: "54.6")!, 54),                // 54.5 %, never 55
         (Decimal(10), Decimal(60), 50),                             // exactly 50 %
         (Decimal(10), Decimal(120), 0),                             // no saving
         (Decimal(10), Decimal(150), 0),                             // dearer: no saving claimed
-        (Decimal(0), Decimal(string: "49.99")!, 0),                 // no monthly price
+        (Decimal(0), Decimal(string: "39.99")!, 0),                 // no monthly price
     ])
     func saving(monthly: Decimal, annual: Decimal, percent: Int) {
         #expect(PlusPricing.savingPercent(monthly: monthly, annual: annual) == percent)
     }
 
     @Test("The annual price per month, to the cent", arguments: [
-        (Decimal(string: "49.99")!, Decimal(string: "4.17")!),
+        (Decimal(string: "39.99")!, Decimal(string: "3.33")!),
         (Decimal(12), Decimal(1)),
         (Decimal(string: "59.99")!, Decimal(string: "5")!),
     ])
@@ -37,12 +37,12 @@ struct PlusPricingTests {
         #expect(PlusPricing.perMonth(annual: annual) == month)
     }
 
-    @Test("Without both App Store prices the annual card has no per-month line and no badge; with them, 4.17 and 58 %")
+    @Test("Without both App Store prices the annual card has no per-month line and no badge; with them, 3.33 and 52 %")
     func annualExtras() {
         #expect(PlusPricing.annualExtras(monthly: nil, annual: nil) == nil)
-        #expect(PlusPricing.annualExtras(monthly: 9.99, annual: nil) == nil)
-        #expect(PlusPricing.annualExtras(monthly: nil, annual: 49.99) == nil)
-        #expect(PlusPricing.annualExtras(monthly: 9.99, annual: 49.99) == .init(perMonth: Decimal(string: "4.17")!, savingPercent: 58))
+        #expect(PlusPricing.annualExtras(monthly: 6.99, annual: nil) == nil)
+        #expect(PlusPricing.annualExtras(monthly: nil, annual: 39.99) == nil)
+        #expect(PlusPricing.annualExtras(monthly: 6.99, annual: 39.99) == .init(perMonth: Decimal(string: "3.33")!, savingPercent: 52))
     }
 
     @Test("Offer periods in days: P3D is 3, P1W is 7, P1M follows the calendar")
@@ -58,39 +58,39 @@ struct PlusPricingTests {
     @Test("Eligible: the trial, its line on the card and Start free trial")
     func eligible() throws {
         let trial = try #require(PlusPricing.trial(offerDays: 7, isEligible: true))
-        let annual = PlusPlanCopy(billing: .yearly, price: "49,99 €", trial: trial)
-        #expect(annual.trialLine == "7 days free, then 49,99 € a year")
+        let annual = PlusPlanCopy(billing: .yearly, price: "39,99 €", trial: trial)
+        #expect(annual.trialLine == "7 days free, then 39,99 € a year")
         #expect(annual.periodLine == annual.trialLine)
         #expect(annual.buttonTitle == "Start free trial")
         #expect(annual.billingLine == "Billed yearly after the trial. Cancel any time in Settings.")
-        #expect(annual.disclosure.hasPrefix("Billed yearly after the trial. Cancel any time in Settings. Free for 7 days, then 49,99 € a year."))
+        #expect(annual.disclosure.hasPrefix("Billed yearly after the trial. Cancel any time in Settings. Free for 7 days, then 39,99 € a year."))
 
-        let monthly = PlusPlanCopy(billing: .monthly, price: "9,99 €", trial: PlusPricing.trial(offerDays: 3, isEligible: true))
-        #expect(monthly.trialLine == "3 days free, then 9,99 € a month")
+        let monthly = PlusPlanCopy(billing: .monthly, price: "6,99 €", trial: PlusPricing.trial(offerDays: 3, isEligible: true))
+        #expect(monthly.trialLine == "3 days free, then 6,99 € a month")
         #expect(monthly.billingLine == "Billed monthly after the trial. Cancel any time in Settings.")
-        #expect(PlusPlanCopy(billing: .monthly, price: "9,99 €", trial: PlusPricing.Trial(days: 1)).trialLine == "1 day free, then 9,99 € a month")
+        #expect(PlusPlanCopy(billing: .monthly, price: "6,99 €", trial: PlusPricing.Trial(days: 1)).trialLine == "1 day free, then 6,99 € a month")
     }
 
     @Test("Not eligible (or no offer): no trial line, Subscribe for the price and period, billed from the start")
     func notEligible() {
         #expect(PlusPricing.trial(offerDays: 7, isEligible: false) == nil)
         #expect(PlusPricing.trial(offerDays: nil, isEligible: true) == nil)
-        let annual = PlusPlanCopy(billing: .yearly, price: "49,99 €", trial: PlusPricing.trial(offerDays: 7, isEligible: false))
+        let annual = PlusPlanCopy(billing: .yearly, price: "39,99 €", trial: PlusPricing.trial(offerDays: 7, isEligible: false))
         #expect(annual.trialLine == nil)
         #expect(annual.periodLine == "per year")
-        #expect(annual.buttonTitle == "Subscribe for 49,99 €/year")
+        #expect(annual.buttonTitle == "Subscribe for 39,99 €/year")
         #expect(annual.billingLine == "Billed yearly. Cancel any time in Settings.")
         #expect(!annual.disclosure.contains("free"), "No trial promised")
-        let monthly = PlusPlanCopy(billing: .monthly, price: "9,99 €", trial: nil)
+        let monthly = PlusPlanCopy(billing: .monthly, price: "6,99 €", trial: nil)
         #expect(monthly.periodLine == "per month")
-        #expect(monthly.buttonTitle == "Subscribe for 9,99 €/month")
-        #expect(PlusPlanCopy(billing: .yearly, price: "€49.99", trial: nil).buttonTitle == "Subscribe for €49.99/year", "the storefront's own price format")
+        #expect(monthly.buttonTitle == "Subscribe for 6,99 €/month")
+        #expect(PlusPlanCopy(billing: .yearly, price: "€39.99", trial: nil).buttonTitle == "Subscribe for €39.99/year", "the storefront's own price format")
     }
 
     @Test("The badge uses the storefront's percent format")
     func badge() {
-        #expect(PlusPlanCopy.savingBadge(58, locale: Locale(identifier: "de_AT")) == "Save 58\u{00A0}%")
-        #expect(PlusPlanCopy.savingBadge(58, locale: Locale(identifier: "en_US")) == "Save 58%")
+        #expect(PlusPlanCopy.savingBadge(52, locale: Locale(identifier: "de_AT")) == "Save 52\u{00A0}%")
+        #expect(PlusPlanCopy.savingBadge(52, locale: Locale(identifier: "en_US")) == "Save 52%")
     }
 
     // MARK: Limits

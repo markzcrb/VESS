@@ -27,11 +27,11 @@ struct PlusPlanCopy: Equatable {
     enum Billing: Equatable { case yearly, monthly }
 
     let billing: Billing
-    /// "49,99 €", from `Product.displayPrice`.
+    /// "39,99 €", from `Product.displayPrice`.
     let price: String
     let trial: PlusPricing.Trial?
 
-    /// "7 days free, then 49,99 € a year"; none without a trial.
+    /// "7 days free, then 39,99 € a year"; none without a trial.
     var trialLine: String? {
         guard let trial else { return nil }
         return switch billing {
@@ -45,7 +45,7 @@ struct PlusPlanCopy: Equatable {
         trialLine ?? (billing == .yearly ? String(localized: "per year") : String(localized: "per month"))
     }
 
-    /// "Start free trial", or without one "Subscribe for 49,99 €/year"
+    /// "Start free trial", or without one "Subscribe for 39,99 €/year"
     /// (the price as StoreKit formats it).
     var buttonTitle: String {
         guard trial == nil else { return String(localized: "Start free trial") }
@@ -83,7 +83,7 @@ struct PlusPlanCopy: Equatable {
     /// The fine print under the button.
     var disclosure: String { "\(billingLine) \(renewalTerms)" }
 
-    /// "Save 58 %": the percent in the storefront's format, like the prices.
+    /// "Save 52 %": the percent in the storefront's format, like the prices.
     static func savingBadge(_ percent: Int, locale: Locale) -> String {
         let formatted = (Double(percent) / 100).formatted(.percent.precision(.fractionLength(0)).locale(locale))
         return String(localized: "Save \(formatted)")

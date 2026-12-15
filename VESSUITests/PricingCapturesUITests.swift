@@ -43,7 +43,7 @@ final class PricingCapturesUITests: XCTestCase {
     }
 
     /// After a used trial: no trial line, and the button names the price
-    /// and period ("Subscribe for 49,99 €/year").
+    /// and period ("Subscribe for 39,99 €/year").
     @MainActor
     func testPaywallTrialUsed() throws {
         for look in ["light", "dark"] {
