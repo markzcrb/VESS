@@ -42,7 +42,7 @@ struct PlanView: View {
                         PlanSegmentControl(state: pages, options: segments, select: select)
                         // Every opened segment stays built, one shown at a
                         // time; the scroll view is as tall as the shown one.
-                        PlanPages(state: pages, reduceMotion: reduceMotion) {
+                        PlanPages(state: pages) {
                             // Stacked as before: a segment's sections are siblings.
                             VStack(alignment: .leading, spacing: VESSSpacing.section) { week }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -127,13 +127,12 @@ struct PlanView: View {
     #endif
 
     /// Every segment change, from the control, Plan meals or the Grocery list
-    /// row: the pill slides as on a tap; the old segment goes at once and
-    /// the new one fades in where it was last scrolled to.
+    /// row: the pill slides as on a tap; the old segment goes and the new
+    /// one shows at once, where it was last scrolled to.
     private func select(_ new: PlanSegment) {
         guard new != pages.segment else { return }
         let y = offsets.values[new.rawValue] ?? 0
-        // Only the pill (and the new segment's fade, `PlanPageVisibility`)
-        // animate; the scroll offset changes at once.
+        // Only the pill animates; the page and the scroll offset change at once.
         withAnimation(reduceMotion ? nil : VESSMotion.selection) {
             pages.opened.insert(new)
             pages.segment = new
@@ -737,7 +736,6 @@ private struct PlanSegmentControl: View {
 /// `PlanView`; a switch re-renders only this layer.
 private struct PlanPages<Week: View, Recipes: View, Grocery: View>: View {
     let state: PlanSegmentState
-    let reduceMotion: Bool
     @ViewBuilder let week: Week
     @ViewBuilder let recipes: Recipes
     @ViewBuilder let grocery: Grocery
@@ -755,20 +753,20 @@ private struct PlanPages<Week: View, Recipes: View, Grocery: View>: View {
         ZStack(alignment: .topLeading) {
             if state.opened.contains(segment) { content() }
         }
-        .modifier(PlanPageVisibility(isShown: state.segment == segment, reduceMotion: reduceMotion))
+        .modifier(PlanPageVisibility(isShown: state.segment == segment))
     }
 }
 
-/// The shown segment fades in; the others are hidden at once, can't be
-/// touched and are gone for VoiceOver. Reduce Motion: no fade.
+/// The shown segment appears at once and the others are hidden at once
+/// (a fade from 0 read as a blank frame or two on the phone); hidden pages
+/// can't be touched and are gone for VoiceOver.
 private struct PlanPageVisibility: ViewModifier {
     let isShown: Bool
-    let reduceMotion: Bool
 
     func body(content: Content) -> some View {
         content
             .opacity(isShown ? 1 : 0)
-            .animation(isShown && !reduceMotion ? VESSMotion.segmentFadeIn : nil, value: isShown)
+            .animation(nil, value: isShown)
             .allowsHitTesting(isShown)
             .accessibilityHidden(!isShown)
             // Pages kept alive while hidden don't fetch until shown (Grocery's prices).
