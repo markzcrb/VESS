@@ -93,7 +93,7 @@ final class FixCapturesUITests: XCTestCase {
             XCTAssertTrue(app.descendants(matching: .any)["you.header"].firstMatch.waitForExistence(timeout: 10))
             // Let You settle before the first swipe, or page 2 repeats page 1.
             Thread.sleep(forTimeInterval: 1.5)
-            for page in 1...(name.hasPrefix("ax5") ? 10 : 4) {
+            for page in 1...(name.hasPrefix("ax5") ? 10 : 7) {
                 try capture("you-cards", "you-\(page)-\(name)")
                 app.swipeUp()
             }

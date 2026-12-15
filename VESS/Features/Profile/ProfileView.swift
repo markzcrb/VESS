@@ -215,7 +215,7 @@ struct ProfileView: View {
             link(.account, icon: "person.crop.circle", title: "Account", value: account.isSignedIn ? Text("Signed in") : Text("Not signed in"))
             // P02 is shown full screen, with its own close.
             Button { showPlus = true } label: {
-                VESSListRow(systemImage: "plus.circle", title: Text("UMEVA+"), value: plusStatus)
+                VESSListRow(iconAsset: "UmevaMark", title: Text("UMEVA+"), value: plusStatus)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("you.plus")
