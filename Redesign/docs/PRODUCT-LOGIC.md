@@ -57,7 +57,7 @@ Plans: Monthly 9,99 €/month with a 3-day free trial; Annual 49,99 €/year ("4
 | Feature | Free | UMEVA+ |
 |---|---|---|
 | AI Coach questions | 3 a day | 30 a day |
-| Photo and menu estimates | 1 a day | Unlimited* |
+| Photo and menu estimates | 1 a day | Up to 30 a day |
 | AI Chef recipes | 1 a day | 10 a day |
 | Insights history | 30 days | All |
 | Health patterns | — | ✓ |

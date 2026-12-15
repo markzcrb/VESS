@@ -56,7 +56,7 @@ order by day desc, kind;
 
 ## Plans and UMEVA+ (migrations 20261029000000 and 20261104000000, functions `entitlement` and `appstore-notifications`)
 - Limits per day: free Coach 3 / photo+menu 1 / Chef 1; UMEVA+ 30 / 30 / 10; testers (`ai_testers`) 50 / 30 / 30. Only verified rows in `subscriptions` with `environment` `Production` or `Sandbox` grant UMEVA+ (Sandbox because App Review buys there; Xcode and LocalTesting purchases don't; testers come from `ai_testers`).
-- The app and site show UMEVA+ photo and menu estimates as "Unlimited*", with "*Fair use: up to 30 photo and menu estimates a day."
+- The app shows UMEVA+ photo and menu estimates as "Up to 30 a day" (the real cap, never "unlimited"); the site still needs the same change.
 
 - `POST /functions/v1/entitlement` (JWT): `{ signed_transactions: [jws] }` → `{ plan, product_id, expires_at, limits, rejected }`. Verifies Apple's JWS with the App Store Server Library, bundle `APP_BUNDLE_ID` (default `app.umeva.ios`), products `PLUS_PRODUCT_IDS`, and `appAccountToken == user id`.
 - `POST /functions/v1/appstore-notifications` (no JWT, Apple calls it; only signed payloads are trusted): keeps renewals, expiry and refunds current. Set the URL in App Store Connect for Production and Sandbox.
