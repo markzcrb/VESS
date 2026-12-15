@@ -159,8 +159,10 @@ struct GroceryContent: View {
     private func content(_ list: GroceryList, priced: [String: PriceLine], model: GroceryModel, now: Date) -> some View {
         let toBuyPrices = list.toBuy.compactMap { priced[$0.id] }
         let total = prices.total(toBuyPrices)
-        // Lazy: only the sections on screen are built.
-        return LazyVStack(alignment: .leading, spacing: VESSSpacing.section) {
+        // Not lazy: the page shares Plan's scroll view with the hidden
+        // segments, so a lazy stack would build and drop sections (and
+        // their swipe state) while another segment scrolls.
+        return VStack(alignment: .leading, spacing: VESSSpacing.section) {
             VStack(alignment: .leading, spacing: VESSSpacing.md) {
                 Text("\(list.toBuy.count) to buy")
                     .vessTextStyle(.editorialL)
