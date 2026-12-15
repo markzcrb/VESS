@@ -172,11 +172,11 @@ struct YouStatistics: View {
     private func stepsCard(now: Date) -> some View {
         let goal = VESSFormat.steps(Double(profile.dailyStepsTarget))
         if case .data(let snapshot) = access {
-            var week = ActivityTrends.dailyTotals(snapshot.hourlySteps, days: 7, endingOn: now, calendar: calendar).map(\.value)
-            let hasToday = week.last.flatMap { $0 } != nil || snapshot.steps > 0
-            if hasToday {
+            let totals = ActivityTrends.dailyTotals(snapshot.hourlySteps, days: 7, endingOn: now, calendar: calendar).map(\.value)
+            // Today's bar is the count Today shows.
+            let week: [Double?] = Array(totals.dropLast()) + [Double(snapshot.steps)]
+            if totals.last.flatMap({ $0 }) != nil || snapshot.steps > 0 {
                 let steps = VESSFormat.steps(Double(snapshot.steps))
-                let _ = week.isEmpty ? () : (week[week.count - 1] = Double(snapshot.steps))
                 VESSStatCard(
                     systemImage: "figure.walk", title: "Steps", tint: VESSColor.activity,
                     content: .value(VESSStatValue(text: String(localized: "\(steps) steps"), numbers: [steps]),
@@ -343,6 +343,12 @@ struct YouStatistics: View {
 
     // MARK: Weight
 
+    /// "Apple Health · 15 Dec" when Health's weight is the newer one.
+    private func weightSource(_ sample: BodyMassSample?) -> Text {
+        guard let sample else { return Text("From your profile") }
+        return Text("Apple Health · \(sample.measuredAt, format: .dateTime.day().month(.abbreviated))")
+    }
+
     @ViewBuilder
     private func weightCard(now: Date) -> some View {
         let latest = health.state.snapshot?.latestWeight
@@ -352,11 +358,7 @@ struct YouStatistics: View {
             let fromHealth = latest.map { $0.measuredAt > profile.updatedAt } ?? false
             let monthAgo = calendar.date(byAdding: .day, value: -30, to: now) ?? now
             let recent = (health.state.snapshot?.weights ?? []).filter { $0.measuredAt >= monthAgo }
-            let detail: Text = if fromHealth, let latest {
-                Text("Apple Health · \(latest.measuredAt, format: .dateTime.day().month(.abbreviated))")
-            } else {
-                Text("From your profile")
-            }
+            let detail = weightSource(fromHealth ? latest : nil)
             VESSStatCard(
                 systemImage: "scalemass.fill", title: "Weight", tint: VESSColor.secondaryText,
                 content: .value(VESSStatValue(text: String(localized: "\(value)\u{00A0}kg"), numbers: [value]), detail: detail),

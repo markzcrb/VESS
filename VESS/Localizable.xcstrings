@@ -4,6 +4,196 @@
     "" : {
 
     },
+    "%@ today's range" : {
+
+    },
+    "%@ – %@" : {
+      "comment" : "You › Sleep: fell asleep and woke, such as 11:04 PM – 6:58 AM."
+    },
+    "%@, connect Apple Health" : {
+
+    },
+    "%@, syncing with Apple Health" : {
+
+    },
+    "%@ h %@ min" : {
+      "comment" : "You › Sleep: time asleep, such as 7 h 12 min."
+    },
+    "%@ min" : {
+      "comment" : "You › Sleep: time asleep under an hour, such as 48 min."
+    },
+    "%lld sessions" : {
+      "comment" : "You › Strength: finished sessions this week.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld session"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add your weight" : {
+
+    },
+    "Apple Health · %@" : {
+
+    },
+    "From your profile" : {
+
+    },
+    "Goal %@ steps" : {
+
+    },
+    "Heart, no heart rate recorded today" : {
+
+    },
+    "Heart, resting heart rate %@ beats per minute" : {
+
+    },
+    "Heart, resting heart rate %@ beats per minute, today's range %@ to %@" : {
+
+    },
+    "Heart, today's range %@ to %@ beats per minute" : {
+
+    },
+    "Log water" : {
+
+    },
+    "Log your first meal" : {
+
+    },
+    "My profile" : {
+
+    },
+    "My statistics" : {
+
+    },
+    "No drinks logged yet today" : {
+
+    },
+    "No heart rate recorded today" : {
+
+    },
+    "No steps recorded today" : {
+
+    },
+    "No workouts yet this week" : {
+
+    },
+    "Nothing logged yet today" : {
+
+    },
+    "Nutrition, %@ of %@ kilocalories today, %@ grams of protein" : {
+
+    },
+    "Nutrition, log your first meal" : {
+
+    },
+    "Nutrition, nothing logged yet today" : {
+
+    },
+    "of %@ kcal · %@ g protein" : {
+
+    },
+    "Sleep, %@ last night, %@ to %@" : {
+
+    },
+    "Sleep, no sleep recorded last night" : {
+
+    },
+    "Start a workout" : {
+
+    },
+    "Steps, %@ today, goal %@" : {
+
+    },
+    "Steps, no steps recorded today" : {
+
+    },
+    "Strength, %lld sessions this week" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strength, %lld session this week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strength, %lld sessions this week"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Strength, %lld sessions this week, %@ volume" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strength, %lld session this week, %@ volume"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Strength, %lld sessions this week, %@ volume"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Strength, no workouts yet this week" : {
+
+    },
+    "Strength, resume workout" : {
+
+    },
+    "Strength, start a workout" : {
+
+    },
+    "This week · %@" : {
+
+    },
+    "Today's range" : {
+
+    },
+    "Water, %@ of %@ liters today" : {
+
+    },
+    "Water, no drinks logged yet today, log water" : {
+
+    },
+    "Weight, %@ kilograms, %@" : {
+
+    },
+    "Weight, add your weight" : {
+
+    },
     "—" : {
 
     },
@@ -633,16 +823,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ kg · %2$@ cm"
-          }
-        }
-      }
-    },
-    "%@ kg in ^[%lld week](inflect: true)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ kg in ^[%2$lld week](inflect: true)"
           }
         }
       }
@@ -5294,18 +5474,6 @@
 
     },
     "kg" : {
-
-    },
-    "kg · %@, Apple Health" : {
-
-    },
-    "kg · from your profile" : {
-
-    },
-    "kg · weighed this morning" : {
-
-    },
-    "kg · weighed today" : {
 
     },
     "Kind, streak, goal and this week's check-ins. Never your reasons or notes." : {

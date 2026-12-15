@@ -46,6 +46,39 @@ final class FixCapturesUITests: XCTestCase {
 
     private static let appearances = ["dark", "light"]
 
+    // MARK: You: profile card and My statistics (2026-12-15)
+
+    /// Full data (demo Health, six months of strength), no Health access
+    /// (local logs only) and a brand-new profile, dark and light; AX5 for
+    /// full data. Into Redesign/Captures/you-redesign/.
+    @MainActor
+    func testYouStatistics() throws {
+        let ax5 = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        var runs: [(name: String, app: () -> XCUIApplication, pages: Int)] = []
+        for appearance in Self.appearances {
+            runs.append(("full-\(appearance)", { self.launch(appearance, ["-strengthStatsDemo"]) }, 3))
+            runs.append(("no-health-\(appearance)", { self.launch(appearance, ["-healthNotConnected"]) }, 3))
+            runs.append(("new-user-\(appearance)", {
+                let app = XCUIApplication()
+                app.launchArguments = ["-uiTesting", "-seedNewUser", "-demoClock", "-aiMock", "-appearance", appearance, "-add.lastTypeAt", "0"]
+                app.launch()
+                return app
+            }, 3))
+        }
+        runs.append(("full-ax5-dark", { self.launch("dark", ["-strengthStatsDemo"] + ax5) }, 9))
+        for run in runs {
+            let app = run.app()
+            tap(app.tabBars.buttons["You"], in: app)
+            XCTAssertTrue(app.descendants(matching: .any)["you.header"].firstMatch.waitForExistence(timeout: 10))
+            // Let You settle before the first swipe, or page 2 repeats page 1.
+            Thread.sleep(forTimeInterval: 1.5)
+            for page in 1...run.pages {
+                try capture("you-redesign", "\(run.name)-\(page)")
+                if page < run.pages { app.swipeUp() }
+            }
+        }
+    }
+
     // MARK: You: settings rows in titled cards (2026-12-15)
 
     @MainActor
@@ -57,7 +90,7 @@ final class FixCapturesUITests: XCTestCase {
         for (appearance, extra, name) in runs {
             let app = launch(appearance, extra)
             tap(app.tabBars.buttons["You"], in: app)
-            XCTAssertTrue(app.staticTexts["you.header"].firstMatch.waitForExistence(timeout: 10) || app.otherElements["you.header"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.descendants(matching: .any)["you.header"].firstMatch.waitForExistence(timeout: 10))
             // Let You settle before the first swipe, or page 2 repeats page 1.
             Thread.sleep(forTimeInterval: 1.5)
             for page in 1...(name.hasPrefix("ax5") ? 10 : 4) {

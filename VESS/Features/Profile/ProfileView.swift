@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// You (11): who you are, your weight from Apple Health or your profile,
-/// daily goals and preferences, and the settings screens (E01–E10).
+/// You (11): who you are, My statistics (sleep, heart, steps, nutrition,
+/// water, strength, weight), daily goals and preferences, and the settings
+/// screens (E01–E10).
 struct ProfileView: View {
     @Environment(LocalStore.self) private var store
     @Environment(\.vessHaptics) private var haptics
@@ -18,8 +19,6 @@ struct ProfileView: View {
     /// So a tapped supplement reminder can push Supplements.
     @State private var path = NavigationPath()
 
-    private let calendar = Calendar.current
-
     var body: some View {
         #if DEBUG
         let _ = SwipeTrace.event("profile.body")
@@ -29,7 +28,7 @@ struct ProfileView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: VESSSpacing.section) {
                         header(profile)
-                        ProfileWeightCard(profile: profile, snapshot: health.state.snapshot, now: AppClock.now, calendar: calendar)
+                        YouStatistics(profile: profile, path: $path)
                         goals(profile)
                         healthAndHabits
                         preferences(profile)
@@ -57,6 +56,10 @@ struct ProfileView: View {
                 .vessDetailTitle("You")
                 .profileDestinations()
                 .healthDestinations()
+                // What My statistics opens.
+                .activityDestinations()
+                .fuelDestinations()
+                .hydrationDestinations()
                 .vessErrorAlert(isPresented: $showError)
                 .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
             }
@@ -69,28 +72,53 @@ struct ProfileView: View {
         }
     }
 
+    /// The profile card: initials, name, "My profile", to Body.
     private func header(_ profile: UserProfile) -> some View {
-        HStack(spacing: VESSSpacing.md) {
-            Text(verbatim: String(profile.name.prefix(1)).uppercased())
-                .vessTextStyle(.titleL)
-                .foregroundStyle(VESSColor.text)
-                .frame(width: 56, height: 56)
-                .background(VESSColor.fill, in: Circle())
-                .overlay(Circle().strokeBorder(VESSColor.divider))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                Text(profile.name.isEmpty ? String(localized: "You") : profile.name)
-                    .vessTextStyle(.titleL)
-                    .foregroundStyle(VESSColor.text)
-                    .accessibilityAddTraits(.isHeader)
-                Text("\(Text(profile.effectiveGoal.shortTitle)) · \(Text(profile.dietTitle)) · \(VESSFormat.calories(profile.nutritionTargets.calories))\u{00A0}kcal")
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+        NavigationLink(value: ProfileRoute.body) {
+            VESSCard(padding: VESSSpacing.md) {
+                HStack(spacing: VESSSpacing.md) {
+                    initials(profile)
+                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                        Text(profile.name.isEmpty ? String(localized: "You") : profile.name)
+                            .vessTextStyle(.titleL)
+                            .foregroundStyle(VESSColor.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("My profile")
+                            .vessTextStyle(.bodyS)
+                            .foregroundStyle(VESSColor.secondaryText)
+                    }
+                    Spacer(minLength: VESSSpacing.xs)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(VESSColor.tertiaryText)
+                        .accessibilityHidden(true)
+                }
             }
+            .contentShape(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
         }
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("you.header")
+    }
+
+    /// The name's first letter in a circle; a person symbol without a name.
+    private func initials(_ profile: UserProfile) -> some View {
+        Group {
+            if let letter = profile.name.first {
+                Text(verbatim: String(letter).uppercased())
+                    .vessTextStyle(.titleL)
+            } else {
+                Image(systemName: "person.fill")
+                    .font(.title3)
+            }
+        }
+        .foregroundStyle(VESSColor.text)
+        // Decorative: kept inside the circle at accessibility sizes.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .frame(width: 56, height: 56)
+        .background(VESSColor.fill, in: Circle())
+        .overlay(Circle().strokeBorder(VESSColor.divider))
+        .accessibilityHidden(true)
     }
 
     private func goals(_ profile: UserProfile) -> some View {
@@ -265,112 +293,6 @@ extension View {
             case .helpArticle(let article): HelpArticleView(article: article)
             }
         }
-    }
-}
-
-// MARK: - Weight card
-
-/// "78.4 kg · weighed this morning" and the last 12 weeks. Facts only: the
-/// change over the period, no verdict and no target range (not defined yet).
-struct ProfileWeightCard: View {
-    let profile: UserProfile
-    let snapshot: HealthSnapshot?
-    let now: Date
-    let calendar: Calendar
-
-    var body: some View {
-        let weights = snapshot?.weights ?? []
-        let latest = snapshot?.latestWeight
-
-        VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            VESSSectionHeader(title: "Weight")
-            VESSMetric(
-                value: Text(verbatim: VESSFormat.quantity(latest?.kilograms ?? profile.weightKilograms)),
-                context: caption(latest),
-                style: .displayL,
-                contextStyle: .bodyM
-            )
-            .foregroundStyle(VESSColor.text)
-            .accessibilityElement(children: .combine)
-            if weights.count >= 2, let first = weights.first, let last = weights.last {
-                ProfileWeightChart(weights: weights)
-                changeText(from: first, to: last)
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-            }
-        }
-    }
-
-    private func caption(_ latest: BodyMassSample?) -> Text {
-        guard let latest else { return Text("kg · from your profile") }
-        if calendar.isDate(latest.measuredAt, inSameDayAs: now) {
-            return calendar.component(.hour, from: latest.measuredAt) < 12
-                ? Text("kg · weighed this morning")
-                : Text("kg · weighed today")
-        }
-        return Text("kg · \(latest.measuredAt, format: .dateTime.day().month(.abbreviated)), Apple Health")
-    }
-
-    /// "−0.6 kg in 12 weeks".
-    private func changeText(from first: BodyMassSample, to last: BodyMassSample) -> Text {
-        let change = last.kilograms - first.kilograms
-        let weeks = max(1, Int((last.measuredAt.timeIntervalSince(first.measuredAt) / (7 * 86_400)).rounded()))
-        let value = change.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)))
-        return Text("\(value)\u{00A0}kg in ^[\(weeks) week](inflect: true)")
-    }
-}
-
-/// The weight line over the last 12 weeks, with month labels. Decorative
-/// for VoiceOver; the card states the change.
-private struct ProfileWeightChart: View {
-    let weights: [BodyMassSample]
-
-    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 110
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var drawn = false
-
-    var body: some View {
-        let values = weights.map(\.kilograms)
-        let low = (values.min() ?? 0) - 0.5
-        let high = (values.max() ?? 0) + 0.5
-        let start = weights.first?.measuredAt ?? .now
-        let span = max((weights.last?.measuredAt ?? .now).timeIntervalSince(start), 1)
-
-        VStack(spacing: VESSSpacing.xs) {
-            GeometryReader { proxy in
-                let points = weights.map { sample in
-                    CGPoint(
-                        x: proxy.size.width * sample.measuredAt.timeIntervalSince(start) / span,
-                        y: proxy.size.height * (1 - (sample.kilograms - low) / max(high - low, 0.1))
-                    )
-                }
-                // Draws left to right (MOTION.md); the end dot follows.
-                Path { path in
-                    path.addLines(points)
-                }
-                .trim(from: 0, to: drawn ? 1 : 0)
-                .stroke(VESSColor.text, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                if let last = points.last {
-                    Circle()
-                        .fill(VESSColor.text)
-                        .frame(width: 10, height: 10)
-                        .position(last)
-                        .opacity(drawn ? 1 : 0)
-                }
-            }
-            .frame(height: height)
-            .onAppear {
-                withAnimation(reduceMotion ? nil : VESSMotion.chart) { drawn = true }
-            }
-            HStack {
-                Text(weights.first?.measuredAt ?? .now, format: .dateTime.month(.abbreviated))
-                Spacer()
-                Text(weights.last?.measuredAt ?? .now, format: .dateTime.month(.abbreviated))
-            }
-            .vessTextStyle(.caption)
-            .foregroundStyle(VESSColor.tertiaryText)
-        }
-        .accessibilityHidden(true)
     }
 }
 
