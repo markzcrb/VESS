@@ -94,6 +94,17 @@ nonisolated enum SleepRules {
         nights.last { calendar.isDate($0.day, inSameDayAs: now) && $0.end <= now }
     }
 
+    /// The night's deep, core, REM and awake samples in time order, for a
+    /// hypnogram. Only the Watch's when the night has Watch data, as in
+    /// `nights`. Empty when the night has no stages.
+    static func stageSamples(of night: Night, in samples: [SleepSample]) -> [SleepSample] {
+        guard night.hasStages else { return [] }
+        let stages: Set<SleepSample.Stage> = [.deep, .core, .rem, .awake]
+        return samples
+            .filter { stages.contains($0.stage) && (!night.isWatch || $0.isWatch) && $0.start < night.end && $0.end > night.start }
+            .sorted { $0.start < $1.start }
+    }
+
     /// "Usual": the median over the 28 nights before `day`; at least 3 nights.
     static let usualWindowDays = 28
 

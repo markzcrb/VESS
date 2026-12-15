@@ -405,3 +405,35 @@ extension StrengthStats {
             .sorted { $0.date != $1.date ? $0.date > $1.date : $0.exerciseName < $1.exerciseName }
     }
 }
+
+// MARK: This week (You)
+
+/// The You tab's Strength card: finished sessions in the current calendar
+/// week, their volume, and the volume per day. Volume counts sets as W04 does.
+nonisolated struct StrengthWeek: Equatable, Sendable {
+    struct Day: Equatable, Sendable {
+        let day: Date
+        let sessionCount: Int
+        let volumeKg: Double
+    }
+
+    /// Every day of the calendar week, first weekday first, future days included.
+    let days: [Day]
+
+    var sessionCount: Int { days.reduce(0) { $0 + $1.sessionCount } }
+    var volumeKg: Double { days.reduce(0) { $0 + $1.volumeKg } }
+
+    static func current(sessions: [WorkoutSession], now: Date, calendar: Calendar, bodyWeightKg: Double? = nil) -> StrengthWeek {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return StrengthWeek(days: []) }
+        let finished = sessions.filter { $0.isFinished && $0.start >= week.start && $0.start <= now }
+        let days = (0..<7).compactMap { offset -> Day? in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: week.start) else { return nil }
+            let onDay = finished.filter { calendar.isDate($0.start, inSameDayAs: day) }
+            let volume = onDay.reduce(0) { total, session in
+                total + session.exercises.flatMap(\.sets).reduce(0) { $0 + $1.volumeKg(bodyWeightKg: bodyWeightKg) }
+            }
+            return Day(day: day, sessionCount: onDay.count, volumeKg: volume)
+        }
+        return StrengthWeek(days: days)
+    }
+}
