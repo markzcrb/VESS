@@ -4718,10 +4718,10 @@
     "Generic foods: USDA FoodData Central (public domain). Products: Open Food Facts, ODbL." : {
 
     },
-    "Get started" : {
+    "Get more with UMEVA+" : {
 
     },
-    "Get UMEVA+" : {
+    "Get started" : {
 
     },
     "Getting started" : {
@@ -6193,6 +6193,9 @@
 
     },
     "No product with this barcode on Open Food Facts. You can create it as your own food." : {
+
+    },
+    "No recipes left today · %@" : {
 
     },
     "No recipes match “%@”. Try an ingredient, such as salmon or oats." : {
