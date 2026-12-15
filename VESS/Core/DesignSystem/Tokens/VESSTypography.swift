@@ -19,6 +19,10 @@ enum VESSTextStyle: CaseIterable {
     case timerBar
     /// A stat tile's value, such as W01's "480 kg": the hero clock's SF Pro Rounded Heavy.
     case statValue
+    /// A My statistics card's number, such as "11 570" on You. SF Pro Rounded.
+    case statCardValue
+    /// The unit beside it, such as "steps", in secondary text. SF Pro Rounded.
+    case statCardUnit
     /// Large values, such as "312" on Food detail.
     case displayL
     /// Medium values, such as "1,840" on Today's intake.
@@ -59,6 +63,12 @@ enum VESSTextStyle: CaseIterable {
         var rounded = false
         var uppercase = false
         var numeric = false
+
+        /// The font at `size` (already scaled for Dynamic Type).
+        func font(size: CGFloat) -> Font {
+            let font = Font.system(size: size, weight: weight, design: serif ? .serif : (rounded ? .rounded : .default))
+            return numeric ? font.monospacedDigit() : font
+        }
     }
 
     var spec: Spec {
@@ -67,6 +77,8 @@ enum VESSTextStyle: CaseIterable {
         case .displayTimer: Spec(size: 60, weight: .bold, trackingPercent: -3, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .timerHero: Spec(size: 64, weight: .heavy, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, rounded: true, numeric: true)
         case .statValue: Spec(size: 22, weight: .heavy, trackingPercent: -1, lineHeight: nil, relativeTo: .title2, rounded: true, numeric: true)
+        case .statCardValue: Spec(size: 28, weight: .bold, trackingPercent: -1.5, lineHeight: nil, relativeTo: .title, rounded: true, numeric: true)
+        case .statCardUnit: Spec(size: 17, weight: .semibold, trackingPercent: -0.5, lineHeight: nil, relativeTo: .body, rounded: true)
         case .timerBar: Spec(size: 28, weight: .bold, trackingPercent: -1, lineHeight: nil, relativeTo: .title, rounded: true, numeric: true)
         case .displayL: Spec(size: 48, weight: .bold, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .displayM: Spec(size: 32, weight: .semibold, trackingPercent: -1.5, lineHeight: nil, relativeTo: .title, numeric: true)
@@ -130,8 +142,7 @@ private struct VESSTextStyleModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let spec = style.spec
-        var font = Font.system(size: size, weight: spec.weight, design: spec.serif ? .serif : (spec.rounded ? .rounded : .default))
-        if spec.numeric { font = font.monospacedDigit() }
+        let font = spec.font(size: size)
         // Extra leading beyond the font's natural line height (about 1.19 × size).
         let scale = size / spec.size
         let leading = spec.lineHeight.map { max(0, $0 * scale - size * 1.19) } ?? 0
