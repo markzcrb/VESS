@@ -1,10 +1,11 @@
+import ImageIO
 import OSLog
 import SwiftUI
 import UIKit
 
 /// The optional profile photo: one small JPEG in Application Support, on
 /// this iPhone only. Not part of the profile, so it never goes to iCloud
-/// (ProfileMirror) or the server. Delete all data removes it.
+/// (ProfileMirror), the server or device backups. Delete all data removes it.
 @Observable
 final class ProfilePhoto {
     static let shared = ProfilePhoto()
@@ -23,16 +24,26 @@ final class ProfilePhoto {
         if let url, let data = try? Data(contentsOf: url) { image = UIImage(data: data) }
     }
 
-    /// Scales the picked image down, saves it and shows it.
-    func set(_ data: Data) {
-        guard let picked = UIImage(data: data), let url else { return }
-        let scale = min(1, Self.side / max(picked.size.width, picked.size.height))
-        let size = CGSize(width: picked.size.width * scale, height: picked.size.height * scale)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let small = UIGraphicsImageRenderer(size: size, format: format).image { _ in picked.draw(in: CGRect(origin: .zero, size: size)) }
+    /// Scales the picked image down off the main thread (a 48 MP photo
+    /// decodes slowly), saves it and shows it.
+    func set(_ data: Data) async {
+        guard var url else { return }
+        let side = Self.side
+        let jpeg: Data? = await Task.detached(priority: .userInitiated) {
+            guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+                  let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                      kCGImageSourceCreateThumbnailFromImageAlways: true,
+                      kCGImageSourceCreateThumbnailWithTransform: true,
+                      kCGImageSourceThumbnailMaxPixelSize: side,
+                  ] as CFDictionary) else { return nil }
+            return UIImage(cgImage: thumbnail).jpegData(compressionQuality: 0.85)
+        }.value
+        guard let jpeg, let small = UIImage(data: jpeg) else { return }
         do {
-            try small.jpegData(compressionQuality: 0.85)?.write(to: url, options: [.atomic, .completeFileProtection])
+            try jpeg.write(to: url, options: [.atomic, .completeFileProtection])
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try url.setResourceValues(values)
             image = small
         } catch {
             logger.error("Saving the profile photo failed: \(error.localizedDescription, privacy: .public)")

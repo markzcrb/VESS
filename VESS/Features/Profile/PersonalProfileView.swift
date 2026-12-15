@@ -30,10 +30,11 @@ struct PersonalProfileView: View {
                 accountSection
             }
             .onAppear { name = profile.name }
+            .onDisappear(perform: saveName)
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
                 Task {
-                    if let data = try? await item.loadTransferable(type: Data.self) { photo.set(data) }
+                    if let data = try? await item.loadTransferable(type: Data.self) { await photo.set(data) }
                     pickerItem = nil
                 }
             }
@@ -84,13 +85,17 @@ struct PersonalProfileView: View {
             VESSTextField("Name", text: Binding(get: { name }, set: { name = InputLimits.clamp($0, to: InputLimits.itemName) }), prompt: Text("Your name"))
                 .textContentType(.givenName)
                 .accessibilityIdentifier("profile.name")
-                .onChange(of: name) { _, new in
-                    let trimmed = new.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard trimmed != profile.name else { return }
-                    update { $0.name = trimmed }
-                }
+                // Saved on Return and on leaving, not per keystroke: each
+                // save also writes the iCloud mirror.
+                .onSubmit(saveName)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func saveName() {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let profile = store.profile, trimmed != profile.name else { return }
+        update { $0.name = trimmed }
     }
 
     // MARK: Personal
@@ -111,14 +116,14 @@ struct PersonalProfileView: View {
                         Button { update { $0.activityLevel = level } } label: { Text(level.title) }
                     }
                 }
-                menuRow(title: "Units", subtitle: "Strength weights", value: Text(unitTitle(profile.strengthWeightUnit ?? .kilograms)), id: "profile.units") {
+                menuRow(title: "Units", subtitle: "Used for strength weights", value: Text(unitTitle(profile.strengthWeightUnit ?? .kilograms)), id: "profile.units") {
                     ForEach(WeightUnit.allCases, id: \.self) { unit in
                         Button { update { $0.strengthWeightUnit = unit } } label: { Text(unitTitle(unit)) }
                     }
                 }
             }
             .vessHairlineBottom()
-            ActivityFootnote(text: Text("These help estimate your needs. Changing them doesn't change your targets; Goals shows a suggestion you can use."))
+            ActivityFootnote(text: Text("These help estimate your energy needs. Changing them won't change your targets; Goals suggests new ones you can apply."))
         }
     }
 
@@ -152,7 +157,7 @@ struct PersonalProfileView: View {
                     .accessibilityIdentifier("profile.deleteAccount")
                 } else {
                     NavigationLink(value: ProfileRoute.account) {
-                        VESSListRow(title: Text("Sign in"), subtitle: Text("Only for Coach, photo estimates and AI Chef"))
+                        VESSListRow(title: Text("Sign in"), subtitle: Text("Needed only for Coach, photo estimates and AI Chef"))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("profile.signIn")

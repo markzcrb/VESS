@@ -6092,6 +6092,9 @@
     "Needed for" : {
 
     },
+    "Needed only for Coach, photo estimates and AI Chef" : {
+
+    },
     "Needs an account. You can turn this off any time in You › Privacy and data." : {
 
     },
@@ -6749,9 +6752,6 @@
 
     },
     "One standard drink" : {
-
-    },
-    "Only for Coach, photo estimates and AI Chef" : {
 
     },
     "Only for Coach, photo estimates and AI Chef: your email or Apple ID, a daily count of AI uses and the times of your requests from the last 24 hours, to stop abuse (never what you asked), and with UMEVA+ your subscription. Besides that, the server keeps anonymous daily totals of AI usage, with no link to you. Delete your account any time in Account." : {
@@ -8203,9 +8203,6 @@
     "Strength statistics" : {
       "comment" : "Activity: the row under Workouts that opens W04."
     },
-    "Strength weights" : {
-
-    },
     "Strength workout" : {
       "comment" : "Workout summary: the title of a session started without a name."
     },
@@ -8635,7 +8632,7 @@
     "The World Health Organization's ranges for adults." : {
 
     },
-    "These help estimate your needs. Changing them doesn't change your targets; Goals shows a suggestion you can use." : {
+    "These help estimate your energy needs. Changing them won't change your targets; Goals suggests new ones you can apply." : {
 
     },
     "These numbers describe what you logged. They aren't advice." : {
@@ -9181,6 +9178,9 @@
 
     },
     "use today" : {
+
+    },
+    "Used for strength weights" : {
 
     },
     "Used it all" : {
