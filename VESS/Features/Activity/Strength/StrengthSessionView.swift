@@ -85,10 +85,11 @@ struct StrengthSessionView: View {
                                         onCheck: played
                                     )
                                     // A picked exercise comes in instead of jumping into place.
-                                    // Reduce Motion: only the card fades; the list below
-                                    // it moves down at once rather than sliding.
+                                    // Reduce Motion: only the card fades in; the list below
+                                    // it moves down at once rather than sliding. Removal
+                                    // stays instant, as without Reduce Motion.
                                     .transition(reduceMotion
-                                        ? .opacity.animation(VESSMotion.reducedCrossfade)
+                                        ? .asymmetric(insertion: .opacity.animation(VESSMotion.reducedCrossfade), removal: .identity)
                                         : .opacity.combined(with: .scale(scale: VESSMotion.cardInsertScale, anchor: .top)))
                                 }
                             }
@@ -128,7 +129,7 @@ struct StrengthSessionView: View {
                     if showsDock, !keyboard.isEditingText {
                         dock
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { dockHeight = $0 }
-                            .transition(dockContentTransition)
+                            .transition(reduceMotion ? .opacity.animation(VESSMotion.dockKeyboardFade) : .opacity)
                     }
                 }
                 .animation(VESSMotion.dockKeyboardFade, value: keyboard.isEditingText)
@@ -143,7 +144,11 @@ struct StrengthSessionView: View {
             switch request {
             case .add:
                 StrengthExercisePicker(title: "Add exercise") { exercise in
-                    withAnimation(reduceMotion ? nil : VESSMotion.cardInsert) {
+                    // Reduce Motion: the first exercise replaces the empty
+                    // state in one cross-fade; later ones fade on their own
+                    // (the card's transition) while the list moves at once.
+                    let reduced = hasExercises ? nil : VESSMotion.reducedCrossfade
+                    withAnimation(reduceMotion ? reduced : VESSMotion.cardInsert) {
                         engine.addExercise(exercise)
                     }
                 }
@@ -324,10 +329,9 @@ struct StrengthSessionView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// The dock and its content coming and going. Reduce Motion: a fade
-    /// carried by the transition itself, so the changes around it (the
-    /// bar's frame, taller for the rest at accessibility sizes, and the
-    /// list's inset) happen at once instead of sliding.
+    /// The clock and the rest swapping in the dock. Reduce Motion: a fade
+    /// carried by the transition itself, so the bar's frame (taller for the
+    /// rest at accessibility sizes) changes at once instead of sliding.
     private var dockContentTransition: AnyTransition {
         reduceMotion ? .opacity.animation(VESSMotion.reducedCrossfade) : .opacity
     }
