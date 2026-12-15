@@ -93,6 +93,13 @@ final class StrengthSessionUITests: XCTestCase {
         XCTAssertTrue(app.buttons["strength.rest.plus"].exists, "+15 s in the bar")
         XCTAssertTrue(app.buttons["strength.rest.minus"].exists, "−15 s in the bar")
         XCTAssertTrue(addExercise.exists, "Add exercise stays at the end of the list during the rest")
+
+        // While a field is edited the dock is gone entirely (no bar riding
+        // up with the keyboard); Done brings it back.
+        app.textFields["strength.set.0.1.kg"].tap()
+        XCTAssertTrue(rest.waitForNonExistence(timeout: 5), "The dock hides while a field is edited")
+        dismissKeyboard(app)
+        XCTAssertTrue(rest.waitForExistence(timeout: 5), "The dock returns when editing ends")
         rest.tap()
         let restSheet = app.descendants(matching: .any)["strength.restSheet"]
         XCTAssertTrue(restSheet.waitForExistence(timeout: 5), "The rest timer opens")

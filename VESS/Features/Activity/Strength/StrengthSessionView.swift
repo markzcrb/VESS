@@ -41,6 +41,8 @@ struct StrengthSessionView: View {
     @State private var showsRest = false
     @State private var explainsRestNotification = false
     @State private var keyboard = NumberPadFocus.shared
+    /// The dock's measured height, reserved at the bottom of the list.
+    @State private var dockHeight: CGFloat = 0
     @State private var successTicks = 0
     @State private var recordTicks = 0
 
@@ -106,17 +108,27 @@ struct StrengthSessionView: View {
             .vessSwipeActionsGroup()
             .background(VESSColor.background)
             .safeAreaInset(edge: .top, spacing: 0) { header }
-            // Out of the layout while a field is edited: riding up with the
-            // keyboard, the dock covered the row being edited. It fades out
-            // as editing begins (before the keyboard rises) and back in
-            // when it ends.
+            // The dock's room at the bottom of the list. Gone at once while a
+            // field is edited, so the edited row scrolls in right above the
+            // keyboard.
             .safeAreaInset(edge: .bottom, spacing: 0) {
+                if showsDock, !keyboard.isEditingText {
+                    Color.clear.frame(height: dockHeight)
+                }
+            }
+            // The dock itself ignores the keyboard, so it never rides up with
+            // it as a floating pill: it fades out where it is (behind the
+            // keyboard) as editing begins and back in when editing ends.
+            .overlay(alignment: .bottom) {
                 ZStack {
                     if showsDock, !keyboard.isEditingText {
-                        dock.transition(.opacity)
+                        dock
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { dockHeight = $0 }
+                            .transition(.opacity)
                     }
                 }
                 .animation(VESSMotion.dockKeyboardFade, value: keyboard.isEditingText)
+                .ignoresSafeArea(.keyboard, edges: .bottom)
             }
             .toolbar(.hidden, for: .navigationBar)
             .vessKeyboardDoneButton()
