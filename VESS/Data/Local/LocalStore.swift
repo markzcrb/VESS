@@ -155,6 +155,20 @@ final class LocalStore {
         }
     }
 
+    /// Whether anything was ever logged, counted without decoding (You's
+    /// Nutrition card offers the first meal otherwise).
+    var hasFoodEntries: Bool {
+        _ = revision
+        var descriptor = FetchDescriptor<StoredFoodLogEntry>()
+        descriptor.fetchLimit = 1
+        do {
+            return try context.fetchCount(descriptor) > 0
+        } catch {
+            logger.error("Counting food entries failed: \(error.localizedDescription, privacy: .public)")
+            return false
+        }
+    }
+
     func add(_ entry: FoodLogEntry) throws {
         context.insert(StoredFoodLogEntry(id: entry.id, loggedAt: entry.loggedAt, payload: try encoder.encode(entry)))
         try save()

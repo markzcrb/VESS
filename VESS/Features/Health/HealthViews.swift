@@ -323,7 +323,7 @@ struct SleepStagesBar: View {
             HStack(spacing: 2) {
                 ForEach(parts, id: \.0) { stage, minutes in
                     Capsule()
-                        .fill(fill(stage))
+                        .fill(Self.fill(stage))
                         .frame(width: max((proxy.size.width - gaps) * minutes / total, 4))
                 }
             }
@@ -332,7 +332,8 @@ struct SleepStagesBar: View {
         .accessibilityHidden(true)
     }
 
-    private func fill(_ stage: SleepSample.Stage) -> Color {
+    /// Each stage's shade of the sleep hue; awake is muted. Also You's hypnogram.
+    static func fill(_ stage: SleepSample.Stage) -> Color {
         switch stage {
         case .deep: VESSColor.sleep.opacity(0.55)
         case .core: VESSColor.sleep.opacity(0.75)

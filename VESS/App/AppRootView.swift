@@ -352,6 +352,7 @@ struct AppRootView: View {
     /// The live on-device store. Debug builds also accept two launch arguments:
     /// - `-uiTesting`: start with an empty in-memory store (UI tests).
     /// - `-seedProfileOnly`: a profile with history but nothing logged today (S1).
+    /// - `-seedNewUser`: a profile and nothing else (You's first-day states).
     /// - `-seedSampleData`: start with clearly labeled sample data, in memory,
     ///   never written to the real store.
     /// With DEBUG launch flags, an in-memory store with sample data; otherwise
@@ -360,7 +361,8 @@ struct AppRootView: View {
         do {
             #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
-            if arguments.contains("-uiTesting") || arguments.contains("-seedSampleData") || arguments.contains("-seedProfileOnly") {
+            if arguments.contains("-uiTesting") || arguments.contains("-seedSampleData") || arguments.contains("-seedProfileOnly")
+                || arguments.contains("-seedNewUser") {
                 if arguments.contains("-uiTesting") {
                     // Sober's privacy settings start off, like the rest of a
                     // test's state: a lock left on from using the app would
@@ -371,7 +373,9 @@ struct AppRootView: View {
                 }
                 let store = try LocalStore.inMemory()
                 let data = MockData(now: AppClock.now, calendar: .current)
-                if arguments.contains("-seedProfileOnly") {
+                if arguments.contains("-seedNewUser") {
+                    try store.saveProfile(data.profile)
+                } else if arguments.contains("-seedProfileOnly") {
                     // S1: a profile and history, nothing logged today.
                     try store.saveProfile(data.profile)
                     for entry in data.foodHistory { try store.add(entry) }

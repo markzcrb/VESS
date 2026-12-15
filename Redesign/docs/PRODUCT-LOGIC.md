@@ -16,7 +16,7 @@ The screens show these features, but their logic is not specified. **Do not inve
 | 10 | Grocery list | Generation | From planned meals minus pantry stock; grouped by aisle or by meal; "Done shopping" moves checked items to Pantry |
 | 11 | Pantry expiry | Defaults | **Already in code:** `InventoryItem` + `ExpirationStatus` (3-day threshold). Reuse them |
 | 12 | Notifications | Rules | Meal reminder only if nothing is logged by the usual time; quiet hours 22:00–07:00 |
-| 13 | UMEVA+ | StoreKit 2 products | Monthly 9,99 €/month with a 3-day free trial; Annual 49,99 €/year with a 7-day free trial; limits below |
+| 13 | UMEVA+ | StoreKit 2 products | Monthly 6,99 €/month with a 3-day free trial; Annual 39,99 €/year with a 7-day free trial; limits below |
 | 14 | Privacy | On-device processing | Photos processed on device first where possible; export and delete all data available |
 
 ## Decided with Mark
@@ -52,7 +52,7 @@ Approved 2026-10-20. Implemented in `StatusLevel` (`Domain/Rules/IntakeAnalysis.
 
 ### UMEVA+ plans and limits (live since 2026-11-04)
 
-Plans: Monthly 9,99 €/month with a 3-day free trial; Annual 49,99 €/year ("4,17 € a month · Save 58 %") with a 7-day free trial. One trial per subscription group. Product IDs use the bundle ID as prefix: `<bundle id>.plus.monthly` and `<bundle id>.plus.annual` (today `com.markgerasimovpersonalteam.VESS.plus.monthly` / `.plus.annual`). Both sit in one subscription group, "UMEVA+"; Monthly has a 3-day and Annual a 1-week free introductory offer. `VESS.storekit` (repo root, set in the UMEVA scheme's Run options) mirrors them for local testing.
+Plans (since 15 Dec 2026, for 1.1): Monthly 6,99 €/month with a 3-day free trial; Annual 39,99 €/year ("3,33 € a month · Save 52 %", computed from the App Store prices) with a 7-day free trial. One trial per subscription group. Product IDs use the bundle ID as prefix: `<bundle id>.plus.monthly` and `<bundle id>.plus.annual` (today `com.markgerasimovpersonalteam.VESS.plus.monthly` / `.plus.annual`). Both sit in one subscription group, "UMEVA+"; Monthly has a 3-day and Annual a 1-week free introductory offer. `VESS.storekit` (repo root, set in the UMEVA scheme's Run options) mirrors them for local testing.
 
 | Feature | Free | UMEVA+ |
 |---|---|---|
@@ -94,7 +94,7 @@ Photo › Menu sends one photo to `/functions/v1/menu` (one photo estimate). Eve
 
 ## UMEVA+ paywall (P02)
 
-- Annual is preselected. Its 7-day free trial shows only while StoreKit says the user is eligible for the introductory offer; otherwise the button reads "Subscribe · 49,99 € a year" and the timeline is hidden. Monthly has no trial.
+- Annual is preselected. Its 7-day free trial shows only while StoreKit says the user is eligible for the introductory offer; otherwise the button reads "Subscribe · 39,99 € a year" and the timeline is hidden. Monthly has no trial.
 - The −48 % badge and "4,17 € a month" are worked out from the prices as shown (`displayPrice`), so they always agree with the big numbers.
 - Day 5 reminder: promised and scheduled only when notifications are already allowed. Then a purchase that starts the trial schedules one local notification on day 5 at 10:00, "Your UMEVA+ trial ends in 2 days". UMEVA doesn't ask for permission here. Otherwise the timeline's Day 5 step reads "Cancel anytime in Settings before day 7" and nothing is scheduled. The reminder is removed once the trial converts or auto-renew is turned off (checked at launch and on every transaction update). StoreKit itself sends no reminder.
 - The pinned button bar appears only after scrolling, with the plans fully on screen and the in-page button not yet; never at accessibility text sizes.

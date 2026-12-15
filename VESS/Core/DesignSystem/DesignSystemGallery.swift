@@ -55,6 +55,7 @@ private struct DesignSystemGallery: View {
                         calendarDays
                         habitRows
                         pickTiles
+                        statCards
                     }
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
@@ -279,6 +280,44 @@ private struct DesignSystemGallery: View {
                 VESSPickTile(title: Text(verbatim: "Sparkling"), systemImage: "humidity", isSelected: false) {}
                 VESSPickTile(title: Text(verbatim: "Espresso"), systemImage: "cup.and.heat.waves", isSelected: false) {}
                 VESSPickTile(title: Text(verbatim: "More"), systemImage: "ellipsis", isSelected: false) {}
+            }
+        }
+    }
+
+    /// StatCard: You's My statistics. Two tiles, a wide card with bars, one
+    /// with a line, and an empty state with its one action.
+    private var statCards: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            VESSSectionHeader(title: "Stat card")
+            HStack(alignment: .top, spacing: VESSSpacing.sm) {
+                VESSStatCard(systemImage: "bed.double.fill", title: "Sleep", tint: VESSColor.sleep, layout: .tile,
+                             content: .value(VESSStatValue(text: "7\u{00A0}h 12\u{00A0}min", numbers: ["7", "12"]),
+                                             detail: Text(verbatim: "11:04 PM – 6:58 AM")),
+                             accessibilityLabel: Text(verbatim: "Sleep, 7 hours, 12 minutes last night"), action: {}) {
+                    VESSMiniBars(values: [2, 4, 3, 5, 3, 4, 2], tint: VESSColor.sleep, highlightsAll: true)
+                }
+                VESSStatCard(systemImage: "heart.fill", title: "Heart", tint: VESSColor.heart, layout: .tile,
+                             content: .value(VESSStatValue(text: "58\u{00A0}bpm", numbers: ["58"]), detail: Text(verbatim: "52–112 today's range")),
+                             accessibilityLabel: Text(verbatim: "Heart, resting heart rate 58 beats per minute"), action: {}) {
+                    VESSMiniBars(values: [64, 58, 72, 90, 84, 77, 70], tint: VESSColor.heart, highlightsAll: true)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            VESSStatCard(systemImage: "figure.walk", title: "Steps", tint: VESSColor.activity,
+                         content: .value(VESSStatValue(text: "6\u{202F}420 steps", numbers: ["6\u{202F}420"]), detail: Text(verbatim: "Goal 8\u{202F}000 steps")),
+                         accessibilityLabel: Text(verbatim: "Steps, 6 420 today, goal 8 000"), action: {}) {
+                VESSMiniBars(values: [7200, 9100, nil, 8400, 10200, 5100, 6420], tint: VESSColor.activity)
+            }
+            VESSStatCard(systemImage: "fork.knife", title: "Nutrition", tint: VESSColor.calories,
+                         content: .value(VESSStatValue(text: "1\u{202F}840\u{00A0}kcal", numbers: ["1\u{202F}840"]),
+                                         detail: Text(verbatim: "of 2\u{202F}400 kcal · 108 g protein")),
+                         accessibilityLabel: Text(verbatim: "Nutrition, 1 840 of 2 400 kilocalories today"), action: {}) {
+                VESSMiniLine(values: [2210, 2380, nil, 2150, 2460, 2290, 1840], tint: VESSColor.calories)
+            }
+            VESSStatCard(systemImage: "drop.fill", title: "Water", tint: VESSColor.water,
+                         content: .empty(message: Text(verbatim: "No drinks logged yet today"), action: Text(verbatim: "Log water")),
+                         accessibilityLabel: Text(verbatim: "Water, no drinks logged yet today, log water"), action: {}) {
+                EmptyView()
             }
         }
     }

@@ -115,6 +115,18 @@ struct PlanView: View {
         }
         guard PlanDemo.isSegmentDemo, !PlanDemo.played else { return }
         PlanDemo.played = true
+        // `-planGrocery40`: a long list, 40 items added by hand, to measure.
+        if ProcessInfo.processInfo.arguments.contains("-planGrocery40"), store.groceryItems.filter(\.isManual).count < 40 {
+            let names = ["Salmon", "Cod", "Prawns", "Mussels", "Tuna", "Eggs", "Milk", "Yoghurt", "Feta", "Butter",
+                         "Bread", "Oats", "Rice", "Pasta", "Lentils", "Chickpeas", "Olive oil", "Tomatoes", "Cucumber", "Spinach",
+                         "Broccoli", "Carrots", "Onions", "Garlic", "Lemons", "Apples", "Bananas", "Pears", "Berries", "Avocado",
+                         "Peppers", "Courgette", "Mushrooms", "Potatoes", "Sweet potatoes", "Dill", "Parsley", "Ginger", "Honey", "Tofu"]
+            for (index, name) in names.enumerated() {
+                try? store.save(GroceryItem(id: UUID(), key: GroceryList.key(for: name), name: name, quantity: Double(index % 3 + 1),
+                                            unit: nil, aisle: nil, isChecked: index % 7 == 0, isManual: true, isDismissed: false,
+                                            createdAt: AppClock.now))
+            }
+        }
         await SwipeDemo.wait(5)
         SwipeDemo.startFrameLog()
         let order: [PlanSegment] = [.recipes, .grocery, .week, .grocery, .recipes, .week, .recipes, .grocery, .week]

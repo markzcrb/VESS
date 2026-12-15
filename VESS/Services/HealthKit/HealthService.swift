@@ -112,6 +112,8 @@ nonisolated struct HealthKitService: HealthService {
               let end = calendar.date(byAdding: .day, value: 1, to: today) else { return nil }
         let sleepStart = calendar.date(byAdding: .day, value: -Self.sleepDays, to: today) ?? start
         let weightStart = calendar.date(byAdding: .weekOfYear, value: -12, to: today) ?? today
+        // You › Weight's 90-day trend; `weights` keeps its 12 weeks.
+        let weightHistoryStart = calendar.date(byAdding: .day, value: -89, to: today) ?? today
         let beatsPerMinute = HKUnit.count().unitDivided(by: .minute())
         let log = HealthReadLog()
 
@@ -119,7 +121,7 @@ nonisolated struct HealthKitService: HealthService {
         async let energy = log.read(.activeEnergy, empty: []) { try await hourly(.activeEnergyBurned, unit: .kilocalorie(), from: start, to: end) }
         async let workouts = log.read(.workouts, empty: []) { try await workouts(from: start, to: end) }
         async let weight = log.read(.weight, empty: nil) { try await latestWeight() }
-        async let weightHistory = log.read(.weight, empty: []) { try await weights(since: weightStart) }
+        async let weightHistory = log.read(.weight, empty: []) { try await weights(since: weightHistoryStart) }
         async let sleep = log.read(.sleep, empty: []) { try await sleepSamples(from: sleepStart, to: end) }
         async let resting = log.read(.restingHeartRate, empty: []) { try await daily(.restingHeartRate, unit: beatsPerMinute, from: start, to: end) }
         async let walking = log.read(.walkingHeartRate, empty: []) { try await daily(.walkingHeartRateAverage, unit: beatsPerMinute, from: start, to: end) }
@@ -151,7 +153,8 @@ nonisolated struct HealthKitService: HealthService {
             hourlyActiveEnergy: hourlyEnergy,
             workouts: recorded,
             latestWeight: latestWeight,
-            weights: weights,
+            weights: weights.filter { $0.measuredAt >= weightStart },
+            weightHistory: weights,
             sleep: sleepSamples,
             restingHeartRate: restingHR,
             heartRateVariability: hrv,
@@ -372,11 +375,13 @@ nonisolated struct HealthKitService: HealthService {
     private func weights(since start: Date) async throws -> [BodyMassSample] {
         let query = HKSampleQueryDescriptor(
             predicates: [.quantitySample(type: HKQuantityType(.bodyMass), predicate: HKQuery.predicateForSamples(withStart: start, end: nil))],
-            sortDescriptors: [SortDescriptor(\.endDate)],
+            // Newest first, so a busy source loses its oldest readings, not
+            // its latest; returned oldest first.
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
             limit: 500
         )
         do {
-            return try await query.result(for: store).map {
+            return try await query.result(for: store).reversed().map {
                 BodyMassSample(kilograms: $0.quantity.doubleValue(for: .gramUnit(with: .kilo)), measuredAt: $0.endDate)
             }
         } catch let error as HKError where error.code == .errorNoData {

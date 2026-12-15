@@ -49,7 +49,7 @@ nonisolated enum PlusPricing {
         return NSDecimalNumber(decimal: whole).intValue
     }
 
-    /// The annual price over 12 months, to the cent: 49.99 › 4.17.
+    /// The annual price over 12 months, to the cent: 39.99 › 3.33.
     static func perMonth(annual: Decimal) -> Decimal {
         var month = annual / 12
         var cents = Decimal()

@@ -144,6 +144,8 @@ extension VESSRow where Leading == EmptyView {
 /// A settings, goals or ingredient row: icon, title, subtitle, value and chevron.
 struct VESSListRow<Trailing: View>: View {
     var systemImage: String?
+    /// A custom template icon from the asset catalog, in place of `systemImage`.
+    var iconAsset: String? = nil
     let title: Text
     var subtitle: Text?
     var value: Text?
@@ -163,7 +165,11 @@ struct VESSListRow<Trailing: View>: View {
             VESSRow(title: title, subtitle: subtitle, subtitleLineLimit: subtitleLineLimit) {
                 // At accessibility sizes the icon goes, as in VESSStatusRow,
                 // so titles keep the width and never break mid-word.
-                if let systemImage, !isStacked { VESSRowIcon(systemImage: systemImage) }
+                if let iconAsset, !isStacked {
+                    VESSRowIcon(systemImage: "", assetName: iconAsset)
+                } else if let systemImage, !isStacked {
+                    VESSRowIcon(systemImage: systemImage)
+                }
             } trailing: {
                 HStack(spacing: VESSSpacing.xs) {
                     value?
@@ -190,14 +196,16 @@ struct VESSListRow<Trailing: View>: View {
 }
 
 extension VESSListRow where Trailing == EmptyView {
-    init(systemImage: String? = nil, title: Text, subtitle: Text? = nil, value: Text? = nil, showsChevron: Bool = true, subtitleLineLimit: Int = 1) {
-        self.init(systemImage: systemImage, title: title, subtitle: subtitle, value: value, showsChevron: showsChevron, subtitleLineLimit: subtitleLineLimit) { EmptyView() }
+    init(systemImage: String? = nil, iconAsset: String? = nil, title: Text, subtitle: Text? = nil, value: Text? = nil, showsChevron: Bool = true, subtitleLineLimit: Int = 1) {
+        self.init(systemImage: systemImage, iconAsset: iconAsset, title: title, subtitle: subtitle, value: value, showsChevron: showsChevron, subtitleLineLimit: subtitleLineLimit) { EmptyView() }
     }
 }
 
 /// A row's leading SF Symbol: 17 pt regular in a 20 pt frame, secondary text color.
+/// `assetName` uses a custom template icon instead (such as the UMEVA mark).
 struct VESSRowIcon: View {
     let systemImage: String
+    var assetName: String? = nil
     var tint: Color = VESSColor.secondaryText
     var weight: Font.Weight = .regular
 
@@ -205,7 +213,7 @@ struct VESSRowIcon: View {
 
     var body: some View {
         // Wide symbols such as "fish" scale down to the same column as the rest.
-        Image(systemName: systemImage)
+        (assetName.map { Image($0) } ?? Image(systemName: systemImage))
             .resizable()
             .scaledToFit()
             .fontWeight(weight)

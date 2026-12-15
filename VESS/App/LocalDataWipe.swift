@@ -40,5 +40,7 @@ enum LocalDataWipe {
         // Saved product checks are a record of what was scanned.
         ProductCheckCache().clear()
         SwapCandidateCache().clear()
+        // The profile photo is a file on this iPhone, outside the store.
+        ProfilePhoto.shared.remove()
     }
 }

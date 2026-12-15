@@ -252,6 +252,63 @@ final class TabBarUITests: XCTestCase {
         }
     }
 
+    /// You › My statistics: the profile card and each card push their
+    /// screen and come back with the tab bar. Strength is left out: with
+    /// no sessions it starts a workout instead.
+    @MainActor
+    func testYouStatistics() throws {
+        let app = launch()
+        tab(app, "You")
+        let cards = [("you.header", "Profile"), ("you.stats.sleep", "Sleep"), ("you.stats.heart", "Heart"), ("you.stats.steps", "Steps"),
+                     ("you.stats.nutrition", "Fuel"), ("you.stats.water", "Hydration"), ("you.stats.weight", "Weight")]
+        for (id, title) in cards {
+            checkPushes(app, title: title, root: "You") {
+                let card = app.buttons[id].firstMatch
+                scrollTo(card, in: app)
+                card.tap()
+            }
+        }
+    }
+
+    /// You › header › Profile: name and sex save at once. Targets don't
+    /// change by themselves, as on Body: Goals suggests new ones to accept.
+    @MainActor
+    func testProfileEdits() throws {
+        let app = launch()
+        tab(app, "You")
+        let header = app.buttons["you.header"].firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 10))
+        let energy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Energy'")).firstMatch
+        scrollTo(energy, in: app)
+        let energyBefore = energy.label
+        app.swipeDown(); app.swipeDown()
+        header.tap()
+        XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Body mass index"].exists, "No BMI on Profile")
+
+        let name = app.textFields.firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + "Alex")
+
+        let sex = app.buttons["profile.sex"].firstMatch
+        sex.tap()
+        app.buttons["Female"].firstMatch.tap()
+        XCTAssertTrue(wait(for: sex, "label CONTAINS 'Female'", timeout: 5), "Sex didn't save: \(sex.label)")
+
+        app.navigationBars["Profile"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(wait(for: header, "label CONTAINS 'Alex'", timeout: 5), "Name didn't reach You: \(header.label)")
+
+        // The targets stay; Goals offers new ones from the new answers.
+        scrollTo(energy, in: app)
+        XCTAssertEqual(energy.label, energyBefore, "Targets changed without asking")
+        energy.tap()
+        XCTAssertTrue(app.navigationBars["Goals"].waitForExistence(timeout: 5))
+        let suggested = app.buttons["goals.useSuggested"].firstMatch
+        scrollTo(suggested, in: app)
+        XCTAssertTrue(suggested.exists, "Goals doesn't suggest new targets")
+    }
+
     @MainActor
     func testHealth() throws {
         let app = launch()

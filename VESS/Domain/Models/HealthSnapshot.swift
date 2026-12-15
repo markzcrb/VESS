@@ -20,6 +20,8 @@ nonisolated struct HealthSnapshot: Equatable, Sendable {
     var latestWeight: BodyMassSample? = nil
     /// Body mass over the last 12 weeks, oldest first.
     var weights: [BodyMassSample] = []
+    /// Body mass over the last 90 days, oldest first (You › Weight's trend).
+    var weightHistory: [BodyMassSample] = []
     /// Sleep analysis over the last six weeks, from every source.
     var sleep: [SleepSample] = []
     /// Resting heart rate per day (bpm), oldest first.

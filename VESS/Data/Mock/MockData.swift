@@ -268,6 +268,13 @@ nonisolated struct MockData: Sendable {
             hourlySteps: history.steps, hourlyActiveEnergy: history.energy, workouts: SiteCaptures.isOn ? [run, walk] : [run],
             latestWeight: BodyMassSample(kilograms: 78.4, measuredAt: at(7, 30)),
             weights: zip([-84, -56, -28, 0], [79.0, 78.8, 78.6, 78.4]).map { BodyMassSample(kilograms: $1, measuredAt: at(7, 30, dayOffset: $0)) },
+            // Every third morning for 90 days, drifting from about 79.3 to 78.4
+            // with a day-to-day wobble, as real weighings do.
+            weightHistory: stride(from: -87, through: 0, by: 3).map { offset in
+                let wobble = [0.3, -0.2, 0.1, -0.3, 0.2, 0.0][(-offset / 3) % 6]
+                let kilograms = offset == 0 ? 78.4 : ((78.4 - Double(offset) * 0.01 + wobble) * 10).rounded() / 10
+                return BodyMassSample(kilograms: kilograms, measuredAt: at(7, 30, dayOffset: offset))
+            },
             sleep: body.sleep, restingHeartRate: body.restingHeartRate, heartRateVariability: body.heartRateVariability,
             walkingHeartRate: body.walkingHeartRate, heartRateToday: body.heartRateToday, stateOfMind: body.stateOfMind,
             mindfulMinutesToday: 10,

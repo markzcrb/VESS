@@ -55,6 +55,11 @@ nonisolated struct GenericFood: Identifiable, Hashable, Sendable {
 final class GenericFoodDatabase {
     private(set) var isLoaded = false
     private var index = GenericFoodIndex(foods: [])
+    /// Search results by limit and query. The index never changes once
+    /// loaded, so a query's results don't either; Grocery prices every line
+    /// on each render, which repeated the same ranked searches per Plan
+    /// segment switch.
+    @ObservationIgnored private var searchCache: [String: [GenericFood]] = [:]
 
     init(foods: [GenericFood]? = nil) {
         if let foods {
@@ -68,6 +73,7 @@ final class GenericFoodDatabase {
         guard !isLoaded else { return }
         do {
             index = try await Task.detached(priority: .userInitiated) { GenericFoodIndex(foods: try Self.bundled()) }.value
+            searchCache = [:]
         } catch {
             Logger(subsystem: AppLog.subsystem, category: "Foods").fault("Reading usda-sr-legacy.json failed: \(error.localizedDescription, privacy: .public)")
         }
@@ -82,7 +88,16 @@ final class GenericFoodDatabase {
     }
 
     func search(_ query: String, limit: Int = 30) -> [GenericFood] {
-        index.search(query, limit: limit)
+        // Read `index` first, so a view that gets cached results still
+        // updates when the foods load.
+        let index = index
+        let key = "\(limit)|\(query)"
+        if let cached = searchCache[key] { return cached }
+        let results = index.search(query, limit: limit)
+        // Typed searches add a key per keystroke: keep the cache small.
+        if searchCache.count >= 500 { searchCache.removeAll(keepingCapacity: true) }
+        searchCache[key] = results
+        return results
     }
 
     /// Whether USDA has the food itself ("skyr", "quark" or a brand don't).
