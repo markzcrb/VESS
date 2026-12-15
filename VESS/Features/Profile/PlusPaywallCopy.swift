@@ -1,7 +1,7 @@
 import Foundation
 
-/// The daily AI limits in words, as on the site: "30 a day"; UMEVA+ photo
-/// and menu estimates "Unlimited*", with the fair-use line under them. The
+/// The daily AI limits in words: "30 a day"; UMEVA+ photo and menu
+/// estimates "Up to 30 a day", the real cap, never "unlimited". The
 /// numbers come from `UMEVAPlusLimits` (or the server's, once known).
 enum PlusLimitCopy {
     /// "30 a day".
@@ -9,17 +9,14 @@ enum PlusLimitCopy {
         String(localized: "\(count) a day")
     }
 
-    /// UMEVA+ photo and menu estimates.
-    static var unlimited: String { String(localized: "Unlimited*") }
-
-    /// "*Fair use: up to 30 photo and menu estimates a day."
-    static func fairUse(_ cap: Int = UMEVAPlusLimits.plus.photoEstimates) -> String {
-        String(localized: "*Fair use: up to \(cap) photo and menu estimates a day.")
+    /// "Up to 30 a day": UMEVA+ photo and menu estimates.
+    static func upTo(_ count: Int) -> String {
+        String(localized: "Up to \(count) a day")
     }
 
-    /// A tier's photo and menu estimates: "Unlimited*" with UMEVA+, "1 a day" free.
+    /// A tier's photo and menu estimates: "Up to 30 a day" with UMEVA+, "1 a day" free.
     static func photo(_ tier: UMEVAPlusLimits.Tier) -> String {
-        tier == UMEVAPlusLimits.plus ? unlimited : perDay(tier.photoEstimates)
+        tier == UMEVAPlusLimits.plus ? upTo(tier.photoEstimates) : perDay(tier.photoEstimates)
     }
 }
 

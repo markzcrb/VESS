@@ -167,31 +167,17 @@ struct VESSPlusView: View {
 
     /// Short rows with the plan's daily limits, from the shared plan table
     /// (the same values the server's `entitlement` returns for UMEVA+):
-    /// photo and menu estimates "Unlimited*" (the fair-use line is at the
-    /// bottom, above the billing terms, as on the welcome screen).
+    /// photo and menu estimates "Up to 30 a day".
     private var included: some View {
         let plus = UMEVAPlusLimits.plus
         return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            includedRow("camera", Text("Photo and menu estimates · \(PlusLimitCopy.unlimited)"))
-                .accessibilityLabel(Text("Photo and menu estimates, unlimited, fair use up to \(plus.photoEstimates) a day"))
+            includedRow("camera", Text("Photo and menu estimates · \(PlusLimitCopy.upTo(plus.photoEstimates))"))
             includedRow("bubble.left", Text("Coach questions · \(PlusLimitCopy.perDay(plus.coachQuestions))"))
             includedRow("fork.knife", Text("AI Chef recipes · \(PlusLimitCopy.perDay(plus.chefRecipes))"))
             includedRow("chart.bar", Text("Insights and Health patterns · all history"))
-            // Large text: the button isn't pinned and comes far below, so
-            // the footnote stays with the list.
-            if !pinsButton { fairUse }
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("plus.included")
-    }
-
-    /// "*Fair use: up to 30 photo and menu estimates a day."
-    private var fairUse: some View {
-        Text(PlusLimitCopy.fairUse())
-            .vessTextStyle(.caption)
-            .foregroundStyle(VESSColor.tertiaryText)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("plus.fairUse")
     }
 
     private func includedRow(_ systemImage: String, _ text: Text) -> some View {
@@ -302,10 +288,6 @@ struct VESSPlusView: View {
                     .vessTextStyle(.caption)
                     .foregroundStyle(VESSColor.tertiaryText)
                     .accessibilityIdentifier("plus.tester")
-            }
-            // What "Unlimited*" means, at the bottom as on the welcome screen.
-            if pinsButton {
-                fairUse.multilineTextAlignment(.center)
             }
             if !isSubscribed {
                 // "Billed yearly after the trial. Cancel any time in
@@ -742,14 +724,6 @@ private struct VESSPlusComparison: View {
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .vessContentTop(VESSSpacing.md)
-                // What "Unlimited*" means, as on the site.
-                Text(PlusLimitCopy.fairUse())
-                    .vessTextStyle(.caption)
-                    .foregroundStyle(VESSColor.tertiaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, VESSSpacing.screenInset)
-                    .padding(.top, VESSSpacing.sm)
                     .padding(.bottom, VESSSpacing.xl)
             }
             .background(VESSColor.card)

@@ -95,10 +95,9 @@ struct PlusPricingTests {
 
     // MARK: Limits
 
-    @Test("Limits in words, as on the site: UMEVA+ photo Unlimited* with the fair-use line, Coach 30 and Chef 10 a day; free 1 / 3 / 1")
+    @Test("Limits in words, the real numbers: UMEVA+ photo up to 30, Coach 30 and Chef 10 a day; free 1 / 3 / 1")
     func limitCopy() {
-        #expect(PlusLimitCopy.photo(UMEVAPlusLimits.plus) == "Unlimited*")
-        #expect(PlusLimitCopy.fairUse() == "*Fair use: up to 30 photo and menu estimates a day.")
+        #expect(PlusLimitCopy.photo(UMEVAPlusLimits.plus) == "Up to 30 a day")
         #expect(PlusLimitCopy.perDay(UMEVAPlusLimits.plus.coachQuestions) == "30 a day")
         #expect(PlusLimitCopy.perDay(UMEVAPlusLimits.plus.chefRecipes) == "10 a day")
         #expect(PlusLimitCopy.photo(UMEVAPlusLimits.free) == "1 a day")

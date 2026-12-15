@@ -4,9 +4,8 @@ import Foundation
 /// its comparison sheet, and when the app is offline before the server
 /// has answered. What the app actually allows comes from the server
 /// (`PlanStore`, from the `entitlement` function), never from here. Keep
-/// these equal to the server's `ai_user_daily_limit`. UMEVA+ photo and
-/// menu estimates are shown as "Unlimited*" (`PlusLimitCopy`), with
-/// `plus.photoEstimates` as the fair-use cap behind the asterisk.
+/// these equal to the server's `ai_user_daily_limit`. Every limit is shown
+/// as its real number (`PlusLimitCopy`), never as "unlimited".
 nonisolated enum UMEVAPlusLimits {
     struct Tier: Equatable, Sendable {
         let coachQuestions: Int

@@ -46,7 +46,6 @@ struct PlusWelcomeView: View {
     let onDone: () -> Void
 
     @State private var showManage = false
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         BrandScreenLayout {
@@ -74,9 +73,7 @@ struct PlusWelcomeView: View {
                     // The limits the server applies; until they're in, no numbers.
                     if let limits = welcome.limits {
                         check(Text("\(limits.coach) Coach questions a day, with charts"))
-                        // "Unlimited*" as on the paywall; the server's cap is the fair-use line.
-                        check(Text("\(PlusLimitCopy.unlimited) photo and menu estimates"))
-                            .accessibilityLabel(Text("Photo and menu estimates, unlimited, fair use up to \(limits.photo) a day"))
+                        check(Text("Up to \(limits.photo) photo and menu estimates a day"))
                         check(Text("\(limits.chef) AI Chef recipes a day"))
                     } else {
                         check(Text("More Coach questions, photo and menu estimates and AI Chef recipes every day"))
@@ -85,11 +82,6 @@ struct PlusWelcomeView: View {
                             .foregroundStyle(VESSColor.secondaryText)
                     }
                     check(Text("All insights and Health patterns"))
-                    // Large text scrolls the actions far below: the
-                    // footnote stays with the list instead.
-                    if dynamicTypeSize.isAccessibilitySize, let limits = welcome.limits {
-                        fairUse(limits.photo)
-                    }
                 }
 
                 VStack(spacing: VESSSpacing.xs) {
@@ -99,12 +91,6 @@ struct PlusWelcomeView: View {
                     Button("Done", action: onDone)
                         .buttonStyle(.brandText)
                         .accessibilityIdentifier("plusWelcome.done")
-                    // What "Unlimited*" means, at the bottom as on the paywall.
-                    if !dynamicTypeSize.isAccessibilitySize, let limits = welcome.limits {
-                        fairUse(limits.photo)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                    }
                     Button { showManage = true } label: {
                         Text("Manage or cancel any time in Settings.")
                             .vessTextStyle(.caption)
@@ -141,14 +127,6 @@ struct PlusWelcomeView: View {
         return Text("Everything is unlocked.")
     }
 
-    /// "*Fair use: up to N photo and menu estimates a day."
-    private func fairUse(_ cap: Int) -> some View {
-        Text(PlusLimitCopy.fairUse(cap))
-            .vessTextStyle(.caption)
-            .foregroundStyle(VESSColor.secondaryText)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("plusWelcome.fairUse")
-    }
 
     private func check(_ text: Text) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.sm) {

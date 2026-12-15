@@ -16,9 +16,6 @@
     ", partial: some foods have no data" : {
 
     },
-    "*Fair use: up to %lld photo and menu estimates a day." : {
-
-    },
     "% of the EU reference value for adults (NRV)." : {
 
     },
@@ -922,9 +919,6 @@
     },
     "%@ percent" : {
       "comment" : "VoiceOver: a change in percent, such as 18 percent."
-    },
-    "%@ photo and menu estimates" : {
-
     },
     "%@ pieces" : {
       "comment" : "A fractional count of pieces, such as 1.5 pieces.",
@@ -6900,9 +6894,6 @@
     "Photo and menu estimates use AI." : {
 
     },
-    "Photo and menu estimates, unlimited, fair use up to %lld a day" : {
-
-    },
     "Photo estimate" : {
 
     },
@@ -8858,9 +8849,6 @@
     "Unit: %@" : {
 
     },
-    "Unlimited*" : {
-
-    },
     "Unlock" : {
 
     },
@@ -8883,6 +8871,12 @@
       "comment" : "VoiceOver: a stat card's change, such as up 18 percent on the previous period."
     },
     "Up to %@ ml at a time." : {
+
+    },
+    "Up to %lld a day" : {
+
+    },
+    "Up to %lld photo and menu estimates a day" : {
 
     },
     "Up to 3 products in this category that score higher and fit your allergies and diet." : {
