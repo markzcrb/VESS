@@ -259,7 +259,7 @@ final class TabBarUITests: XCTestCase {
     func testYouStatistics() throws {
         let app = launch()
         tab(app, "You")
-        let cards = [("you.header", "Body"), ("you.stats.sleep", "Sleep"), ("you.stats.heart", "Heart"), ("you.stats.steps", "Steps"),
+        let cards = [("you.header", "Profile"), ("you.stats.sleep", "Sleep"), ("you.stats.heart", "Heart"), ("you.stats.steps", "Steps"),
                      ("you.stats.nutrition", "Fuel"), ("you.stats.water", "Hydration"), ("you.stats.weight", "Weight")]
         for (id, title) in cards {
             checkPushes(app, title: title, root: "You") {
@@ -268,6 +268,44 @@ final class TabBarUITests: XCTestCase {
                 card.tap()
             }
         }
+    }
+
+    /// You › header › Profile: name and sex save at once and the rest of
+    /// the app reads them, as edits on Body do (Body opens from Weight).
+    @MainActor
+    func testProfileEdits() throws {
+        let app = launch()
+        tab(app, "You")
+        let header = app.buttons["you.header"].firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 10))
+        header.tap()
+        XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Body mass index"].exists, "No BMI on Profile")
+
+        let name = app.textFields.firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + "Alex")
+
+        let sex = app.buttons["profile.sex"].firstMatch
+        sex.tap()
+        app.buttons["Female"].firstMatch.tap()
+        XCTAssertTrue(wait(for: sex, "label CONTAINS 'Female'", timeout: 5), "Sex didn't save: \(sex.label)")
+
+        app.navigationBars["Profile"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(wait(for: header, "label CONTAINS 'Alex'", timeout: 5), "Name didn't reach You: \(header.label)")
+
+        // Body reads the same saved profile: Female offers Pregnant.
+        let weight = app.buttons["you.stats.weight"].firstMatch
+        scrollTo(weight, in: app)
+        weight.tap()
+        let body = app.buttons["weight.body"].firstMatch
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        body.tap()
+        XCTAssertTrue(app.navigationBars["Body"].waitForExistence(timeout: 5))
+        let pregnant = app.descendants(matching: .any)["body.pregnant"].firstMatch
+        scrollTo(pregnant, in: app)
+        XCTAssertTrue(pregnant.exists)
     }
 
     @MainActor

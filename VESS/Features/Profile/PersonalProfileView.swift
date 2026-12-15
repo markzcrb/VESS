@@ -81,7 +81,7 @@ struct PersonalProfileView: View {
             Text("Your photo stays on this iPhone.")
                 .vessTextStyle(.caption)
                 .foregroundStyle(VESSColor.tertiaryText)
-            VESSTextField(title: "Name", text: $name, prompt: Text("Your name"))
+            VESSTextField("Name", text: Binding(get: { name }, set: { name = InputLimits.clamp($0, to: InputLimits.itemName) }), prompt: Text("Your name"))
                 .textContentType(.givenName)
                 .accessibilityIdentifier("profile.name")
                 .onChange(of: name) { _, new in

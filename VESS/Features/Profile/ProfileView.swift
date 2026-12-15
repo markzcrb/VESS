@@ -72,12 +72,12 @@ struct ProfileView: View {
         }
     }
 
-    /// The profile card: initials, name, "My profile", to Body.
+    /// The profile card: avatar, name, "My profile", to Profile.
     private func header(_ profile: UserProfile) -> some View {
-        NavigationLink(value: ProfileRoute.body) {
+        NavigationLink(value: ProfileRoute.profile) {
             VESSCard(padding: VESSSpacing.md) {
                 HStack(spacing: VESSSpacing.md) {
-                    initials(profile)
+                    ProfileAvatar(name: profile.name)
                     VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                         Text(profile.name.isEmpty ? String(localized: "You") : profile.name)
                             .vessTextStyle(.titleL)
@@ -99,26 +99,6 @@ struct ProfileView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("you.header")
-    }
-
-    /// The name's first letter in a circle; a person symbol without a name.
-    private func initials(_ profile: UserProfile) -> some View {
-        Group {
-            if let letter = profile.name.first {
-                Text(verbatim: String(letter).uppercased())
-                    .vessTextStyle(.titleL)
-            } else {
-                Image(systemName: "person.fill")
-                    .font(.title3)
-            }
-        }
-        .foregroundStyle(VESSColor.text)
-        // Decorative: kept inside the circle at accessibility sizes.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .frame(width: 56, height: 56)
-        .background(VESSColor.fill, in: Circle())
-        .overlay(Circle().strokeBorder(VESSColor.divider))
-        .accessibilityHidden(true)
     }
 
     private func goals(_ profile: UserProfile) -> some View {
@@ -268,7 +248,7 @@ struct ProfileView: View {
 
 /// The You screens, pushed by value on the You stack.
 enum ProfileRoute: Hashable {
-    case goals, body, weight, nutrition, supplements, appleHealth, notifications, privacy, settings, help, habits, account, sober, shopping, sources
+    case goals, profile, body, weight, nutrition, supplements, appleHealth, notifications, privacy, settings, help, habits, account, sober, shopping, sources
     case helpArticle(HelpArticle)
 }
 
@@ -277,6 +257,7 @@ extension View {
         navigationDestination(for: ProfileRoute.self) { route in
             switch route {
             case .goals: GoalsView()
+            case .profile: PersonalProfileView()
             case .body: BodyView()
             case .weight: WeightDetailView()
             case .nutrition: NutritionPreferencesView()
