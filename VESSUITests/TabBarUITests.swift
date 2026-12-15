@@ -270,14 +270,18 @@ final class TabBarUITests: XCTestCase {
         }
     }
 
-    /// You › header › Profile: name and sex save at once and the rest of
-    /// the app reads them, as edits on Body do (Body opens from Weight).
+    /// You › header › Profile: name and sex save at once. Targets don't
+    /// change by themselves, as on Body: Goals suggests new ones to accept.
     @MainActor
     func testProfileEdits() throws {
         let app = launch()
         tab(app, "You")
         let header = app.buttons["you.header"].firstMatch
         XCTAssertTrue(header.waitForExistence(timeout: 10))
+        let energy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Energy'")).firstMatch
+        scrollTo(energy, in: app)
+        let energyBefore = energy.label
+        app.swipeDown(); app.swipeDown()
         header.tap()
         XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Body mass index"].exists, "No BMI on Profile")
@@ -295,17 +299,14 @@ final class TabBarUITests: XCTestCase {
         app.navigationBars["Profile"].buttons.element(boundBy: 0).tap()
         XCTAssertTrue(wait(for: header, "label CONTAINS 'Alex'", timeout: 5), "Name didn't reach You: \(header.label)")
 
-        // Body reads the same saved profile: Female offers Pregnant.
-        let weight = app.buttons["you.stats.weight"].firstMatch
-        scrollTo(weight, in: app)
-        weight.tap()
-        let body = app.buttons["weight.body"].firstMatch
-        XCTAssertTrue(body.waitForExistence(timeout: 5))
-        body.tap()
-        XCTAssertTrue(app.navigationBars["Body"].waitForExistence(timeout: 5))
-        let pregnant = app.descendants(matching: .any)["body.pregnant"].firstMatch
-        scrollTo(pregnant, in: app)
-        XCTAssertTrue(pregnant.exists)
+        // The targets stay; Goals offers new ones from the new answers.
+        scrollTo(energy, in: app)
+        XCTAssertEqual(energy.label, energyBefore, "Targets changed without asking")
+        energy.tap()
+        XCTAssertTrue(app.navigationBars["Goals"].waitForExistence(timeout: 5))
+        let suggested = app.buttons["goals.useSuggested"].firstMatch
+        scrollTo(suggested, in: app)
+        XCTAssertTrue(suggested.exists, "Goals doesn't suggest new targets")
     }
 
     @MainActor
