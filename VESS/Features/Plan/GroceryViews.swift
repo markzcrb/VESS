@@ -73,20 +73,35 @@ struct GroceryModel {
 /// B01–B03, B06: this week's grocery list, by aisle or by meal. Checking an
 /// item doesn't store it; Done shopping moves checked items into the pantry.
 /// Shown as Plan's Grocery segment.
-struct GroceryContent: View {
-    @Environment(LocalStore.self) private var store
-    @Environment(PriceStore.self) private var prices
-    @Environment(GenericFoodDatabase.self) private var usda
-    @Environment(RecipeCatalog.self) private var catalog
+/// Loads Grocery's prices once its Plan page is shown, and again when the
+/// lines change. Reads the page's visibility itself, so showing or hiding
+/// the page re-renders only this modifier, not the list.
+private struct GroceryPriceLoader: ViewModifier {
+    let isLoaded: Bool
+    let lineNames: [String]
+    let load: () async -> Void
+
     @Environment(\.vessPageIsShown) private var isShown
 
-    /// What the price fetch depends on.
-    private struct PriceKey: Hashable {
+    private struct Key: Hashable {
         let isShown: Bool
         let isLoaded: Bool
         let lines: [String]
     }
 
+    func body(content: Content) -> some View {
+        content.task(id: Key(isShown: isShown, isLoaded: isLoaded, lines: lineNames)) {
+            guard isShown else { return }
+            await load()
+        }
+    }
+}
+
+struct GroceryContent: View {
+    @Environment(LocalStore.self) private var store
+    @Environment(PriceStore.self) private var prices
+    @Environment(GenericFoodDatabase.self) private var usda
+    @Environment(RecipeCatalog.self) private var catalog
     /// B06: "Plan meals" returns to the week.
     let onPlanMeals: () -> Void
 
@@ -104,12 +119,15 @@ struct GroceryContent: View {
         let now = AppClock.now
         let model = GroceryModel(store: store, calendar: calendar)
         let list = model.list(now: now)
+        // Each line's price lookup (a USDA search) once per render, not once
+        // for the total, again for pending and again for its row.
+        let priced = Dictionary(list.lines.map { ($0.id, priceLine($0)) }, uniquingKeysWith: { first, _ in first })
 
         Group {
             if list.lines.isEmpty {
                 empty
             } else {
-                content(list, model: model, now: now)
+                content(list, priced: priced, model: model, now: now)
             }
         }
         .sheet(isPresented: $showAdd) { AddGroceryItemSheet() }
@@ -118,11 +136,12 @@ struct GroceryContent: View {
         .vessHaptic(.success, trigger: storedCount)
         // Only once the page is shown (Plan keeps it alive hidden), and again
         // whenever the list's lines change, so new lines get their prices.
-        .task(id: PriceKey(isShown: isShown, isLoaded: usda.isLoaded, lines: list.lines.map(\.name))) {
-            guard isShown else { return }
+        // The loader reads the page's visibility, so a Plan switch doesn't
+        // re-render this list.
+        .modifier(GroceryPriceLoader(isLoaded: usda.isLoaded, lineNames: list.lines.map(\.name)) {
             await usda.load()
             await prices.load(list.lines.map(priceLine))
-        }
+        })
     }
 
     /// A line's price: the planned recipe's ingredient (or the name's USDA
@@ -137,8 +156,11 @@ struct GroceryContent: View {
         }
     }
 
-    private func content(_ list: GroceryList, model: GroceryModel, now: Date) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.section) {
+    private func content(_ list: GroceryList, priced: [String: PriceLine], model: GroceryModel, now: Date) -> some View {
+        let toBuyPrices = list.toBuy.compactMap { priced[$0.id] }
+        let total = prices.total(toBuyPrices)
+        // Lazy: only the sections on screen are built.
+        return LazyVStack(alignment: .leading, spacing: VESSSpacing.section) {
             VStack(alignment: .leading, spacing: VESSSpacing.md) {
                 Text("\(list.toBuy.count) to buy")
                     .vessTextStyle(.editorialL)
@@ -151,10 +173,10 @@ struct GroceryContent: View {
                 }
                 if prices.needsSignIn, !list.toBuy.isEmpty {
                     PriceSignInLine()
-                } else if prices.total(list.toBuy.map(priceLine)) == nil,
-                          list.toBuy.contains(where: { priceLine($0).item.map(prices.isPending) ?? false }) {
+                } else if total == nil,
+                          toBuyPrices.contains(where: { $0.item.map(prices.isPending) ?? false }) {
                     PricePlaceholder()
-                } else if let total = prices.total(list.toBuy.map(priceLine)) {
+                } else if let total {
                     VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                         Text("\(VESSFormat.approximatePrice(total.amount, currency: total.currency)) for what's left to buy")
                             .vessTextStyle(.bodyM)
@@ -185,21 +207,21 @@ struct GroceryContent: View {
                 ForEach(GroceryAisle.allCases, id: \.self) { aisle in
                     let lines = list.toBuy.filter { $0.aisle == aisle }
                     if !lines.isEmpty {
-                        section(Text(aisle.title), lines: lines, detail: .meals, model: model, now: now)
+                        section(Text(aisle.title), lines: lines, detail: .meals, priced: priced, model: model, now: now)
                     }
                 }
             case .meal:
                 ForEach(mealGroups(list), id: \.id) { group in
-                    section(Text(verbatim: group.title), lines: group.lines, detail: .aisle, model: model, now: now)
+                    section(Text(verbatim: group.title), lines: group.lines, detail: .aisle, priced: priced, model: model, now: now)
                 }
                 let manual = list.toBuy.filter(\.isManual)
                 if !manual.isEmpty {
-                    section(Text("Added by you"), lines: manual, detail: .aisle, model: model, now: now)
+                    section(Text("Added by you"), lines: manual, detail: .aisle, priced: priced, model: model, now: now)
                 }
             }
 
             if !list.checked.isEmpty {
-                section(Text("Checked · \(list.checked.count) ready to store"), lines: list.checked, detail: .meals, model: model, now: now)
+                section(Text("Checked · \(list.checked.count) ready to store"), lines: list.checked, detail: .meals, priced: priced, model: model, now: now)
                 note(list.checked.count == 1
                      ? Text("Checking items does not add them to Pantry. Tap Done shopping to move this checked item into Pantry.")
                      : Text("Checking items does not add them to Pantry. Tap Done shopping to move these \(list.checked.count) checked items into Pantry."))
@@ -221,7 +243,7 @@ struct GroceryContent: View {
 
     private enum Detail { case meals, aisle }
 
-    private func section(_ title: Text, lines: [GroceryList.Line], detail: Detail, model: GroceryModel, now: Date) -> some View {
+    private func section(_ title: Text, lines: [GroceryList.Line], detail: Detail, priced: [String: PriceLine], model: GroceryModel, now: Date) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             title
                 .vessTextStyle(.labelCaps)
@@ -229,7 +251,7 @@ struct GroceryContent: View {
                 .accessibilityAddTraits(.isHeader)
             VESSRowGroup {
                 ForEach(lines) { line in
-                    row(line, detail: detail, model: model, now: now)
+                    row(line, detail: detail, price: priced[line.id], model: model, now: now)
                 }
             }
             .vessListChanges(lines.map(\.id))
@@ -237,7 +259,7 @@ struct GroceryContent: View {
         }
     }
 
-    private func row(_ line: GroceryList.Line, detail: Detail, model: GroceryModel, now: Date) -> some View {
+    private func row(_ line: GroceryList.Line, detail: Detail, price priceLine: PriceLine?, model: GroceryModel, now: Date) -> some View {
         HStack(spacing: VESSSpacing.xxs) {
             Button {
                 do { try model.toggle(line, now: now) } catch { showError = true }
@@ -271,7 +293,7 @@ struct GroceryContent: View {
                                 .vessTextStyle(.bodyM)
                                 .foregroundStyle(VESSColor.secondaryText)
                         }
-                        if let price = prices.total([priceLine(line)]), price.unpriced == 0 {
+                        if let priceLine, let price = prices.total([priceLine]), price.unpriced == 0 {
                             Text(VESSFormat.approximatePrice(price.amount, currency: price.currency))
                                 .vessTextStyle(.caption)
                                 .foregroundStyle(VESSColor.tertiaryText)
