@@ -85,7 +85,11 @@ struct StrengthSessionView: View {
                                         onCheck: played
                                     )
                                     // A picked exercise comes in instead of jumping into place.
-                                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: VESSMotion.cardInsertScale, anchor: .top)))
+                                    // Reduce Motion: only the card fades; the list below
+                                    // it moves down at once rather than sliding.
+                                    .transition(reduceMotion
+                                        ? .opacity.animation(VESSMotion.reducedCrossfade)
+                                        : .opacity.combined(with: .scale(scale: VESSMotion.cardInsertScale, anchor: .top)))
                                 }
                             }
                             // Always here, at the end of the list, so nothing
@@ -124,7 +128,7 @@ struct StrengthSessionView: View {
                     if showsDock, !keyboard.isEditingText {
                         dock
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { dockHeight = $0 }
-                            .transition(.opacity)
+                            .transition(dockContentTransition)
                     }
                 }
                 .animation(VESSMotion.dockKeyboardFade, value: keyboard.isEditingText)
@@ -139,7 +143,7 @@ struct StrengthSessionView: View {
             switch request {
             case .add:
                 StrengthExercisePicker(title: "Add exercise") { exercise in
-                    withAnimation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.cardInsert) {
+                    withAnimation(reduceMotion ? nil : VESSMotion.cardInsert) {
                         engine.addExercise(exercise)
                     }
                 }
@@ -309,15 +313,23 @@ struct StrengthSessionView: View {
             ZStack {
                 if let rest {
                     StrengthRestBar(rest: rest) { showsRest = true }
-                        .transition(.opacity)
+                        .transition(dockContentTransition)
                 } else if let session {
                     StrengthWorkoutClock(start: session.start, style: .timerBar, minimumScaleFactor: 0.6)
-                        .transition(.opacity)
+                        .transition(dockContentTransition)
                 }
             }
         }
-        .animation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.dockSwap, value: rest != nil)
+        .animation(reduceMotion ? nil : VESSMotion.dockSwap, value: rest != nil)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// The dock and its content coming and going. Reduce Motion: a fade
+    /// carried by the transition itself, so the changes around it (the
+    /// bar's frame, taller for the rest at accessibility sizes, and the
+    /// list's inset) happen at once instead of sliding.
+    private var dockContentTransition: AnyTransition {
+        reduceMotion ? .opacity.animation(VESSMotion.reducedCrossfade) : .opacity
     }
 
     // MARK: Actions
