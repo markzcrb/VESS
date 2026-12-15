@@ -46,6 +46,26 @@ final class FixCapturesUITests: XCTestCase {
 
     private static let appearances = ["dark", "light"]
 
+    // MARK: You: settings rows in titled cards (2026-12-15)
+
+    @MainActor
+    func testYouCards() throws {
+        let runs: [(String, [String], String)] = [
+            ("dark", [], "dark"), ("light", [], "light"),
+            ("dark", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"], "ax5-dark"),
+        ]
+        for (appearance, extra, name) in runs {
+            let app = launch(appearance, extra)
+            tap(app.tabBars.buttons["You"], in: app)
+            XCTAssertTrue(app.staticTexts["you.header"].firstMatch.waitForExistence(timeout: 10) || app.otherElements["you.header"].waitForExistence(timeout: 5))
+            for page in 1...(name.hasPrefix("ax5") ? 6 : 3) {
+                try capture("you-cards", "you-\(page)-\(name)")
+                app.swipeUp()
+            }
+            app.terminate()
+        }
+    }
+
     // MARK: A1 ring captions
 
     @MainActor

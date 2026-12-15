@@ -31,6 +31,24 @@ struct VESSRowGroup<Content: View>: View {
     }
 }
 
+/// Settings rows grouped in one rounded card (You). The only place rows
+/// sit in a card: Mark's call for the You list (2026-12-15), an exception
+/// to the hairline-list rule. Hairlines start at the row text, past the
+/// leading icon.
+struct VESSCardGroup<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    @ScaledMetric(relativeTo: .body) private var iconWidth = VESSSize.rowIcon
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous)
+        VESSRowGroup(dividerInset: iconWidth + VESSRow<EmptyView, EmptyView>.leadingGap) { content }
+            .padding(.horizontal, VESSSpacing.md)
+            .background(VESSColor.card, in: shape)
+            .overlay(shape.strokeBorder(VESSColor.divider, lineWidth: 1))
+    }
+}
+
 /// A 1 pt separator line.
 struct VESSHairline: View {
     var body: some View {
@@ -61,12 +79,15 @@ struct VESSRow<Leading: View, Trailing: View>: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    /// Between the leading view and the text.
+    static var leadingGap: CGFloat { VESSSpacing.sm + 2 }
+
     var body: some View {
         // At accessibility sizes the trailing value moves below the text,
         // so titles keep the full width instead of breaking mid-word.
         let isStacked = dynamicTypeSize.isAccessibilitySize
 
-        HStack(spacing: VESSSpacing.sm + 2) {
+        HStack(spacing: Self.leadingGap) {
             leading
 
             VStack(alignment: .leading, spacing: 2) {

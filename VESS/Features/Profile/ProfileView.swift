@@ -31,9 +31,16 @@ struct ProfileView: View {
                         header(profile)
                         ProfileWeightCard(profile: profile, snapshot: health.state.snapshot, now: AppClock.now, calendar: calendar)
                         goals(profile)
+                        healthAndHabits
                         preferences(profile)
-                        more
-                        about
+                        accountGroup
+                        dataAndPrivacy
+                        group("Notifications") { link(.notifications, icon: "bell", title: "Notifications") }
+                        group("Appearance") {
+                            link(.settings, icon: "paintbrush", title: "Appearance", value: Text(appearance.title))
+                        }
+                        group("Support") { link(.help, icon: "questionmark.circle", title: "Help") }
+                        group("About") { link(.sources, icon: "book.closed", title: "Sources and methods") }
                     }
                     .padding(.horizontal, VESSSpacing.screenInset)
                     .padding(.top, VESSSpacing.md)
@@ -90,25 +97,23 @@ struct ProfileView: View {
         let targets = profile.nutritionTargets
         return VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             VESSSectionHeader(title: "Daily goals")
-            VESSRowGroup {
+            VESSCardGroup {
                 link(.goals, icon: "flame", title: "Energy", value: Text("\(VESSFormat.calories(targets.calories))\u{00A0}kcal"))
                 link(.goals, icon: "fish", title: "Protein", value: Text("\(VESSFormat.grams(targets.proteinGrams))\u{00A0}g"))
                 link(.goals, icon: "drop", title: "Water", value: Text("\(VESSFormat.liters(fromMilliliters: profile.waterTargetMilliliters))\u{00A0}L"))
                 link(.goals, icon: "figure.walk", title: "Steps", value: Text(VESSFormat.steps(Double(profile.dailyStepsTarget))))
             }
-            .vessHairlineBottom()
         }
     }
 
     private func preferences(_ profile: UserProfile) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             VESSSectionHeader(title: "Preferences")
-            VESSRowGroup {
-                link(.nutrition, title: "Diet", value: Text(profile.dietTitle))
-                link(.settings, title: "Appearance", value: Text(appearance.title))
-                link(.shopping, title: "Where you shop", value: shoppingCountry)
-                link(.appleHealth, title: "Apple Health", value: Text(health.state.statusTitle))
+            VESSCardGroup {
+                link(.nutrition, icon: "fork.knife", title: "Diet", value: Text(profile.dietTitle))
+                link(.shopping, icon: "cart", title: "Where you shop", value: shoppingCountry)
                 ProfileToggleRow(
+                    systemImage: "calendar",
                     title: Text("Cycle tracking"),
                     subtitle: Text("Log periods and see an estimate. Stays on this iPhone unless you share it with Coach."),
                     isOn: Binding(get: { profile.isCycleTrackingOn }, set: { setCycleTracking($0, profile: profile) })
@@ -129,7 +134,6 @@ struct ProfileView: View {
                     Text("Every logged cycle day will be removed from this iPhone. This can't be undone.")
                 }
             }
-            .vessHairlineBottom()
         }
     }
 
@@ -163,42 +167,45 @@ struct ProfileView: View {
         }
     }
 
-    private var more: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-            VESSSectionHeader(title: "More")
-            VESSRowGroup {
-                NavigationLink(value: HealthRoute.hub) {
-                    VESSListRow(title: Text("Health"), subtitle: Text("Sleep, heart, stress and body"))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("you.health")
-                link(.body, title: "Body")
-                link(.habits, title: "Habits")
-                link(.sober, title: "Sober")
-                link(.supplements, title: "Supplements")
-                link(.notifications, title: "Notifications")
-                link(.account, title: "Account", value: account.isSignedIn ? Text("Signed in") : Text("Not signed in"))
-                link(.privacy, title: "Privacy and data")
-                link(.help, title: "Help")
-                // P02 is shown full screen, with its own close.
-                Button { showPlus = true } label: {
-                    VESSListRow(title: Text("UMEVA+"), value: plusStatus)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("you.plus")
+    /// Health screens and what you track.
+    private var healthAndHabits: some View {
+        group("Health & habits") {
+            NavigationLink(value: HealthRoute.hub) {
+                VESSListRow(systemImage: "heart", title: Text("Health"), subtitle: Text("Sleep, heart, stress and body"))
             }
-            .vessHairlineBottom()
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("you.health")
+            link(.body, icon: "figure.stand", title: "Body")
+            link(.habits, icon: "checklist", title: "Habits")
+            link(.sober, icon: "leaf", title: "Sober")
+            link(.supplements, icon: "pills", title: "Supplements")
         }
     }
 
-    /// About: where the numbers come from.
-    private var about: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-            VESSSectionHeader(title: "About")
-            VESSRowGroup {
-                link(.sources, title: "Sources and methods")
+    private var accountGroup: some View {
+        group("Account") {
+            link(.account, icon: "person.crop.circle", title: "Account", value: account.isSignedIn ? Text("Signed in") : Text("Not signed in"))
+            // P02 is shown full screen, with its own close.
+            Button { showPlus = true } label: {
+                VESSListRow(systemImage: "plus.circle", title: Text("UMEVA+"), value: plusStatus)
             }
-            .vessHairlineBottom()
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("you.plus")
+        }
+    }
+
+    private var dataAndPrivacy: some View {
+        group("Data & privacy") {
+            link(.privacy, icon: "lock", title: "Privacy and data")
+            link(.appleHealth, icon: "heart.text.square", title: "Apple Health", value: Text(health.state.statusTitle))
+        }
+    }
+
+    /// A titled card of settings rows.
+    private func group<Rows: View>(_ title: LocalizedStringResource, @ViewBuilder rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VESSSectionHeader(title: title)
+            VESSCardGroup { rows() }
         }
     }
 
@@ -395,20 +402,25 @@ struct ProfileCheckRow: View {
 
 /// A hairline row with a switch.
 struct ProfileToggleRow: View {
+    var systemImage: String?
     let title: Text
     var subtitle: Text?
     @Binding var isOn: Bool
 
     var body: some View {
         Toggle(isOn: $isOn) {
-            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                title
-                    .vessTextStyle(.bodyM)
-                    .foregroundStyle(VESSColor.text)
-                subtitle?
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+            // The icon sits by the title, not centred on a long subtitle.
+            HStack(alignment: .top, spacing: VESSRow<EmptyView, EmptyView>.leadingGap) {
+                if let systemImage { VESSRowIcon(systemImage: systemImage) }
+                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                    title
+                        .vessTextStyle(.bodyM)
+                        .foregroundStyle(VESSColor.text)
+                    subtitle?
+                        .vessTextStyle(.bodyS)
+                        .foregroundStyle(VESSColor.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .toggleStyle(.vess)
