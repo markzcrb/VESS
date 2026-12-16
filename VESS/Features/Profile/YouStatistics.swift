@@ -355,7 +355,7 @@ struct YouStatistics: View {
         let kilograms = BodyRules.weight(profile: profile, health: latest)
         if kilograms > 0 {
             let value = VESSFormat.quantity(kilograms)
-            let fromHealth = latest.map { $0.measuredAt > profile.updatedAt } ?? false
+            let fromHealth = BodyRules.isFromHealth(profile: profile, health: latest)
             let history = health.state.snapshot?.weightHistory ?? []
             // Nothing about change during pregnancy.
             let showsTrend = WeightTrend.shows(profile: profile)

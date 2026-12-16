@@ -94,8 +94,7 @@ final class LocalStore {
 
     func saveProfile(_ newProfile: UserProfile) throws {
         // Profiles from onboarding or earlier builds get their nutrition preferences here.
-        var updated = UserProfile.migrated(newProfile)
-        updated.updatedAt = .now
+        let updated = UserProfile.migrated(newProfile).stampedForSave(previous: profile?.id == newProfile.id ? profile : nil, now: .now)
         let payload = try encoder.encode(updated)
 
         let id = updated.id

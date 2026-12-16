@@ -55,6 +55,10 @@ nonisolated struct UserProfile: Identifiable, Codable, Hashable, Sendable {
     /// Strength weights are shown in this unit and always stored in kg.
     /// `nil` in earlier profiles: kilograms.
     var strengthWeightUnit: WeightUnit? = nil
+    /// When `weightKilograms` was last entered. Other profile edits leave it
+    /// alone, so they never make an Apple Health weighing look older. `nil`
+    /// in earlier profiles until the next save fills it.
+    var weightUpdatedAt: Date? = nil
 
     static let defaultSleepTargetMinutes = 8 * 60
     /// EFSA adequate intake for adults.
@@ -76,6 +80,22 @@ nonisolated struct UserProfile: Identifiable, Codable, Hashable, Sendable {
     static let defaultStepsTarget = 8_000
 
     var dailyStepsTarget: Int { stepsTarget ?? Self.defaultStepsTarget }
+
+    /// When the profile weight was entered (earlier profiles: their last save).
+    var weightSavedAt: Date { weightUpdatedAt ?? updatedAt }
+
+    /// This profile as saved at `now`: `updatedAt` moves; `weightUpdatedAt`
+    /// moves only when the weight changed (or for a first save).
+    func stampedForSave(previous: UserProfile?, now: Date) -> UserProfile {
+        var saved = self
+        saved.updatedAt = now
+        if let previous, previous.weightKilograms == weightKilograms {
+            saved.weightUpdatedAt = previous.weightSavedAt
+        } else if previous != nil || weightUpdatedAt == nil {
+            saved.weightUpdatedAt = now
+        }
+        return saved
+    }
     var isCycleTrackingOn: Bool { cycleTrackingEnabled ?? false }
 
     func age(on date: Date, calendar: Calendar) -> Int? {

@@ -20,7 +20,7 @@ struct WeightDetailView: View {
                 let history = health.state.snapshot?.weightHistory ?? []
                 let latest = health.state.snapshot?.latestWeight
                 let kilograms = BodyRules.weight(profile: profile, health: latest)
-                let fromHealth = latest.map { $0.measuredAt > profile.updatedAt } ?? false
+                let fromHealth = BodyRules.isFromHealth(profile: profile, health: latest)
                 VStack(alignment: .leading, spacing: VESSSpacing.section) {
                     VESSMetric(
                         value: Text(verbatim: VESSFormat.quantity(kilograms)),

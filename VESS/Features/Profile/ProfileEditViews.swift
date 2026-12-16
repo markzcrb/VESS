@@ -195,7 +195,7 @@ struct BodyView: View {
                 VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                     if bmi != nil { VESSSectionHeader(title: "Body") }
                     VESSRowGroup {
-                        if let healthWeight, healthWeight.measuredAt > profile.updatedAt {
+                        if let healthWeight, BodyRules.isFromHealth(profile: profile, health: healthWeight) {
                             VESSListRow(
                                 title: Text("Weight"),
                                 subtitle: Text("From Apple Health · \(Self.day(healthWeight.measuredAt, now: now, calendar: calendar))"),

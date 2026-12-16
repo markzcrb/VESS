@@ -116,8 +116,8 @@ struct CoachChartSeries {
     /// day it was last saved when Health has none that day.
     private static func weights(profile: UserProfile, health: HealthSnapshot?, from start: Date, calendar: Calendar) -> [BodyMassSample] {
         var weights = (health?.weights ?? []).filter { $0.measuredAt >= start }
-        if profile.updatedAt >= start, !weights.contains(where: { calendar.isDate($0.measuredAt, inSameDayAs: profile.updatedAt) }) {
-            weights.append(BodyMassSample(kilograms: profile.weightKilograms, measuredAt: profile.updatedAt))
+        if profile.weightSavedAt >= start, !weights.contains(where: { calendar.isDate($0.measuredAt, inSameDayAs: profile.weightSavedAt) }) {
+            weights.append(BodyMassSample(kilograms: profile.weightKilograms, measuredAt: profile.weightSavedAt))
         }
         return weights
     }

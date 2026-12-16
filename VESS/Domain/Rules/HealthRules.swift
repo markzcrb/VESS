@@ -342,11 +342,16 @@ nonisolated enum BodyRules {
         return true
     }
 
-    /// The weight to use: Apple Health's latest when it is newer than the
-    /// profile, otherwise the profile's.
+    /// The weight to use: the newest weighing wins, Apple Health's latest or
+    /// the one entered in the profile.
     static func weight(profile: UserProfile, health: BodyMassSample?) -> Double {
-        if let health, health.measuredAt > profile.updatedAt { return health.kilograms }
-        return profile.weightKilograms
+        isFromHealth(profile: profile, health: health) ? (health?.kilograms ?? profile.weightKilograms) : profile.weightKilograms
+    }
+
+    /// Whether Apple Health's latest weighing is newer than the entered weight.
+    static func isFromHealth(profile: UserProfile, health: BodyMassSample?) -> Bool {
+        guard let health else { return false }
+        return health.measuredAt > profile.weightSavedAt
     }
 
     static func bmi(profile: UserProfile, health: BodyMassSample?) -> Double? {
