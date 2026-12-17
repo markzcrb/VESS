@@ -3,26 +3,32 @@
 Calm and factual. UMEVA logs, estimates and shows patterns; it doesn't diagnose, treat or promise results. Limits: name and subtitle 30, keywords 100, promotional text 170, description 4000 characters.
 
 ## Name
-UMEVA
-
-(If "UMEVA" is taken: UMEVA: Food & Recovery)
+UMEVA: AI Calorie Counter
 
 ## Subtitle
-Food, water, rest, in one day
+Macro tracker, protein & gym
 
 ## Keywords
-food log,calories,protein,macros,hydration,water,meal plan,recipes,pantry,sober,alcohol,habits
+food,diet,nutrition,meal,planner,recipes,water,hydration,weight,barcode,scanner,workout,sober
 
 ## Promotional text
-Log a meal in seconds by search, barcode or photo. See your energy, protein and water against your own targets, and how your days add up over the week.
+New in 1.1: log strength workouts with sets, a rest timer on your Lock Screen and personal bests. Snap a meal, see your protein and water in one calm day.
 
 ## Description
+Snap a meal, log your gym session, and see protein, water and energy add up in one calm day. UMEVA estimates and shows patterns; it doesn't diagnose or promise results.
+
 UMEVA keeps your food, drinks and the rest of your day in one calm place, so you can see how it all fits together.
 
 LOG IT YOUR WAY
 • Search foods, scan a barcode or add your own.
 • Take a photo of a meal or a menu for an estimate you can check and change before anything is logged.
 • Log drinks with their real share of water, caffeine and alcohol.
+
+STRENGTH WORKOUTS
+• Log sets as you go from a built-in exercise library, with your previous numbers next to each set.
+• A rest timer that keeps running on the Lock Screen and in the Dynamic Island.
+• Personal bests, weekly volume and a training week plan.
+• Energy for workouts is an estimate, and it's labelled as one.
 
 YOUR DAY AT A GLANCE
 • Today shows energy, protein and water against targets worked out from your answers, and how far into the day you are.
@@ -35,7 +41,7 @@ PLAN AND COOK
 • AI Chef writes a recipe from what you have; its nutrition is worked out on your iPhone from food databases, not taken from the AI.
 
 COACH
-• Ask about your own days: "How was my protein this week?" Answers come with charts from your log.
+• Ask about your own days: "How was my protein this week?" Answers come with charts from your log, and can include this week's strength workouts.
 • Coach only sees what you allow, and asks before its first answer.
 
 HABITS AND SOBER
