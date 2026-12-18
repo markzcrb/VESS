@@ -99,7 +99,7 @@ struct AllSetView: View {
                 }
             }
             .vessHairlineBottom()
-            Text("Change them anytime in You › Goals.")
+            Text("Estimated from your answers. Change them anytime in You › Goals.")
                 .vessTextStyle(.caption)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

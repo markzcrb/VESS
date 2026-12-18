@@ -3420,9 +3420,6 @@
     "Change photo" : {
 
     },
-    "Change them anytime in You › Goals." : {
-
-    },
     "Change, or delete" : {
 
     },
@@ -4289,6 +4286,9 @@
       }
     },
     "Estimated from a photo" : {
+
+    },
+    "Estimated from your answers. Change them anytime in You › Goals." : {
 
     },
     "Estimated per portion from the menu. You have %@ kcal and %@ g protein left today." : {
