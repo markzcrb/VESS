@@ -1,0 +1,133 @@
+# Design overhaul: the design language (proposal)
+
+Status: **proposal for Mark's approval. No tokens were changed in Phase 0.** Every "today" entry below is a name in `VESS/Core/DesignSystem/Tokens/` as of commit 01e816a. Values I did not read (asset-catalog colours) are marked "check".
+
+Principles, from the brief and the audit: restraint, hierarchy, real data, motion with a reason. Keep UMEVA's fonts and colours unless stated. Today rings stay as they are.
+
+## 1. Type scale
+
+Rule: five UI sizes (22, 16, 14, 12, plus the 12 pt caps label), display numbers (48, 28) and one editorial size (30); today there are 16 sizes. SF Pro; SF Pro Rounded heavy for display numbers; New York serif for one editorial line per screen (existing rule).
+
+| Role | Size / weight | Use | Maps to today | Action |
+|---|---|---|---|---|
+| Display | 48 rounded heavy, tabular, tracking −2 % | Hero numbers: summary headline, All set kcal | `displayL` (48 bold), `timerHero` (64 heavy rounded), `statCardValue` (28) | Add `display` (48 rounded heavy) and `displayS` (28 rounded bold) for stat and summary numbers. **`displayL`, `displayHero` and every style Today uses stay as they are** (Today's hero is SF Pro bold, locked); migrate only `statValue`/`statCardValue` |
+| Title | 22 semibold | Sheet and screen titles | `titleL` | Keep |
+| Body | 16 regular / semibold | Rows, paragraphs | `bodyM`, `bodyMStrong` | Keep |
+| Secondary | 14 regular | Subtitles, captions to numbers | `bodyS` | Keep |
+| Caption | 12 regular | Footnotes, legal | `caption` | Keep |
+| Label | 12 semibold caps, tracking 9 % | **Section headers only** | `labelCaps`, `labelCapsS`, `labelCapsLink` | Keep `labelCaps`; drop `labelCapsS` (10.5) and `labelCapsLink`: links use the existing `VESSTextLink` (accent, `bodyM` with arrow) |
+| Unit | 60 % of the number's size, medium, secondary colour | Unit after a number ("1 963 kcal", "72 bpm") | `statCardUnit` (17 semibold) | Replace by a `VESSNumberWithUnit` view (Phase 1): ratio 60 % with a **floor of 12 pt**, wraps under the number at AX sizes, and localises as one string or plural variant (no number + literal unit fragments, per CLAUDE.md) |
+| Editorial | 30 serif | One line per screen | `editorialL`, `editorialM` | Keep `editorialL`; remove `editorialM` once unused |
+
+Remove (13 legacy aliases, migrate call sites): `dayWord`, `heroTitle`, `detailTitle`, `sectionTitle`, `rowTitle`, `body`, `secondary`, `label`, `badge`, `metricHero`, `metricLarge`, `metric`, `metricInline`; plus `displayTimer`, `timerBar`, `displayM`, `numberRow`, `numberS`, `statValue` once their uses move to `display`/`displayS`/Body with `monospacedDigit`. Phase 1's first task is a grep of call counts: **nothing with callers outside the five areas is deleted** (Today's ring styles stay).
+
+Result: from 34 cases to about 10 (cases, not sizes). Tracking, line heights and the AX behaviour (caps become sentence case at AX sizes) in `VESSTextStyleModifier` stay.
+
+## 2. Spacing (8-pt grid)
+
+Today `VESSSpacing`: 4, 8, 12, 16, 20, 24, 32, 40, 48; `screenInset` 20; `section` 32.
+
+Proposal: keep 4, 8, 16, 24, 32, 48; the 20 pt screen inset stays (Today's layout is locked at 20). Retire 12 and 20 as spacing for new work; existing uses migrate screen by screen in Phases 2-6, not in a sweep. Card padding: 16 everywhere (today `md` for most cards, `sm` inside set rows).
+
+Action: keep names; add a note in the file; no deletions in Phase 1.
+
+## 3. Radii (three)
+
+| Role | Value | Maps to today | Action |
+|---|---|---|---|
+| Chip | 8 (pills and chips use `Capsule`) | `small` 8, `tag` 5, `thumbnail` 12 | Collapse `tag`, `thumbnail` into `chip` for new work |
+| Card | 16 | `control` 16, `large` 16 | Rename both to `card` (duplicates today) |
+| Sheet | 32 | `sheet` 32 | Keep |
+
+Continuous corners always (already so). Concentric rule: inner radius = outer radius − padding.
+
+## 4. Surfaces and materials
+
+Three levels, as in the brief; no pure black card on black.
+
+| Level | Role | Today | Action |
+|---|---|---|---|
+| 0 | Canvas | `VESSColor.background` | Keep; check the dark value is not #000 |
+| 1 | Card, sheet | `card` | Keep |
+| 2 | Raised control, input, chip, selected row | `fill` | Keep |
+| recess | Legend chip | `sunken` | Fold into level 0 or 2; remove if unused outside the scope |
+
+Borders: **none by default, to be proven first.** Light card `#FFFFFF` on canvas `#F6F6F3` is a thin step, so Phase 1 contrast-checks borderless cards in both modes and keeps `vessElevation()` or a hairline where they fail. Dark canvas `#0B0C0D`, card `#16181A`, fill `#1E2123` (not pure black) already give three levels. Today almost every card has a 1 pt `divider` stroke; new components separate by tone (level 1 on 0) and use a hairline only between rows. `borderStrong` stays for selected states. Light mode keeps the soft `vessElevation()`; dark none.
+
+Glass: only the tab bar, the W01 dock (`VESSDockedBar`, `glassEffect`) and circular icon buttons that float over scrolling content. No gradient other than `insightBorder` (existing).
+
+Note: the `atmos*` tints (7 colours) put a blue-grey top gradient behind You and Coach in the captures. Decision for Mark: keep for metric detail screens only.
+
+## 5. Colour roles
+
+One accent. Category colours are data only. Light and dark values live in `Assets.xcassets/Colors` (check; not read in Phase 0).
+
+| Role | Today | Rule |
+|---|---|---|
+| Text | `text`, `secondaryText`, `tertiaryText` | Tertiary ≥ 4.5:1 (already documented) |
+| Accent | `accent`, `accentFill`, `onAccent`, `accentSoft`, `accentPale` | Links and selection; primary CTA fill is `accentFill` (near-white in dark, near-black in light, as captured) |
+| Data: food | `calories`, `protein`, `carbs`, `fat` | Rings, bars, deltas, metric icons only |
+| Data: water, sleep, heart, activity, cycle, alcohol | same names | Same |
+| Status | `statusOptimal/Sufficient/Poor`, `warning*`, `critical*` | Calm: never red for "above target" (existing copy rule) |
+| Brand | `brand*` | Launch and welcome only |
+
+Proposed changes:
+1. **Separate the accent from the data hues.** Measured: accent `#9AA5FF` vs Sleep `#9A9CF0` in dark (`#4B57CF` vs `#4F52B8` in light) are nearly identical; Protein `#A897D8` is the same family. Options: (a) move Sleep and Protein to clearly different hues, which keeps CLAUDE.md rule 2 (links and CTAs use the link accent); (b) change the accent. Neutral links would override CLAUDE.md ground rule 2, so only with Mark's explicit approval. Recommended: (a).
+2. **Done and records.** `activity` green marks completed sets and "NEW BEST" at once. Completed sets become neutral with a check; a new best keeps one green mark, an exception Mark must accept because CLAUDE.md limits metric hues to rings, bars, deltas and icons.
+3. No purple-to-blue gradients, glowing borders or neon shadows (none exist today).
+
+Remove after migration: `tintLink` (alias of `accentSoft`); unused `atmos*`.
+
+## 6. Iconography
+
+- SF Symbols only; custom template assets only where SF has none (`UmevaMark`, `milk-carton`).
+- One weight per context: regular in rows and chips, semibold in nav and circular buttons, filled only for state (selected tab, completed set). Today Daily goals (thin outline) sits next to You cards (filled): rows and cards both use outline-regular.
+- Size by context: row 20 (`VESSSize.rowIcon`), icon button 17 in a 40 pt circle (`iconButton`), tab bar system size.
+- Monochrome, colour from role; metric icons take their data hue.
+- No emoji or sparkles (existing rule).
+
+## 7. Motion tokens
+
+Brief defaults: spring(response 0.35, damping 0.86), 0.25 s ease fades, stagger ≤ 40 ms, numeric text for changing numbers, matched geometry for card to detail, interruptible, Reduce Motion to fades.
+
+| Token (proposed) | Value | Replaces today | Action |
+|---|---|---|---|
+| `spring` | response 0.35, damping 0.86 | `toast` (0.38/0.86), `cardInsert` and `dockSwap` (0.35/0.9), `addSwap` (0.32/0.9), `addTileScroll` (0.35/0.85) | Point these at one value; keep `ringChange` (0.5/0.85) separate, the ring layout is locked |
+| `fade` | easeInOut 0.25 | `selection` (snappy 0.25), `reducedCrossfade` and `sheetContentSwap` (0.2), Coach literals | Merge; Reduce Motion always maps to `fade` |
+| `stagger` | 0.04 s, at most 8 items | `rowStagger` 0.04, `barStagger` 0.02 | Keep, cap the count |
+| `ringSweep`, `chart` | 0.8 / 0.6 ease-out | same | Keep (rings and charts only) |
+| Number change | `vessNumericText` | exists | Apply to every changing number in scope |
+| Card to detail | `matchedTransitionSource` + `navigationTransition(.zoom)` (iOS 18) | none (`matchedGeometryEffect` only in `VESSSegmented`) | Add in Phase 3 for You cards; not for the Today rings |
+| Swipe, splash | existing `swipe*`, `splash*` | | Untouched |
+
+Review for removal: `insightBrighten` (0.9 s delay), `addFadeOut/addFadeIn/addSwapReduced` once Add is rebuilt.
+
+Reduce Motion: movement and scale become `fade`; counting numbers change instantly; the ring sweep is instant (as today). Interruptibility: springs (retargetable) and no `.delay` chains on gesture-driven state.
+
+## 8. Haptics
+
+Today (`VESSHaptic`): `add`, `threshold`, `selection`, `success`, `warning`, `error`, `record`. The brief's pair maps to `selection` (on select) and `success` (on complete). Rules: one haptic per user action; none on scroll or automatic changes; `record` only for a new best; one `success` at a finished workout, none on the count-up. Nothing to add.
+
+## 9. Components implied (Phase 1, listed not built)
+
+| Brief component | Exists | Phase 1 work |
+|---|---|---|
+| StatCard S/M/L | `VESSStatCard` | Rebuild on the new type and radius; add `VESSNumberWithUnit` |
+| MiniChart (bars, line, tick ring, hypnogram) | `VESSSparkline`, pieces in `CoachChart` | One `VESSMiniChart` with four styles and a one-line VoiceOver summary |
+| SegmentedPill, ChipRow | `VESSSegmented`, `VESSChip` | Restyle; ChipRow is new (wraps at AX) |
+| Primary/Secondary/IconButton | `VESSButtonStyle` (primary, secondary, quiet, quick, destructive); `VESSIconButton` (40 pt circle, 44 pt target) exists | Restyle on the new tokens; add a glass variant for floating use |
+| SheetHeader, SettingsRow | `VESSSheetHeader`, `VESSRow` | Restyle; grouped card rows with icon, title, value, chevron |
+| Dock, confirm sheet | `VESSDockedBar`, `VESSConfirmSheet` | Move to the new tokens |
+| Chat bubble | inline in `CoachView` | Phase 4, not Phase 1 |
+
+## 10. Copy voice
+
+Short, specific, calm; no "Unlock", "Elevate", "Journey", "Seamless"; exclamation marks only at the end of onboarding and a finished workout. Estimates say "estimate"; limits and prices come from code and StoreKit. To fix: Welcome subtitle, paywall headline, Coach footer (split into two lines).
+
+## Decisions needed from Mark
+
+1. Accent hue, or neutral links, so the accent stops colliding with Sleep/Protein.
+2. Remove the 13 legacy type aliases now (Phase 1) or only as each screen is rebuilt.
+3. Cards without borders by default (recommended).
+4. Atmosphere tints for metric detail screens only.
+5. Stat values in SF Pro Rounded heavy (Today's hero stays SF Pro bold, per the locked ring layout).
