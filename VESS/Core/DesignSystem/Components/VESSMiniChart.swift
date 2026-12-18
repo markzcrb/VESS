@@ -54,6 +54,7 @@ struct VESSMiniChart: View {
         chart
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(summary)
+            .accessibilityAddTraits(.isImage)
             .onAppear {
                 guard !isShown else { return }
                 if reduceMotion {
@@ -186,10 +187,11 @@ private struct VESSMiniChartDrawing: View, Animatable {
         }
         clipped.stroke(line, with: .color(hue.opacity(Self.lineOpacity)),
                        style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round, lineJoin: .round))
-        if let lastPoint, reveal >= 1 {
+        // The end dot fades in over the last 10 % of the draw instead of popping.
+        if let lastPoint, reveal > 0.9 {
             let dot = CGRect(x: lastPoint.x - Self.dotDiameter / 2, y: lastPoint.y - Self.dotDiameter / 2,
                              width: Self.dotDiameter, height: Self.dotDiameter)
-            context.fill(Path(ellipseIn: dot), with: .color(hue))
+            context.fill(Path(ellipseIn: dot), with: .color(hue.opacity(min(1, (reveal - 0.9) / 0.1))))
         }
     }
 

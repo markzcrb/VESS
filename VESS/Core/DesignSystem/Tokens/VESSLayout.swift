@@ -145,7 +145,8 @@ enum VESSMotion {
     /// `toast`, `cardInsert`, `dockSwap`, `addSwap` and `addTileScroll` keep
     /// their values: moving them here would change Today, W01 and Add.
     static let spring = Animation.spring(response: 0.35, dampingFraction: 0.86)
-    /// The one fade: cross-fades, and every movement under Reduce Motion.
+    /// The one fade: opacity cross-fades. Under Reduce Motion, callers swap
+    /// movement for this (it is not applied automatically).
     static let fade = Animation.easeInOut(duration: 0.25)
     /// Rings sweep from 0, and hero numbers count up with them.
     static let ringSweep = Animation.easeOut(duration: 0.8)
