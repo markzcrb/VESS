@@ -11,59 +11,135 @@ struct AllSetView: View {
     let onOpenToday: () -> Void
     let onConnectHealth: () -> Void
 
-    var body: some View {
-        BrandScreenLayout {
-            VStack(alignment: .leading, spacing: VESSSpacing.xl) {
-                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-                    Text(isWelcomeBack ? "Welcome back" : "All set")
-                        .vessTextStyle(.labelCaps)
-                        .foregroundStyle(VESSColor.secondaryText)
-                    Text(welcome)
-                        .vessTextStyle(.editorialL)
-                        .foregroundStyle(VESSColor.text)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(isWelcomeBack
-                         ? "Your answers and targets are back from your iCloud. Your log stays on the iPhone it was made on."
-                         : "Your daily targets are ready. They're a starting point, not a rule.")
-                        .vessTextStyle(.bodyM)
-                        .foregroundStyle(VESSColor.secondaryText)
-                        .padding(.top, VESSSpacing.xxs)
-                }
-                .fixedSize(horizontal: false, vertical: true)
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The reveal on first appear: title, then the energy hero, then the rows.
+    @State private var isRevealed = false
 
-                VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                    VESSRowGroup {
-                        ForEach(Array(AllSetTargets.rows(for: profile).enumerated()), id: \.offset) { _, row in
-                            VESSRow(title: title(row)) {
-                                Text(verbatim: value(row))
-                                    .vessTextStyle(.numberRow)
-                                    .foregroundStyle(VESSColor.text)
-                            }
-                            .frame(minHeight: VESSSize.rowHeight)
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
-                    .vessHairlineBottom()
-                    Text("Change them anytime in You › Goals.")
-                        .vessTextStyle(.caption)
-                        .foregroundStyle(VESSColor.secondaryText)
+    var body: some View {
+        // The content scrolls; Open Today stays docked at the bottom, so it
+        // is on screen at every text size.
+        ScrollView {
+            VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+                titleBlock
+                    .opacity(isRevealed ? 1 : 0)
+                if let energy {
+                    hero(kcal: energy)
+                        .opacity(isRevealed ? 1 : 0)
+                        .offset(y: isRevealed || reduceMotion ? 0 : VESSSpacing.xs)
+                        .animation(reveal(delay: VESSMotion.rowStagger), value: isRevealed)
                 }
+                targets
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.huge)
-        } bottom: {
-            VStack(spacing: VESSSpacing.xs) {
-                Button("Open Today", action: onOpenToday)
-                    .buttonStyle(.vessPrimary)
-                    .accessibilityIdentifier("allSet.openToday")
-                if showsConnectHealth {
-                    Button("Connect Apple Health first", action: onConnectHealth)
-                        .buttonStyle(.brandText)
-                        .accessibilityIdentifier("allSet.connectHealth")
-                }
-            }
+            .padding(.bottom, VESSSpacing.xl)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            actions
+                .padding(.horizontal, VESSSpacing.screenInset)
+                .padding(.top, VESSSpacing.sm)
+                .padding(.bottom, VESSSpacing.md)
+                .background { BrandBackground() }
         }
         .background { BrandBackground() }
+        .animation(reveal(delay: 0), value: isRevealed)
+        .onAppear { isRevealed = true }
+    }
+
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            Text(isWelcomeBack ? "Welcome back" : "All set")
+                .vessTextStyle(.labelCaps)
+                .foregroundStyle(VESSColor.secondaryText)
+            Text(welcome)
+                .vessTextStyle(.editorialL)
+                .foregroundStyle(VESSColor.text)
+                .accessibilityAddTraits(.isHeader)
+            Text(isWelcomeBack
+                 ? "Your answers and targets are back from your iCloud. Your log stays on the iPhone it was made on."
+                 : "Your daily targets are ready. They're a starting point, not a rule.")
+                .vessTextStyle(.bodyM)
+                .foregroundStyle(VESSColor.secondaryText)
+                .padding(.top, VESSSpacing.xxs)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Daily energy, the one big number.
+    private func hero(kcal: Double) -> some View {
+        let number = VESSFormat.calories(kcal)
+        return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            Text("Daily energy")
+                .vessTextStyle(.labelCaps)
+                .foregroundStyle(VESSColor.secondaryText)
+            VESSNumberWithUnit(String(localized: "\(number)\u{00A0}kcal"), number: number, style: .display)
+            Text("Estimate")
+                .vessTextStyle(.caption)
+                .foregroundStyle(VESSColor.secondaryText)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("allSet.energy")
+    }
+
+    /// Protein, water, steps and sleep as hairline rows.
+    private var targets: some View {
+        let rows = AllSetTargets.rows(for: profile).filter { if case .energy = $0 { false } else { true } }
+        return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            VESSRowGroup {
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                    VESSRow(title: title(row)) {
+                        value(row)
+                    }
+                    .frame(minHeight: VESSSize.rowHeight)
+                    .accessibilityElement(children: .combine)
+                    .modifier(RowReveal(isRevealed: isRevealed, reduceMotion: reduceMotion,
+                                        animation: reveal(delay: rowDelay(index))))
+                }
+            }
+            .vessHairlineBottom()
+            Text("Change them anytime in You › Goals.")
+                .vessTextStyle(.caption)
+                .foregroundStyle(VESSColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .opacity(isRevealed ? 1 : 0)
+                .animation(reveal(delay: rowDelay(rows.count)), value: isRevealed)
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: VESSSpacing.xs) {
+            Button("Open Today", action: onOpenToday)
+                .buttonStyle(.vessPrimary)
+                .accessibilityIdentifier("allSet.openToday")
+            if showsConnectHealth {
+                Button("Connect Apple Health first", action: onConnectHealth)
+                    .buttonStyle(.brandText)
+                    .accessibilityIdentifier("allSet.connectHealth")
+            }
+        }
+    }
+
+    // MARK: Reveal
+
+    /// The spring, `delay` late; under Reduce Motion the fade, all at once.
+    private func reveal(delay: Double) -> Animation {
+        reduceMotion ? VESSMotion.fade : VESSMotion.spring.delay(delay)
+    }
+
+    /// After the hero, 40 ms apart, never more than eight steps in.
+    private func rowDelay(_ index: Int) -> Double {
+        VESSMotion.rowStagger * Double(2 + min(index, 7))
+    }
+
+    // MARK: Values
+
+    private var energy: Double? {
+        for row in AllSetTargets.rows(for: profile) {
+            if case .energy(let kcal) = row { return kcal }
+        }
+        return nil
     }
 
     private var welcome: LocalizedStringResource {
@@ -83,17 +159,48 @@ struct AllSetView: View {
         }
     }
 
-    private func value(_ row: AllSetTargets.Kind) -> String {
-        let space = VESSFormat.unitSpace
+    /// The whole localised phrase, with its numbers set large.
+    private func value(_ row: AllSetTargets.Kind) -> VESSNumberWithUnit {
         switch row {
-        case .energy(let kcal): return VESSFormat.calories(kcal) + space + String(localized: "kcal")
-        case .protein(let grams): return VESSFormat.grams(grams) + space + "g"
-        case .water(let milliliters): return VESSFormat.liters(fromMilliliters: milliliters) + space + "L"
-        case .steps(let steps): return VESSFormat.steps(Double(steps))
+        case .energy(let kcal):
+            let number = VESSFormat.calories(kcal)
+            return VESSNumberWithUnit(String(localized: "\(number)\u{00A0}kcal"), number: number, style: .numberRow)
+        case .protein(let grams):
+            let number = VESSFormat.grams(grams)
+            return VESSNumberWithUnit(String(localized: "\(number)\u{00A0}g"), number: number, style: .numberRow)
+        case .water(let milliliters):
+            let number = VESSFormat.liters(fromMilliliters: milliliters)
+            return VESSNumberWithUnit(String(localized: "\(number)\u{00A0}L"), number: number, style: .numberRow)
+        case .steps(let steps):
+            // VESSFormat's grouping, as the other rows ("2 400"); a %lld plural
+            // would group by the catalog's locale instead ("8,000"). A steps
+            // target is never 1.
+            let number = VESSFormat.steps(Double(steps))
+            return VESSNumberWithUnit(String(localized: "\(number) steps"), number: number, style: .numberRow)
         case .sleep(let minutes):
             // "8 h" for whole hours, "7 h 30" otherwise.
-            return minutes % 60 == 0 ? "\(minutes / 60)\(space)h" : VESSFormat.duration(minutes: Double(minutes))
+            let hours = (minutes / 60).formatted()
+            if minutes % 60 == 0 {
+                return VESSNumberWithUnit(String(localized: "\(hours)\u{00A0}h"), number: hours, style: .numberRow)
+            }
+            let rest = (minutes % 60).formatted(.number.precision(.integerLength(2)))
+            return VESSNumberWithUnit(VESSFormat.duration(minutes: Double(minutes)), numbers: [hours, rest], style: .numberRow)
         }
+    }
+}
+
+/// A target row fades in and rises `VESSMotion.rowRise`; under Reduce
+/// Motion it only fades.
+private struct RowReveal: ViewModifier {
+    let isRevealed: Bool
+    let reduceMotion: Bool
+    let animation: Animation
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isRevealed ? 1 : 0)
+            .offset(y: isRevealed || reduceMotion ? 0 : VESSMotion.rowRise)
+            .animation(animation, value: isRevealed)
     }
 }
 

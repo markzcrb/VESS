@@ -88,7 +88,7 @@ final class VESSUITests: XCTestCase {
         // B03: the targets that were set, once, then Today. The request
         // completed, so B03 doesn't offer to connect again.
         XCTAssertTrue(app.staticTexts["Welcome, Mark."].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Energy"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["allSet.energy"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["allSet.connectHealth"].exists)
         tapWhenReady(app.buttons["allSet.openToday"])
 
@@ -515,7 +515,7 @@ final class VESSUITests: XCTestCase {
         tapWhenReady(app.buttons["onboarding.signIn"])
         signInWithEmailCode(app)
         XCTAssertTrue(app.staticTexts["Welcome back, Mark."].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Energy"].exists, "The restored targets")
+        XCTAssertTrue(app.descendants(matching: .any)["allSet.energy"].waitForExistence(timeout: 5), "The restored targets")
         XCTAssertFalse(app.buttons["onboarding.continue"].exists, "No onboarding question")
         tapWhenReady(app.buttons["allSet.openToday"])
         XCTAssertTrue(app.descendants(matching: .any)["today.dayWord"].waitForExistence(timeout: 10))
