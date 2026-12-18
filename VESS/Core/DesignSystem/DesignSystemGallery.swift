@@ -62,6 +62,7 @@ private struct DesignSystemGallery: View {
                         statCardSizes
                         miniCharts
                         chipRow
+                        iconButtons
                     }
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
@@ -393,6 +394,18 @@ private struct DesignSystemGallery: View {
                 ("all", "All"), ("breakfast", "Breakfast"), ("lunch", "Lunch"),
                 ("dinner", "Dinner"), ("snacks", "Snacks"),
             ])
+        }
+    }
+
+    /// Overhaul: VESSIconButton's glass variant, for floating over content.
+    private var iconButtons: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            VESSSectionHeader(title: "Icon button")
+            HStack(spacing: VESSSpacing.sm) {
+                VESSIconButton(systemImage: "plus", label: "Add") {}
+                VESSIconButton(systemImage: "checkmark", label: "Added", isFilled: true) {}
+                VESSIconButton(systemImage: "xmark", label: "Close", variant: .glass) {}
+            }
         }
     }
 

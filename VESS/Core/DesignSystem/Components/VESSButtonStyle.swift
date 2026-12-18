@@ -89,10 +89,20 @@ extension ButtonStyle where Self == VESSButtonStyle {
 
 /// A round icon button: raised circle with a hairline, or filled (for example
 /// an "added" checkmark). 40 pt visual inside a 44 pt hit area.
+///
+/// `glass` is for a button floating over scrolling content: Liquid Glass in
+/// the circle on iOS 26 and later, the thin material with a hairline before
+/// (as `VESSDockedBar`). `isFilled` applies to the standard variant only.
 struct VESSIconButton: View {
+    enum Variant {
+        case standard
+        case glass
+    }
+
     let systemImage: String
     let label: LocalizedStringResource
     var isFilled = false
+    var variant: Variant = .standard
     let action: () -> Void
 
     @ScaledMetric(relativeTo: .body) private var size = VESSSize.iconButton
@@ -101,12 +111,11 @@ struct VESSIconButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.body.weight(.medium))
-                .foregroundStyle(isFilled ? VESSColor.onAccent : VESSColor.text)
+                .foregroundStyle(isFilled && variant == .standard ? VESSColor.onAccent : VESSColor.text)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 // Grows with text, but stops before it crowds a title.
                 .frame(width: min(size, VESSSize.iconButton * 1.4), height: min(size, VESSSize.iconButton * 1.4))
-                .background(Circle().fill(isFilled ? VESSColor.accentFill : VESSColor.fill))
-                .overlay(Circle().strokeBorder(VESSColor.divider))
+                .modifier(VESSIconButtonSurface(variant: variant, isFilled: isFilled))
                 .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
                 .contentShape(Rectangle())
         }
@@ -114,6 +123,29 @@ struct VESSIconButton: View {
         .accessibilityLabel(Text(label))
         .accessibilityShowsLargeContentViewer {
             Label { Text(label) } icon: { Image(systemName: systemImage) }
+        }
+    }
+}
+
+/// The icon button's circle: raised with a hairline (or filled), or glass.
+private struct VESSIconButtonSurface: ViewModifier {
+    let variant: VESSIconButton.Variant
+    let isFilled: Bool
+
+    func body(content: Content) -> some View {
+        switch variant {
+        case .standard:
+            content
+                .background(Circle().fill(isFilled ? VESSColor.accentFill : VESSColor.fill))
+                .overlay(Circle().strokeBorder(VESSColor.divider))
+        case .glass:
+            if #available(iOS 26, *) {
+                content.glassEffect(.regular.interactive(), in: Circle())
+            } else {
+                content
+                    .background(.ultraThinMaterial, in: Circle())
+                    .overlay(Circle().strokeBorder(VESSColor.divider))
+            }
         }
     }
 }
@@ -139,3 +171,51 @@ struct VESSTextLink: View {
         .accessibilityAddTraits(.isLink)
     }
 }
+
+#if DEBUG
+/// The standard icon buttons, and the glass one floating over a scrolling list.
+private struct VESSIconButtonSamples: View {
+    private let foods = ["Salmon fillet", "Greek yogurt", "Rolled oats", "Blueberries", "Sourdough toast",
+                         "Prawns", "Avocado", "Feta", "Brown rice", "Spinach", "Lentil soup", "Banana"]
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: VESSSpacing.sm) {
+                        VESSIconButton(systemImage: "plus", label: "Add") {}
+                        VESSIconButton(systemImage: "checkmark", label: "Added", isFilled: true) {}
+                    }
+                    .padding(.bottom, VESSSpacing.md)
+                    ForEach(foods, id: \.self) { food in
+                        Text(verbatim: food)
+                            .vessTextStyle(.bodyM)
+                            .foregroundStyle(VESSColor.text)
+                            .frame(maxWidth: .infinity, minHeight: VESSSize.rowHeight, alignment: .leading)
+                            .overlay(alignment: .bottom) { Rectangle().fill(VESSColor.divider).frame(height: 1) }
+                    }
+                }
+                .padding(.horizontal, VESSSpacing.screenInset)
+                .padding(.top, VESSSpacing.huge)
+            }
+            VESSIconButton(systemImage: "xmark", label: "Close", variant: .glass) {}
+                .padding(.trailing, VESSSpacing.md)
+        }
+        .background(VESSColor.background)
+    }
+}
+
+#Preview("Icon button · Dark") {
+    VESSIconButtonSamples().preferredColorScheme(.dark)
+}
+
+#Preview("Icon button · Light") {
+    VESSIconButtonSamples().preferredColorScheme(.light)
+}
+
+#Preview("Icon button · AX5") {
+    VESSIconButtonSamples()
+        .dynamicTypeSize(.accessibility5)
+        .preferredColorScheme(.dark)
+}
+#endif
