@@ -59,6 +59,7 @@ private struct DesignSystemGallery: View {
                     }
                     if shows(5) {
                         statCardSizes
+                        miniCharts
                     }
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
@@ -354,6 +355,30 @@ private struct DesignSystemGallery: View {
                                          detail: Text(verbatim: "of 2\u{202F}400 kcal · 108 g protein")),
                          accessibilityLabel: Text(verbatim: "Nutrition, 1 840 of 2 400 kilocalories today"), action: {}) {
                 VESSMiniLine(values: [2210, 2380, nil, 2150, 2460, 2290, 1840], tint: VESSColor.calories)
+            }
+        }
+    }
+
+    /// Overhaul: VESSMiniChart's four styles.
+    private var miniCharts: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            VESSSectionHeader(title: "Mini chart")
+            VESSMiniChart(style: .bars([7200, 9100, nil, 8400, 10200, 5100, 6420]), hue: VESSColor.activity, reference: 8000,
+                          summary: Text(verbatim: "Steps, last 7 days, 6 420 today"))
+                .frame(height: 48)
+            VESSMiniChart(style: .line([2210, 2380, nil, 2150, 2460, 2290, 1840]), hue: VESSColor.calories, reference: 2400,
+                          summary: Text(verbatim: "Calories, last 7 days, 1 840 today"))
+                .frame(height: 48)
+            HStack(spacing: VESSSpacing.xl) {
+                VESSMiniChart(style: .tickRing(progress: 0.65), hue: VESSColor.activity,
+                              summary: Text(verbatim: "Rest, 65 percent done"))
+                    .frame(width: 88, height: 88)
+                VESSMiniChart(style: .hypnogram([
+                    .init(stage: .awake, start: 0, end: 10), .init(stage: .core, start: 10, end: 80),
+                    .init(stage: .deep, start: 80, end: 130), .init(stage: .rem, start: 130, end: 170),
+                    .init(stage: .core, start: 170, end: 300), .init(stage: .rem, start: 300, end: 340),
+                ]), hue: VESSColor.sleep, summary: Text(verbatim: "Last night, 5 hours 40 minutes"))
+                    .frame(height: 48)
             }
         }
     }
