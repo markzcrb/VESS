@@ -59,8 +59,8 @@ struct VESSCardGroup<Content: View>: View {
         } else {
             VESSRowGroup(dividerInset: inset) { content }
                 .padding(.horizontal, VESSSpacing.md)
-                .background(VESSColor.card, in: shape)
-                .vessElevation()
+                // The shadow belongs to the card shape only, not to every text layer.
+                .background { shape.fill(VESSColor.card).vessElevation() }
         }
     }
 }

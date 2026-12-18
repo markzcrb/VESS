@@ -171,8 +171,8 @@ struct VESSStatCard<Chart: View>: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(VESSSpacing.md)
-        .background(VESSColor.card, in: shape)
-        .vessElevation()
+        // The shadow belongs to the card shape only, not to every text layer.
+        .background { shape.fill(VESSColor.card).vessElevation() }
         .contentShape(shape)
     }
 
