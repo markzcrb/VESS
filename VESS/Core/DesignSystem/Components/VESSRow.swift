@@ -35,21 +35,33 @@ struct VESSRowGroup<Content: View>: View {
 /// sit in a card: Mark's call for the You list (2026-12-15), an exception
 /// to the hairline-list rule. Hairlines start at the row text, past the
 /// leading icon.
+///
+/// `isBordered: false` is an overhaul proposal (opt-in, no screen uses it
+/// yet): the card without its hairline, set apart from the canvas by tone,
+/// with `vessElevation()` (a soft shadow in Light, none in Dark).
 struct VESSCardGroup<Content: View>: View {
+    var isBordered = true
     @ViewBuilder let content: Content
 
     @ScaledMetric(relativeTo: .body) private var iconWidth = VESSSize.rowIcon
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: VESSRadius.card, style: .continuous)
         // Rows drop their icons at accessibility sizes, so the hairlines
         // run from the card's inset there.
         let inset = dynamicTypeSize.isAccessibilitySize ? 0 : iconWidth + VESSRow<EmptyView, EmptyView>.leadingGap
-        VESSRowGroup(dividerInset: inset) { content }
-            .padding(.horizontal, VESSSpacing.md)
-            .background(VESSColor.card, in: shape)
-            .overlay(shape.strokeBorder(VESSColor.divider, lineWidth: 1))
+        if isBordered {
+            VESSRowGroup(dividerInset: inset) { content }
+                .padding(.horizontal, VESSSpacing.md)
+                .background(VESSColor.card, in: shape)
+                .overlay(shape.strokeBorder(VESSColor.divider, lineWidth: 1))
+        } else {
+            VESSRowGroup(dividerInset: inset) { content }
+                .padding(.horizontal, VESSSpacing.md)
+                .background(VESSColor.card, in: shape)
+                .vessElevation()
+        }
     }
 }
 
@@ -527,3 +539,47 @@ private struct VESSListChanges<Value: Equatable>: ViewModifier {
         content.animation(reduceMotion ? nil : .smooth(duration: 0.3), value: value)
     }
 }
+
+#if DEBUG
+/// You's grouped settings rows: icon, title, value and chevron; with a
+/// subtitle; without a chevron; with a custom trailing view. Today's
+/// bordered card, then the borderless proposal.
+private struct VESSCardGroupStates: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+                ForEach([true, false], id: \.self) { bordered in
+                    VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                        Text(verbatim: bordered ? "Current · hairline card" : "Proposed · borderless card")
+                            .vessTextStyle(.labelCaps)
+                            .foregroundStyle(VESSColor.secondaryText)
+                        VESSCardGroup(isBordered: bordered) {
+                            VESSListRow(systemImage: "flame", title: Text(verbatim: "Energy"), value: Text(verbatim: "2\u{202F}350\u{00A0}kcal"))
+                            VESSListRow(systemImage: "fish", title: Text(verbatim: "Protein"), value: Text(verbatim: "140\u{00A0}g"))
+                            VESSListRow(systemImage: "fork.knife", title: Text(verbatim: "Diet"),
+                                        subtitle: Text(verbatim: "Pescatarian · nut-free"), value: Text(verbatim: "Pescatarian"))
+                            VESSListRow(systemImage: "info.circle", title: Text(verbatim: "Version"), value: Text(verbatim: "1.0 (12)"), showsChevron: false)
+                        }
+                    }
+                }
+            }
+            .padding(VESSSpacing.screenInset)
+        }
+        .background(VESSColor.background)
+    }
+}
+
+#Preview("Card group · Dark") {
+    VESSCardGroupStates().preferredColorScheme(.dark)
+}
+
+#Preview("Card group · Light") {
+    VESSCardGroupStates().preferredColorScheme(.light)
+}
+
+#Preview("Card group · AX5") {
+    VESSCardGroupStates()
+        .dynamicTypeSize(.accessibility5)
+        .preferredColorScheme(.dark)
+}
+#endif
