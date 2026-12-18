@@ -72,7 +72,7 @@ One accent. Category colours are data only. Light and dark values live in `Asset
 | Brand | `brand*` | Launch and welcome only |
 
 Proposed changes:
-1. **Separate the accent from the data hues.** Measured: accent `#9AA5FF` vs Sleep `#9A9CF0` in dark (`#4B57CF` vs `#4F52B8` in light) are nearly identical; Protein `#A897D8` is the same family. Options: (a) move Sleep and Protein to clearly different hues, which keeps CLAUDE.md rule 2 (links and CTAs use the link accent); (b) change the accent. Neutral links would override CLAUDE.md ground rule 2, so only with Mark's explicit approval. Recommended: (a).
+1. **Palette kept by decision, 18 Dec.** Accent, Sleep and Protein keep their current hues.
 2. **Done and records.** `activity` green marks completed sets and "NEW BEST" at once. Completed sets become neutral with a check; a new best keeps one green mark, an exception Mark must accept because CLAUDE.md limits metric hues to rings, bars, deltas and icons.
 3. No purple-to-blue gradients, glowing borders or neon shadows (none exist today).
 
@@ -126,7 +126,7 @@ Short, specific, calm; no "Unlock", "Elevate", "Journey", "Seamless"; exclamatio
 
 ## Decisions needed from Mark
 
-1. Accent hue, or neutral links, so the accent stops colliding with Sleep/Protein.
+1. Palette kept by decision, 18 Dec.
 2. Remove the 13 legacy type aliases now (Phase 1) or only as each screen is rebuilt.
 3. Cards without borders by default (recommended).
 4. Atmosphere tints for metric detail screens only.
