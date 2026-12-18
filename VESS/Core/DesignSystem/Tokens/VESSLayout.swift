@@ -30,6 +30,11 @@ enum VESSRadius {
     static let control: CGFloat = 16
     /// Insight cards, featured recipe, embedded cards.
     static let large: CGFloat = 16
+    /// Cards: stat cards, grouped rows, embedded cards. Same value as
+    /// `control` and `large`, which new work no longer uses.
+    static let card: CGFloat = 16
+    /// Chips and small controls that are not a capsule.
+    static let chip: CGFloat = 8
     /// Sheet top corners.
     static let sheet: CGFloat = 32
 }
@@ -136,6 +141,10 @@ enum VESSRing {
 /// Timings from Redesign/docs/MOTION.md. With Reduce Motion, every one of
 /// them becomes an instant change or `reducedCrossfade`.
 enum VESSMotion {
+    /// The one spring for UI movement: cards, docks, toasts, swaps.
+    static let spring = Animation.spring(response: 0.35, dampingFraction: 0.86)
+    /// The one fade: cross-fades, and every movement under Reduce Motion.
+    static let fade = Animation.easeInOut(duration: 0.25)
     /// Rings sweep from 0, and hero numbers count up with them.
     static let ringSweep = Animation.easeOut(duration: 0.8)
     /// A ring moving between two values after it's on screen.
@@ -152,7 +161,7 @@ enum VESSMotion {
     /// Segmented pills, tabs, chips and switches.
     static let selection = Animation.snappy(duration: 0.25)
     /// The Undo toast after logging.
-    static let toast = Animation.spring(response: 0.38, dampingFraction: 0.86)
+    static let toast = spring
     /// How long every Undo toast stays ("Added …", "Deleted …").
     static let undoDuration: Duration = .seconds(4)
     /// With VoiceOver on: time to hear the toast and reach Undo.
@@ -233,12 +242,12 @@ enum VESSMotion {
     static let sheetContentSwap = Animation.easeInOut(duration: 0.2)
     /// W01: a picked exercise's card fades in from a slightly smaller
     /// size. Reduce Motion: `reducedCrossfade`, opacity only.
-    static let cardInsert = Animation.spring(response: 0.35, dampingFraction: 0.9)
+    static let cardInsert = spring
     static let cardInsertScale: CGFloat = 0.96
     /// W01's dock swapping the workout clock for the rest and back: one
     /// spring for the cross-fade and the bar's width. Reduce Motion:
     /// `reducedCrossfade`.
-    static let dockSwap = Animation.spring(response: 0.35, dampingFraction: 0.9)
+    static let dockSwap = spring
     /// W01's dock fading out while a field is edited, and back in after.
     /// Opacity only, so the same with Reduce Motion.
     static let dockKeyboardFade = Animation.easeInOut(duration: 0.15)
@@ -248,13 +257,13 @@ enum VESSMotion {
     static let planPrebuildDelay: Duration = .seconds(1)
     /// Add sheet (21): content pages by the full width when the selection
     /// changes (about 0.3 s). Reduce Motion: old fades out, then new fades in.
-    static let addSwap = Animation.spring(response: 0.32, dampingFraction: 0.9)
+    static let addSwap = spring
     static let addSwapReduced = Animation.linear(duration: 0.15)
     static let addFadeOutDuration: Double = 0.075
     static let addFadeOut = Animation.easeIn(duration: addFadeOutDuration)
     static let addFadeIn = Animation.easeOut(duration: 0.075)
     /// A tapped tile springs to the centre.
-    static let addTileScroll = Animation.spring(response: 0.35, dampingFraction: 0.85)
+    static let addTileScroll = spring
     /// The type name under the carousel: one cross-fade, starting in the
     /// same frame as the centred tile changes, no delay.
     static let addLabel = Animation.easeOut(duration: 0.12)

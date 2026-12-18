@@ -8,6 +8,11 @@ import SwiftUI
 enum VESSTextStyle: CaseIterable {
     // MARK: Redesign scale
 
+    /// A stat or summary headline number, such as "1 963" on a summary.
+    /// SF Pro Rounded Heavy, tabular. Not for Today, whose styles are locked.
+    case display
+    /// A stat card's number, such as "11 570" on a My statistics card.
+    case displayS
     /// Hero ring value, such as "78".
     case displayHero
     /// A countdown inside a ring, such as the rest timer's "1:12" (W02).
@@ -47,8 +52,14 @@ enum VESSTextStyle: CaseIterable {
     case editorialM
 
     // MARK: Legacy names
-    // Mapped onto the scale above until each screen is migrated.
+    // Mapped onto the scale above until each screen is migrated. Deprecated:
+    // each is removed as its screens are rebuilt (design overhaul Phases 2–6).
 
+    /// Deprecated, do not use in new code: `dayWord`, `heroTitle` → `editorialL`;
+    /// `detailTitle` → `titleL`; `sectionTitle`, `badge` → `labelCaps`;
+    /// `rowTitle`, `metric`, `metricInline` → `bodyMStrong`; `body` → `bodyM`;
+    /// `secondary` → `bodyS`; `label` → `caption`; `metricHero` → `display`;
+    /// `metricLarge` → `displayS`.
     case dayWord, heroTitle, detailTitle, sectionTitle, rowTitle, body
     case secondary, label, badge, metricHero, metricLarge, metric, metricInline
 
@@ -73,6 +84,8 @@ enum VESSTextStyle: CaseIterable {
 
     var spec: Spec {
         switch self {
+        case .display: Spec(size: 48, weight: .heavy, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, rounded: true, numeric: true)
+        case .displayS: Spec(size: 28, weight: .heavy, trackingPercent: -1.5, lineHeight: nil, relativeTo: .title, rounded: true, numeric: true)
         case .displayHero: Spec(size: 76, weight: .bold, trackingPercent: -3, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .displayTimer: Spec(size: 60, weight: .bold, trackingPercent: -3, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .timerHero: Spec(size: 64, weight: .heavy, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, rounded: true, numeric: true)
