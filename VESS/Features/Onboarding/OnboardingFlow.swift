@@ -125,9 +125,12 @@ struct OnboardingFlow: View {
                     .accessibilityHidden(true)
             }
         }
-        // Not cleared when the step changes: the next number field takes
-        // focus as it appears (Height to Weight keeps the keyboard up), and
-        // the room only applies on a number step.
+        // Set from the step it lands on: number steps focus their field as
+        // they appear (Height to Weight keeps the keyboard up), other steps
+        // have none. A late keyboard-hide from the outgoing step can't leave
+        // the flag cleared under an open number pad, and a stale flag can't
+        // reserve dead space on a step without one.
+        .onChange(of: step) { editsNumber = step.asksNumber }
         .task {
             for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillHideNotification) {
                 editsNumber = false
