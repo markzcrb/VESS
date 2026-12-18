@@ -16,6 +16,7 @@ private struct DesignSystemGallery: View {
     @State private var allergies: Set<Allergen> = [.nuts]
     @State private var goal: WellnessGoal? = .maintainWeight
     @State private var showsConfirm = false
+    @State private var mealFilter = "all"
 
     private let calendar = Calendar.current
 
@@ -60,6 +61,7 @@ private struct DesignSystemGallery: View {
                     if shows(5) {
                         statCardSizes
                         miniCharts
+                        chipRow
                     }
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
@@ -380,6 +382,17 @@ private struct DesignSystemGallery: View {
                 ]), hue: VESSColor.sleep, summary: Text(verbatim: "Last night, 5 hours 40 minutes"))
                     .frame(height: 48)
             }
+        }
+    }
+
+    /// Overhaul: VESSChipRow, one line that wraps at accessibility sizes.
+    private var chipRow: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            VESSSectionHeader(title: "Chip row")
+            VESSChipRow(selection: $mealFilter, options: [
+                ("all", "All"), ("breakfast", "Breakfast"), ("lunch", "Lunch"),
+                ("dinner", "Dinner"), ("snacks", "Snacks"),
+            ])
         }
     }
 

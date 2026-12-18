@@ -30,6 +30,40 @@ struct VESSChip: View {
     }
 }
 
+/// One choice among a few, as a row of `VESSChip`s: one line that scrolls
+/// sideways if it runs out of room, wrapping onto more lines
+/// (`VESSChipFlow`) at accessibility sizes so no chip is cut off. The
+/// selected chip changes with `VESSMotion.fade`; each chip plays its own
+/// selection haptic, as everywhere else.
+struct VESSChipRow<Value: Hashable>: View {
+    @Binding var selection: Value
+    let options: [(value: Value, title: LocalizedStringResource)]
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VESSChipFlow { chips }
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: VESSSpacing.xs) { chips }
+                }
+                .scrollClipDisabled()
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var chips: some View {
+        ForEach(options, id: \.value) { option in
+            VESSChip(title: option.title, isSelected: selection == option.value) {
+                withAnimation(VESSMotion.fade) { selection = option.value }
+            }
+        }
+    }
+}
+
 /// Lays chips out in rows that wrap to the available width.
 struct VESSChipFlow: Layout {
     var spacing: CGFloat = VESSSpacing.xs
@@ -86,3 +120,39 @@ struct VESSChipFlow: Layout {
         return rows
     }
 }
+
+#if DEBUG
+private struct VESSChipRowSample: View {
+    @State private var meal = "all"
+    @State private var range = 7
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+            VESSChipRow(selection: $meal, options: [
+                ("all", "All"), ("breakfast", "Breakfast"), ("lunch", "Lunch"),
+                ("dinner", "Dinner"), ("snacks", "Snacks"),
+            ])
+            VESSChipRow(selection: $range, options: [
+                (7, "7 days"), (30, "30 days"), (90, "90 days"),
+            ])
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(VESSSpacing.screenInset)
+        .background(VESSColor.background)
+    }
+}
+
+#Preview("Chip row · Dark") {
+    VESSChipRowSample().preferredColorScheme(.dark)
+}
+
+#Preview("Chip row · Light") {
+    VESSChipRowSample().preferredColorScheme(.light)
+}
+
+#Preview("Chip row · AX5") {
+    VESSChipRowSample()
+        .dynamicTypeSize(.accessibility5)
+        .preferredColorScheme(.dark)
+}
+#endif
