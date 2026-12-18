@@ -368,7 +368,9 @@ struct DesignSystemGallery: View {
     private var statCardSizes: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
             VESSSectionHeader(title: "Stat card · S / M / L")
-            HStack(alignment: .top, spacing: VESSSpacing.sm) {
+            // Two S cards side by side; stacked at accessibility sizes.
+            (dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.sm))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: VESSSpacing.sm))) {
                 VESSStatCard(systemImage: "bed.double.fill", title: "Sleep", tint: VESSColor.sleep, layout: .small,
                              content: .value(VESSStatValue(text: "7\u{00A0}h 12\u{00A0}min", numbers: ["7", "12"]),
                                              detail: Text(verbatim: "11:04 PM – 6:58 AM")),
