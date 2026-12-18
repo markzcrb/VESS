@@ -4260,6 +4260,9 @@
     "Estimate" : {
 
     },
+    "Estimated target" : {
+
+    },
     "estimate · %@ confidence" : {
 
     },
@@ -4288,7 +4291,7 @@
     "Estimated from a photo" : {
 
     },
-    "Estimated from your answers. Change them anytime in You › Goals." : {
+    "Energy, protein and water are estimated from your answers. You can change your targets anytime." : {
 
     },
     "Estimated per portion from the menu. You have %@ kcal and %@ g protein left today." : {
@@ -6900,7 +6903,7 @@
     "Optional · or from your drinks log" : {
 
     },
-    "Optional. It's only used to greet you." : {
+    "Optional. Used to greet you." : {
 
     },
     "Optional. Stays on this iPhone." : {
@@ -9212,7 +9215,7 @@
     "Used it all" : {
 
     },
-    "Used only for the energy estimate." : {
+    "Energy formulas differ by sex. Prefer not to say uses a value in between." : {
 
     },
     "Used only for this estimate, then deleted." : {
@@ -9221,10 +9224,10 @@
     "Used only to estimate energy needs" : {
 
     },
-    "Used only to estimate your starting targets." : {
+    "Used to estimate your starting targets." : {
 
     },
-    "Used only to estimate your starting targets. You can change it anytime." : {
+    "Used to estimate your starting targets. You can change it anytime." : {
 
     },
     "Used to pick the next meal in Discover and AI Chef. Until you set them, they're learned from when you log." : {
@@ -9907,6 +9910,9 @@
 
     },
     "Your name" : {
+
+    },
+    "Your targets as you left them. You can change them anytime." : {
 
     },
     "Your nights and their patterns" : {

@@ -53,7 +53,7 @@ struct NameStep: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        QuestionScaffold(title: "What should we call you?", subtitle: "Optional. It's only used to greet you.") {
+        QuestionScaffold(title: "What should we call you?", subtitle: "Optional. Used to greet you.") {
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 TextField(text: $draft.name, prompt: Text(verbatim: "")) { Text("Name") }
                     .focused($isFocused)
@@ -88,7 +88,7 @@ struct AgeStep: View {
     var onFocus: () -> Void
 
     var body: some View {
-        QuestionScaffold(title: "How old are you?", subtitle: "Used only to estimate your starting targets.") {
+        QuestionScaffold(title: "How old are you?", subtitle: "Used to estimate your starting targets.") {
             VESSNumberField("Age", text: $draft.ageText, unit: "years",
                             spokenValue: Int(draft.ageText).map { String(localized: "\($0) years") },
                             focusesOnAppear: true, onFocus: onFocus)
@@ -102,7 +102,7 @@ struct SexStep: View {
     @Bindable var draft: OnboardingDraft
 
     var body: some View {
-        QuestionScaffold(title: "Which sex should the estimate use?", subtitle: "Used only for the energy estimate.") {
+        QuestionScaffold(title: "Which sex should the estimate use?", subtitle: "Energy formulas differ by sex. Prefer not to say uses a value in between.") {
             VESSRowGroup {
                 ForEach(Sex.allCases, id: \.self) { sex in
                     VESSOptionRow(title: sex.title, isSelected: draft.sex == sex) {
@@ -120,7 +120,7 @@ struct HeightStep: View {
     var onFocus: () -> Void
 
     var body: some View {
-        QuestionScaffold(title: "How tall are you?", subtitle: "Used only for the energy estimate.") {
+        QuestionScaffold(title: "How tall are you?", subtitle: "Used to estimate your starting targets.") {
             VESSNumberField("Height", text: $draft.heightText, unit: "cm",
                             spokenValue: draft.heightText.isEmpty ? nil : String(localized: "\(draft.heightText)\u{00A0}cm"),
                             focusesOnAppear: true, onFocus: onFocus)
@@ -137,7 +137,7 @@ struct WeightStep: View {
     var body: some View {
         QuestionScaffold(
             title: "What do you weigh?",
-            subtitle: "Used only to estimate your starting targets. You can change it anytime."
+            subtitle: "Used to estimate your starting targets. You can change it anytime."
         ) {
             VESSNumberField("Weight", text: $draft.weightText, unit: "kg",
                             spokenValue: draft.weightText.isEmpty ? nil : String(localized: "\(draft.weightText)\u{00A0}kg"),

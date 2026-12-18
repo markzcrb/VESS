@@ -75,9 +75,12 @@ struct AllSetView: View {
                 .vessTextStyle(.labelCaps)
                 .foregroundStyle(VESSColor.secondaryText)
             VESSNumberWithUnit(String(localized: "\(number)\u{00A0}kcal"), number: number, style: .display)
-            Text("Estimate")
-                .vessTextStyle(.caption)
-                .foregroundStyle(VESSColor.secondaryText)
+            // A restored profile's targets may have been set by hand.
+            if !isWelcomeBack {
+                Text("Estimated target")
+                    .vessTextStyle(.caption)
+                    .foregroundStyle(VESSColor.secondaryText)
+            }
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("allSet.energy")
@@ -99,7 +102,10 @@ struct AllSetView: View {
                 }
             }
             .vessHairlineBottom()
-            Text("Estimated from your answers. Change them anytime in You › Goals.")
+            // Steps and sleep are defaults, not estimates; sleep isn't in Goals.
+            Text(isWelcomeBack
+                 ? "Your targets as you left them. You can change them anytime."
+                 : "Energy, protein and water are estimated from your answers. You can change your targets anytime.")
                 .vessTextStyle(.caption)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
