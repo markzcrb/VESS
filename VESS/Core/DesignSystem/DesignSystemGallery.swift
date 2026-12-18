@@ -5,10 +5,17 @@ import SwiftUI
 /// Light and Dynamic Type in Xcode Previews against
 /// `Redesign/Design/components/*.png`. Values follow `Redesign/docs/DATA.md`.
 /// Not shipped.
-private struct DesignSystemGallery: View {
-    /// Which slice to show; `nil` shows everything. Previews can't scroll,
-    /// so each page fits roughly one screen.
+///
+/// On the simulator (DEBUG only): launch with `-captureGallery`, and
+/// `-galleryPage N` (1…`pageCount`) for one page. Pages 7-13 show the
+/// overhaul components, today's look ("Current") above the opt-in
+/// proposal ("Proposed").
+struct DesignSystemGallery: View {
+    /// Which slice to show, from 0; `nil` shows everything. Previews can't
+    /// scroll, so each page fits roughly one screen.
     var page: Int?
+
+    static let pageCount = 13
 
     @State private var range = 0
     @State private var collection = 0
@@ -17,6 +24,9 @@ private struct DesignSystemGallery: View {
     @State private var goal: WellnessGoal? = .maintainWeight
     @State private var showsConfirm = false
     @State private var mealFilter = "all"
+    @State private var currentRange = 1
+    @State private var proposedRange = 1
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let calendar = Calendar.current
 
@@ -64,12 +74,36 @@ private struct DesignSystemGallery: View {
                         chipRow
                         iconButtons
                     }
+                    if shows(6) {
+                        segmentedStates
+                        chipStates
+                    }
+                    if shows(7) {
+                        buttonStates(isBordered: true)
+                    }
+                    if shows(8) {
+                        buttonStates(isBordered: false)
+                    }
+                    if shows(9) {
+                        sheetHeaderStates
+                    }
+                    if shows(10) {
+                        cardGroupStates
+                    }
+                    if shows(11) {
+                        statTileStates
+                        dockedBar
+                    }
+                    if shows(12) {
+                        confirmSheets
+                    }
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.bottom, 140)
             }
             .vessScreenBackground(.fuel)
-            .vessDetailTitle("Design system", subtitle: Text("Tokens and components"))
+            .vessDetailTitle("Design system", subtitle: page.map { Text(verbatim: "Page \($0 + 1) of \(Self.pageCount)") }
+                ?? Text("Tokens and components"))
         }
     }
 
@@ -409,6 +443,207 @@ private struct DesignSystemGallery: View {
         }
     }
 
+    // MARK: Overhaul: current and proposed
+
+    /// A small caps caption over a sample ("Current · …", "Proposed · …").
+    private func caption(_ text: String) -> some View {
+        Text(verbatim: text)
+            .vessTextStyle(.labelCaps)
+            .foregroundStyle(VESSColor.secondaryText)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// VESSSegmented: today's `selection` animation, then the `fade` proposal.
+    private var segmentedStates: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            caption("Segmented · current · selection")
+            VESSSegmented(selection: $currentRange, options: [(0, "Day"), (1, "Week"), (2, "Month")])
+            caption("Segmented · proposed · fade")
+            VESSSegmented(selection: $proposedRange, options: [(0, "Day"), (1, "Week"), (2, "Month")],
+                          animation: VESSMotion.fade)
+        }
+    }
+
+    /// VESSChip: unselected, selected and disabled, with and without the hairline.
+    private var chipStates: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            ForEach([true, false], id: \.self) { bordered in
+                caption(bordered ? "Chip · current · hairline" : "Chip · proposed · borderless")
+                VESSChipFlow {
+                    VESSChip(title: "Recent", isSelected: false, isBordered: bordered) {}
+                    VESSChip(title: "Favourites", isSelected: true, isBordered: bordered) {}
+                    VESSChip(title: "Saved meals", isSelected: false, isBordered: bordered) {}
+                        .disabled(true)
+                }
+                Text(verbatim: "Unselected · selected · disabled")
+                    .vessTextStyle(.caption)
+                    .foregroundStyle(VESSColor.tertiaryText)
+            }
+        }
+    }
+
+    /// Every button variant, enabled and disabled. Pressed: press and hold.
+    private func buttonStates(isBordered: Bool) -> some View {
+        VStack(spacing: VESSSpacing.sm) {
+            caption(isBordered ? "Buttons · current · hairline" : "Buttons · proposed · borderless")
+            Button("Add to dinner · 312\u{00A0}kcal") {}
+                .buttonStyle(VESSButtonStyle(variant: .primary, isBordered: isBordered))
+            Button("Disabled") {}
+                .buttonStyle(VESSButtonStyle(variant: .primary, isBordered: isBordered))
+                .disabled(true)
+            Button("Log a workout") {}
+                .buttonStyle(VESSButtonStyle(variant: .secondary, isBordered: isBordered))
+            Button("Disabled") {}
+                .buttonStyle(VESSButtonStyle(variant: .secondary, isBordered: isBordered))
+                .disabled(true)
+            Button("Discard") {}
+                .buttonStyle(VESSButtonStyle(variant: .destructive, isBordered: isBordered))
+            Button("Discard") {}
+                .buttonStyle(VESSButtonStyle(variant: .destructive, isBordered: isBordered))
+                .disabled(true)
+            HStack {
+                Button("+250\u{00A0}ml") {}
+                    .buttonStyle(VESSButtonStyle(variant: .quick, isBordered: isBordered))
+                Button("+250\u{00A0}ml") {}
+                    .buttonStyle(VESSButtonStyle(variant: .quick, isBordered: isBordered))
+                    .disabled(true)
+                Spacer()
+                Button("Add to dinner") {}
+                    .buttonStyle(VESSButtonStyle(variant: .quiet, isBordered: isBordered))
+            }
+            Text(verbatim: "Primary, secondary, destructive: enabled then disabled · quick: enabled, disabled · quiet. Pressed: press and hold.")
+                .vessTextStyle(.caption)
+                .foregroundStyle(VESSColor.tertiaryText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// VESSSheetHeader: ✕ at rest, ‹ scrolled with a Save action, a leading
+    /// action with Save disabled, and no leading button; caps title, then
+    /// the Title-style proposal. Set on the page's full width.
+    private var sheetHeaderStates: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            ForEach([VESSTextStyle.labelCaps, .titleL], id: \.self) { style in
+                caption(style == .labelCaps ? "Sheet header · current · caps" : "Sheet header · proposed · Title")
+                VStack(spacing: VESSSpacing.xxs) {
+                    VESSSheetHeader(title: "Add", leading: .close {}, titleStyle: style)
+                    VESSSheetHeader(title: "Strength", leading: .back {}, isScrolled: true,
+                                    trailing: AnyView(VESSSheetHeaderAction(title: "Save") {}), titleStyle: style)
+                    VESSSheetHeader(title: "Strength",
+                                    leading: .action(AnyView(VESSIconButton(systemImage: "trash", label: "Delete") {})),
+                                    trailing: AnyView(VESSSheetHeaderAction(title: "Save", isDisabled: true) {}), titleStyle: style)
+                    VESSSheetHeader(title: "Add", titleStyle: style)
+                }
+                .background(VESSColor.card)
+                .padding(.horizontal, -VESSSpacing.screenInset)
+            }
+            Text(verbatim: "Close at rest · back, scrolled, Save · leading action, Save disabled · no leading button")
+                .vessTextStyle(.caption)
+                .foregroundStyle(VESSColor.tertiaryText)
+        }
+    }
+
+    /// VESSCardGroup with VESSListRow: value and chevron, subtitle, no
+    /// chevron. Hairline card, then the borderless proposal.
+    private var cardGroupStates: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            ForEach([true, false], id: \.self) { bordered in
+                caption(bordered ? "Settings rows · current · hairline card" : "Settings rows · proposed · borderless card")
+                VESSCardGroup(isBordered: bordered) {
+                    VESSListRow(systemImage: "flame", title: Text(verbatim: "Energy"), value: Text(verbatim: "2\u{202F}350\u{00A0}kcal"))
+                    VESSListRow(systemImage: "fork.knife", title: Text(verbatim: "Diet"),
+                                subtitle: Text(verbatim: "Pescatarian · nut-free"), value: Text(verbatim: "Pescatarian"))
+                    VESSListRow(systemImage: "info.circle", title: Text(verbatim: "Version"),
+                                value: Text(verbatim: "1.0 (12)"), showsChevron: false)
+                }
+                .padding(.bottom, VESSSpacing.md)
+            }
+        }
+    }
+
+    /// VESSStatTile (W01): today's flat value, then number with unit.
+    private var statTileStates: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            caption("Stat tile · current · flat value")
+            tileRow {
+                VESSStatTile(title: "Volume", value: Text(verbatim: "2\u{202F}016\u{00A0}kg"))
+                VESSStatTile(title: "Sets", value: Text(verbatim: "3 of 5"))
+                VESSStatTile(title: "Volume", value: Text(verbatim: "—"), caption: Text("Bodyweight"))
+            }
+            caption("Stat tile · proposed · number with unit")
+            tileRow {
+                VESSStatTile(title: "Volume", phrase: "2\u{202F}016\u{00A0}kg", numbers: ["2\u{202F}016"])
+                VESSStatTile(title: "Sets", phrase: "3 of 5", numbers: ["3", "5"], spokenValue: Text(verbatim: "3 of 5 sets"))
+                VESSStatTile(title: "Volume", value: Text(verbatim: "—"), caption: Text("Bodyweight"))
+            }
+            Text(verbatim: "Value · value · empty (bodyweight only)")
+                .vessTextStyle(.caption)
+                .foregroundStyle(VESSColor.tertiaryText)
+        }
+    }
+
+    /// Three tiles in a row, stacked at accessibility sizes (as W01).
+    private func tileRow<Tiles: View>(@ViewBuilder _ tiles: () -> Tiles) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: VESSSpacing.xs))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: VESSSpacing.xs))
+        return layout { tiles() }
+    }
+
+    /// VESSDockedBar: the workout clock, filling the width, and the rest
+    /// hugging its content. Unchanged; glass on iOS 26.
+    private var dockedBar: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            caption("Docked bar · current")
+            VESSDockedBar {
+                HStack {
+                    Text(verbatim: "32:15")
+                        .vessTextStyle(.timerBar)
+                        .foregroundStyle(VESSColor.text)
+                    Spacer()
+                    Button("Add exercise") {}
+                        .buttonStyle(.vessSecondary)
+                        .fixedSize()
+                }
+            }
+            .padding(.horizontal, -VESSSpacing.screenInset)
+            VESSDockedBar(fillsWidth: false) {
+                Text(verbatim: "1:43")
+                    .vessTextStyle(.timerBar)
+                    .foregroundStyle(VESSColor.text)
+            }
+            .padding(.horizontal, -VESSSpacing.screenInset)
+        }
+    }
+
+    /// VESSConfirmSheet, standard and destructive, drawn in place at their
+    /// sheet's size (no proposal: nothing in it differs from the language).
+    private var confirmSheets: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            caption("Confirm sheet · current · standard")
+            confirmSheet(VESSConfirmSheet(systemImage: "flag.checkered", title: "Finish workout?",
+                                          message: "Sets you haven't checked aren't saved.", confirmTitle: "Finish",
+                                          onConfirm: {}, onCancel: {}))
+            caption("Confirm sheet · current · destructive")
+            confirmSheet(VESSConfirmSheet(systemImage: "trash", title: "Discard this workout?",
+                                          message: "No set is checked yet, so there is nothing to save.", confirmTitle: "Discard",
+                                          role: .destructive, onConfirm: {}, onCancel: {}))
+        }
+    }
+
+    private func confirmSheet(_ sheet: VESSConfirmSheet) -> some View {
+        sheet
+            .frame(height: 340)
+            .background {
+                Rectangle()
+                    .fill(.thinMaterial)
+                    .overlay(VESSColor.surfaceGlass)
+            }
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: VESSRadius.sheet, topTrailingRadius: VESSRadius.sheet,
+                                              style: .continuous))
+            .padding(.horizontal, -VESSSpacing.screenInset)
+    }
+
     private func time(_ hour: Int, _ minute: Int) -> Date {
         calendar.date(bySettingHour: hour, minute: minute, second: 0, of: AppClock.now) ?? AppClock.now
     }
@@ -484,6 +719,26 @@ private struct DesignSystemGallery: View {
 
 #Preview("AX5 · 6 (overhaul)") {
     DesignSystemGallery(page: 5)
+        .preferredColorScheme(.dark)
+        .dynamicTypeSize(.accessibility5)
+}
+#Preview("Dark · 7 (segmented, chips)") {
+    DesignSystemGallery(page: 6)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Light · 8 (buttons current)") {
+    DesignSystemGallery(page: 7)
+        .preferredColorScheme(.light)
+}
+
+#Preview("Light · 11 (settings rows)") {
+    DesignSystemGallery(page: 10)
+        .preferredColorScheme(.light)
+}
+
+#Preview("AX5 · 12 (stat tiles, dock)") {
+    DesignSystemGallery(page: 11)
         .preferredColorScheme(.dark)
         .dynamicTypeSize(.accessibility5)
 }

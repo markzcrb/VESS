@@ -114,12 +114,14 @@ struct VESSStatTile: View {
 #if DEBUG
 /// W01's three tiles: today's flat value, then the number-with-unit proposal.
 private struct VESSStatTileStates: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             Text(verbatim: "Current · flat value")
                 .vessTextStyle(.labelCaps)
                 .foregroundStyle(VESSColor.secondaryText)
-            HStack(alignment: .top, spacing: VESSSpacing.xs) {
+            row {
                 VESSStatTile(title: "Volume", value: Text(verbatim: "2\u{202F}016\u{00A0}kg"))
                 VESSStatTile(title: "Sets", value: Text(verbatim: "3 of 5"))
                 VESSStatTile(title: "Exercises", value: Text(verbatim: "—"), caption: Text(verbatim: "Bodyweight"))
@@ -128,12 +130,20 @@ private struct VESSStatTileStates: View {
                 .vessTextStyle(.labelCaps)
                 .foregroundStyle(VESSColor.secondaryText)
                 .padding(.top, VESSSpacing.md)
-            HStack(alignment: .top, spacing: VESSSpacing.xs) {
+            row {
                 VESSStatTile(title: "Volume", phrase: "2\u{202F}016\u{00A0}kg", numbers: ["2\u{202F}016"])
                 VESSStatTile(title: "Sets", phrase: "3 of 5", numbers: ["3", "5"], spokenValue: Text(verbatim: "3 of 5 sets"))
                 VESSStatTile(title: "Exercises", phrase: "2", numbers: ["2"])
             }
         }
+    }
+
+    /// In a row, stacked at accessibility sizes (as W01).
+    private func row<Tiles: View>(@ViewBuilder _ tiles: () -> Tiles) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: VESSSpacing.xs))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: VESSSpacing.xs))
+        return layout { tiles() }
     }
 }
 

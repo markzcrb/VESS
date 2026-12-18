@@ -177,6 +177,12 @@ struct AppRootView: View {
                         .environment(account)
                         .environment(planStore)
                 }
+                // Captures: the design system gallery, all pages or one
+                // (`-galleryPage N`, from 1).
+                .fullScreenCover(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureGallery"))) {
+                    DesignSystemGallery(page: UserDefaults.standard.object(forKey: "galleryPage") == nil
+                                        ? nil : max(UserDefaults.standard.integer(forKey: "galleryPage") - 1, 0))
+                }
                 // Captures: B04 as after a trial purchase.
                 .fullScreenCover(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-capturePlusWelcome"))) {
                     PlusWelcomeView(welcome: PlusWelcome(id: 0, isTrial: true, endsAt: AppClock.now.addingTimeInterval(7 * 86_400),
