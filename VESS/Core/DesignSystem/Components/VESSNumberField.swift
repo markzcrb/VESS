@@ -27,7 +27,6 @@ struct VESSNumberField: View {
     var onFocus: (() -> Void)?
 
     @ScaledMetric private var numberSize: CGFloat
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @FocusState private var isFocused: Bool
 
     init(
@@ -50,29 +49,13 @@ struct VESSNumberField: View {
     }
 
     var body: some View {
-        let spec = style.spec
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: VESSSpacing.xs))
-
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-            layout {
-                TextField(text: $text, prompt: Text(verbatim: "")) { Text(label) }
-                    .focused($isFocused)
-                    .font(spec.font(size: numberSize))
-                    .tracking(numberSize * spec.trackingPercent / 100)
-                    .foregroundStyle(VESSColor.text)
-                    // Hugs the digits so the unit follows them; never narrower
-                    // than about one digit, so the empty field stays tappable.
-                    .fixedSize()
-                    .frame(minWidth: numberSize, alignment: .leading)
-                    .accessibilityLabel(Text(label))
-                    .accessibilityValue(Text(verbatim: spokenValue ?? text))
-
-                Text(unit)
-                    .font(.system(size: unitSize, weight: .medium, design: design))
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .accessibilityHidden(true)
+            // One line while number and unit fit, even at accessibility
+            // sizes: stacked, the unit fell below the fold above the
+            // keyboard. Stacks only when one line would not fit.
+            ViewThatFits(in: .horizontal) {
+                fieldAndUnit(HStackLayout(alignment: .firstTextBaseline, spacing: VESSSpacing.xs))
+                fieldAndUnit(VStackLayout(alignment: .leading, spacing: 0))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -88,6 +71,28 @@ struct VESSNumberField: View {
         }
         .onAppear {
             if focusesOnAppear { isFocused = true }
+        }
+    }
+
+    private func fieldAndUnit<L: Layout>(_ layout: L) -> some View {
+        let spec = style.spec
+        return layout {
+            TextField(text: $text, prompt: Text(verbatim: "")) { Text(label) }
+                .focused($isFocused)
+                .font(spec.font(size: numberSize))
+                .tracking(numberSize * spec.trackingPercent / 100)
+                .foregroundStyle(VESSColor.text)
+                // Hugs the digits so the unit follows them; never narrower
+                // than about one digit, so the empty field stays tappable.
+                .fixedSize()
+                .frame(minWidth: numberSize, alignment: .leading)
+                .accessibilityLabel(Text(label))
+                .accessibilityValue(Text(verbatim: spokenValue ?? text))
+
+            Text(unit)
+                .font(.system(size: unitSize, weight: .medium, design: design))
+                .foregroundStyle(VESSColor.secondaryText)
+                .accessibilityHidden(true)
         }
     }
 
