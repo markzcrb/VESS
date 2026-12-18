@@ -25,6 +25,10 @@ struct VESSSheetHeader: View {
     var leading: Leading = .none
     var isScrolled = false
     var trailing: AnyView?
+    /// Today's sheets use the centred caps title (`.labelCaps`). Overhaul
+    /// proposal (opt-in, no sheet uses it yet): `.titleL`, the Title role
+    /// for sheet titles in the design language.
+    var titleStyle: VESSTextStyle = .labelCaps
 
     /// How far the iPadOS window controls reach into the top-leading corner
     /// (zero on iPhone and wherever the header doesn't touch the corner).
@@ -33,7 +37,7 @@ struct VESSSheetHeader: View {
     var body: some View {
         ZStack {
             Text(title)
-                .vessTextStyle(.labelCaps)
+                .vessTextStyle(titleStyle)
                 .foregroundStyle(VESSColor.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -108,8 +112,8 @@ extension View {
     /// content starts under it and scrolls under it with the material),
     /// and hides the navigation bar it replaces.
     func vessSheetHeader(_ title: LocalizedStringResource, leading: VESSSheetHeader.Leading,
-                         trailing: AnyView? = nil) -> some View {
-        modifier(VESSSheetHeaderModifier(title: title, leading: leading, trailing: trailing))
+                         trailing: AnyView? = nil, titleStyle: VESSTextStyle = .labelCaps) -> some View {
+        modifier(VESSSheetHeaderModifier(title: title, leading: leading, trailing: trailing, titleStyle: titleStyle))
     }
 
     /// A screen pushed inside a sheet's NavigationStack: the sheet header
@@ -161,6 +165,7 @@ private struct VESSSheetHeaderModifier: ViewModifier {
     let title: LocalizedStringResource
     let leading: VESSSheetHeader.Leading
     let trailing: AnyView?
+    let titleStyle: VESSTextStyle
     @State private var isScrolled = false
 
     func body(content: Content) -> some View {
@@ -169,7 +174,8 @@ private struct VESSSheetHeaderModifier: ViewModifier {
                 isScrolled = scrolled
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                VESSSheetHeader(title: title, leading: leading, isScrolled: isScrolled, trailing: trailing)
+                VESSSheetHeader(title: title, leading: leading, isScrolled: isScrolled, trailing: trailing,
+                                titleStyle: titleStyle)
             }
             .toolbar(.hidden, for: .navigationBar)
     }
@@ -414,3 +420,43 @@ struct VESSSheetHeaderAction: View {
         .disabled(isDisabled)
     }
 }
+
+#if DEBUG
+/// Every header state: ✕, ‹, a leading action and none; at rest and
+/// scrolled; today's caps title and the Title-style proposal.
+private struct VESSSheetHeaderStates: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: VESSSpacing.md) {
+                ForEach([VESSTextStyle.labelCaps, .titleL], id: \.self) { style in
+                    Text(verbatim: style == .labelCaps ? "Current · caps title" : "Proposed · Title")
+                        .vessTextStyle(.labelCaps)
+                        .foregroundStyle(VESSColor.secondaryText)
+                        .padding(.horizontal, VESSSpacing.screenInset)
+                    VESSSheetHeader(title: "Add", leading: .close {}, titleStyle: style)
+                    VESSSheetHeader(title: "Strength", leading: .back {}, isScrolled: true,
+                                    trailing: AnyView(VESSSheetHeaderAction(title: "Save") {}), titleStyle: style)
+                    VESSSheetHeader(title: "Strength", leading: .action(AnyView(VESSIconButton(systemImage: "trash", label: "Delete") {})),
+                                    trailing: AnyView(VESSSheetHeaderAction(title: "Save", isDisabled: true) {}), titleStyle: style)
+                    VESSSheetHeader(title: "Add", titleStyle: style)
+                }
+            }
+        }
+        .background(VESSColor.background)
+    }
+}
+
+#Preview("Sheet header · Dark") {
+    VESSSheetHeaderStates().preferredColorScheme(.dark)
+}
+
+#Preview("Sheet header · Light") {
+    VESSSheetHeaderStates().preferredColorScheme(.light)
+}
+
+#Preview("Sheet header · AX5") {
+    VESSSheetHeaderStates()
+        .dynamicTypeSize(.accessibility5)
+        .preferredColorScheme(.dark)
+}
+#endif
