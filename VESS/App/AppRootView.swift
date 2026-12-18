@@ -181,7 +181,7 @@ struct AppRootView: View {
                 // (`-galleryPage N`, from 1).
                 .fullScreenCover(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureGallery"))) {
                     DesignSystemGallery(page: UserDefaults.standard.object(forKey: "galleryPage") == nil
-                                        ? nil : max(UserDefaults.standard.integer(forKey: "galleryPage") - 1, 0))
+                                        ? nil : min(max(UserDefaults.standard.integer(forKey: "galleryPage") - 1, 0), DesignSystemGallery.pageCount - 1))
                 }
                 // Captures: B04 as after a trial purchase.
                 .fullScreenCover(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-capturePlusWelcome"))) {

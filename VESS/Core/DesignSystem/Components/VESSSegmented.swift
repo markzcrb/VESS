@@ -4,8 +4,8 @@ import SwiftUI
 /// Used for Day / Week / Month and Week / Recipes / Grocery.
 ///
 /// `animation` moves the pill; today's screens use `VESSMotion.selection`.
-/// Overhaul proposal (opt-in, no screen uses it yet): `VESSMotion.fade`,
-/// the one fade, as `VESSChipRow` does.
+/// Overhaul proposal (opt-in, no screen uses it yet): `VESSMotion.fade`.
+/// The pill still slides, on the fade's easeInOut curve; it does not cross-fade.
 struct VESSSegmented<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, title: LocalizedStringResource)]
