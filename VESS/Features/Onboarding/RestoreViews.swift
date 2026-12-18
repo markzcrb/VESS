@@ -63,7 +63,7 @@ struct QuickSetupView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isComplete: Bool {
-        [.goal, .basics, .activity, .diet].allSatisfy(draft.isComplete)
+        [.goal, .age, .sex, .height, .weight, .activity, .diet].allSatisfy(draft.isComplete)
     }
 
     var body: some View {

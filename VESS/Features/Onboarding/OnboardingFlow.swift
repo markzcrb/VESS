@@ -43,9 +43,9 @@ struct OnboardingFlow: View {
     }
     @State private var restore: Restore?
     @State private var isReadingHealth = false
-    /// A number field on Basics is being edited: Continue keeps room for
-    /// the keyboard's Done bar below it.
-    @State private var basicsEditsNumber = false
+    /// The Age, Height or Weight field is being edited: Continue keeps
+    /// room for the keyboard's Done bar below it.
+    @State private var editsNumber = false
     /// The Apple Health step's request is open.
     @State private var isRequestingHealth = false
     /// "Restore from Apple Health" completed its request and read.
@@ -73,7 +73,7 @@ struct OnboardingFlow: View {
             AISignInSheet(title: "Welcome back.",
                           text: "Signing in brings back Coach, photo estimates and AI Chef, and UMEVA+ comes back with your Apple Account. Your log is never stored in your account.")
         }
-        .animation(reduceMotion ? nil : .snappy(duration: 0.35), value: restore)
+        .animation(reduceMotion ? nil : VESSMotion.spring, value: restore)
         .vessErrorAlert(isPresented: $showError) {
             if let pendingHealthPreference { finish(prefersAppleHealth: pendingHealthPreference) }
         }
@@ -113,22 +113,24 @@ struct OnboardingFlow: View {
                 .padding(.top, VESSSpacing.sm)
                 .padding(.bottom, VESSSpacing.md)
         }
-        // Basics: room for the Done bar from the moment a number field takes
-        // focus, before the keyboard rises. Waiting for the bar left Done over
+        // Age, Height, Weight: room for the Done bar from the moment the
+        // number field takes focus, before the keyboard rises. Waiting for the bar left Done over
         // Continue on iOS 27.2 (keyboard avoidance settled short of the late
         // bar). The scroll view is already this short when the keyboard
         // scrolls the field into view, so the field ends above Continue.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if step == .basics && basicsEditsNumber {
+            if step.asksNumber && editsNumber {
                 Color.clear
                     .frame(height: VESSSize.keyboardDoneBar + VESSSpacing.xs)
                     .accessibilityHidden(true)
             }
         }
-        .onChange(of: step) { basicsEditsNumber = false }
+        // Not cleared when the step changes: the next number field takes
+        // focus as it appears (Height to Weight keeps the keyboard up), and
+        // the room only applies on a number step.
         .task {
             for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillHideNotification) {
-                basicsEditsNumber = false
+                editsNumber = false
             }
         }
     }
@@ -139,44 +141,42 @@ struct OnboardingFlow: View {
 
         // Back · centred tracked-caps title · step counter at the 20 pt
         // margin, then a neutral progress line (progress isn't a link).
+        // VoiceOver: Back, title, step, in that order.
         return VStack(spacing: VESSSpacing.sm) {
-            // The title is centred on the screen, not between the controls.
-            Text(step.headerTitle)
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.text)
-                .accessibilityAddTraits(.isHeader)
-                .multilineTextAlignment(.center)
-                // Clear of the back button and the counter on either side.
-                .padding(.horizontal, VESSSpacing.screenInset + VESSHitTarget.minimum)
-                .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum)
-                .overlay {
+            ZStack {
+                // The title is centred on the screen, not between the controls.
+                Text(step.headerTitle)
+                    .vessTextStyle(.labelCaps)
+                    .foregroundStyle(VESSColor.text)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilitySortPriority(2)
+                    .multilineTextAlignment(.center)
+                    // Clear of the back button and the counter on either side.
+                    .padding(.horizontal, VESSSpacing.screenInset + VESSHitTarget.minimum)
+                    .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum)
                 HStack {
-                    Button {
+                    // The circular ‹ of the sheet headers (Coach, Profile).
+                    VESSIconButton(systemImage: "chevron.left", label: "Back") {
                         if let previous = step.previous { go(to: previous) }
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(VESSColor.text)
-                            .frame(width: VESSHitTarget.minimum, height: VESSHitTarget.minimum)
-                            .contentShape(Rectangle())
                     }
-                    .accessibilityLabel("Back")
-                    .accessibilityShowsLargeContentViewer {
-                        Label("Back", systemImage: "chevron.left")
-                    }
+                    .accessibilitySortPriority(3)
                     Spacer()
                     Text(verbatim: "\(index)/\(questions.count)")
                         .vessTextStyle(.caption)
                         .foregroundStyle(VESSColor.secondaryText)
                         .monospacedDigit()
                         .accessibilityLabel(Text("Step \(index) of \(questions.count)"))
+                        .accessibilitySortPriority(1)
                 }
-                .padding(.leading, VESSSpacing.screenInset - (VESSHitTarget.minimum - 17) / 2)
+                // The circle, not its hit area, on the 20 pt margin.
+                .padding(.leading, VESSSpacing.screenInset - (VESSHitTarget.minimum - VESSSize.iconButton) / 2)
                 .padding(.trailing, VESSSpacing.screenInset)
-                }
+            }
+            .accessibilityElement(children: .contain)
 
             VESSVesselLine(value: Double(index) / Double(questions.count), tint: VESSColor.text)
                 .padding(.horizontal, VESSSpacing.screenInset)
+                .animation(reduceMotion ? nil : VESSMotion.spring, value: index)
         }
         .padding(.top, VESSSpacing.xs)
         // Like a navigation bar, the header stops growing at large sizes.
@@ -188,7 +188,11 @@ struct OnboardingFlow: View {
         switch step {
         case .welcome: EmptyView()
         case .goal: GoalStep(draft: draft)
-        case .basics: BasicsStep(draft: draft, editsNumber: $basicsEditsNumber)
+        case .name: NameStep(draft: draft)
+        case .age: AgeStep(draft: draft) { editsNumber = true }
+        case .sex: SexStep(draft: draft)
+        case .height: HeightStep(draft: draft) { editsNumber = true }
+        case .weight: WeightStep(draft: draft) { editsNumber = true }
         case .activity: ActivityStep(draft: draft)
         case .diet: DietStep(draft: draft)
         case .restrictions: RestrictionsStep(draft: draft)
@@ -246,7 +250,7 @@ struct OnboardingFlow: View {
 
     private func go(to newStep: OnboardingStep) {
         isMovingForward = newStep > step
-        withAnimation(reduceMotion ? nil : .snappy(duration: 0.35)) {
+        withAnimation(reduceMotion ? nil : VESSMotion.spring) {
             step = newStep
         }
     }
@@ -348,12 +352,17 @@ struct OnboardingFlow: View {
 }
 
 private extension OnboardingStep {
+    /// Steps whose one input is a number pad, with the keyboard's Done bar.
+    var asksNumber: Bool {
+        self == .age || self == .height || self == .weight
+    }
+
     /// The centred caps title above each question.
     var headerTitle: LocalizedStringResource {
         switch self {
         case .welcome: "Welcome"
         case .goal: "Goal"
-        case .basics: "About you"
+        case .name, .age, .sex, .height, .weight: "About you"
         case .activity: "Activity"
         case .diet: "Diet"
         case .restrictions: "Avoid"

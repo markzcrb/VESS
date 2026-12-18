@@ -46,58 +46,104 @@ struct GoalStep: View {
     }
 }
 
-// MARK: - Step 3: Basics
+// MARK: - Steps 3-7: About you, one answer per screen
 
-struct BasicsStep: View {
+struct NameStep: View {
     @Bindable var draft: OnboardingDraft
-    /// A number field (Age, Height, Weight) took focus; the name field clears it.
-    @Binding var editsNumber: Bool
+    @FocusState private var isFocused: Bool
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    var body: some View {
+        QuestionScaffold(title: "What should we call you?", subtitle: "Optional. It's only used to greet you.") {
+            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                TextField(text: $draft.name, prompt: Text(verbatim: "")) { Text("Name") }
+                    .focused($isFocused)
+                    .textContentType(.givenName)
+                    .submitLabel(.done)
+                    .vessTextStyle(.displayM)
+                    .foregroundStyle(VESSColor.text)
+                    // Drawn, not a system placeholder: that one is under 4.5:1.
+                    .background(alignment: .leading) {
+                        if draft.name.isEmpty {
+                            Text("Your name")
+                                .vessTextStyle(.displayM)
+                                .foregroundStyle(VESSColor.tertiaryText)
+                                .lineLimit(1)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .accessibilityIdentifier("onboarding.name")
+                Rectangle()
+                    .fill(isFocused ? VESSColor.borderStrong : VESSColor.divider)
+                    .frame(height: 1)
+                    .accessibilityHidden(true)
+            }
+            .onAppear { isFocused = true }
+        }
+    }
+}
+
+struct AgeStep: View {
+    @Bindable var draft: OnboardingDraft
+    /// The number field took focus (the keyboard's Done bar is coming).
+    var onFocus: () -> Void
+
+    var body: some View {
+        QuestionScaffold(title: "How old are you?", subtitle: "Used only to estimate your starting targets.") {
+            VESSNumberField("Age", text: $draft.ageText, unit: "years",
+                            spokenValue: Int(draft.ageText).map { String(localized: "\($0) years") },
+                            focusesOnAppear: true, onFocus: onFocus)
+                .keyboardType(.numberPad)
+                .accessibilityIdentifier("onboarding.age")
+        }
+    }
+}
+
+struct SexStep: View {
+    @Bindable var draft: OnboardingDraft
+
+    var body: some View {
+        QuestionScaffold(title: "Which sex should the estimate use?", subtitle: "Used only for the energy estimate.") {
+            VESSRowGroup {
+                ForEach(Sex.allCases, id: \.self) { sex in
+                    VESSOptionRow(title: sex.title, isSelected: draft.sex == sex) {
+                        draft.sex = sex
+                    }
+                }
+            }
+            .vessHairlineBottom()
+        }
+    }
+}
+
+struct HeightStep: View {
+    @Bindable var draft: OnboardingDraft
+    var onFocus: () -> Void
+
+    var body: some View {
+        QuestionScaffold(title: "How tall are you?", subtitle: "Used only for the energy estimate.") {
+            VESSNumberField("Height", text: $draft.heightText, unit: "cm",
+                            spokenValue: draft.heightText.isEmpty ? nil : String(localized: "\(draft.heightText)\u{00A0}cm"),
+                            focusesOnAppear: true, onFocus: onFocus)
+                .keyboardType(.decimalPad)
+                .accessibilityIdentifier("onboarding.height")
+        }
+    }
+}
+
+struct WeightStep: View {
+    @Bindable var draft: OnboardingDraft
+    var onFocus: () -> Void
 
     var body: some View {
         QuestionScaffold(
-            title: "A little about you",
-            subtitle: "Used only to estimate your starting targets. You can change them anytime."
+            title: "What do you weigh?",
+            subtitle: "Used only to estimate your starting targets. You can change it anytime."
         ) {
-            VStack(alignment: .leading, spacing: VESSSpacing.lg) {
-                VESSTextField("What should we call you?", text: $draft.name, prompt: Text("Optional"),
-                              onFocus: { editsNumber = false })
-                    .textContentType(.givenName)
-                    .accessibilityIdentifier("onboarding.name")
-
-                VESSTextField("Age", text: $draft.ageText, unit: "years", onFocus: { editsNumber = true })
-                    .keyboardType(.numberPad)
-                    .accessibilityIdentifier("onboarding.age")
-
-                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-                    Text("Sex")
-                        .vessTextStyle(.labelCaps)
-                        .foregroundStyle(VESSColor.secondaryText)
-                    VESSChipFlow {
-                        ForEach(Sex.allCases, id: \.self) { sex in
-                            VESSChip(title: sex.title, isSelected: draft.sex == sex) {
-                                draft.sex = sex
-                            }
-                        }
-                    }
-                    Text("Used only for the energy estimate.")
-                        .vessTextStyle(.caption)
-                        .foregroundStyle(VESSColor.tertiaryText)
-                }
-
-                let layout = dynamicTypeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(spacing: VESSSpacing.lg))
-                    : AnyLayout(HStackLayout(spacing: VESSSpacing.sm))
-                layout {
-                    VESSTextField("Height", text: $draft.heightText, unit: "cm", onFocus: { editsNumber = true })
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("onboarding.height")
-                    VESSTextField("Weight", text: $draft.weightText, unit: "kg", onFocus: { editsNumber = true })
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("onboarding.weight")
-                }
-            }
+            VESSNumberField("Weight", text: $draft.weightText, unit: "kg",
+                            spokenValue: draft.weightText.isEmpty ? nil : String(localized: "\(draft.weightText)\u{00A0}kg"),
+                            focusesOnAppear: true, onFocus: onFocus)
+                .keyboardType(.decimalPad)
+                .accessibilityIdentifier("onboarding.weight")
         }
     }
 }

@@ -5,7 +5,12 @@ import Observation
 enum OnboardingStep: Int, CaseIterable, Comparable {
     case welcome
     case goal
-    case basics
+    /// About you: one answer per screen.
+    case name
+    case age
+    case sex
+    case height
+    case weight
     case activity
     case diet
     case restrictions
@@ -68,8 +73,16 @@ final class OnboardingDraft {
             return true
         case .goal:
             return goal != nil
-        case .basics:
-            return age != nil && sex != nil && heightCentimeters != nil && weightKilograms != nil
+        case .name:
+            return true
+        case .age:
+            return age != nil
+        case .sex:
+            return sex != nil
+        case .height:
+            return heightCentimeters != nil
+        case .weight:
+            return weightKilograms != nil
         case .activity:
             return activityLevel != nil
         case .diet:

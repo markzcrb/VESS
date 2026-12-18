@@ -93,17 +93,45 @@ struct OnboardingDraftTests {
         return draft
     }
 
-    @Test("Basics require plausible values")
+    @Test("About you: one answer per step, each plausible; the name is optional")
     func basicsValidation() {
         let draft = completeDraft()
-        #expect(draft.isComplete(.basics))
+        for step in [OnboardingStep.name, .age, .sex, .height, .weight] {
+            #expect(draft.isComplete(step))
+        }
+
+        draft.name = ""
+        #expect(draft.isComplete(.name))
 
         draft.ageText = "8"
-        #expect(!draft.isComplete(.basics))
+        #expect(!draft.isComplete(.age))
+        draft.ageText = ""
+        #expect(!draft.isComplete(.age))
         draft.ageText = "29"
 
+        draft.sex = nil
+        #expect(!draft.isComplete(.sex))
+        draft.sex = .female
+
         draft.heightText = "17.8"
-        #expect(!draft.isComplete(.basics))
+        #expect(!draft.isComplete(.height))
+        draft.heightText = "178"
+
+        draft.weightText = "12"
+        #expect(!draft.isComplete(.weight))
+        draft.weightText = "68,5"
+        #expect(draft.isComplete(.weight))
+    }
+
+    @Test("About you comes right after Goal, in order, before Activity")
+    func aboutYouOrder() {
+        #expect(OnboardingStep.goal.next == .name)
+        #expect(OnboardingStep.name.next == .age)
+        #expect(OnboardingStep.age.next == .sex)
+        #expect(OnboardingStep.sex.next == .height)
+        #expect(OnboardingStep.height.next == .weight)
+        #expect(OnboardingStep.weight.next == .activity)
+        #expect(OnboardingStep.questions.count == 12)
     }
 
     @Test("The diet step needs one of P01's diets; also-prefer chips are optional")

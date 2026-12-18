@@ -1871,7 +1871,27 @@
 
     },
     "%lld years" : {
-
+      "comment" : "An age, such as 29 years.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld-day trend: %@ kg" : {
       "localizations" : {
@@ -2324,9 +2344,6 @@
 
     },
     "A lighter day so far." : {
-
-    },
-    "A little about you" : {
 
     },
     "a little above" : {
@@ -5099,10 +5116,16 @@
     "How often" : {
 
     },
+    "How old are you?" : {
+
+    },
     "How Sleep is read" : {
 
     },
     "How swaps are chosen" : {
+
+    },
+    "How tall are you?" : {
 
     },
     "How the estimate works" : {
@@ -6872,6 +6895,9 @@
 
     },
     "Optional · or from your drinks log" : {
+
+    },
+    "Optional. It's only used to greet you." : {
 
     },
     "Optional. Stays on this iPhone." : {
@@ -9192,7 +9218,10 @@
     "Used only to estimate energy needs" : {
 
     },
-    "Used only to estimate your starting targets. You can change them anytime." : {
+    "Used only to estimate your starting targets." : {
+
+    },
+    "Used only to estimate your starting targets. You can change it anytime." : {
 
     },
     "Used to pick the next meal in Discover and AI Chef. Until you set them, they're learned from when you log." : {
@@ -9486,6 +9515,9 @@
     "What do you want to track?" : {
 
     },
+    "What do you weigh?" : {
+
+    },
     "What does my HRV say?" : {
 
     },
@@ -9565,6 +9597,9 @@
 
     },
     "whether you're pregnant, only if you turned it on" : {
+
+    },
+    "Which sex should the estimate use?" : {
 
     },
     "WHO, Guideline: sugars intake for adults and children (2015): free sugars under 10 % of energy, about 50 g at 2,000 kcal. Food data reports total sugars, not free sugars, so UMEVA compares total sugars with a free-sugars guideline: an orientation only, never a warning." : {

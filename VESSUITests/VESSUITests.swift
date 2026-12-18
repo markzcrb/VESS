@@ -34,14 +34,28 @@ final class VESSUITests: XCTestCase {
         tapWhenReady(app.buttons["Build muscle"], disabledCheck: continueButton)
         continueButton.tap()
 
-        // Basics
-        XCTAssertTrue(app.staticTexts["A little about you"].waitForExistence(timeout: 10))
+        // About you, one answer per screen. The name is optional.
+        XCTAssertTrue(app.staticTexts["What should we call you?"].waitForExistence(timeout: 10))
+        XCTAssertTrue(continueButton.isEnabled)
+        type("Mark", into: app.textFields["onboarding.name"])
+        continueButton.tap()
+
+        XCTAssertTrue(app.staticTexts["How old are you?"].waitForExistence(timeout: 10))
         XCTAssertFalse(continueButton.isEnabled)
-        type("Mark", into: app.textFields["What should we call you?"])
-        type("29", into: app.textFields["Age"])
-        tapWhenReady(app.buttons["Male"])
-        type("178", into: app.textFields["Height"])
-        type("68", into: app.textFields["Weight"])
+        type("29", into: app.textFields["onboarding.age"], value: "29 years")
+        XCTAssertTrue(continueButton.isEnabled)
+        continueButton.tap()
+
+        XCTAssertTrue(app.staticTexts["Which sex should the estimate use?"].waitForExistence(timeout: 10))
+        tapWhenReady(app.buttons["Male"], disabledCheck: continueButton)
+        continueButton.tap()
+
+        XCTAssertTrue(app.staticTexts["How tall are you?"].waitForExistence(timeout: 10))
+        type("178", into: app.textFields["onboarding.height"], value: "178\u{00A0}cm")
+        continueButton.tap()
+
+        XCTAssertTrue(app.staticTexts["What do you weigh?"].waitForExistence(timeout: 10))
+        type("68", into: app.textFields["onboarding.weight"], value: "68\u{00A0}kg")
         dismissKeyboard(in: app)
         XCTAssertTrue(continueButton.isEnabled)
         continueButton.tap()
@@ -677,7 +691,9 @@ final class VESSUITests: XCTestCase {
     /// in the field, then asserts the field holds exactly `text`. A dropped or
     /// duplicated keystroke fails here, at its source.
     @MainActor
-    private func type(_ text: String, into field: XCUIElement) {
+    /// `value` is what the field then reads as, when it differs from
+    /// `text` (onboarding's number fields read with their unit, "29 years").
+    private func type(_ text: String, into field: XCUIElement, value: String? = nil) {
         XCTAssertTrue(field.waitForExistence(timeout: 10), "Missing field \(field)")
         // Close the keyboard first, as a person would with Done: with it up,
         // a lower field can sit under it, and on a device a tap on the next
@@ -700,13 +716,14 @@ final class VESSUITests: XCTestCase {
         // field must still end up holding exactly `text`.
         // Keystrokes reach the field's value asynchronously, so wait for the
         // value by predicate before deciding a retry is needed.
-        let typed = NSPredicate(format: "value == %@", text)
+        let expected = value ?? text
+        let typed = NSPredicate(format: "value == %@", expected)
         for _ in 0..<2 {
             clear(field)
             field.typeText(text)
             if wait(for: field, typed, timeout: 10) { break }
         }
-        XCTAssertEqual(field.value as? String, text, "Field holds exactly what was typed")
+        XCTAssertEqual(field.value as? String, expected, "Field holds exactly what was typed")
     }
 
     /// Deletes any text in a focused field (placeholder text is not content).

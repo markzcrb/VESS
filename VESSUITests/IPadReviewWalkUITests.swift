@@ -219,15 +219,16 @@ final class IPadReviewWalkUITests: XCTestCase {
         let next = app.buttons["onboarding.continue"]
         step("get started") { tap(app.buttons["onboarding.getStarted"]) }
         step("goal") { tap(app.buttons["Build muscle"]); tap(next) }
-        // One step per field: the first keyboard on a fresh simulator is slow.
-        step("basics name") { fill(app.textFields["onboarding.name"], "Mark", app) }
-        step("basics age") { fill(app.textFields["onboarding.age"], "29", app) }
-        step("basics sex") { tap(app.buttons["Male"]) }
-        step("basics height") { fill(app.textFields["onboarding.height"], "178", app) }
-        step("basics weight") { fill(app.textFields["onboarding.weight"], "68", app) }
-        step("basics keyboard") { closeKeyboard(app) }
-        shot("onboarding-basics")
-        step("basics continue") { tap(next) }
+        // About you: one screen per answer; the first keyboard on a fresh
+        // simulator is slow.
+        step("about you name") { fill(app.textFields["onboarding.name"], "Mark", app); tap(next) }
+        step("about you age") { fill(app.textFields["onboarding.age"], "29", app); tap(next) }
+        step("about you sex") { tap(app.buttons["Male"]); tap(next) }
+        step("about you height") { fill(app.textFields["onboarding.height"], "178", app); tap(next) }
+        step("about you weight") { fill(app.textFields["onboarding.weight"], "68", app) }
+        step("about you keyboard") { closeKeyboard(app) }
+        shot("onboarding-weight")
+        step("about you continue") { tap(next) }
         step("activity") { tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Moderate")).firstMatch); tap(next) }
         step("diet") { tap(app.buttons["No restrictions"]); tap(next) }
         step("avoid") { XCTAssertTrue(app.staticTexts["Anything you avoid?"].waitForExistence(timeout: 10)); tap(next) }
