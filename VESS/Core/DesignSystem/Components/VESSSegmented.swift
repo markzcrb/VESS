@@ -2,9 +2,14 @@ import SwiftUI
 
 /// A capsule segmented control whose selected pill slides between options.
 /// Used for Day / Week / Month and Week / Recipes / Grocery.
+///
+/// `animation` moves the pill; today's screens use `VESSMotion.selection`.
+/// Overhaul proposal (opt-in, no screen uses it yet): `VESSMotion.fade`,
+/// the one fade, as `VESSChipRow` does.
 struct VESSSegmented<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, title: LocalizedStringResource)]
+    var animation: Animation = VESSMotion.selection
 
     @Namespace private var namespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -14,7 +19,7 @@ struct VESSSegmented<Value: Hashable>: View {
             ForEach(options, id: \.value) { option in
                 let isSelected = selection == option.value
                 Button {
-                    withAnimation(reduceMotion ? nil : VESSMotion.selection) { selection = option.value }
+                    withAnimation(reduceMotion ? nil : animation) { selection = option.value }
                 } label: {
                     // Like the system segmented control, the labels stop
                     // growing at accessibility sizes; a long press shows
@@ -46,3 +51,41 @@ struct VESSSegmented<Value: Hashable>: View {
         .vessHaptic(.selection, trigger: selection)
     }
 }
+
+#if DEBUG
+private struct VESSSegmentedSample: View {
+    @State private var current = 0
+    @State private var proposed = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            Text(verbatim: "Current · selection")
+                .vessTextStyle(.labelCaps)
+                .foregroundStyle(VESSColor.secondaryText)
+            VESSSegmented(selection: $current, options: [(0, "Day"), (1, "Week"), (2, "Month")])
+            Text(verbatim: "Proposed · fade")
+                .vessTextStyle(.labelCaps)
+                .foregroundStyle(VESSColor.secondaryText)
+            VESSSegmented(selection: $proposed, options: [(0, "Day"), (1, "Week"), (2, "Month")],
+                          animation: VESSMotion.fade)
+        }
+        .padding(VESSSpacing.screenInset)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(VESSColor.background)
+    }
+}
+
+#Preview("Segmented · Dark") {
+    VESSSegmentedSample().preferredColorScheme(.dark)
+}
+
+#Preview("Segmented · Light") {
+    VESSSegmentedSample().preferredColorScheme(.light)
+}
+
+#Preview("Segmented · AX5") {
+    VESSSegmentedSample()
+        .dynamicTypeSize(.accessibility5)
+        .preferredColorScheme(.dark)
+}
+#endif
