@@ -4,8 +4,8 @@ import SwiftUI
 /// "29 years": the number in a display style with monospaced digits, the
 /// unit styled exactly as `VESSNumberWithUnit`'s (60 % of the number's
 /// size, never under the caption size, medium, secondary text), on a shared
-/// baseline over a hairline. At accessibility sizes the unit stacks under
-/// the number instead of shrinking it.
+/// baseline over a hairline, on one line at every size (onboarding's
+/// values are 3 to 5 characters and fit at AX5).
 ///
 /// Set the keyboard at the call site. VoiceOver reads the label, then
 /// `spokenValue`, the whole localised phrase ("Age, 29 years").
@@ -50,13 +50,11 @@ struct VESSNumberField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-            // One line while number and unit fit, even at accessibility
-            // sizes: stacked, the unit fell below the fold above the
-            // keyboard. Stacks only when one line would not fit.
-            ViewThatFits(in: .horizontal) {
-                fieldAndUnit(HStackLayout(alignment: .firstTextBaseline, spacing: VESSSpacing.xs))
-                fieldAndUnit(VStackLayout(alignment: .leading, spacing: 0))
-            }
+            // Always one line, even at accessibility sizes: stacked, the unit
+            // fell below the fold above the keyboard, and switching layouts
+            // while typing would replace the focused field. Onboarding's
+            // values (3 to 5 characters) fit at AX5.
+            fieldAndUnit
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { isFocused = true }
@@ -74,9 +72,9 @@ struct VESSNumberField: View {
         }
     }
 
-    private func fieldAndUnit<L: Layout>(_ layout: L) -> some View {
+    private var fieldAndUnit: some View {
         let spec = style.spec
-        return layout {
+        return HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
             TextField(text: $text, prompt: Text(verbatim: "")) { Text(label) }
                 .focused($isFocused)
                 .font(spec.font(size: numberSize))
@@ -88,6 +86,8 @@ struct VESSNumberField: View {
                 .frame(minWidth: numberSize, alignment: .leading)
                 .accessibilityLabel(Text(label))
                 .accessibilityValue(Text(verbatim: spokenValue ?? text))
+                // The unit is hidden below; say it even while the field is empty.
+                .accessibilityHint(Text(unit))
 
             Text(unit)
                 .font(.system(size: unitSize, weight: .medium, design: design))
