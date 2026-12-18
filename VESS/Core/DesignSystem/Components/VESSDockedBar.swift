@@ -48,6 +48,11 @@ private struct DockedGlass: ViewModifier {
 
 /// A small card with a caps label over a value, such as W01's
 /// VOLUME 480 kg. Tiles sit in a row of three, or stack at accessibility sizes.
+///
+/// `init(title:phrase:numbers:spokenValue:caption:)` is an overhaul
+/// proposal (opt-in, no screen uses it yet): the value as
+/// `VESSNumberWithUnit`, so the unit ("kg", "of 12") is smaller, lighter
+/// and grey instead of as loud as the number.
 struct VESSStatTile: View {
     let title: LocalizedStringResource
     let value: Text
@@ -55,6 +60,22 @@ struct VESSStatTile: View {
     var spokenValue: Text?
     /// A short line under the value, such as "Bodyweight" under a "—" volume.
     var caption: Text?
+    /// The proposal's value: the localised phrase and the numbers in it.
+    private var phrase: (text: String, numbers: [String])?
+
+    init(title: LocalizedStringResource, value: Text, spokenValue: Text? = nil, caption: Text? = nil) {
+        self.title = title
+        self.value = value
+        self.spokenValue = spokenValue
+        self.caption = caption
+    }
+
+    /// `phrase` is the whole localised value with its numbers, such as
+    /// "480 kg"; `numbers` are those numbers as formatted in it.
+    init(title: LocalizedStringResource, phrase: String, numbers: [String], spokenValue: Text? = nil, caption: Text? = nil) {
+        self.init(title: title, value: Text(verbatim: phrase), spokenValue: spokenValue, caption: caption)
+        self.phrase = (phrase, numbers)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
@@ -65,11 +86,15 @@ struct VESSStatTile: View {
                 .lineLimit(1)
                 .allowsTightening(true)
                 .minimumScaleFactor(0.75)
-            value
-                .vessTextStyle(.statValue)
-                .foregroundStyle(VESSColor.text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            if let phrase {
+                VESSNumberWithUnit(phrase.text, numbers: phrase.numbers, style: .statValue)
+            } else {
+                value
+                    .vessTextStyle(.statValue)
+                    .foregroundStyle(VESSColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
             if let caption {
                 caption
                     .vessTextStyle(.caption)
@@ -79,7 +104,7 @@ struct VESSStatTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(VESSSpacing.sm)
-        .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+        .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.card, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title))
         .accessibilityValue(spokenValue ?? caption ?? value)
@@ -87,14 +112,35 @@ struct VESSStatTile: View {
 }
 
 #if DEBUG
+/// W01's three tiles: today's flat value, then the number-with-unit proposal.
+private struct VESSStatTileStates: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            Text(verbatim: "Current · flat value")
+                .vessTextStyle(.labelCaps)
+                .foregroundStyle(VESSColor.secondaryText)
+            HStack(alignment: .top, spacing: VESSSpacing.xs) {
+                VESSStatTile(title: "Volume", value: Text(verbatim: "2\u{202F}016\u{00A0}kg"))
+                VESSStatTile(title: "Sets", value: Text(verbatim: "3 of 5"))
+                VESSStatTile(title: "Exercises", value: Text(verbatim: "—"), caption: Text(verbatim: "Bodyweight"))
+            }
+            Text(verbatim: "Proposed · number with unit")
+                .vessTextStyle(.labelCaps)
+                .foregroundStyle(VESSColor.secondaryText)
+                .padding(.top, VESSSpacing.md)
+            HStack(alignment: .top, spacing: VESSSpacing.xs) {
+                VESSStatTile(title: "Volume", phrase: "2\u{202F}016\u{00A0}kg", numbers: ["2\u{202F}016"])
+                VESSStatTile(title: "Sets", phrase: "3 of 5", numbers: ["3", "5"], spokenValue: Text(verbatim: "3 of 5 sets"))
+                VESSStatTile(title: "Exercises", phrase: "2", numbers: ["2"])
+            }
+        }
+    }
+}
+
 #Preview("Docked bar and stat tiles") {
     VStack(spacing: VESSSpacing.lg) {
-        HStack(spacing: VESSSpacing.xs) {
-            VESSStatTile(title: "Volume", value: Text(verbatim: "480 kg"))
-            VESSStatTile(title: "Sets", value: Text(verbatim: "4 of 12"))
-            VESSStatTile(title: "Exercises", value: Text(verbatim: "2"))
-        }
-        .padding(.horizontal, VESSSpacing.screenInset)
+        VESSStatTileStates()
+            .padding(.horizontal, VESSSpacing.screenInset)
         Spacer()
     }
     .background(VESSColor.background)
@@ -111,6 +157,23 @@ struct VESSStatTile: View {
             }
         }
     }
+    .preferredColorScheme(.dark)
+}
+#Preview("Stat tiles · Light") {
+    VESSStatTileStates()
+        .padding(VESSSpacing.screenInset)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(VESSColor.background)
+        .preferredColorScheme(.light)
+}
+
+#Preview("Stat tiles · AX5") {
+    ScrollView {
+        VESSStatTileStates()
+            .padding(VESSSpacing.screenInset)
+    }
+    .background(VESSColor.background)
+    .dynamicTypeSize(.accessibility5)
     .preferredColorScheme(.dark)
 }
 #endif
