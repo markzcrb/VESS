@@ -20,6 +20,10 @@ struct VESSButtonStyle: ButtonStyle {
     }
 
     let variant: Variant
+    /// The hairline on raised capsules (secondary, quick, and disabled
+    /// primary or destructive). `false` is an overhaul proposal (opt-in, no
+    /// screen uses it yet): the same capsules set apart by tone only.
+    var isBordered = true
 
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -65,14 +69,14 @@ struct VESSButtonStyle: ButtonStyle {
         switch variant {
         case .primary where !isEnabled, .destructive where !isEnabled:
             Capsule().fill(VESSColor.fill)
-                .overlay(Capsule().strokeBorder(VESSColor.divider))
+                .overlay(Capsule().strokeBorder(isBordered ? VESSColor.divider : .clear))
         case .primary:
             Capsule().fill(VESSColor.accentFill)
         case .destructive:
             Capsule().fill(VESSColor.criticalFill)
         case .secondary, .quick:
             Capsule().fill(VESSColor.fill)
-                .overlay(Capsule().strokeBorder(VESSColor.divider))
+                .overlay(Capsule().strokeBorder(isBordered ? VESSColor.divider : .clear))
         case .quiet:
             Color.clear
         }
@@ -173,6 +177,67 @@ struct VESSTextLink: View {
 }
 
 #if DEBUG
+/// Every button variant, enabled and disabled, today's hairline capsules
+/// next to the borderless proposal. Pressed: press and hold.
+private struct VESSButtonSamples: View {
+    let isBordered: Bool
+
+    var body: some View {
+        VStack(spacing: VESSSpacing.sm) {
+            Text(verbatim: isBordered ? "Current · hairline" : "Proposed · borderless")
+                .vessTextStyle(.labelCaps)
+                .foregroundStyle(VESSColor.secondaryText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button("Add to dinner · 312\u{00A0}kcal") {}
+                .buttonStyle(VESSButtonStyle(variant: .primary, isBordered: isBordered))
+            Button("Disabled") {}
+                .buttonStyle(VESSButtonStyle(variant: .primary, isBordered: isBordered))
+                .disabled(true)
+            Button("Log a workout") {}
+                .buttonStyle(VESSButtonStyle(variant: .secondary, isBordered: isBordered))
+            Button("Discard") {}
+                .buttonStyle(VESSButtonStyle(variant: .destructive, isBordered: isBordered))
+            HStack {
+                Button("+250\u{00A0}ml") {}
+                    .buttonStyle(VESSButtonStyle(variant: .quick, isBordered: isBordered))
+                Button("+250\u{00A0}ml") {}
+                    .buttonStyle(VESSButtonStyle(variant: .quick, isBordered: isBordered))
+                    .disabled(true)
+                Spacer()
+                Button("Add to dinner") {}
+                    .buttonStyle(VESSButtonStyle(variant: .quiet, isBordered: isBordered))
+            }
+        }
+    }
+}
+
+private struct VESSButtonStates: View {
+    var body: some View {
+        ScrollView {
+            VStack(spacing: VESSSpacing.xl) {
+                VESSButtonSamples(isBordered: true)
+                VESSButtonSamples(isBordered: false)
+            }
+            .padding(VESSSpacing.screenInset)
+        }
+        .background(VESSColor.background)
+    }
+}
+
+#Preview("Buttons · Dark") {
+    VESSButtonStates().preferredColorScheme(.dark)
+}
+
+#Preview("Buttons · Light") {
+    VESSButtonStates().preferredColorScheme(.light)
+}
+
+#Preview("Buttons · AX5") {
+    VESSButtonStates()
+        .dynamicTypeSize(.accessibility5)
+        .preferredColorScheme(.dark)
+}
+
 /// The standard icon buttons, and the glass one floating over a scrolling list.
 private struct VESSIconButtonSamples: View {
     private let foods = ["Salmon fillet", "Greek yogurt", "Rolled oats", "Blueberries", "Sourdough toast",
