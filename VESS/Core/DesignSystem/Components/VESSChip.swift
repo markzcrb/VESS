@@ -3,9 +3,13 @@ import SwiftUI
 /// A selectable capsule for filters, presets and suggestions. Selected is
 /// the filled accent capsule; unselected is raised with a hairline. State is
 /// carried by luminance and the selected trait, never by hue alone.
+///
+/// `isBordered: false` is an overhaul proposal (opt-in, no screen uses it
+/// yet): the unselected chip without its hairline, set apart by tone only.
 struct VESSChip: View {
     let title: LocalizedStringResource
     let isSelected: Bool
+    var isBordered = true
     let action: () -> Void
 
     var body: some View {
@@ -19,7 +23,7 @@ struct VESSChip: View {
                 .background {
                     Capsule()
                         .fill(isSelected ? VESSColor.accentFill : VESSColor.fill)
-                        .overlay(Capsule().strokeBorder(isSelected ? Color.clear : VESSColor.divider))
+                        .overlay(Capsule().strokeBorder(isSelected || !isBordered ? Color.clear : VESSColor.divider))
                         .padding(.vertical, VESSSpacing.xxs)
                 }
                 .contentShape(Capsule())
@@ -140,6 +144,43 @@ private struct VESSChipRowSample: View {
         .padding(VESSSpacing.screenInset)
         .background(VESSColor.background)
     }
+}
+
+/// Every chip state: unselected, selected and disabled, today's bordered
+/// chip next to the borderless proposal.
+private struct VESSChipStates: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            ForEach([true, false], id: \.self) { bordered in
+                Text(verbatim: bordered ? "Current · hairline" : "Proposed · borderless")
+                    .vessTextStyle(.labelCaps)
+                    .foregroundStyle(VESSColor.secondaryText)
+                VESSChipFlow {
+                    VESSChip(title: "Recent", isSelected: false, isBordered: bordered) {}
+                    VESSChip(title: "Saved meals", isSelected: true, isBordered: bordered) {}
+                    VESSChip(title: "Favourites", isSelected: false, isBordered: bordered) {}
+                        .disabled(true)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(VESSSpacing.screenInset)
+        .background(VESSColor.background)
+    }
+}
+
+#Preview("Chip · Dark") {
+    VESSChipStates().preferredColorScheme(.dark)
+}
+
+#Preview("Chip · Light") {
+    VESSChipStates().preferredColorScheme(.light)
+}
+
+#Preview("Chip · AX5") {
+    VESSChipStates()
+        .dynamicTypeSize(.accessibility5)
+        .preferredColorScheme(.dark)
 }
 
 #Preview("Chip row · Dark") {
