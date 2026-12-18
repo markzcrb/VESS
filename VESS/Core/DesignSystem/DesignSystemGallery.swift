@@ -57,6 +57,9 @@ private struct DesignSystemGallery: View {
                         pickTiles
                         statCards
                     }
+                    if shows(5) {
+                        statCardSizes
+                    }
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.bottom, 140)
@@ -322,6 +325,39 @@ private struct DesignSystemGallery: View {
         }
     }
 
+    /// Overhaul (opt-in, no screen uses them yet): stat card sizes small,
+    /// medium and large.
+    private var statCardSizes: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            VESSSectionHeader(title: "Stat card · S / M / L")
+            HStack(alignment: .top, spacing: VESSSpacing.sm) {
+                VESSStatCard(systemImage: "bed.double.fill", title: "Sleep", tint: VESSColor.sleep, layout: .small,
+                             content: .value(VESSStatValue(text: "7\u{00A0}h 12\u{00A0}min", numbers: ["7", "12"]),
+                                             detail: Text(verbatim: "11:04 PM – 6:58 AM")),
+                             accessibilityLabel: Text(verbatim: "Sleep, 7 hours, 12 minutes last night"), action: {}) {
+                    VESSMiniBars(values: [2, 4, 3, 5, 3, 4, 2], tint: VESSColor.sleep, highlightsAll: true)
+                }
+                VESSStatCard(systemImage: "heart.fill", title: "Heart", tint: VESSColor.heart, layout: .small,
+                             content: .empty(message: Text(verbatim: "Heart rate comes from Apple Health."), action: Text(verbatim: "Connect")),
+                             accessibilityLabel: Text(verbatim: "Heart, connect Apple Health"), action: {}) {
+                    EmptyView()
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            VESSStatCard(systemImage: "figure.walk", title: "Steps", tint: VESSColor.activity, layout: .medium,
+                         content: .value(VESSStatValue(text: "6\u{202F}420 steps", numbers: ["6\u{202F}420"]), detail: Text(verbatim: "Goal 8\u{202F}000 steps")),
+                         accessibilityLabel: Text(verbatim: "Steps, 6 420 today, goal 8 000"), action: {}) {
+                VESSMiniBars(values: [7200, 9100, nil, 8400, 10200, 5100, 6420], tint: VESSColor.activity)
+            }
+            VESSStatCard(systemImage: "fork.knife", title: "Nutrition", tint: VESSColor.calories, layout: .large,
+                         content: .value(VESSStatValue(text: "1\u{202F}840\u{00A0}kcal", numbers: ["1\u{202F}840"]),
+                                         detail: Text(verbatim: "of 2\u{202F}400 kcal · 108 g protein")),
+                         accessibilityLabel: Text(verbatim: "Nutrition, 1 840 of 2 400 kilocalories today"), action: {}) {
+                VESSMiniLine(values: [2210, 2380, nil, 2150, 2460, 2290, 1840], tint: VESSColor.calories)
+            }
+        }
+    }
+
     private func time(_ hour: Int, _ minute: Int) -> Date {
         calendar.date(bySettingHour: hour, minute: minute, second: 0, of: AppClock.now) ?? AppClock.now
     }
@@ -381,6 +417,22 @@ private struct DesignSystemGallery: View {
 
 #Preview("AX5 · 5 (cycle, habits)") {
     DesignSystemGallery(page: 4)
+        .preferredColorScheme(.dark)
+        .dynamicTypeSize(.accessibility5)
+}
+
+#Preview("Dark · 6 (overhaul)") {
+    DesignSystemGallery(page: 5)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Light · 6 (overhaul)") {
+    DesignSystemGallery(page: 5)
+        .preferredColorScheme(.light)
+}
+
+#Preview("AX5 · 6 (overhaul)") {
+    DesignSystemGallery(page: 5)
         .preferredColorScheme(.dark)
         .dynamicTypeSize(.accessibility5)
 }
