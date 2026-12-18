@@ -17,10 +17,16 @@ struct OnboardingFlow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var draft = OnboardingDraft()
-    /// DEBUG `-captureShopStep` opens on Where you shop, for captures.
+    /// DEBUG `-captureShopStep` opens on Where you shop, and
+    /// `-captureStep <n>` on the step with raw value n, for captures.
     @State private var step: OnboardingStep = {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-captureShopStep") { return .shop }
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-captureShopStep") { return .shop }
+        if let index = arguments.firstIndex(of: "-captureStep"), index + 1 < arguments.count,
+           let raw = Int(arguments[index + 1]), let step = OnboardingStep(rawValue: raw) {
+            return step
+        }
         #endif
         return .welcome
     }()
