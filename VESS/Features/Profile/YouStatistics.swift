@@ -344,6 +344,7 @@ struct YouStatistics: View {
                 systemImage: "dumbbell", title: "Strength", tint: VESSColor.activity,
                 content: .empty(message: nil, action: Text(strength.isActive ? "Resume workout" : "Start a workout")),
                 accessibilityLabel: strength.isActive ? Text("Strength, resume workout") : Text("Strength, start a workout"),
+                emptyActionStyle: .secondary,
                 action: startWorkout
             ) { EmptyView() }
             .accessibilityIdentifier("you.stats.strength")
