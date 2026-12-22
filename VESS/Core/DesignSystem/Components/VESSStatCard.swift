@@ -167,6 +167,8 @@ struct VESSStatCard<Chart: View>: View {
                     .foregroundStyle(VESSColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        case .empty(nil, let actionTitle?) where layout == .wide && !dynamicTypeSize.isAccessibilitySize:
+            wideActionOnly(actionTitle)
         case .empty(let message, let actionTitle):
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 message?
@@ -183,6 +185,27 @@ struct VESSStatCard<Chart: View>: View {
                         .frame(minHeight: VESSHitTarget.minimum, alignment: .leading)
                 }
             }
+        }
+    }
+
+    /// A wide card with only an action ("Start a workout") keeps the height
+    /// of a wide card with a value: an empty value row, then the link where
+    /// the goal line sits. The link sits on that line without growing it
+    /// (the whole card is the 44 pt target).
+    private func wideActionOnly(_ actionTitle: Text) -> some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            VESSStatValue(text: "0", numbers: ["0"]).hidden()
+            Text(verbatim: "0")
+                .vessTextStyle(.bodyS)
+                .hidden()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .leading) {
+                    Text("\(actionTitle)\u{00A0}\(Image(systemName: "arrow.right"))")
+                        .vessTextStyle(.bodyM)
+                        .foregroundStyle(VESSColor.accent)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
         }
     }
 
