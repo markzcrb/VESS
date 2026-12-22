@@ -133,7 +133,8 @@ struct YouStatistics: View {
     @ViewBuilder
     private func heartCard(now: Date) -> some View {
         if case .data(let snapshot) = access {
-            let resting = snapshot.restingHeartRate.last?.value
+            // Today's resting rate only, as on Heart; an older one is not today's.
+            let resting = HeartRules.value(on: now, snapshot.restingHeartRate, calendar: calendar)
             let range = HeartRules.rangeToday(snapshot.heartRateToday)
             if let resting {
                 let whole = HealthFormat.whole(resting)
