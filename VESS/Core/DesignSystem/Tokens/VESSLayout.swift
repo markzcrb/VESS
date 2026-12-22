@@ -54,6 +54,8 @@ enum VESSSize {
     static let confirmMark: CGFloat = 56
     static let addButton: CGFloat = 62
     static let rowIcon: CGFloat = 20
+    /// The avatar in You's profile row.
+    static let profileAvatar: CGFloat = 70
     /// The canvas fade behind the floating tab bar, from the bar's top up.
     static let tabBarFade: CGFloat = 120
     /// The floating Done bar over a number pad (iOS 26+).

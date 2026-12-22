@@ -20,6 +20,11 @@ struct ProfileView: View {
     @State private var path = NavigationPath()
     /// Where the My statistics cards zoom from.
     @Namespace private var statsZoom
+    /// The centred YOU title shows once the profile row is under the bar.
+    @State private var showsTitle = false
+    @State private var headerHeight: CGFloat = 0
+    @ScaledMetric(relativeTo: .title2) private var avatarSize = VESSSize.profileAvatar
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         #if DEBUG
@@ -30,6 +35,7 @@ struct ProfileView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: VESSSpacing.section) {
                         header(profile)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
                         YouStatistics(profile: profile, path: $path, zoom: statsZoom)
                         goals(profile)
                         healthAndHabits
@@ -44,8 +50,18 @@ struct ProfileView: View {
                         group("About") { link(.sources, icon: "book.closed", title: "Sources and methods") }
                     }
                     .padding(.horizontal, VESSSpacing.screenInset)
-                    .padding(.top, VESSSpacing.md)
+                    .padding(.top, VESSSpacing.xxs)
                     .padding(.bottom, VESSSpacing.huge)
+                }
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y + geometry.contentInsets.top > VESSSpacing.xxs + headerHeight
+                } action: { _, under in
+                    guard under != showsTitle else { return }
+                    if reduceMotion {
+                        showsTitle = under
+                    } else {
+                        withAnimation(VESSMotion.fade) { showsTitle = under }
+                    }
                 }
                 #if DEBUG
                 // `-captureScrolled [y]`: the lower stat cards, for captures
@@ -58,9 +74,9 @@ struct ProfileView: View {
                 .vessScrollsToTopOnReselect()
                 .vessTabBarFade()
                 .vessStatusBarBackdrop()
-                // The centred YOU title, like Nutrition and Plan. The bar
-                // stays visible on the root as on its pushed screens.
-                .vessDetailTitle("You")
+                // The centred YOU title appears once the profile row has
+                // scrolled under the bar; at rest the row leads the page.
+                .vessDetailTitle("You", showsTitle: showsTitle)
                 .profileDestinations()
                 .healthDestinations()
                 // What My statistics opens.
@@ -107,7 +123,7 @@ struct ProfileView: View {
                     subtitle: Text("Profile"),
                     titleStyle: .titleL
                 ) {
-                    ProfileAvatar(name: profile.name)
+                    ProfileAvatar(name: profile.name, size: avatarSize)
                 } trailing: {
                     EmptyView()
                 }

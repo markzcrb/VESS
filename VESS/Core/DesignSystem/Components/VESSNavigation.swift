@@ -34,6 +34,9 @@ struct VESSSectionHeader: View {
     /// `action` (Swift 5 matches it to the last closure parameter).
     var titleAction: (() -> Void)?
     var action: (() -> Void)?
+    /// Primary ink and a heavier weight, for a screen's lead section
+    /// (You's My statistics). Opt-in; other headers stay secondary.
+    var isProminent = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -63,8 +66,8 @@ struct VESSSectionHeader: View {
                 .accessibilityAddTraits(.isHeader)
             } else {
                 Text(title)
-                    .vessTextStyle(.labelCaps)
-                    .foregroundStyle(VESSColor.secondaryText)
+                    .vessTextStyle(isProminent ? .labelCapsStrong : .labelCaps)
+                    .foregroundStyle(isProminent ? VESSColor.text : VESSColor.secondaryText)
                     .accessibilityAddTraits(.isHeader)
             }
 
@@ -135,8 +138,10 @@ struct VESSSection<Content: View>: View {
 
 extension View {
     /// Detail-screen navigation: a centred TRACKED CAPS title with an optional
-    /// caption below it, and a transparent bar.
-    func vessDetailTitle(_ title: LocalizedStringResource, subtitle: Text? = nil) -> some View {
+    /// caption below it, and a transparent bar. `showsTitle: false` hides the
+    /// centred title (You at rest) while `navigationTitle` still names the
+    /// screen for back buttons.
+    func vessDetailTitle(_ title: LocalizedStringResource, subtitle: Text? = nil, showsTitle: Bool = true) -> some View {
         navigationBarTitleDisplayMode(.inline)
             .navigationTitle(Text(title))
             // Content scrolling under the bar gets a solid edge, never a ghost.
@@ -161,6 +166,8 @@ extension View {
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityShowsLargeContentViewer { Text(title) }
+                    .opacity(showsTitle ? 1 : 0)
+                    .accessibilityHidden(!showsTitle)
                 }
             }
     }

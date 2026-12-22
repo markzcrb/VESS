@@ -22,7 +22,7 @@ struct YouStatistics: View {
     var body: some View {
         let now = AppClock.now
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-            VESSSectionHeader(title: "My statistics")
+            VESSSectionHeader(title: "My statistics", isProminent: true)
             VStack(spacing: VESSSpacing.sm) {
                 // Side by side; stacked at accessibility sizes.
                 let tiles = dynamicTypeSize.isAccessibilitySize
