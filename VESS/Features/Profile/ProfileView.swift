@@ -18,6 +18,8 @@ struct ProfileView: View {
     @Environment(PlanStore.self) private var planStore
     /// So a tapped supplement reminder can push Supplements.
     @State private var path = NavigationPath()
+    /// Where the My statistics cards zoom from.
+    @Namespace private var statsZoom
 
     var body: some View {
         #if DEBUG
@@ -28,7 +30,7 @@ struct ProfileView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: VESSSpacing.section) {
                         header(profile)
-                        YouStatistics(profile: profile, path: $path)
+                        YouStatistics(profile: profile, path: $path, zoom: statsZoom)
                         goals(profile)
                         healthAndHabits
                         preferences(profile)
@@ -60,6 +62,7 @@ struct ProfileView: View {
                 .activityDestinations()
                 .fuelDestinations()
                 .hydrationDestinations()
+                .youCardDestinations(zoom: statsZoom)
                 .vessErrorAlert(isPresented: $showError)
                 .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
             }

@@ -7,6 +7,8 @@ import SwiftUI
 struct YouStatistics: View {
     let profile: UserProfile
     @Binding var path: NavigationPath
+    /// The zoom from a card to its detail screen (`youCardDestinations`).
+    let zoom: Namespace.ID
 
     @Environment(LocalStore.self) private var store
     @Environment(HealthDataStore.self) private var health
@@ -95,21 +97,23 @@ struct YouStatistics: View {
                     accessibilityLabel: Text("Sleep, \(spoken) last night, \(VESSFormat.time(night.start)) to \(VESSFormat.time(night.end))"),
                     chartCaption: Text("Last night", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: chartSummary,
-                    action: { path.append(HealthRoute.sleep) }
+                    action: { path.append(YouCardRoute.sleep) }
                 ) {
                     VESSMiniChart(
                         style: .hypnogram(Self.hypnogram(SleepRules.stageSamples(of: night, in: snapshot.sleep), from: night.start, to: night.end)),
                         hue: VESSColor.sleep, summary: chartSummary
                     )
                 }
+                .youZoomSource(.sleep, in: zoom)
                 .accessibilityIdentifier("you.stats.sleep")
             } else {
                 VESSStatCard(
                     systemImage: "bed.double", title: "Sleep", tint: VESSColor.sleep, layout: .tile,
                     content: .empty(message: Text("No sleep recorded last night"), action: nil),
                     accessibilityLabel: Text("Sleep, no sleep recorded last night"),
-                    action: { path.append(HealthRoute.sleep) }
+                    action: { path.append(YouCardRoute.sleep) }
                 ) { EmptyView() }
+                .youZoomSource(.sleep, in: zoom)
                 .accessibilityIdentifier("you.stats.sleep")
             }
         } else {
@@ -140,10 +144,11 @@ struct YouStatistics: View {
                     } ?? Text("Heart, resting heart rate \(whole) beats per minute"),
                     chartCaption: range.map { _ in Text("Today", comment: "You › My statistics: the period a card's mini chart covers.") },
                     chartSummary: range.map { Self.heartSummary($0) },
-                    action: { path.append(HealthRoute.heart) }
+                    action: { path.append(YouCardRoute.heart) }
                 ) {
                     YouHeartRangeChart(hours: snapshot.heartRateToday)
                 }
+                .youZoomSource(.heart, in: zoom)
                 .accessibilityIdentifier("you.stats.heart")
             } else if let range {
                 let low = HealthFormat.whole(range.lowerBound)
@@ -155,18 +160,20 @@ struct YouStatistics: View {
                     accessibilityLabel: Text("Heart, today's range \(low) to \(high) beats per minute"),
                     chartCaption: Text("Today", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: Self.heartSummary(range),
-                    action: { path.append(HealthRoute.heart) }
+                    action: { path.append(YouCardRoute.heart) }
                 ) {
                     YouHeartRangeChart(hours: snapshot.heartRateToday)
                 }
+                .youZoomSource(.heart, in: zoom)
                 .accessibilityIdentifier("you.stats.heart")
             } else {
                 VESSStatCard(
                     systemImage: "heart", title: "Heart", tint: VESSColor.heart, layout: .tile,
                     content: .empty(message: Text("No heart rate recorded today"), action: nil),
                     accessibilityLabel: Text("Heart, no heart rate recorded today"),
-                    action: { path.append(HealthRoute.heart) }
+                    action: { path.append(YouCardRoute.heart) }
                 ) { EmptyView() }
+                .youZoomSource(.heart, in: zoom)
                 .accessibilityIdentifier("you.stats.heart")
             }
         } else {
@@ -200,18 +207,20 @@ struct YouStatistics: View {
                     accessibilityLabel: Text("Steps, \(steps) today, goal \(goal)"),
                     chartCaption: Text("7 days", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: chartSummary,
-                    action: { path.append(ActivityRoute.steps(day: now)) }
+                    action: { path.append(YouCardRoute.steps(day: now)) }
                 ) {
                     VESSMiniChart(style: .bars(week), hue: VESSColor.activity, summary: chartSummary)
                 }
+                .youZoomSource(.steps(day: now), in: zoom)
                 .accessibilityIdentifier("you.stats.steps")
             } else {
                 VESSStatCard(
                     systemImage: "figure.walk", title: "Steps", tint: VESSColor.activity,
                     content: .empty(message: Text("No steps recorded today"), action: nil),
                     accessibilityLabel: Text("Steps, no steps recorded today"),
-                    action: { path.append(ActivityRoute.steps(day: now)) }
+                    action: { path.append(YouCardRoute.steps(day: now)) }
                 ) { EmptyView() }
+                .youZoomSource(.steps(day: now), in: zoom)
                 .accessibilityIdentifier("you.stats.steps")
             }
         } else {
@@ -254,18 +263,20 @@ struct YouStatistics: View {
                     accessibilityLabel: Text("Nutrition, \(kcal) of \(target) kilocalories today, \(protein) grams of protein"),
                     chartCaption: Text("7 days", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: chartSummary,
-                    action: { path.append(FuelRoute.fuel) }
+                    action: { path.append(YouCardRoute.nutrition) }
                 ) {
                     VESSMiniChart(style: .line(week.map { $0.hasEntries ? $0.nutrition.calories : nil }), hue: VESSColor.calories, summary: chartSummary)
                 }
+                .youZoomSource(.nutrition, in: zoom)
                 .accessibilityIdentifier("you.stats.nutrition")
             } else {
                 VESSStatCard(
                     systemImage: "fork.knife", title: "Nutrition", tint: VESSColor.calories,
                     content: .empty(message: Text("Nothing logged yet today"), action: nil),
                     accessibilityLabel: Text("Nutrition, nothing logged yet today"),
-                    action: { path.append(FuelRoute.fuel) }
+                    action: { path.append(YouCardRoute.nutrition) }
                 ) { EmptyView() }
+                .youZoomSource(.nutrition, in: zoom)
                 .accessibilityIdentifier("you.stats.nutrition")
             }
         } else {
@@ -291,8 +302,9 @@ struct YouStatistics: View {
                 systemImage: "drop", title: "Water", tint: VESSColor.water,
                 content: .empty(message: Text("No drinks logged yet today"), action: Text("Log water")),
                 accessibilityLabel: Text("Water, no drinks logged yet today, log water"),
-                action: { path.append(HydrationRoute.hydration) }
+                action: { path.append(YouCardRoute.water) }
             ) { EmptyView() }
+            .youZoomSource(.water, in: zoom)
             .accessibilityIdentifier("you.stats.water")
         } else {
             let today = calendar.startOfDay(for: now)
@@ -313,10 +325,11 @@ struct YouStatistics: View {
                 accessibilityLabel: Text("Water, \(liters) of \(target) liters today"),
                 chartCaption: Text("7 days", comment: "You › My statistics: the period a card's mini chart covers."),
                 chartSummary: chartSummary,
-                action: { path.append(HydrationRoute.hydration) }
+                action: { path.append(YouCardRoute.water) }
             ) {
                 VESSMiniChart(style: .bars(week.map { $0.hasDrinks ? $0.countedMilliliters : nil }), hue: VESSColor.water, summary: chartSummary)
             }
+            .youZoomSource(.water, in: zoom)
             .accessibilityIdentifier("you.stats.water")
         }
     }
@@ -341,8 +354,9 @@ struct YouStatistics: View {
                     systemImage: "dumbbell", title: "Strength", tint: VESSColor.activity,
                     content: .empty(message: Text("No workouts yet this week"), action: nil),
                     accessibilityLabel: Text("Strength, no workouts yet this week"),
-                    action: { path.append(ActivityRoute.strengthStats) }
+                    action: { path.append(YouCardRoute.strength) }
                 ) { EmptyView() }
+                .youZoomSource(.strength, in: zoom)
                 .accessibilityIdentifier("you.stats.strength")
             } else {
                 let display = StrengthDisplay(unit: profile.strengthWeightUnit)
@@ -363,10 +377,11 @@ struct YouStatistics: View {
                         : Text("Strength, \(count) sessions this week"),
                     chartCaption: Text("This week", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: chartSummary,
-                    action: { path.append(ActivityRoute.strengthStats) }
+                    action: { path.append(YouCardRoute.strength) }
                 ) {
                     VESSMiniChart(style: .bars(dailyVolumes, highlightsAll: true), hue: VESSColor.activity, summary: chartSummary)
                 }
+                .youZoomSource(.strength, in: zoom)
                 .accessibilityIdentifier("you.stats.strength")
             }
         }
@@ -414,12 +429,13 @@ struct YouStatistics: View {
                 accessibilityLabel: Text("Weight, \(value) kilograms, \(detail)"),
                 chartCaption: showsChart ? Text("30 days", comment: "You › My statistics: the period a card's mini chart covers.") : nil,
                 chartSummary: chartSummary,
-                action: { path.append(ProfileRoute.weight) }
+                action: { path.append(YouCardRoute.weight) }
             ) {
                 if showsChart {
                     VESSMiniChart(style: .line(line.map(\.value)), hue: VESSColor.text, summary: chartSummary ?? Text(verbatim: ""))
                 }
             }
+            .youZoomSource(.weight, in: zoom)
             .accessibilityIdentifier("you.stats.weight")
         } else {
             VESSStatCard(
@@ -429,6 +445,78 @@ struct YouStatistics: View {
                 action: { path.append(ProfileRoute.body) }
             ) { EmptyView() }
             .accessibilityIdentifier("you.stats.weight")
+        }
+    }
+}
+
+// MARK: - Zoom to detail
+
+/// What a My statistics card opens on the You stack: the same screens as
+/// the shared routes, pushed with a zoom from the card. Empty states that
+/// do something else (connect Apple Health, add a meal or weight, start a
+/// workout) keep their own routes and the standard push.
+enum YouCardRoute: Hashable {
+    case sleep, heart, steps(day: Date), nutrition, water, strength, weight
+
+    /// The card the zoom starts from. Steps leaves out its day, so the card
+    /// and the pushed screen match even though the card re-reads the clock.
+    fileprivate var sourceID: String {
+        switch self {
+        case .sleep: "sleep"
+        case .heart: "heart"
+        case .steps: "steps"
+        case .nutrition: "nutrition"
+        case .water: "water"
+        case .strength: "strength"
+        case .weight: "weight"
+        }
+    }
+}
+
+extension View {
+    /// The You stack's card destinations, each zooming from its card.
+    func youCardDestinations(zoom: Namespace.ID) -> some View {
+        navigationDestination(for: YouCardRoute.self) { route in
+            Group {
+                switch route {
+                case .sleep: SleepView()
+                case .heart: HeartView()
+                case .steps(let day): StepsDetailView(day: day)
+                case .nutrition: FuelView()
+                case .water: HydrationView()
+                case .strength: StrengthStatsView()
+                case .weight: WeightDetailView()
+                }
+            }
+            .modifier(YouZoomTransition(sourceID: route.sourceID, zoom: zoom))
+        }
+    }
+
+    /// Marks a stat card as where its detail screen zooms from, clipped
+    /// to the card's corners.
+    fileprivate func youZoomSource(_ route: YouCardRoute, in zoom: Namespace.ID) -> some View {
+        matchedTransitionSource(id: route.sourceID, in: zoom) { source in
+            source.clipShape(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+        }
+    }
+}
+
+/// The zoom from a card; with Reduce Motion, a cross-fade where the system
+/// offers one (iOS 27) and the standard push before that. Navigation
+/// transitions take no `Animation`, so the system sets the timing.
+private struct YouZoomTransition: ViewModifier {
+    let sourceID: String
+    let zoom: Namespace.ID
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        if !reduceMotion {
+            content.navigationTransition(.zoom(sourceID: sourceID, in: zoom))
+        } else if #available(iOS 27, *) {
+            content.navigationTransition(.crossFade)
+        } else {
+            content
         }
     }
 }
@@ -503,10 +591,11 @@ struct YouHeartRangeChart: View {
 #if DEBUG
 #Preview("My statistics") {
     @Previewable @State var path = NavigationPath()
+    @Previewable @Namespace var zoom
     let store = LocalStore.preview()
     ScrollView {
         if let profile = store.profile {
-            YouStatistics(profile: profile, path: $path)
+            YouStatistics(profile: profile, path: $path, zoom: zoom)
                 .padding(VESSSpacing.screenInset)
         }
     }
