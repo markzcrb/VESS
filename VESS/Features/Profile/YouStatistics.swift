@@ -88,7 +88,7 @@ struct YouStatistics: View {
                 let span = String(localized: "\(VESSFormat.time(night.start)) – \(VESSFormat.time(night.end))", comment: "You › Sleep: fell asleep and woke, such as 11:04 PM – 6:58 AM.")
                 let spoken = Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .wide))
                 VESSStatCard(
-                    systemImage: "bed.double.fill", title: "Sleep", tint: VESSColor.sleep, layout: .tile,
+                    systemImage: "bed.double", title: "Sleep", tint: VESSColor.sleep, layout: .tile,
                     content: .value(VESSStatValue(text: value, numbers: minutes >= 60 ? [hours, rest] : [rest]), detail: Text(verbatim: span)),
                     accessibilityLabel: Text("Sleep, \(spoken) last night, \(VESSFormat.time(night.start)) to \(VESSFormat.time(night.end))"),
                     action: { path.append(HealthRoute.sleep) }
@@ -98,7 +98,7 @@ struct YouStatistics: View {
                 .accessibilityIdentifier("you.stats.sleep")
             } else {
                 VESSStatCard(
-                    systemImage: "bed.double.fill", title: "Sleep", tint: VESSColor.sleep, layout: .tile,
+                    systemImage: "bed.double", title: "Sleep", tint: VESSColor.sleep, layout: .tile,
                     content: .empty(message: Text("No sleep recorded last night"), action: nil),
                     accessibilityLabel: Text("Sleep, no sleep recorded last night"),
                     action: { path.append(HealthRoute.sleep) }
@@ -107,7 +107,7 @@ struct YouStatistics: View {
             }
         } else {
             let empty = healthEmpty("Sleep")
-            VESSStatCard(systemImage: "bed.double.fill", title: "Sleep", tint: VESSColor.sleep, layout: .tile,
+            VESSStatCard(systemImage: "bed.double", title: "Sleep", tint: VESSColor.sleep, layout: .tile,
                          content: empty.content, accessibilityLabel: empty.label, action: connectHealth) { EmptyView() }
                 .accessibilityIdentifier("you.stats.sleep")
         }
@@ -123,7 +123,7 @@ struct YouStatistics: View {
             if let resting {
                 let whole = HealthFormat.whole(resting)
                 VESSStatCard(
-                    systemImage: "heart.fill", title: "Heart", tint: VESSColor.heart, layout: .tile,
+                    systemImage: "heart", title: "Heart", tint: VESSColor.heart, layout: .tile,
                     content: .value(
                         VESSStatValue(text: String(localized: "\(whole)\u{00A0}bpm"), numbers: [whole]),
                         detail: range.map { Text("\(HealthFormat.range($0)) today's range") } ?? Text("Resting heart rate")
@@ -140,7 +140,7 @@ struct YouStatistics: View {
                 let low = HealthFormat.whole(range.lowerBound)
                 let high = HealthFormat.whole(range.upperBound)
                 VESSStatCard(
-                    systemImage: "heart.fill", title: "Heart", tint: VESSColor.heart, layout: .tile,
+                    systemImage: "heart", title: "Heart", tint: VESSColor.heart, layout: .tile,
                     content: .value(VESSStatValue(text: String(localized: "\(HealthFormat.range(range))\u{00A0}bpm"), numbers: [low, high]),
                                     detail: Text("Today's range")),
                     accessibilityLabel: Text("Heart, today's range \(low) to \(high) beats per minute"),
@@ -151,7 +151,7 @@ struct YouStatistics: View {
                 .accessibilityIdentifier("you.stats.heart")
             } else {
                 VESSStatCard(
-                    systemImage: "heart.fill", title: "Heart", tint: VESSColor.heart, layout: .tile,
+                    systemImage: "heart", title: "Heart", tint: VESSColor.heart, layout: .tile,
                     content: .empty(message: Text("No heart rate recorded today"), action: nil),
                     accessibilityLabel: Text("Heart, no heart rate recorded today"),
                     action: { path.append(HealthRoute.heart) }
@@ -160,7 +160,7 @@ struct YouStatistics: View {
             }
         } else {
             let empty = healthEmpty("Heart")
-            VESSStatCard(systemImage: "heart.fill", title: "Heart", tint: VESSColor.heart, layout: .tile,
+            VESSStatCard(systemImage: "heart", title: "Heart", tint: VESSColor.heart, layout: .tile,
                          content: empty.content, accessibilityLabel: empty.label, action: connectHealth) { EmptyView() }
                 .accessibilityIdentifier("you.stats.heart")
         }
@@ -263,7 +263,7 @@ struct YouStatistics: View {
         let target = VESSFormat.liters(fromMilliliters: progress.targetMilliliters)
         if logs.isEmpty {
             VESSStatCard(
-                systemImage: "drop.fill", title: "Water", tint: VESSColor.water,
+                systemImage: "drop", title: "Water", tint: VESSColor.water,
                 content: .empty(message: Text("No drinks logged yet today"), action: Text("Log water")),
                 accessibilityLabel: Text("Water, no drinks logged yet today, log water"),
                 action: { path.append(HydrationRoute.hydration) }
@@ -277,7 +277,7 @@ struct YouStatistics: View {
             )
             let liters = VESSFormat.liters(fromMilliliters: progress.consumedMilliliters)
             VESSStatCard(
-                systemImage: "drop.fill", title: "Water", tint: VESSColor.water,
+                systemImage: "drop", title: "Water", tint: VESSColor.water,
                 content: .value(VESSStatValue(text: String(localized: "\(liters)\u{00A0}L"), numbers: [liters]),
                                 detail: Text("of \(target)\u{00A0}L")),
                 accessibilityLabel: Text("Water, \(liters) of \(target) liters today"),
@@ -296,7 +296,7 @@ struct YouStatistics: View {
         let sessions = store.finishedWorkoutSessions
         if sessions.isEmpty {
             VESSStatCard(
-                systemImage: "dumbbell.fill", title: "Strength", tint: VESSColor.activity,
+                systemImage: "dumbbell", title: "Strength", tint: VESSColor.activity,
                 content: .empty(message: nil, action: Text(strength.isActive ? "Resume workout" : "Start a workout")),
                 accessibilityLabel: strength.isActive ? Text("Strength, resume workout") : Text("Strength, start a workout"),
                 action: startWorkout
@@ -306,7 +306,7 @@ struct YouStatistics: View {
             let week = StrengthWeek.current(sessions: sessions, now: now, calendar: calendar, bodyWeightKg: profile.weightKilograms)
             if week.sessionCount == 0 {
                 VESSStatCard(
-                    systemImage: "dumbbell.fill", title: "Strength", tint: VESSColor.activity,
+                    systemImage: "dumbbell", title: "Strength", tint: VESSColor.activity,
                     content: .empty(message: Text("No workouts yet this week"), action: nil),
                     accessibilityLabel: Text("Strength, no workouts yet this week"),
                     action: { path.append(ActivityRoute.strengthStats) }
@@ -318,7 +318,7 @@ struct YouStatistics: View {
                 let volume = display.volume(week.volumeKg)
                 let today = calendar.startOfDay(for: now)
                 VESSStatCard(
-                    systemImage: "dumbbell.fill", title: "Strength", tint: VESSColor.activity,
+                    systemImage: "dumbbell", title: "Strength", tint: VESSColor.activity,
                     content: .value(VESSStatValue(text: String(localized: "\(count) sessions", comment: "You › Strength: finished sessions this week."),
                                                   numbers: [count.formatted()]),
                                     detail: week.volumeKg > 0 ? Text("This week · \(volume)") : Text("This week")),
@@ -366,7 +366,7 @@ struct YouStatistics: View {
                 return abs(change) < 0.05 ? Text("30-day trend: no change") : Text("30-day trend: \(kg)\u{00A0}kg")
             } ?? weightSource(fromHealth ? latest : nil)
             VESSStatCard(
-                systemImage: "scalemass.fill", title: "Weight", tint: VESSColor.secondaryText,
+                systemImage: "scalemass", title: "Weight", tint: VESSColor.secondaryText,
                 content: .value(VESSStatValue(text: String(localized: "\(value)\u{00A0}kg"), numbers: [value]), detail: detail),
                 accessibilityLabel: Text("Weight, \(value) kilograms, \(detail)"),
                 action: { path.append(ProfileRoute.weight) }
@@ -378,7 +378,7 @@ struct YouStatistics: View {
             .accessibilityIdentifier("you.stats.weight")
         } else {
             VESSStatCard(
-                systemImage: "scalemass.fill", title: "Weight", tint: VESSColor.secondaryText,
+                systemImage: "scalemass", title: "Weight", tint: VESSColor.secondaryText,
                 content: .empty(message: nil, action: Text("Add your weight")),
                 accessibilityLabel: Text("Weight, add your weight"),
                 action: { path.append(ProfileRoute.body) }

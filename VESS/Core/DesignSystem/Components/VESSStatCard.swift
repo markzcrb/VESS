@@ -115,7 +115,7 @@ struct VESSStatCard<Chart: View>: View {
     private var header: some View {
         HStack(spacing: VESSSpacing.xs - 2) {
             Image(systemName: systemImage)
-                .font(.caption.weight(.semibold))
+                .font(.caption)
                 .foregroundStyle(tint)
             Text(title)
                 .vessTextStyle(.labelCapsS)
