@@ -72,29 +72,28 @@ struct ProfileView: View {
         }
     }
 
-    /// The profile card: avatar, name, "My profile", to Profile.
+    /// The profile row: avatar, name, "Profile", to Profile. Borderless,
+    /// set on the page like the rows below it.
     private func header(_ profile: UserProfile) -> some View {
         NavigationLink(value: ProfileRoute.profile) {
-            VESSCard(padding: VESSSpacing.md) {
-                HStack(spacing: VESSSpacing.md) {
+            // The chevron sits outside the row, so it stays at the trailing
+            // edge when the row stacks at accessibility sizes.
+            HStack(spacing: VESSSpacing.xs) {
+                VESSRow(
+                    title: Text(profile.name.isEmpty ? String(localized: "You") : profile.name),
+                    subtitle: Text("Profile"),
+                    titleStyle: .titleL
+                ) {
                     ProfileAvatar(name: profile.name)
-                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                        Text(profile.name.isEmpty ? String(localized: "You") : profile.name)
-                            .vessTextStyle(.titleL)
-                            .foregroundStyle(VESSColor.text)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("My profile")
-                            .vessTextStyle(.bodyS)
-                            .foregroundStyle(VESSColor.secondaryText)
-                    }
-                    Spacer(minLength: VESSSpacing.xs)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(VESSColor.tertiaryText)
-                        .accessibilityHidden(true)
+                } trailing: {
+                    EmptyView()
                 }
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(VESSColor.tertiaryText)
+                    .accessibilityHidden(true)
             }
-            .contentShape(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
