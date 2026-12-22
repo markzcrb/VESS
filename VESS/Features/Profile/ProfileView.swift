@@ -47,6 +47,10 @@ struct ProfileView: View {
                     .padding(.top, VESSSpacing.md)
                     .padding(.bottom, VESSSpacing.huge)
                 }
+                #if DEBUG
+                // `-captureScrolled`: the lower stat cards, for captures.
+                .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-captureScrolled") ? UnitPoint(x: 0.5, y: 0.2) : nil)
+                #endif
                 // Back from a pushed screen keeps the list where it was.
                 .vessStableBottomInset()
                 .vessScreenBackground(nil)
@@ -67,6 +71,12 @@ struct ProfileView: View {
                 .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
             }
         }
+        #if DEBUG
+        // `-captureProfile`: You › Profile for captures.
+        .onAppear {
+            if ProcessInfo.processInfo.arguments.contains("-captureProfile") { path = NavigationPath([ProfileRoute.profile]) }
+        }
+        #endif
         // A tapped supplement reminder opens Supplements, with a standard push.
         .onChange(of: NotificationResponder.shared.opensSupplements, initial: true) { _, opens in
             guard opens else { return }
