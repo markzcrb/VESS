@@ -91,17 +91,21 @@ struct YouStatistics: View {
                 let spoken = Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .wide))
                 // Without stage data there is no hypnogram to show or describe.
                 let segments = Self.hypnogram(SleepRules.stageSamples(of: night, in: snapshot.sleep), from: night.start, to: night.end)
-                let chartSummary: Text? = segments.isEmpty ? nil : Text("Sleep stages last night, \(VESSFormat.time(night.start)) to \(VESSFormat.time(night.end))",
+                // The strip runs from the first stage to the last (not from
+                // getting into bed), so its labels do too.
+                let stripStart = segments.map(\.start).min().map { night.start.addingTimeInterval($0) } ?? night.start
+                let stripEnd = segments.map(\.end).max().map { night.start.addingTimeInterval($0) } ?? night.end
+                let chartSummary: Text? = segments.isEmpty ? nil : Text("Sleep stages last night, \(VESSFormat.time(stripStart)) to \(VESSFormat.time(stripEnd))",
                                         comment: "VoiceOver: You › Sleep mini chart, such as Sleep stages last night, 11:04 PM to 6:58 AM.")
                 VESSStatCard(
                     systemImage: "bed.double", title: "Sleep", tint: VESSColor.sleep, layout: .tile,
                     // With the strip, bedtime and wake sit under it and the
                     // footer names the night; without it, the times are the footer.
                     content: .value(VESSStatValue(text: value, numbers: minutes >= 60 ? [hours, rest] : [rest]),
-                                    detail: sleepFooter(hasStrip: chartSummary != nil, span: span, night: night)),
+                                    detail: sleepFooter(hasStrip: chartSummary != nil, span: span, from: stripStart, to: stripEnd)),
                     accessibilityLabel: Text("Sleep, \(spoken) last night, \(VESSFormat.time(night.start)) to \(VESSFormat.time(night.end))"),
                     chartSummary: chartSummary,
-                    chartAxis: chartSummary == nil ? nil : .ends(Text(verbatim: VESSFormat.time(night.start)), Text(verbatim: VESSFormat.time(night.end))),
+                    chartAxis: chartSummary == nil ? nil : .ends(Text(verbatim: VESSFormat.time(stripStart)), Text(verbatim: VESSFormat.time(stripEnd))),
                     action: { path.append(YouCardRoute.sleep) }
                 ) {
                     if let chartSummary {
@@ -129,15 +133,15 @@ struct YouStatistics: View {
     }
 
     /// Under the value: "Last night" under the strip, whose axis shows the
-    /// times; at accessibility sizes, where the strip goes, the times join
-    /// it; without stage data, the times alone.
-    private func sleepFooter(hasStrip: Bool, span: String, night: SleepRules.Night) -> Text {
+    /// strip's first and last stage; at accessibility sizes, where the strip
+    /// goes, those times join it; without stage data, the night's times alone.
+    private func sleepFooter(hasStrip: Bool, span: String, from start: Date, to end: Date) -> Text {
         guard hasStrip else { return Text(verbatim: span) }
         guard dynamicTypeSize.isAccessibilitySize else {
             return Text("Last night", comment: "You › Sleep: the footer under last night's stage strip.")
         }
-        return Text("Last night, \(VESSFormat.time(night.start)) – \(VESSFormat.time(night.end))",
-                    comment: "You › Sleep at large text sizes, without the strip: fell asleep and woke, such as Last night, 11:04 PM – 6:58 AM.")
+        return Text("Last night, \(VESSFormat.time(start)) – \(VESSFormat.time(end))",
+                    comment: "You › Sleep at large text sizes, where the stage strip is hidden: the first and last sleep stage's times, such as Last night, 11:04 PM – 6:58 AM.")
     }
 
     // MARK: Heart

@@ -5580,7 +5580,7 @@
 
     },
     "Last night, %@ – %@" : {
-      "comment" : "You › Sleep at large text sizes, without the strip: fell asleep and woke, such as Last night, 11:04 PM – 6:58 AM.",
+      "comment" : "You › Sleep at large text sizes, where the stage strip is hidden: the first and last sleep stage's times, such as Last night, 11:04 PM – 6:58 AM.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
