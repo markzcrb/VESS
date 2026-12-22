@@ -164,7 +164,8 @@ struct YouStatistics: View {
                     tint: VESSColor.heart, layout: .tile,
                     content: .value(
                         VESSStatValue(text: String(localized: "\(whole)\u{00A0}bpm"), numbers: [whole]),
-                        detail: range.map { Self.rangeFooter($0) } ?? Text("Resting heart rate")
+                        // Without a range, no footer: the title already says "Resting heart".
+                        detail: range.map { Self.rangeFooter($0) }
                     ),
                     accessibilityLabel: range.map {
                         Text("Heart, resting heart rate \(whole) beats per minute, today's range \(HealthFormat.whole($0.lowerBound)) to \(HealthFormat.whole($0.upperBound))")
