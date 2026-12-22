@@ -98,7 +98,7 @@ struct YouStatistics: View {
                     // With the strip, bedtime and wake sit under it and the
                     // footer names the night; without it, the times are the footer.
                     content: .value(VESSStatValue(text: value, numbers: minutes >= 60 ? [hours, rest] : [rest]),
-                                    detail: chartSummary == nil ? Text(verbatim: span) : Text("Last night", comment: "You › Sleep: the footer under last night's stage strip.")),
+                                    detail: sleepFooter(hasStrip: chartSummary != nil, span: span, night: night)),
                     accessibilityLabel: Text("Sleep, \(spoken) last night, \(VESSFormat.time(night.start)) to \(VESSFormat.time(night.end))"),
                     chartSummary: chartSummary,
                     chartAxis: chartSummary == nil ? nil : .ends(Text(verbatim: VESSFormat.time(night.start)), Text(verbatim: VESSFormat.time(night.end))),
@@ -126,6 +126,18 @@ struct YouStatistics: View {
                          content: empty.content, accessibilityLabel: empty.label, action: connectHealth) { EmptyView() }
                 .accessibilityIdentifier("you.stats.sleep")
         }
+    }
+
+    /// Under the value: "Last night" under the strip, whose axis shows the
+    /// times; at accessibility sizes, where the strip goes, the times join
+    /// it; without stage data, the times alone.
+    private func sleepFooter(hasStrip: Bool, span: String, night: SleepRules.Night) -> Text {
+        guard hasStrip else { return Text(verbatim: span) }
+        guard dynamicTypeSize.isAccessibilitySize else {
+            return Text("Last night", comment: "You › Sleep: the footer under last night's stage strip.")
+        }
+        return Text("Last night, \(VESSFormat.time(night.start)) – \(VESSFormat.time(night.end))",
+                    comment: "You › Sleep at large text sizes, without the strip: fell asleep and woke, such as Last night, 11:04 PM – 6:58 AM.")
     }
 
     // MARK: Heart
