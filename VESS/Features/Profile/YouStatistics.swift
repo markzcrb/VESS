@@ -138,7 +138,9 @@ struct YouStatistics: View {
                     systemImage: "heart", title: "Heart", tint: VESSColor.heart, layout: .tile,
                     content: .value(
                         VESSStatValue(text: String(localized: "\(whole)\u{00A0}bpm"), numbers: [whole]),
-                        detail: range.map { Text("\(HealthFormat.range($0)) today's range") } ?? Text("Resting heart rate")
+                        detail: range.map {
+                            Text("Range \(HealthFormat.range($0))", comment: "You › Heart: today's lowest and highest heart rate, such as Range 49–142.")
+                        } ?? Text("Resting heart rate")
                     ),
                     accessibilityLabel: range.map {
                         Text("Heart, resting heart rate \(whole) beats per minute, today's range \(HealthFormat.whole($0.lowerBound)) to \(HealthFormat.whole($0.upperBound))")
@@ -157,7 +159,7 @@ struct YouStatistics: View {
                 VESSStatCard(
                     systemImage: "heart", title: "Heart", tint: VESSColor.heart, layout: .tile,
                     content: .value(VESSStatValue(text: String(localized: "\(HealthFormat.range(range))\u{00A0}bpm"), numbers: [low, high]),
-                                    detail: Text("Today's range")),
+                                    detail: Text("Range", comment: "You › Heart: under today's lowest and highest heart rate, captioned Today.")),
                     accessibilityLabel: Text("Heart, today's range \(low) to \(high) beats per minute"),
                     chartCaption: Text("Today", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: Self.heartSummary(range),

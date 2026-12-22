@@ -991,9 +991,6 @@
     "%@ today" : {
 
     },
-    "%@ today's range" : {
-
-    },
     "%@ Your quietest day is usually %@." : {
       "localizations" : {
         "en" : {
@@ -7390,6 +7387,12 @@
     "Quiet hours to" : {
 
     },
+    "Range" : {
+      "comment" : "You › Heart: under today's lowest and highest heart rate, captioned Today."
+    },
+    "Range %@" : {
+      "comment" : "You › Heart: today's lowest and highest heart rate, such as Range 49–142."
+    },
     "Range today" : {
 
     },
@@ -8902,9 +8905,6 @@
           }
         }
       }
-    },
-    "Today's range" : {
-
     },
     "today's summary" : {
 
