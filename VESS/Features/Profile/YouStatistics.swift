@@ -214,7 +214,7 @@ struct YouStatistics: View {
                     action: { path.append(YouCardRoute.steps(day: now)) }
                 ) {
                     if let chartSummary {
-                        VESSMiniChart(style: .bars(week), hue: VESSColor.activity, summary: chartSummary)
+                        VESSMiniChart(style: .bars(week), hue: VESSColor.activity, reference: Double(profile.dailyStepsTarget), summary: chartSummary)
                     }
                 }
                 .youZoomSource(.steps(day: now), in: zoom)
@@ -271,7 +271,8 @@ struct YouStatistics: View {
                     chartSummary: chartSummary,
                     action: { path.append(YouCardRoute.nutrition) }
                 ) {
-                    VESSMiniChart(style: .line(week.map { $0.hasEntries ? $0.nutrition.calories : nil }), hue: VESSColor.calories, summary: chartSummary)
+                    VESSMiniChart(style: .line(week.map { $0.hasEntries ? $0.nutrition.calories : nil }, markers: true), hue: VESSColor.calories,
+                                  reference: summary.targets.calories, summary: chartSummary)
                 }
                 .youZoomSource(.nutrition, in: zoom)
                 .accessibilityIdentifier("you.stats.nutrition")
@@ -333,7 +334,8 @@ struct YouStatistics: View {
                 chartSummary: chartSummary,
                 action: { path.append(YouCardRoute.water) }
             ) {
-                VESSMiniChart(style: .bars(week.map { $0.hasDrinks ? $0.countedMilliliters : nil }), hue: VESSColor.water, summary: chartSummary)
+                VESSMiniChart(style: .bars(week.map { $0.hasDrinks ? $0.countedMilliliters : nil }), hue: VESSColor.water,
+                              reference: progress.targetMilliliters, summary: chartSummary)
             }
             .youZoomSource(.water, in: zoom)
             .accessibilityIdentifier("you.stats.water")
@@ -438,7 +440,8 @@ struct YouStatistics: View {
                 action: { path.append(YouCardRoute.weight) }
             ) {
                 if showsChart {
-                    VESSMiniChart(style: .line(line.map(\.value)), hue: VESSColor.text, summary: chartSummary ?? Text(verbatim: ""))
+                    VESSMiniChart(style: .line(line.map(\.value), markers: true), hue: VESSColor.text,
+                                  reference: profile.goalWeightKilograms, summary: chartSummary ?? Text(verbatim: ""))
                 }
             }
             .youZoomSource(.weight, in: zoom)

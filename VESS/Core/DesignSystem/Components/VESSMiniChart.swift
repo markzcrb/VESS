@@ -5,7 +5,9 @@ import SwiftUI
 /// - `bars`: oldest first, scaled to the largest value; the last bar (today)
 ///   in the hue and earlier ones muted, or every bar in the hue.
 /// - `line`: oldest first, evenly spaced, the last value marked; `nil`
-///   breaks the line (a day with nothing logged).
+///   breaks the line (a day with nothing logged). `markers: true` draws a
+///   thin muted line with a hollow marker on every value, the latest in
+///   the hue at full strength.
 /// - `tickRing`: radial ticks around a dial, filled in the hue clockwise
 ///   from 12 o'clock up to `progress`, like a timer.
 /// - `hypnogram`: horizontal stage bars over time, awake on top and deep at
@@ -20,7 +22,7 @@ import SwiftUI
 struct VESSMiniChart: View {
     enum Style {
         case bars([Double?], highlightsAll: Bool = false)
-        case line([Double?])
+        case line([Double?], markers: Bool = false)
         /// `progress` 0...1; `ticks` around the full dial.
         case tickRing(progress: Double, ticks: Int = 60)
         case hypnogram([HypnogramSegment])
@@ -90,8 +92,8 @@ private struct VESSMiniChartDrawing: View, Animatable {
     }
 
     // Chart geometry, as in `VESSMiniBars` and `VESSMiniLine`.
-    private static let barShare: CGFloat = 0.62
-    private static let maxBarWidth: CGFloat = 7
+    private static let barShare: CGFloat = 0.5
+    private static let maxBarWidth: CGFloat = 5
     private static let lineWidth: CGFloat = 1.5
     private static let lineOpacity: Double = 0.6
     private static let dotDiameter: CGFloat = 6
@@ -108,8 +110,12 @@ private struct VESSMiniChartDrawing: View, Animatable {
             switch style {
             case .bars(let values, let highlightsAll):
                 drawBars(values, highlightsAll: highlightsAll, in: &context, size: size)
-            case .line(let values):
-                drawLine(values, in: &context, size: size)
+            case .line(let values, let markers):
+                if markers {
+                    drawMarkedLine(values, in: &context, size: size)
+                } else {
+                    drawLine(values, in: &context, size: size)
+                }
             case .tickRing(let progress, let ticks):
                 drawTicks(progress: progress, count: ticks, in: &context, size: size)
             case .hypnogram(let segments):
@@ -144,6 +150,51 @@ private struct VESSMiniChartDrawing: View, Animatable {
             let isLast = index == values.count - 1
             context.fill(Path(roundedRect: rect, cornerRadius: min(barWidth, height) / 2),
                          with: .color(highlightsAll || isLast ? hue : VESSColor.chartMuted))
+        }
+    }
+
+    private static let markerDiameter: CGFloat = 5
+    private static let markerStroke: CGFloat = 1.25
+    private static let thinLineWidth: CGFloat = 1
+
+    /// A thin muted line through hollow markers; the latest marker in the hue.
+    private func drawMarkedLine(_ values: [Double?], in context: inout GraphicsContext, size: CGSize) {
+        let known = values.compactMap { $0 } + (reference.map { [$0] } ?? [])
+        guard let low = known.min(), let high = known.max(), !values.isEmpty else { return }
+        let inset = Self.markerDiameter / 2 + Self.markerStroke
+        let width = max(size.width - 2 * inset, 0)
+        let height = max(size.height - 2 * inset, 0)
+        let span = high - low
+        func y(_ value: Double) -> CGFloat {
+            span > 0 ? inset + height * (1 - CGFloat((value - low) / span)) : size.height / 2
+        }
+        func x(_ index: Int) -> CGFloat {
+            values.count > 1 ? inset + width * CGFloat(index) / CGFloat(values.count - 1) : size.width - inset
+        }
+        if let reference {
+            drawGuide(at: y(reference), in: &context, width: size.width)
+        }
+        var clipped = context
+        clipped.clip(to: Path(CGRect(x: 0, y: 0, width: size.width * reveal, height: size.height)))
+        let points: [CGPoint?] = values.enumerated().map { index, value in value.map { CGPoint(x: x(index), y: y($0)) } }
+        var line = Path()
+        var previous: CGPoint?
+        for point in points {
+            if let point, let previous { line.move(to: previous); line.addLine(to: point) }
+            previous = point
+        }
+        clipped.stroke(line, with: .color(VESSColor.chartMuted),
+                       style: StrokeStyle(lineWidth: Self.thinLineWidth, lineCap: .round, lineJoin: .round))
+        let lastIndex = points.lastIndex { $0 != nil }
+        for (index, point) in points.enumerated() {
+            guard let point else { continue }
+            let rect = CGRect(x: point.x - Self.markerDiameter / 2, y: point.y - Self.markerDiameter / 2,
+                              width: Self.markerDiameter, height: Self.markerDiameter)
+            let isLatest = index == lastIndex
+            // Hollow: the card shows through the ring, not the line.
+            clipped.fill(Path(ellipseIn: rect), with: .color(VESSColor.card))
+            clipped.stroke(Path(ellipseIn: rect), with: .color(isLatest ? hue : VESSColor.chartMuted),
+                           lineWidth: isLatest ? Self.markerStroke * 1.2 : Self.markerStroke)
         }
     }
 
