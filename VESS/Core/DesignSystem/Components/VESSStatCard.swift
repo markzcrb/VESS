@@ -141,7 +141,7 @@ struct VESSStatCard<Chart: View>: View {
             // Full-width cards only; tiles go without.
             if layout == .wide {
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .vessTextStyle(.chevronS)
                     .foregroundStyle(VESSColor.tertiaryText)
                     .accessibilityHidden(true)
             }

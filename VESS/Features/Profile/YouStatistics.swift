@@ -622,7 +622,7 @@ struct YouHeartRangeChart: View {
                 var line = Path()
                 line.move(to: CGPoint(x: 0, y: y))
                 line.addLine(to: CGPoint(x: size.width, y: y))
-                context.stroke(line, with: .color(VESSColor.secondaryText), lineWidth: 1)
+                context.stroke(line, with: .color(VESSColor.secondaryText), lineWidth: VESSSize.hairline)
             }
             let slots = 24
             let slot = size.width / CGFloat(slots)

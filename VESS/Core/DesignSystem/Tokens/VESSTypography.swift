@@ -48,6 +48,8 @@ enum VESSTextStyle: CaseIterable {
     case labelCapsS
     /// A prominent section heading in primary ink, such as You's "MY STATISTICS".
     case labelCapsStrong
+    /// A small disclosure chevron beside caps labels, such as on a stat card.
+    case chevronS
     /// Tracked caps link, such as "BREAK DOWN MY DAY".
     case labelCapsLink
     /// The screen's one editorial line, such as "A steady day.".
@@ -108,6 +110,7 @@ enum VESSTextStyle: CaseIterable {
         case .labelCaps: Spec(size: 12, weight: .semibold, trackingPercent: 9, lineHeight: nil, relativeTo: .caption, uppercase: true)
         case .labelCapsS: Spec(size: 10.5, weight: .semibold, trackingPercent: 10, lineHeight: nil, relativeTo: .caption2, uppercase: true)
         case .labelCapsStrong: Spec(size: 13, weight: .bold, trackingPercent: 3, lineHeight: nil, relativeTo: .footnote, uppercase: true)
+        case .chevronS: Spec(size: 12, weight: .semibold, trackingPercent: 0, lineHeight: nil, relativeTo: .caption)
         case .labelCapsLink: Spec(size: 12, weight: .bold, trackingPercent: 10, lineHeight: nil, relativeTo: .caption, uppercase: true)
         case .editorialL: Spec(size: 30, weight: .regular, trackingPercent: -1, lineHeight: 34, relativeTo: .title, serif: true)
         case .editorialM: Spec(size: 24, weight: .regular, trackingPercent: -0.5, lineHeight: 29, relativeTo: .title2, serif: true)

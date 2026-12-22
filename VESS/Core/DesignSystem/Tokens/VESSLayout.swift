@@ -54,6 +54,8 @@ enum VESSSize {
     static let confirmMark: CGFloat = 56
     static let addButton: CGFloat = 62
     static let rowIcon: CGFloat = 20
+    /// Hairline strokes in charts, such as a resting-rate line.
+    static let hairline: CGFloat = 1
     /// The avatar in You's profile row.
     static let profileAvatar: CGFloat = 70
     /// Where it stops growing with Dynamic Type (1.3×), so the name keeps the width.
