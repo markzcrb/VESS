@@ -95,14 +95,17 @@ struct YouStatistics: View {
                                         comment: "VoiceOver: You › Sleep mini chart, such as Sleep stages last night, 11:04 PM to 6:58 AM.")
                 VESSStatCard(
                     systemImage: "bed.double", title: "Sleep", tint: VESSColor.sleep, layout: .tile,
-                    content: .value(VESSStatValue(text: value, numbers: minutes >= 60 ? [hours, rest] : [rest]), detail: Text(verbatim: span)),
+                    // With the strip, bedtime and wake sit under it and the
+                    // footer names the night; without it, the times are the footer.
+                    content: .value(VESSStatValue(text: value, numbers: minutes >= 60 ? [hours, rest] : [rest]),
+                                    detail: chartSummary == nil ? Text(verbatim: span) : Text("Last night", comment: "You › Sleep: the footer under last night's stage strip.")),
                     accessibilityLabel: Text("Sleep, \(spoken) last night, \(VESSFormat.time(night.start)) to \(VESSFormat.time(night.end))"),
-                    chartCaption: chartSummary == nil ? nil : Text("Last night", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: chartSummary,
+                    chartAxis: chartSummary == nil ? nil : .ends(Text(verbatim: VESSFormat.time(night.start)), Text(verbatim: VESSFormat.time(night.end))),
                     action: { path.append(YouCardRoute.sleep) }
                 ) {
                     if let chartSummary {
-                        VESSMiniChart(style: .hypnogram(segments), hue: VESSColor.sleep, summary: chartSummary)
+                        VESSMiniChart(style: .stageStrip(segments), hue: VESSColor.sleep, summary: chartSummary)
                     }
                 }
                 .youZoomSource(.sleep, in: zoom)

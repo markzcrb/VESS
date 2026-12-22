@@ -12,6 +12,8 @@ import SwiftUI
 ///   from 12 o'clock up to `progress`, like a timer.
 /// - `hypnogram`: horizontal stage bars over time, awake on top and deep at
 ///   the bottom, in shades of the hue (awake muted).
+/// - `stageStrip`: the same stages as one full-height strip of blocks
+///   across the night, thin gaps between them, in the same shades.
 ///
 /// Bars and line take an optional `reference` (a goal or average) drawn as a
 /// dashed guide. VoiceOver reads the chart as one element: `summary`, a
@@ -26,6 +28,7 @@ struct VESSMiniChart: View {
         /// `progress` 0...1; `ticks` around the full dial.
         case tickRing(progress: Double, ticks: Int = 60)
         case hypnogram([HypnogramSegment])
+        case stageStrip([HypnogramSegment])
     }
 
     enum SleepStage: CaseIterable {
@@ -118,6 +121,8 @@ private struct VESSMiniChartDrawing: View, Animatable {
                 }
             case .tickRing(let progress, let ticks):
                 drawTicks(progress: progress, count: ticks, in: &context, size: size)
+            case .stageStrip(let segments):
+                drawStageStrip(segments, in: &context, size: size)
             case .hypnogram(let segments):
                 drawHypnogram(segments, in: &context, size: size)
             }
@@ -281,6 +286,27 @@ private struct VESSMiniChartDrawing: View, Animatable {
             let x2 = size.width * CGFloat((segment.end - start) / span)
             let rect = CGRect(x: x, y: CGFloat(row) * (rowHeight + gap), width: max(x2 - x, Self.minSegmentWidth), height: rowHeight)
             clipped.fill(Path(roundedRect: rect, cornerRadius: min(gap, rowHeight / 2)), with: .color(shade(segment.stage)))
+        }
+    }
+
+    private static let stripGap: CGFloat = 1
+    private static let stripRadius: CGFloat = 2
+
+    private func drawStageStrip(_ segments: [VESSMiniChart.HypnogramSegment], in context: inout GraphicsContext, size: CGSize) {
+        guard let start = segments.map(\.start).min(), let end = segments.map(\.end).max(), end > start else { return }
+        var clipped = context
+        clipped.clip(to: Path(CGRect(x: 0, y: 0, width: size.width * reveal, height: size.height)))
+        let span = end - start
+        for segment in segments.sorted(by: { $0.start < $1.start }) {
+            var x = size.width * CGFloat((segment.start - start) / span)
+            var x2 = size.width * CGFloat((segment.end - start) / span)
+            // A thin gap between blocks, unless the block is too narrow to give it.
+            if x2 - x > 3 * Self.stripGap {
+                x += Self.stripGap / 2
+                x2 -= Self.stripGap / 2
+            }
+            let rect = CGRect(x: x, y: 0, width: max(x2 - x, Self.minSegmentWidth), height: size.height)
+            clipped.fill(Path(roundedRect: rect, cornerRadius: min(Self.stripRadius, rect.width / 2)), with: .color(shade(segment.stage)))
         }
     }
 

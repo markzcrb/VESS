@@ -40,6 +40,13 @@ struct VESSStatCard<Chart: View>: View {
         }
     }
 
+    /// Small labels under a tile's chart: bedtime and wake at the two ends,
+    /// or equal columns from the leading edge (hours 0 6 12 18).
+    enum ChartAxis {
+        case ends(Text, Text)
+        case columns([Text])
+    }
+
     enum Content {
         case value(VESSStatValue, detail: Text?)
         /// `message` says what's missing; `action` names the one thing to do.
@@ -60,6 +67,8 @@ struct VESSStatCard<Chart: View>: View {
     /// What the chart shows, read as the card's VoiceOver value (the card is
     /// one element, so the chart's own label is never reached).
     var chartSummary: Text? = nil
+    /// Tile only: labels under the chart, gone with it at accessibility sizes.
+    var chartAxis: ChartAxis? = nil
     let action: () -> Void
     @ViewBuilder var chart: Chart
 
@@ -154,6 +163,7 @@ struct VESSStatCard<Chart: View>: View {
                 if layout == .tile && !dynamicTypeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                         chart.frame(maxWidth: .infinity).frame(height: tileChartHeight)
+                        axis
                         caption
                     }
                 }
@@ -182,6 +192,28 @@ struct VESSStatCard<Chart: View>: View {
                         .frame(minHeight: VESSHitTarget.minimum, alignment: .leading)
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var axis: some View {
+        switch chartAxis {
+        case .ends(let leading, let trailing):
+            HStack(spacing: VESSSpacing.xs) {
+                leading
+                Spacer(minLength: 0)
+                trailing
+            }
+            .modifier(AxisLabelStyle())
+        case .columns(let labels):
+            HStack(spacing: 0) {
+                ForEach(Array(labels.enumerated()), id: \.offset) { _, label in
+                    label.frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .modifier(AxisLabelStyle())
+        case nil:
+            EmptyView()
         }
     }
 
@@ -271,6 +303,17 @@ struct VESSStatCard<Chart: View>: View {
                 }
             }
         }
+    }
+}
+
+/// A tile's chart axis labels: caption, secondary, one line each.
+private struct AxisLabelStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .vessTextStyle(.caption)
+            .foregroundStyle(VESSColor.secondaryText)
+            .lineLimit(1)
+            .accessibilityHidden(true)
     }
 }
 
