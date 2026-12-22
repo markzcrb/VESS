@@ -7,7 +7,8 @@ import SwiftUI
 /// - `line`: oldest first, evenly spaced, the last value marked; `nil`
 ///   breaks the line (a day with nothing logged). `markers: true` draws a
 ///   thin muted line with a hollow marker on every value, the latest in
-///   the hue at full strength.
+///   the hue at full strength; a series of more than 7 values (such as 30
+///   days) keeps only the latest marker, so the markers never overlap.
 /// - `tickRing`: radial ticks around a dial, filled in the hue clockwise
 ///   from 12 o'clock up to `progress`, like a timer.
 /// - `hypnogram`: horizontal stage bars over time, awake on top and deep at
@@ -179,8 +180,11 @@ private struct VESSMiniChartDrawing: View, Animatable {
     private static let markerDiameter: CGFloat = 5
     private static let markerStroke: CGFloat = 1.25
     private static let thinLineWidth: CGFloat = 1
+    /// Above this many values the markers would crowd, so only the latest shows.
+    private static let maxMarkedValues = 7
 
     /// A thin muted line through hollow markers; the latest marker in the hue.
+    /// A long series marks the latest value only.
     private func drawMarkedLine(_ values: [Double?], in context: inout GraphicsContext, size: CGSize) {
         let data = values.compactMap { $0 }
         guard let dataLow = data.min(), let dataHigh = data.max() else { return }
@@ -212,8 +216,9 @@ private struct VESSMiniChartDrawing: View, Animatable {
         clipped.stroke(line, with: .color(VESSColor.chartMuted),
                        style: StrokeStyle(lineWidth: Self.thinLineWidth, lineCap: .round, lineJoin: .round))
         let lastIndex = points.lastIndex { $0 != nil }
+        let marksEvery = data.count <= Self.maxMarkedValues
         for (index, point) in points.enumerated() {
-            guard let point else { continue }
+            guard let point, marksEvery || index == lastIndex else { continue }
             let rect = CGRect(x: point.x - Self.markerDiameter / 2, y: point.y - Self.markerDiameter / 2,
                               width: Self.markerDiameter, height: Self.markerDiameter)
             let isLatest = index == lastIndex
