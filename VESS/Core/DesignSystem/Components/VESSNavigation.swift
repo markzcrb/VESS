@@ -165,7 +165,7 @@ extension View {
                     .fixedSize(horizontal: true, vertical: false)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
-                    .accessibilityShowsLargeContentViewer { Text(title) }
+                    .modifier(TitleLargeContentViewer(title: title, isEnabled: showsTitle))
                     .opacity(showsTitle ? 1 : 0)
                     .accessibilityHidden(!showsTitle)
                 }
@@ -252,6 +252,20 @@ extension EnvironmentValues {
     /// background, title and top gap, so the content draws none of them.
     @Entry var vessInAddSheet = false
     @Entry var vessPush: VESSPushAction?
+}
+
+/// Long-press shows the nav title large, only while the title is shown.
+private struct TitleLargeContentViewer: ViewModifier {
+    let title: LocalizedStringResource
+    let isEnabled: Bool
+
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content.accessibilityShowsLargeContentViewer { Text(title) }
+        } else {
+            content
+        }
+    }
 }
 
 private struct VESSScreenBackground: ViewModifier {
