@@ -6,7 +6,7 @@ import SwiftUI
 ///   in the hue and earlier ones muted, or every bar in the hue.
 /// - `line`: oldest first, evenly spaced, the last value marked; `nil`
 ///   breaks the line (a day with nothing logged). `markers: true` draws a
-///   thin muted line with a hollow marker on every value, the latest in
+///   thin grey line (`chartLine`) with a hollow marker on every value, the latest in
 ///   the hue at full strength; a series of more than 7 values (such as 30
 ///   days) keeps only the latest marker, so the markers never overlap.
 /// - `tickRing`: radial ticks around a dial, filled in the hue clockwise
@@ -181,7 +181,7 @@ private struct VESSMiniChartDrawing: View, Animatable {
     /// Above this many values the markers would crowd, so only the latest shows.
     private static let maxMarkedValues = 7
 
-    /// A thin muted line through hollow markers; the latest marker in the hue.
+    /// A thin grey line through hollow markers; the latest marker in the hue.
     /// A long series marks the latest value only.
     private func drawMarkedLine(_ values: [Double?], in context: inout GraphicsContext, size: CGSize) {
         let data = values.compactMap { $0 }
@@ -211,7 +211,7 @@ private struct VESSMiniChartDrawing: View, Animatable {
             if let point, let previous { line.move(to: previous); line.addLine(to: point) }
             previous = point
         }
-        clipped.stroke(line, with: .color(VESSColor.chartMuted),
+        clipped.stroke(line, with: .color(VESSColor.chartLine),
                        style: StrokeStyle(lineWidth: Self.thinLineWidth, lineCap: .round, lineJoin: .round))
         let lastIndex = points.lastIndex { $0 != nil }
         let marksEvery = data.count <= Self.maxMarkedValues
@@ -222,7 +222,7 @@ private struct VESSMiniChartDrawing: View, Animatable {
             let isLatest = index == lastIndex
             // Hollow: the card shows through the ring, not the line.
             clipped.fill(Path(ellipseIn: rect), with: .color(VESSColor.card))
-            clipped.stroke(Path(ellipseIn: rect), with: .color(isLatest ? hue : VESSColor.chartMuted),
+            clipped.stroke(Path(ellipseIn: rect), with: .color(isLatest ? hue : VESSColor.chartLine),
                            lineWidth: isLatest ? Self.markerStroke * 1.2 : Self.markerStroke)
         }
     }

@@ -59,7 +59,8 @@ enum VESSSize {
     /// A rule that sits behind chart data, such as Heart's resting line.
     static let hairlineThin: CGFloat = 0.5
     /// A dashed goal or guide line in a chart: its width and dash pattern.
-    static let guideLine: CGFloat = 1
+    /// Thinner than a 1 pt data line, so the data reads first.
+    static let guideLine: CGFloat = 0.5
     static let guideDash: [CGFloat] = [2, 3]
     /// The avatar in You's profile row.
     static let profileAvatar: CGFloat = 70

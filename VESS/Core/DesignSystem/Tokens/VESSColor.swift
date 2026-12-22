@@ -113,6 +113,10 @@ enum VESSColor {
     static let chartTrack = Color(.vessChartTrack)
     static let chartGuide = Color(.vessChartGuide)
     static let chartMuted = Color(.vessChartMuted)
+    /// A marked line chart's data line and earlier markers: tertiary ink at
+    /// 75 %, 3.25:1 (Light) and 3.50:1 (Dark) on `card`, so the data reads
+    /// above its dashed goal line.
+    static let chartLine = tertiaryText.opacity(0.75)
     /// A dashed goal or guide line over a mini chart: separator-strength
     /// ink, visible in both modes but quieter than the data. (`chartGuide`
     /// stays for grid lines; on its own it all but vanishes in Light.)
