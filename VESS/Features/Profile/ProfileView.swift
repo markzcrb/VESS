@@ -48,8 +48,9 @@ struct ProfileView: View {
                     .padding(.bottom, VESSSpacing.huge)
                 }
                 #if DEBUG
-                // `-captureScrolled`: the lower stat cards, for captures.
-                .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-captureScrolled") ? UnitPoint(x: 0.5, y: 0.2) : nil)
+                // `-captureScrolled [y]`: the lower stat cards, for captures
+                // (optional anchor 0...1 down the content; 0.2 by default).
+                .defaultScrollAnchor(Self.captureScrollAnchor)
                 #endif
                 // Back from a pushed screen keeps the list where it was.
                 .vessStableBottomInset()
@@ -87,6 +88,15 @@ struct ProfileView: View {
 
     /// The profile row: avatar, name, "Profile", to Profile. Borderless,
     /// set on the page like the rows below it.
+    #if DEBUG
+    private static var captureScrollAnchor: UnitPoint? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-captureScrolled") else { return nil }
+        let y = index + 1 < arguments.count ? Double(arguments[index + 1]) : nil
+        return UnitPoint(x: 0.5, y: y ?? 0.2)
+    }
+    #endif
+
     private func header(_ profile: UserProfile) -> some View {
         NavigationLink(value: ProfileRoute.profile) {
             // The chevron sits outside the row, so it stays at the trailing
