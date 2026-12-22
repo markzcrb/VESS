@@ -16,7 +16,19 @@ struct OnboardingFlow: View {
     @Environment(HealthDataStore.self) private var health
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var draft = OnboardingDraft()
+    /// DEBUG `-captureDraft` fills age 29, height 178 and weight 72, so the
+    /// number steps can be captured with a value next to the unit.
+    @State private var draft: OnboardingDraft = {
+        let draft = OnboardingDraft()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-captureDraft") {
+            draft.ageText = "29"
+            draft.heightText = "178"
+            draft.weightText = "72"
+        }
+        #endif
+        return draft
+    }()
     /// DEBUG `-captureShopStep` opens on Where you shop, and
     /// `-captureStep <n>` on the step with raw value n, for captures.
     @State private var step: OnboardingStep = {
