@@ -23,11 +23,15 @@ Remove (13 legacy aliases, migrate call sites): `dayWord`, `heroTitle`, `detailT
 
 Result: from 34 cases to about 10 (cases, not sizes). Tracking, line heights and the AX behaviour (caps become sentence case at AX sizes) in `VESSTextStyleModifier` stay.
 
+Stat card values on You (reference pass): about 25 pt at the default size (scaled with Dynamic Type), units close to the number's size and clearly paler instead of 60 %; the 60 % rule stays for `display` numbers elsewhere.
+
 ## 2. Spacing (8-pt grid)
 
 Today `VESSSpacing`: 4, 8, 12, 16, 20, 24, 32, 40, 48; `screenInset` 20; `section` 32.
 
 Proposal: keep 4, 8, 16, 24, 32, 48; the 20 pt screen inset stays (Today's layout is locked at 20). Retire 12 and 20 as spacing for new work; existing uses migrate screen by screen in Phases 2-6, not in a sweep. Card padding: 16 everywhere (today `md` for most cards, `sm` inside set rows).
+
+**You stat cards (reference pass, 2026-12-22, `03-you-reference.md`):** 12 pt padding (`sm`) and 8 pt (`xs`) between cards and between tiles, per `References/profile/my-statistics.png`. This overrides the 16 pt rule for the My statistics cards only.
 
 Action: keep names; add a note in the file; no deletions in Phase 1.
 
@@ -51,6 +55,8 @@ Three levels, as in the brief; no pure black card on black.
 | 1 | Card, sheet | `card` | Keep |
 | 2 | Raised control, input, chip, selected row | `fill` | Keep |
 | recess | Legend chip | `sunken` | Fold into level 0 or 2; remove if unused outside the scope |
+
+Chevrons (reference pass): full-width You stat cards carry a small grey chevron top right; tiles don't. This reverses the Phase 3 "drop the chevron" step.
 
 Borders: **none by default, to be proven first.** Light card `#FFFFFF` on canvas `#F6F6F3` is a thin step, so Phase 1 contrast-checks borderless cards in both modes and keeps `vessElevation()` or a hairline where they fail. Dark canvas `#0B0C0D`, card `#16181A`, fill `#1E2123` (not pure black) already give three levels. Today almost every card has a 1 pt `divider` stroke; new components separate by tone (level 1 on 0) and use a hairline only between rows. `borderStrong` stays for selected states. Light mode keeps the soft `vessElevation()`; dark none.
 
