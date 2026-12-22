@@ -47,7 +47,7 @@ struct ProfileView: View {
                 }
                 // Back from a pushed screen keeps the list where it was.
                 .vessStableBottomInset()
-                .vessScreenBackground()
+                .vessScreenBackground(nil)
                 .vessScrollsToTopOnReselect()
                 .vessTabBarFade()
                 .vessStatusBarBackdrop()
@@ -373,7 +373,7 @@ struct ProfilePage<Content: View>: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
         }
-        .vessScreenBackground()
+        .vessScreenBackground(nil)
         .vessDetailTitle(title)
         .vessHidesTabBar()
     }

@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// A My statistics card on You: a metric icon and tracked-caps title with a
-/// chevron, a big rounded number with its unit in secondary text, one line
+/// A My statistics card on You: a metric icon and tracked-caps title, a big
+/// rounded number with its unit in secondary text, one line
 /// below it, and a tiny chart. Tiles (two side by side) put the chart under
 /// the number; wide cards put it on the right. Without data the card says so
 /// in a short line and, at most, offers one action in the link accent; it
-/// never shows zeros standing in for data.
+/// never shows zeros standing in for data. The card is borderless: it sits
+/// on the canvas by tone, with soft elevation in light mode only.
 ///
 /// `small`, `medium` and `large` are the overhaul's sizes (opt-in; `tile`
 /// and `wide` render as before): the number in `VESSNumberWithUnit`
@@ -83,24 +84,27 @@ struct VESSStatCard<Chart: View>: View {
     // MARK: Tile and wide
 
     private var card: some View {
-        VESSCard(padding: VESSSpacing.md) {
-            VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                header
-                if layout == .wide && !showsChartBelow {
-                    HStack(alignment: .bottom, spacing: VESSSpacing.md) {
-                        main
-                        Spacer(minLength: 0)
-                        if hasValue {
-                            chart.frame(width: wideChartWidth, height: wideChartHeight)
-                        }
-                    }
-                } else {
+        let shape = RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous)
+        return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            header
+            if layout == .wide && !showsChartBelow {
+                HStack(alignment: .bottom, spacing: VESSSpacing.md) {
                     main
+                    Spacer(minLength: 0)
+                    if hasValue {
+                        chart.frame(width: wideChartWidth, height: wideChartHeight)
+                    }
                 }
+            } else {
+                main
             }
-            .frame(maxHeight: .infinity, alignment: .topLeading)
         }
-        .contentShape(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+        .frame(maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(VESSSpacing.md)
+        // The shadow belongs to the card shape only, not to every text layer.
+        .background { shape.fill(VESSColor.card).vessElevation() }
+        .contentShape(shape)
     }
 
     /// Tiles, and every card at accessibility sizes, stack their content.
@@ -117,10 +121,7 @@ struct VESSStatCard<Chart: View>: View {
                 .vessTextStyle(.labelCapsS)
                 .foregroundStyle(VESSColor.secondaryText)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-            Spacer(minLength: VESSSpacing.xxs)
-            Image(systemName: "chevron.right")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(VESSColor.tertiaryText)
+            Spacer(minLength: 0)
         }
     }
 
