@@ -58,7 +58,7 @@ Three levels, as in the brief; no pure black card on black.
 
 Chevrons (reference pass): full-width You stat cards carry a small grey chevron top right; tiles don't. This reverses the Phase 3 "drop the chevron" step.
 
-Borders: **none by default, to be proven first.** Light card `#FFFFFF` on canvas `#F6F6F3` is a thin step, so Phase 1 contrast-checks borderless cards in both modes and keeps `vessElevation()` or a hairline where they fail. Dark canvas `#0B0C0D`, card `#16181A`, fill `#1E2123` (not pure black) already give three levels. Today almost every card has a 1 pt `divider` stroke; new components separate by tone (level 1 on 0) and use a hairline only between rows. `borderStrong` stays for selected states. Light mode keeps the soft `vessElevation()`; dark none.
+Borders: **none by default, to be proven first.** Light card `#FFFFFF` on canvas `#F6F6F3` is a thin step, so Phase 1 contrast-checks borderless cards in both modes and keeps `vessElevation()` or a hairline where they fail. Dark canvas `#0B0C0D`, card `#16181A`, fill `#1E2123` (not pure black) already give three levels. Today almost every card has a 1 pt `divider` stroke; new components separate by tone (level 1 on 0). Rows: settings, navigation, value, toggle and selection rows outside Today are one card per row (`settings-rows.png`): no hairlines, 8 pt between cards, radius 26; data tables, timelines and Today stay hairline lists (see `04-rows.md`). `borderStrong` stays for selected states. Light mode keeps the soft `vessElevation()`; dark none.
 
 Glass: only the tab bar, the W01 dock (`VESSDockedBar`, `glassEffect`) and circular icon buttons that float over scrolling content. No gradient other than `insightBorder` (existing).
 
@@ -87,7 +87,7 @@ Remove after migration: `tintLink` (alias of `accentSoft`); unused `atmos*`.
 ## 6. Iconography
 
 - SF Symbols only; custom template assets only where SF has none (`UmevaMark`, `milk-carton`).
-- One weight per context: regular in rows and chips, semibold in nav and circular buttons, filled only for state (selected tab, completed set). Today Daily goals (thin outline) sits next to You cards (filled): rows and cards both use outline-regular.
+- One weight per context: regular in rows and chips, semibold in nav and circular buttons, filled for state (selected tab, completed set) and for the leading icon of a card row (`settings-rows.png`, secondary grey). Hairline rows and cards keep outline-regular.
 - Size by context: row 20 (`VESSSize.rowIcon`), icon button 17 in a 40 pt circle (`iconButton`), tab bar system size.
 - Monochrome, colour from role; metric icons take their data hue.
 - No emoji or sparkles (existing rule).
@@ -122,7 +122,7 @@ Today (`VESSHaptic`): `add`, `threshold`, `selection`, `success`, `warning`, `er
 | MiniChart (bars, line, tick ring, hypnogram) | `VESSSparkline`, pieces in `CoachChart` | One `VESSMiniChart` with four styles and a one-line VoiceOver summary |
 | SegmentedPill, ChipRow | `VESSSegmented`, `VESSChip` | Restyle; ChipRow is new (wraps at AX) |
 | Primary/Secondary/IconButton | `VESSButtonStyle` (primary, secondary, quiet, quick, destructive); `VESSIconButton` (40 pt circle, 44 pt target) exists | Restyle on the new tokens; add a glass variant for floating use |
-| SheetHeader, SettingsRow | `VESSSheetHeader`, `VESSRow` | Restyle; grouped card rows with icon, title, value, chevron |
+| SheetHeader, SettingsRow | `VESSSheetHeader`, `VESSRow` | Restyle; one card per row (`settings-rows.png`): filled grey icon, title and value semibold, optional subtitle, thin chevron; sentence-case bold section headers |
 | Dock, confirm sheet | `VESSDockedBar`, `VESSConfirmSheet` | Move to the new tokens |
 | Chat bubble | inline in `CoachView` | Phase 4, not Phase 1 |
 

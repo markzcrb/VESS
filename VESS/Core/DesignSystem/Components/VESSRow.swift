@@ -2,8 +2,10 @@ import SwiftUI
 
 // MARK: - Hairline list
 
-/// A list of rows separated by hairlines, set directly on the page.
-/// Lists are never stacked cards: one surface, rows divided by 1 pt lines.
+/// A list of rows separated by hairlines, set directly on the page: data
+/// tables, timelines and Today. Settings, navigation, value, toggle and
+/// selection rows outside Today are one card per row instead
+/// (`settings-rows.png`, Redesign/docs/design-overhaul/04-rows.md).
 struct VESSRowGroup<Content: View>: View {
     /// Leading inset of the separators, so they align with row text.
     var dividerInset: CGFloat = 0
@@ -31,10 +33,9 @@ struct VESSRowGroup<Content: View>: View {
     }
 }
 
-/// Settings rows grouped in one rounded card (You). The only place rows
-/// sit in a card: Mark's call for the You list (2026-12-15), an exception
-/// to the hairline-list rule. Hairlines start at the row text, past the
-/// leading icon.
+/// Settings rows grouped in one rounded card (You, 2026-12-15). Hairlines
+/// start at the row text, past the leading icon. Being replaced by one card
+/// per row (`settings-rows.png`).
 ///
 /// `isBordered: false` is an overhaul proposal (opt-in, no screen uses it
 /// yet): the card without its hairline, set apart from the canvas by tone,

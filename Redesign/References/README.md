@@ -3,7 +3,7 @@
 Take structure, hierarchy, spacing and motion from these. Never copy branding, logos, colours, copy or illustrations. UMEVA keeps its own fonts, colours and voice (see Redesign/docs/design-overhaul/01-language.md).
 
 ## components/
-- settings-rows.png — grouped rows in titled cards: icon, title, value, chevron; subtitles on two-line rows. Take: row rhythm, icon size and weight, value in secondary grey.
+- settings-rows.png — each row its own card (no hairlines, 8 pt apart), under sentence-case bold section headers: filled grey icon, title and value semibold, value in secondary grey, a subtitle on two-line rows, thin chevron. Take: card rhythm, row heights (56 / 72), icon size and fill, header style. Settings, navigation, value, toggle and selection rows only; data tables and Today stay hairline.
 - data-cards-colour.jpg — small metric cards: label, big number, tiny progress bar, colour as data. Take: number vs unit vs label hierarchy, one hue per metric. Not: saturated full-card gradients.
 - dense-data-boardui.jpg — data-rich dark UI. Take: tabular numbers, quiet chrome around dense data.
 
