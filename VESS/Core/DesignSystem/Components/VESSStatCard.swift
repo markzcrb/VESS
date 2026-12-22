@@ -67,6 +67,9 @@ struct VESSStatCard<Chart: View>: View {
     @ScaledMetric(relativeTo: .body) private var tileChartHeight: CGFloat = 40
     @ScaledMetric(relativeTo: .body) private var wideChartWidth: CGFloat = 92
     @ScaledMetric(relativeTo: .body) private var wideChartHeight: CGFloat = 40
+    /// The small chart at the bottom right of a wide card.
+    @ScaledMetric(relativeTo: .body) private var cornerChartWidth: CGFloat = 56
+    @ScaledMetric(relativeTo: .body) private var cornerChartHeight: CGFloat = 44
     @ScaledMetric(relativeTo: .body) private var largeChartHeight: CGFloat = 64
 
     var body: some View {
@@ -100,11 +103,7 @@ struct VESSStatCard<Chart: View>: View {
                     main
                     Spacer(minLength: 0)
                     if hasValue {
-                        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                            chart.frame(width: wideChartWidth, height: wideChartHeight)
-                            caption
-                        }
-                        .frame(width: wideChartWidth)
+                        chart.frame(width: cornerChartWidth, height: cornerChartHeight)
                     }
                 }
             } else {
@@ -134,6 +133,13 @@ struct VESSStatCard<Chart: View>: View {
                 .foregroundStyle(VESSColor.secondaryText)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             Spacer(minLength: 0)
+            // Full-width cards only; tiles go without.
+            if layout == .wide {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(VESSColor.tertiaryText)
+                    .accessibilityHidden(true)
+            }
         }
     }
 
@@ -141,7 +147,8 @@ struct VESSStatCard<Chart: View>: View {
     private var main: some View {
         switch content {
         case .value(let value, let detail):
-            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            // Wide cards set the goal line tight under the value.
+            VStack(alignment: .leading, spacing: layout == .wide ? VESSSpacing.xxs : VESSSpacing.xs) {
                 value
                 // Decorative and small: gone at accessibility sizes.
                 if layout == .tile && !dynamicTypeSize.isAccessibilitySize {

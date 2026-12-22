@@ -611,6 +611,17 @@
     "%@ kcal above your target" : {
 
     },
+    "%@ kcal goal · %@ g protein" : {
+      "comment" : "You › Nutrition: the calorie target and today's protein, such as 2,400 kcal goal · 108 g protein.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ kcal goal · %2$@ g protein"
+          }
+        }
+      }
+    },
     "%@ kcal left" : {
 
     },
@@ -664,6 +675,9 @@
           }
         }
       }
+    },
+    "%@ L goal" : {
+      "comment" : "You › Water: the daily water target, such as 2.5 L goal."
     },
     "%@ L of water" : {
 
@@ -957,6 +971,9 @@
     },
     "%@ steps" : {
 
+    },
+    "%@ steps goal" : {
+      "comment" : "You › Steps: the daily step goal, such as 8,000 steps goal."
     },
     "%@ steps so far. By this time on a typical %@, you're at about %@. Last synced %@." : {
       "localizations" : {
@@ -4853,9 +4870,6 @@
     "Goal" : {
 
     },
-    "Goal %@ steps" : {
-
-    },
     "goal ^[%lld day](inflect: true)" : {
 
     },
@@ -6742,9 +6756,6 @@
           }
         }
       }
-    },
-    "of %@ kcal · %@ g protein" : {
-
     },
     "of %@ L" : {
 
