@@ -156,8 +156,12 @@ struct YouStatistics: View {
             let range = HeartRules.rangeToday(hours)
             if let resting {
                 let whole = HealthFormat.whole(resting)
+                // The title names the value; the VoiceOver label below starts
+                // with "Heart", so it says "resting" once.
                 VESSStatCard(
-                    systemImage: "heart", title: "Heart", tint: VESSColor.heart, layout: .tile,
+                    systemImage: "heart",
+                    title: LocalizedStringResource("Resting heart", comment: "You › Heart: the tile's caps title when it shows today's resting heart rate."),
+                    tint: VESSColor.heart, layout: .tile,
                     content: .value(
                         VESSStatValue(text: String(localized: "\(whole)\u{00A0}bpm"), numbers: [whole]),
                         detail: range.map { Self.rangeFooter($0) } ?? Text("Resting heart rate")

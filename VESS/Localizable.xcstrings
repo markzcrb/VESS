@@ -7596,6 +7596,9 @@
     "Resting energy = 10 × weight (kg) + 6.25 × height (cm) − 5 × age, + 5 for men, − 161 for women, − 78 (the midpoint) when sex isn't given. Mifflin MD, St Jeor ST et al., Am J Clin Nutr 1990;51:241–7." : {
 
     },
+    "Resting heart" : {
+      "comment" : "You › Heart: the tile's caps title when it shows today's resting heart rate."
+    },
     "Resting heart and stress patterns" : {
 
     },
