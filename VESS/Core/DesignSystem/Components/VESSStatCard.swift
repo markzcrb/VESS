@@ -40,15 +40,6 @@ struct VESSStatCard<Chart: View>: View {
         }
     }
 
-    /// How a tile or wide card draws its empty-state action.
-    enum EmptyActionStyle {
-        /// Tracked caps in the link accent.
-        case link
-        /// Drawn like `VESSButtonStyle`'s secondary capsule (the card stays
-        /// the one button), for an action that starts something.
-        case secondary
-    }
-
     enum Content {
         case value(VESSStatValue, detail: Text?)
         /// `message` says what's missing; `action` names the one thing to do.
@@ -68,7 +59,6 @@ struct VESSStatCard<Chart: View>: View {
     /// What the chart shows, read as the card's VoiceOver value (the card is
     /// one element, so the chart's own label is never reached).
     var chartSummary: Text? = nil
-    var emptyActionStyle: EmptyActionStyle = .link
     let action: () -> Void
     @ViewBuilder var chart: Chart
 
@@ -170,34 +160,17 @@ struct VESSStatCard<Chart: View>: View {
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
+                // The look of `VESSTextLink`; the card itself is the button.
                 if let actionTitle {
-                    switch emptyActionStyle {
-                    case .link:
-                        actionTitle
-                            .vessTextStyle(.labelCapsLink)
-                            .foregroundStyle(VESSColor.accent)
-                            .fixedSize(horizontal: false, vertical: true)
-                    case .secondary:
-                        secondaryAction(actionTitle)
-                    }
+                    Text("\(actionTitle) \(Image(systemName: "arrow.right"))")
+                        .vessTextStyle(.bodyM)
+                        .foregroundStyle(VESSColor.accent)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: VESSHitTarget.minimum, alignment: .leading)
                 }
             }
         }
-    }
-
-    /// The look of `VESSButtonStyle.vessSecondary`, without a nested button.
-    private func secondaryAction(_ title: Text) -> some View {
-        title
-            .vessTextStyle(.bodyMStrong)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(VESSColor.text)
-            .padding(.horizontal, VESSSpacing.lg)
-            .padding(.vertical, VESSSpacing.sm)
-            .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum)
-            .background {
-                Capsule().fill(VESSColor.fill)
-                    .overlay(Capsule().strokeBorder(VESSColor.divider))
-            }
     }
 
     private var caption: some View {
