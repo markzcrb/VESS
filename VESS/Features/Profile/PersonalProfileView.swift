@@ -20,6 +20,7 @@ struct PersonalProfileView: View {
     @State private var pickerItem: PhotosPickerItem?
     @State private var photo = ProfilePhoto.shared
     @State private var showError = false
+    @FocusState private var nameFocused: Bool
 
     private let calendar = Calendar.current
 
@@ -98,12 +99,18 @@ struct PersonalProfileView: View {
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.secondaryText)
                     .textContentType(.givenName)
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .focused($nameFocused)
                     .accessibilityLabel(Text("Name"))
                     .accessibilityIdentifier("profile.name")
                     // Saved on Return and on leaving, not per keystroke: each
                     // save also writes the iCloud mirror.
                     .onSubmit(saveName)
             }
+            // The whole row focuses the field, not only its text.
+            .onTapGesture { nameFocused = true }
         }
         .vessHairlineBottom()
     }
