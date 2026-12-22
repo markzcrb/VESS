@@ -34,3 +34,12 @@ Compared before any edit: the reference phone screen (cropped, scaled to the sam
 - Body measurements card: we have no chest/waist/hips data; Weight keeps its own card.
 - Profile photo: the initial avatar stays unless the user adds a photo.
 - Their colours, type and marketing frame.
+
+## Still different after the pass (at c704665)
+
+- Profile row top ~80 pt vs ~68 pt: the reference frame has no real status bar; ours keeps the system inset.
+- Units ~20 pt against a ~25 pt value; the reference sets them near the number's size. Kept smaller so long units ("steps", "kcal") fit the tile width at default size; still paler and ≥ 4.5:1.
+- Heart resting line is a plain rule without an end dot, and sits low when resting is near the day's minimum (real data).
+- Sleep strip shows as many blocks as recorded stage segments (4 in the sample night vs ~10 in the reference).
+- Guide lines are drawn only when the target lies within the data range ±50 %, so a far-off goal never flattens the trend (Weight 82 kg with a 65 kg goal shows no line).
+- Heart value "58 bpm" carries no visible "resting" word (VoiceOver says it); the footer follows the reference "49–142 today's range". Open for Mark.
