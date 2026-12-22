@@ -1,0 +1,92 @@
+# Rows: which screens take the card row style
+
+Reference: `Redesign/References/components/settings-rows.png`. Each settings, navigation, value, toggle or selection row becomes its own card (8 pt apart, no hairlines). Data tables, timelines, status and metric rows, strength set rows and everything under Today stay hairline.
+
+Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGroup` (grep of `VESS/`, at 675c4f0). **Mixed** means the file has both kinds: only the groups named convert.
+
+## Design system
+
+| File | Verdict | Reason |
+|---|---|---|
+| Core/DesignSystem/Components/VESSRow.swift | component | Defines the rows and groups; gets the opt-in card style |
+| Core/DesignSystem/Components/VESSSwipeActions.swift | component | Swipe must work on a card row, clipped to its radius |
+| Core/DesignSystem/Components/VESSDateSheet.swift | follows container | `VESSDateRow` is a value row and follows its group's style; the sheet itself has no list |
+| Core/DesignSystem/Components/VESSOptionRow.swift | follows container | Selection row; styled by the group it sits in |
+| Core/DesignSystem/Components/VESSHabitRow.swift | keep | Habit list with day dots (status rows); only its preview uses a group |
+| Core/DesignSystem/DesignSystemGallery.swift | gallery | Shows both styles |
+
+## Features
+
+| File | Verdict | Reason |
+|---|---|---|
+| Activity/ActivityDetailViews.swift | keep | Step and workout stats are value tables |
+| Activity/ActivityView.swift | mixed | Metric rows and Movement stats keep; the "Strength statistics" link row converts |
+| Activity/Strength/StrengthExerciseDetailView.swift | keep | Records and history are data tables |
+| Activity/Strength/StrengthExercisePicker.swift | keep | Long searchable catalogue in a sheet (table, not settings) |
+| Activity/Strength/StrengthStatsView.swift | keep | New bests list is data |
+| Activity/Strength/StrengthSummarySheet.swift | keep | Exercises with best sets are data |
+| Activity/Strength/StrengthTemplateEditor.swift | keep | Strength exercise and set rows |
+| Add/AddSupplementsContent.swift | keep | Tap-to-log status rows and an in-sheet catalogue |
+| Add/MenuScanViews.swift | keep | Dish list and dish facts are data |
+| Coach/CoachView.swift | convert | "What Coach sees" is a navigation row |
+| Cycle/CycleView.swift | mixed | "Log today" value rows convert; recent and all cycles keep (data) |
+| Habits/AddHabitSheet.swift | keep | In-sheet suggestion picker, a table of one-tap items |
+| Habits/HabitsView.swift | keep | Today's habits are status rows |
+| Health/HealthComponents.swift | convert | "Apple Health isn't sharing … Check access" is a navigation row |
+| Health/HealthViews.swift | mixed | Sleep target setting row converts; Health hub status list, sleep stages and heart readings keep (status and metric) |
+| Insights/InsightsView.swift | convert | Explore rows are navigation rows |
+| Nutrition/AddDrinkSheet.swift | keep | In-sheet drink picker |
+| Nutrition/AddFoodSheet.swift | keep | Macro entry form fields |
+| Nutrition/AlcoholView.swift | mixed | "Start an alcohol-free streak" link converts; what you logged and last 30 days keep (timeline and stats) |
+| Nutrition/CaffeineView.swift | keep | Day's caffeine log (timeline) |
+| Nutrition/CustomFoodForm.swift | keep | Barcode row inside a form |
+| Nutrition/FoodDetailView.swift | keep | Serving and facts table |
+| Nutrition/FoodSearchSheet.swift | mixed | "Other ways to add" navigation rows convert; search results keep |
+| Nutrition/HydrationView.swift | keep | Breakdown, today's drinks and last days are data and timeline |
+| Nutrition/NutrientList.swift | keep | Nutrient table |
+| Nutrition/NutritionFactsList.swift | keep | Nutrition facts table |
+| Nutrition/NutritionSections.swift | keep | Meal timeline (diary) |
+| Nutrition/NutritionView.swift | convert | "Nutrients" is a navigation row |
+| Nutrition/SavedFoodsView.swift | keep | Content list with swipe actions, not settings |
+| Onboarding/AllSetView.swift | keep | Targets are metric rows |
+| Onboarding/OnboardingSteps.swift | convert (ask first) | Answer rows are selection rows, but Phase 2 onboarding was just redesigned |
+| Plan/AddToSlotView.swift | keep | Meal picker content list |
+| Plan/GroceryViews.swift | keep | Grocery checklist and "Needed for" are data |
+| Plan/PantryView.swift | keep | Pantry items are content |
+| Plan/PlanTrainingSection.swift | keep | Training day cards and set rows |
+| Plan/PlanView.swift | keep | Meal slots are a timeline |
+| Plan/PlannedMealView.swift | keep | Ingredients table |
+| Plan/RecipeView.swift | mixed | "Nutrition facts" link converts; ingredients keep |
+| ProductCheck/ProductCheckView.swift | keep | Nutrient levels, additives, ingredients are data; locked swaps row is status |
+| ProductCheck/ProductScoreSheet.swift | keep | Sources table in a sheet |
+| Profile/AccountView.swift | convert | Account settings rows |
+| Profile/PersonalProfileView.swift | convert | Personal value rows and account rows |
+| Profile/ProfileEditViews.swift | convert | Goals (selection and value), Body (value and toggle), Nutrition preferences toggle, meal times |
+| Profile/ProfileView.swift | convert | Settings groups below My statistics (the stat cards stay) |
+| Profile/SettingsViews.swift | mixed | Apple Health, Notifications, Appearance, Help and Privacy toggles convert; Privacy's "what is stored where" facts keep (explanatory table) |
+| Profile/ShoppingLocationView.swift | convert | Country selection and value row |
+| Profile/SourcesView.swift | keep | Citations with long explanations (reference table) |
+| Profile/SupplementsView.swift | convert (ask first) | User's supplements with reminder switches: settings-like, but rows carry several controls |
+| Profile/WeightDetailView.swift | keep | Weighings are data |
+| Recipes/AIChefContent.swift | keep | Recipe results list |
+| Recipes/AddIngredientSheet.swift | keep | In-sheet search results |
+| Recipes/CreateWithAI.swift | mixed | Servings and option value rows convert; ingredients keep |
+| Recipes/MyRecipesContent.swift | keep | Recipe content list |
+| Recipes/RecipeEditorView.swift | mixed | Servings and Time value rows convert; ingredients keep |
+| Recipes/RecipesContent.swift | mixed | Collection links ("N for you") convert; recipe lists keep |
+| Shared/AIConsentSheet.swift | keep | What is sent, an explanatory list in a sheet |
+| Sober/SoberView.swift | mixed | "Log a craving" row converts; since-start and sleep stats keep |
+| Today/EnergyDetailView.swift | keep | Today is locked |
+| Today/FuelInfoSheet.swift | keep | Today is locked |
+| Today/FuelView.swift | keep | Today is locked |
+| Today/TodaySections.swift | keep | Today is locked |
+
+## Counts
+
+Features (61 files): **convert 11** (2 of them ask first), **mixed 11**, **keep 39**. Design system: 6 files (2 components, 2 that follow their container, 1 keep, the gallery).
+
+Convert: CoachView, HealthComponents, InsightsView, NutritionView, OnboardingSteps (ask first), AccountView, PersonalProfileView, ProfileEditViews, ProfileView, ShoppingLocationView, SupplementsView (ask first).
+
+Mixed (convert only the named groups): ActivityView, CycleView, HealthViews, AlcoholView, FoodSearchSheet, RecipeView, SettingsViews, CreateWithAI, RecipeEditorView, RecipesContent, SoberView.
+
+This round converts SettingsViews, ProfileView, PersonalProfileView and ProfileEditViews only.
