@@ -137,8 +137,26 @@ private struct VESSMiniChartDrawing: View, Animatable {
                        style: StrokeStyle(lineWidth: Self.guideWidth, dash: Self.guideDash))
     }
 
+    /// Share of the data's span the guide may sit beyond it; further out it
+    /// would squash the data, so it isn't drawn.
+    private static let guideReach: Double = 0.5
+    /// The smallest span, as a share of the largest value, so a flat week
+    /// still allows a nearby guide.
+    private static let minimumSpanShare: Double = 0.1
+
+    /// `reference` when it sits within the data's range padded by half its
+    /// span; otherwise nil, and the chart scales to the data alone.
+    private func guide(low: Double, high: Double) -> Double? {
+        guard let reference else { return nil }
+        let span = max(high - low, abs(high) * Self.minimumSpanShare, .ulpOfOne)
+        let reach = span * Self.guideReach
+        return (low - reach)...(high + reach) ~= reference ? reference : nil
+    }
+
     private func drawBars(_ values: [Double?], highlightsAll: Bool, in context: inout GraphicsContext, size: CGSize) {
         guard !values.isEmpty else { return }
+        // Bars grow from zero, so the range runs from zero.
+        let reference = guide(low: 0, high: values.compactMap { $0 }.max() ?? 0)
         let high = max(values.compactMap { $0 }.max() ?? 0, reference ?? 0, 1)
         let slot = size.width / CGFloat(values.count)
         let barWidth = min(slot * Self.barShare, Self.maxBarWidth)
@@ -164,8 +182,11 @@ private struct VESSMiniChartDrawing: View, Animatable {
 
     /// A thin muted line through hollow markers; the latest marker in the hue.
     private func drawMarkedLine(_ values: [Double?], in context: inout GraphicsContext, size: CGSize) {
-        let known = values.compactMap { $0 } + (reference.map { [$0] } ?? [])
-        guard let low = known.min(), let high = known.max(), !values.isEmpty else { return }
+        let data = values.compactMap { $0 }
+        guard let dataLow = data.min(), let dataHigh = data.max() else { return }
+        let reference = guide(low: dataLow, high: dataHigh)
+        let low = min(dataLow, reference ?? dataLow)
+        let high = max(dataHigh, reference ?? dataHigh)
         let inset = Self.markerDiameter / 2 + Self.markerStroke
         let width = max(size.width - 2 * inset, 0)
         let height = max(size.height - 2 * inset, 0)
@@ -204,8 +225,11 @@ private struct VESSMiniChartDrawing: View, Animatable {
     }
 
     private func drawLine(_ values: [Double?], in context: inout GraphicsContext, size: CGSize) {
-        let known = values.compactMap { $0 } + (reference.map { [$0] } ?? [])
-        guard let low = known.min(), let high = known.max(), !values.isEmpty else { return }
+        let data = values.compactMap { $0 }
+        guard let dataLow = data.min(), let dataHigh = data.max() else { return }
+        let reference = guide(low: dataLow, high: dataHigh)
+        let low = min(dataLow, reference ?? dataLow)
+        let high = max(dataHigh, reference ?? dataHigh)
         let inset = Self.dotDiameter / 2
         let width = max(size.width - 2 * inset, 0)
         let height = max(size.height - 2 * inset, 0)
