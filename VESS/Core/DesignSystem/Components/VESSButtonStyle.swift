@@ -155,14 +155,15 @@ private struct VESSIconButtonSurface: ViewModifier {
 }
 
 /// A text link: sentence case, the accent colour, normal tracking, the arrow
-/// inline so it wraps with the words. At least 44 pt tall.
+/// inline so it wraps with the words (joined to the last one by a
+/// non-breaking space, so it never sits alone). At least 44 pt tall.
 struct VESSTextLink: View {
     let title: LocalizedStringResource
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text("\(Text(title)) \(Image(systemName: "arrow.right"))")
+            Text("\(Text(title))\u{00A0}\(Image(systemName: "arrow.right"))")
                 .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.accent)
                 .multilineTextAlignment(.leading)

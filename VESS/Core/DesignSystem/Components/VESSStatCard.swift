@@ -175,7 +175,7 @@ struct VESSStatCard<Chart: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
                 // The look of `VESSTextLink`; the card itself is the button.
                 if let actionTitle {
-                    Text("\(actionTitle) \(Image(systemName: "arrow.right"))")
+                    Text("\(actionTitle)\u{00A0}\(Image(systemName: "arrow.right"))")
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.accent)
                         .multilineTextAlignment(.leading)
