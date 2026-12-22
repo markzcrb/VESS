@@ -2289,6 +2289,20 @@
     "30-day average %@ ms" : {
 
     },
+    "30-day trend, %@ kilograms" : {
+      "comment" : "VoiceOver: You › Weight mini chart when the trend is flat."
+    },
+    "30-day trend, between %@ and %@ kilograms" : {
+      "comment" : "VoiceOver: You › Weight mini chart, lowest and highest point of the smoothed trend line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "30-day trend, between %1$@ and %2$@ kilograms"
+          }
+        }
+      }
+    },
     "30-day trend: %@ kg" : {
 
     },
@@ -5489,44 +5503,30 @@
     "Last 7 days · avg %lld" : {
 
     },
-    "Last 7 days, %@ kilocalories" : {
-      "comment" : "VoiceOver: You › Nutrition mini chart when every logged day has the same energy."
-    },
     "Last 7 days, %@ liters" : {
       "comment" : "VoiceOver: You › Water mini chart when every day with drinks has the same amount."
     },
     "Last 7 days, %@ steps" : {
       "comment" : "VoiceOver: You › Steps mini chart when every day has the same count."
     },
-    "Last 7 days, from %@ to %@ kilocalories" : {
-      "comment" : "VoiceOver: You › Nutrition mini chart, lowest and highest logged day.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Last 7 days, from %1$@ to %2$@ kilocalories"
-          }
-        }
-      }
-    },
-    "Last 7 days, from %@ to %@ liters" : {
+    "Last 7 days, between %@ and %@ liters" : {
       "comment" : "VoiceOver: You › Water mini chart, lowest and highest day with drinks.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Last 7 days, from %1$@ to %2$@ liters"
+            "value" : "Last 7 days, between %1$@ and %2$@ liters"
           }
         }
       }
     },
-    "Last 7 days, from %@ to %@ steps" : {
+    "Last 7 days, between %@ and %@ steps" : {
       "comment" : "VoiceOver: You › Steps mini chart, lowest and highest day.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Last 7 days, from %1$@ to %2$@ steps"
+            "value" : "Last 7 days, between %1$@ and %2$@ steps"
           }
         }
       }
@@ -5536,20 +5536,6 @@
     },
     "Last 30 days" : {
 
-    },
-    "Last 30 days, %@ kilograms" : {
-      "comment" : "VoiceOver: You › Weight mini chart when the trend is flat."
-    },
-    "Last 30 days, from %@ to %@ kilograms" : {
-      "comment" : "VoiceOver: You › Weight mini chart, lowest and highest point.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Last 30 days, from %1$@ to %2$@ kilograms"
-          }
-        }
-      }
     },
     "Last at %@" : {
 
@@ -5709,6 +5695,20 @@
     },
     "Logged at %@ · Apple Health" : {
 
+    },
+    "Logged energy, last 7 days, %@ kilocalories" : {
+      "comment" : "VoiceOver: You › Nutrition mini chart when every logged day has the same energy."
+    },
+    "Logged energy, last 7 days, between %@ and %@ kilocalories" : {
+      "comment" : "VoiceOver: You › Nutrition mini chart, lowest and highest logged day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Logged energy, last 7 days, between %1$@ and %2$@ kilocalories"
+          }
+        }
+      }
     },
     "Logging, recipes, pantry, grocery and Apple Health stay free." : {
 
@@ -8892,13 +8892,13 @@
     "Today's drinks" : {
 
     },
-    "Today's heart rate by hour, %@ to %@ beats per minute" : {
+    "Today's heart rate by hour, between %@ and %@ beats per minute" : {
       "comment" : "VoiceOver: You › Heart mini chart, lowest and highest heart rate today.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Today's heart rate by hour, %1$@ to %2$@ beats per minute"
+            "value" : "Today's heart rate by hour, between %1$@ and %2$@ beats per minute"
           }
         }
       }

@@ -89,20 +89,21 @@ struct YouStatistics: View {
                     : String(localized: "\(rest)\u{00A0}min", comment: "You › Sleep: time asleep under an hour, such as 48 min.")
                 let span = String(localized: "\(VESSFormat.time(night.start)) – \(VESSFormat.time(night.end))", comment: "You › Sleep: fell asleep and woke, such as 11:04 PM – 6:58 AM.")
                 let spoken = Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .wide))
-                let chartSummary = Text("Sleep stages last night, \(VESSFormat.time(night.start)) to \(VESSFormat.time(night.end))",
+                // Without stage data there is no hypnogram to show or describe.
+                let segments = Self.hypnogram(SleepRules.stageSamples(of: night, in: snapshot.sleep), from: night.start, to: night.end)
+                let chartSummary: Text? = segments.isEmpty ? nil : Text("Sleep stages last night, \(VESSFormat.time(night.start)) to \(VESSFormat.time(night.end))",
                                         comment: "VoiceOver: You › Sleep mini chart, such as Sleep stages last night, 11:04 PM to 6:58 AM.")
                 VESSStatCard(
                     systemImage: "bed.double", title: "Sleep", tint: VESSColor.sleep, layout: .tile,
                     content: .value(VESSStatValue(text: value, numbers: minutes >= 60 ? [hours, rest] : [rest]), detail: Text(verbatim: span)),
                     accessibilityLabel: Text("Sleep, \(spoken) last night, \(VESSFormat.time(night.start)) to \(VESSFormat.time(night.end))"),
-                    chartCaption: Text("Last night", comment: "You › My statistics: the period a card's mini chart covers."),
+                    chartCaption: chartSummary == nil ? nil : Text("Last night", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: chartSummary,
                     action: { path.append(YouCardRoute.sleep) }
                 ) {
-                    VESSMiniChart(
-                        style: .hypnogram(Self.hypnogram(SleepRules.stageSamples(of: night, in: snapshot.sleep), from: night.start, to: night.end)),
-                        hue: VESSColor.sleep, summary: chartSummary
-                    )
+                    if let chartSummary {
+                        VESSMiniChart(style: .hypnogram(segments), hue: VESSColor.sleep, summary: chartSummary)
+                    }
                 }
                 .youZoomSource(.sleep, in: zoom)
                 .accessibilityIdentifier("you.stats.sleep")
@@ -195,21 +196,24 @@ struct YouStatistics: View {
             let week: [Double?] = Array(totals.dropLast()) + [Double(snapshot.steps)]
             if totals.last.flatMap({ $0 }) != nil || snapshot.steps > 0 {
                 let steps = VESSFormat.steps(Double(snapshot.steps))
-                let chartSummary: Text = Self.extremes(week.compactMap { $0 }.filter { $0 > 0 }, format: VESSFormat.steps).map { low, high in
+                let chartSummary: Text? = Self.extremes(week.compactMap { $0 }.filter { $0 > 0 }, format: VESSFormat.steps).map { low, high in
                     low == high
                         ? Text("Last 7 days, \(high) steps", comment: "VoiceOver: You › Steps mini chart when every day has the same count.")
-                        : Text("Last 7 days, from \(low) to \(high) steps", comment: "VoiceOver: You › Steps mini chart, lowest and highest day.")
-                } ?? Text(verbatim: "")
+                        : Text("Last 7 days, between \(low) and \(high) steps", comment: "VoiceOver: You › Steps mini chart, lowest and highest day.")
+                }
                 VESSStatCard(
                     systemImage: "figure.walk", title: "Steps", tint: VESSColor.activity,
                     content: .value(VESSStatValue(text: String(localized: "\(steps) steps"), numbers: [steps]),
                                     detail: Text("Goal \(goal) steps")),
                     accessibilityLabel: Text("Steps, \(steps) today, goal \(goal)"),
-                    chartCaption: Text("7 days", comment: "You › My statistics: the period a card's mini chart covers."),
+                    // No caption or summary over a week of zero days: nothing is drawn.
+                    chartCaption: chartSummary == nil ? nil : Text("7 days", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: chartSummary,
                     action: { path.append(YouCardRoute.steps(day: now)) }
                 ) {
-                    VESSMiniChart(style: .bars(week), hue: VESSColor.activity, summary: chartSummary)
+                    if let chartSummary {
+                        VESSMiniChart(style: .bars(week), hue: VESSColor.activity, summary: chartSummary)
+                    }
                 }
                 .youZoomSource(.steps(day: now), in: zoom)
                 .accessibilityIdentifier("you.stats.steps")
@@ -253,8 +257,8 @@ struct YouStatistics: View {
                 let protein = VESSFormat.grams(summary.consumed.proteinGrams)
                 let chartSummary: Text = Self.extremes(week.filter(\.hasEntries).map(\.nutrition.calories), format: VESSFormat.calories).map { low, high in
                     low == high
-                        ? Text("Last 7 days, \(high) kilocalories", comment: "VoiceOver: You › Nutrition mini chart when every logged day has the same energy.")
-                        : Text("Last 7 days, from \(low) to \(high) kilocalories", comment: "VoiceOver: You › Nutrition mini chart, lowest and highest logged day.")
+                        ? Text("Logged energy, last 7 days, \(high) kilocalories", comment: "VoiceOver: You › Nutrition mini chart when every logged day has the same energy.")
+                        : Text("Logged energy, last 7 days, between \(low) and \(high) kilocalories", comment: "VoiceOver: You › Nutrition mini chart, lowest and highest logged day.")
                 } ?? Text(verbatim: "")
                 VESSStatCard(
                     systemImage: "fork.knife", title: "Nutrition", tint: VESSColor.calories,
@@ -316,7 +320,7 @@ struct YouStatistics: View {
             let chartSummary: Text = Self.extremes(week.filter(\.hasDrinks).map(\.countedMilliliters), format: { VESSFormat.liters(fromMilliliters: $0) }).map { low, high in
                 low == high
                     ? Text("Last 7 days, \(high) liters", comment: "VoiceOver: You › Water mini chart when every day with drinks has the same amount.")
-                    : Text("Last 7 days, from \(low) to \(high) liters", comment: "VoiceOver: You › Water mini chart, lowest and highest day with drinks.")
+                    : Text("Last 7 days, between \(low) and \(high) liters", comment: "VoiceOver: You › Water mini chart, lowest and highest day with drinks.")
             } ?? Text(verbatim: "")
             VESSStatCard(
                 systemImage: "drop", title: "Water", tint: VESSColor.water,
@@ -421,8 +425,8 @@ struct YouStatistics: View {
             let showsChart = line.count >= 2
             let chartSummary: Text? = showsChart ? Self.extremes(line.map(\.value), format: VESSFormat.quantity).map { low, high in
                 low == high
-                    ? Text("Last 30 days, \(high) kilograms", comment: "VoiceOver: You › Weight mini chart when the trend is flat.")
-                    : Text("Last 30 days, from \(low) to \(high) kilograms", comment: "VoiceOver: You › Weight mini chart, lowest and highest point.")
+                    ? Text("30-day trend, \(high) kilograms", comment: "VoiceOver: You › Weight mini chart when the trend is flat.")
+                    : Text("30-day trend, between \(low) and \(high) kilograms", comment: "VoiceOver: You › Weight mini chart, lowest and highest point of the smoothed trend line.")
             } : nil
             VESSStatCard(
                 systemImage: "scalemass", title: "Weight", tint: VESSColor.secondaryText,
@@ -533,12 +537,12 @@ extension YouStatistics {
     }
 
     fileprivate static func heartSummary(_ range: ClosedRange<Double>) -> Text {
-        Text("Today's heart rate by hour, \(HealthFormat.whole(range.lowerBound)) to \(HealthFormat.whole(range.upperBound)) beats per minute",
+        Text("Today's heart rate by hour, between \(HealthFormat.whole(range.lowerBound)) and \(HealthFormat.whole(range.upperBound)) beats per minute",
              comment: "VoiceOver: You › Heart mini chart, lowest and highest heart rate today.")
     }
 
     /// Last night's stages for the mini hypnogram, in seconds since
-    /// bedtime. Without stage data, one bar for the night.
+    /// bedtime. Empty without stage data (in-bed or unspecified sleep only).
     fileprivate static func hypnogram(_ samples: [SleepSample], from start: Date, to end: Date) -> [VESSMiniChart.HypnogramSegment] {
         let span = max(end.timeIntervalSince(start), 1)
         let segments = samples.compactMap { sample -> VESSMiniChart.HypnogramSegment? in
@@ -556,7 +560,7 @@ extension YouStatistics {
                 end: min(max(sample.end.timeIntervalSince(start), 0), span)
             )
         }
-        return segments.isEmpty ? [VESSMiniChart.HypnogramSegment(stage: .core, start: 0, end: span)] : segments
+        return segments
     }
 }
 
