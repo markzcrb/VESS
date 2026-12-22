@@ -88,7 +88,7 @@ struct AgeStep: View {
     var onFocus: () -> Void
 
     var body: some View {
-        QuestionScaffold(title: "How old are you?", subtitle: "Used to estimate your starting targets.") {
+        QuestionScaffold(title: "How old are you?", subtitle: "Used to estimate your starting targets. You can change them anytime.") {
             VESSNumberField("Age", text: $draft.ageText, unit: "years",
                             spokenValue: Int(draft.ageText).map { String(localized: "\($0) years") },
                             focusesOnAppear: true, onFocus: onFocus)
@@ -120,7 +120,7 @@ struct HeightStep: View {
     var onFocus: () -> Void
 
     var body: some View {
-        QuestionScaffold(title: "How tall are you?", subtitle: "Used to estimate your starting targets.") {
+        QuestionScaffold(title: "How tall are you?", subtitle: "Used to estimate your starting targets. You can change them anytime.") {
             VESSNumberField("Height", text: $draft.heightText, unit: "cm",
                             spokenValue: draft.heightText.isEmpty ? nil : String(localized: "\(draft.heightText)\u{00A0}cm"),
                             focusesOnAppear: true, onFocus: onFocus)
@@ -137,7 +137,7 @@ struct WeightStep: View {
     var body: some View {
         QuestionScaffold(
             title: "What do you weigh?",
-            subtitle: "Used to estimate your starting targets. You can change it anytime."
+            subtitle: "Used to estimate your starting targets. You can change them anytime."
         ) {
             VESSNumberField("Weight", text: $draft.weightText, unit: "kg",
                             spokenValue: draft.weightText.isEmpty ? nil : String(localized: "\(draft.weightText)\u{00A0}kg"),

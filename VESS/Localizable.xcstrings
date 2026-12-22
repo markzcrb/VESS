@@ -9224,10 +9224,7 @@
     "Used only to estimate energy needs" : {
 
     },
-    "Used to estimate your starting targets." : {
-
-    },
-    "Used to estimate your starting targets. You can change it anytime." : {
+    "Used to estimate your starting targets. You can change them anytime." : {
 
     },
     "Used to pick the next meal in Discover and AI Chef. Until you set them, they're learned from when you log." : {
