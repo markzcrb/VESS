@@ -58,6 +58,8 @@ struct OnboardingFlow: View {
     /// The Age, Height or Weight field is being edited: Continue keeps
     /// room for the keyboard's Done bar below it.
     @State private var editsNumber = false
+    /// The step whose content is scrolled under the header (hairline shown).
+    @State private var scrolledStep: OnboardingStep?
     /// The Apple Health step's request is open.
     @State private var isRequestingHealth = false
     /// "Restore from Apple Health" completed its request and read.
@@ -94,8 +96,29 @@ struct OnboardingFlow: View {
     // MARK: Question screens
 
     private var questionScreen: some View {
-        VStack(spacing: 0) {
+        let shownStep = step
+        return VStack(spacing: 0) {
+            // Its own height, never squeezed: at large sizes with the keyboard
+            // up, the VStack compressed it and the scroll view's clip edge rose
+            // into the progress line, slicing the content under it. Opaque in
+            // the screen's colour, with a hairline only while content is
+            // scrolled under it.
             progressHeader
+                // Room under the progress line, so content scrolled under the
+                // header is cut clear of it. Taken from the content's top
+                // padding: nothing moves at rest.
+                .padding(.bottom, VESSSpacing.sm)
+                .fixedSize(horizontal: false, vertical: true)
+                .background {
+                    BrandBackground()
+                        .overlay(alignment: .bottom) {
+                            if scrolledStep == step {
+                                VESSHairline().transition(.opacity)
+                            }
+                        }
+                }
+                .animation(reduceMotion ? nil : VESSMotion.fade, value: scrolledStep == step)
+                .zIndex(1)
 
             // The whole scroll view is replaced per step, inside a ZStack so the
             // outgoing and incoming steps overlay each other during the
@@ -105,12 +128,23 @@ struct OnboardingFlow: View {
                 ScrollView {
                     stepContent
                         .padding(.horizontal, VESSSpacing.screenInset)
-                        .padding(.top, VESSSpacing.xl)
+                        .padding(.top, VESSSpacing.xl - VESSSpacing.sm)
                         .padding(.bottom, VESSSpacing.xl)
                 }
                 // Dragging closes the keyboard right away: while the keyboard follows
                 // the finger, the Done bar rides over the docked Continue.
                 .scrollDismissesKeyboard(.immediately)
+                // Per step: the outgoing step's scroll view can't clear or
+                // set the incoming step's hairline.
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y > -geometry.contentInsets.top
+                } action: { _, isScrolled in
+                    if isScrolled {
+                        scrolledStep = shownStep
+                    } else if scrolledStep == shownStep {
+                        scrolledStep = nil
+                    }
+                }
                 .id(step)
                 .transition(stepTransition)
             }
