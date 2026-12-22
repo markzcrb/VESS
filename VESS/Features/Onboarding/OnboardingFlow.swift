@@ -176,7 +176,12 @@ struct OnboardingFlow: View {
         // have none. A late keyboard-hide from the outgoing step can't leave
         // the flag cleared under an open number pad, and a stale flag can't
         // reserve dead space on a step without one.
-        .onChange(of: step) { editsNumber = step.asksNumber }
+        .onChange(of: step) {
+            editsNumber = step.asksNumber
+            // A step's scroll view starts at rest; a step left scrolled
+            // never reports its way back, so its hairline would return stale.
+            scrolledStep = nil
+        }
         .task {
             for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillHideNotification) {
                 editsNumber = false
