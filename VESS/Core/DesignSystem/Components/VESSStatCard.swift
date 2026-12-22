@@ -113,7 +113,7 @@ struct VESSStatCard<Chart: View>: View {
         }
         .frame(maxHeight: .infinity, alignment: .topLeading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(VESSSpacing.md)
+        .padding(VESSSpacing.sm)
         // The shadow belongs to the card shape only, not to every text layer.
         .background { shape.fill(VESSColor.card).vessElevation() }
         .contentShape(shape)
@@ -277,8 +277,8 @@ struct VESSStatValue: View {
     /// The numbers inside `text`, in order, to set large.
     let numbers: [String]
 
-    @ScaledMetric(relativeTo: .title) private var valueSize: CGFloat = VESSTextStyle.statCardValue.spec.size
-    @ScaledMetric(relativeTo: .body) private var unitSize: CGFloat = VESSTextStyle.statCardUnit.spec.size
+    @ScaledMetric(relativeTo: .title2) private var valueSize: CGFloat = VESSTextStyle.statCardValue.spec.size
+    @ScaledMetric(relativeTo: .title3) private var unitSize: CGFloat = VESSTextStyle.statCardUnit.spec.size
 
     var body: some View {
         Text(attributed)

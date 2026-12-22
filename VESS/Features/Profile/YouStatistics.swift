@@ -23,11 +23,11 @@ struct YouStatistics: View {
         let now = AppClock.now
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             VESSSectionHeader(title: "My statistics", isProminent: true)
-            VStack(spacing: VESSSpacing.sm) {
+            VStack(spacing: VESSSpacing.xs) {
                 // Side by side; stacked at accessibility sizes.
                 let tiles = dynamicTypeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(spacing: VESSSpacing.sm))
-                    : AnyLayout(HStackLayout(alignment: .top, spacing: VESSSpacing.sm))
+                    ? AnyLayout(VStackLayout(spacing: VESSSpacing.xs))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: VESSSpacing.xs))
                 tiles {
                     sleepCard(now: now)
                     heartCard(now: now)
