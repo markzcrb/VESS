@@ -147,7 +147,9 @@ struct YouStatistics: View {
         if case .data(let snapshot) = access {
             // Today's resting rate only, as on Heart; an older one is not today's.
             let resting = HeartRules.value(on: now, snapshot.restingHeartRate, calendar: calendar)
-            let range = HeartRules.rangeToday(snapshot.heartRateToday)
+            // Only today's hours: past midnight the snapshot can still hold yesterday's.
+            let hours = snapshot.heartRateToday.filter { calendar.isDate($0.start, inSameDayAs: now) }
+            let range = HeartRules.rangeToday(hours)
             if let resting {
                 let whole = HealthFormat.whole(resting)
                 VESSStatCard(
@@ -163,7 +165,7 @@ struct YouStatistics: View {
                     chartAxis: range.map { _ in Self.hourAxis },
                     action: { path.append(YouCardRoute.heart) }
                 ) {
-                    YouHeartRangeChart(hours: snapshot.heartRateToday, resting: resting)
+                    YouHeartRangeChart(hours: hours, resting: resting, calendar: calendar)
                 }
                 .youZoomSource(.heart, in: zoom)
                 .accessibilityIdentifier("you.stats.heart")
@@ -180,7 +182,7 @@ struct YouStatistics: View {
                     chartAxis: Self.hourAxis,
                     action: { path.append(YouCardRoute.heart) }
                 ) {
-                    YouHeartRangeChart(hours: snapshot.heartRateToday, resting: nil)
+                    YouHeartRangeChart(hours: hours, resting: nil, calendar: calendar)
                 }
                 .youZoomSource(.heart, in: zoom)
                 .accessibilityIdentifier("you.stats.heart")
@@ -603,6 +605,7 @@ extension YouStatistics {
 struct YouHeartRangeChart: View {
     let hours: [HourlyRange]
     let resting: Double?
+    let calendar: Calendar
 
     var body: some View {
         Canvas { context, size in
@@ -620,7 +623,6 @@ struct YouHeartRangeChart: View {
             let slots = 24
             let slot = size.width / CGFloat(slots)
             let barWidth = min(slot * 0.6, 4)
-            let calendar = Calendar.current
             let latest = hours.map(\.start).max()
             for hour in hours {
                 let index = calendar.component(.hour, from: hour.start)
