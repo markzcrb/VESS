@@ -8,6 +8,7 @@ import SwiftUI
 struct PersonalProfileView: View {
     @Environment(LocalStore.self) private var store
     @Environment(AccountStore.self) private var account
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private enum Field: String, Identifiable {
         case height, year
@@ -26,6 +27,7 @@ struct PersonalProfileView: View {
         if let profile = store.profile {
             ProfilePage(title: "Profile") {
                 top(profile)
+                nameRow
                 personal(profile)
                 accountSection
             }
@@ -64,7 +66,7 @@ struct PersonalProfileView: View {
             HStack(spacing: VESSSpacing.lg) {
                 PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
                     Text(photo.image == nil ? "Add photo" : "Change photo")
-                        .vessTextStyle(.labelCapsLink)
+                        .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.accent)
                         .frame(minHeight: VESSHitTarget.minimum)
                 }
@@ -72,7 +74,7 @@ struct PersonalProfileView: View {
                 if photo.image != nil {
                     Button { photo.remove() } label: {
                         Text("Remove photo")
-                            .vessTextStyle(.labelCapsLink)
+                            .vessTextStyle(.bodyM)
                             .foregroundStyle(VESSColor.secondaryText)
                             .frame(minHeight: VESSHitTarget.minimum)
                     }
@@ -82,14 +84,28 @@ struct PersonalProfileView: View {
             Text("Your photo stays on this iPhone.")
                 .vessTextStyle(.caption)
                 .foregroundStyle(VESSColor.tertiaryText)
-            VESSTextField("Name", text: Binding(get: { name }, set: { name = InputLimits.clamp($0, to: InputLimits.itemName) }), prompt: Text("Your name"))
-                .textContentType(.givenName)
-                .accessibilityIdentifier("profile.name")
-                // Saved on Return and on leaving, not per keystroke: each
-                // save also writes the iCloud mirror.
-                .onSubmit(saveName)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// The name as a hairline row, like the rows below it.
+    private var nameRow: some View {
+        VESSRowGroup {
+            VESSRow(title: Text("Name")) {
+                TextField("Name", text: Binding(get: { name }, set: { name = InputLimits.clamp($0, to: InputLimits.itemName) }), prompt: Text("Your name"))
+                    // At accessibility sizes the field sits under the title.
+                    .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
+                    .vessTextStyle(.bodyM)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .textContentType(.givenName)
+                    .accessibilityLabel(Text("Name"))
+                    .accessibilityIdentifier("profile.name")
+                    // Saved on Return and on leaving, not per keystroke: each
+                    // save also writes the iCloud mirror.
+                    .onSubmit(saveName)
+            }
+        }
+        .vessHairlineBottom()
     }
 
     private func saveName() {
@@ -157,7 +173,7 @@ struct PersonalProfileView: View {
                     .accessibilityIdentifier("profile.deleteAccount")
                 } else {
                     NavigationLink(value: ProfileRoute.account) {
-                        VESSListRow(title: Text("Sign in"), subtitle: Text("Needed only for Coach, photo estimates and AI Chef"))
+                        VESSListRow(title: Text("Sign in"), subtitle: Text("Needed only for Coach, photo estimates and AI Chef"), subtitleLineLimit: 3)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("profile.signIn")
