@@ -56,6 +56,8 @@ enum VESSSize {
     static let rowIcon: CGFloat = 20
     /// The avatar in You's profile row.
     static let profileAvatar: CGFloat = 70
+    /// Where it stops growing with Dynamic Type (1.3×), so the name keeps the width.
+    static let profileAvatarMax: CGFloat = 91
     /// The canvas fade behind the floating tab bar, from the bar's top up.
     static let tabBarFade: CGFloat = 120
     /// The floating Done bar over a number pad (iOS 26+).

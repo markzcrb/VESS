@@ -163,7 +163,7 @@ struct ProfileView: View {
                     subtitle: Text("Profile"),
                     titleStyle: .titleL
                 ) {
-                    ProfileAvatar(name: profile.name, size: avatarSize)
+                    ProfileAvatar(name: profile.name, size: min(avatarSize, VESSSize.profileAvatarMax))
                 } trailing: {
                     EmptyView()
                 }
