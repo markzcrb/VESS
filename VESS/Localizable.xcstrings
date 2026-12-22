@@ -1008,6 +1008,9 @@
     "%@ today" : {
 
     },
+    "%@ today's range" : {
+      "comment" : "You › Heart: today's lowest and highest heart rate, such as 49–142 today's range."
+    },
     "%@ Your quietest day is usually %@." : {
       "localizations" : {
         "en" : {
@@ -5558,7 +5561,7 @@
 
     },
     "Last night" : {
-      "comment" : "You › My statistics: the period a card's mini chart covers."
+      "comment" : "You › Sleep: the footer under last night's stage strip."
     },
     "Last night is your main sleep that ended between 03:00 and 14:00 today. Naps don't count." : {
 
@@ -7398,12 +7401,6 @@
     "Quiet hours to" : {
 
     },
-    "Range" : {
-      "comment" : "You › Heart: under today's lowest and highest heart rate, captioned Today."
-    },
-    "Range %@" : {
-      "comment" : "You › Heart: today's lowest and highest heart rate, such as Range 49–142."
-    },
     "Range today" : {
 
     },
@@ -8916,6 +8913,9 @@
           }
         }
       }
+    },
+    "Today's range" : {
+      "comment" : "You › Heart: under today's lowest and highest heart rate, such as 49–142 bpm."
     },
     "today's summary" : {
 

@@ -141,18 +141,16 @@ struct YouStatistics: View {
                     systemImage: "heart", title: "Heart", tint: VESSColor.heart, layout: .tile,
                     content: .value(
                         VESSStatValue(text: String(localized: "\(whole)\u{00A0}bpm"), numbers: [whole]),
-                        detail: range.map {
-                            Text("Range \(HealthFormat.range($0))", comment: "You › Heart: today's lowest and highest heart rate, such as Range 49–142.")
-                        } ?? Text("Resting heart rate")
+                        detail: range.map { Self.rangeFooter($0) } ?? Text("Resting heart rate")
                     ),
                     accessibilityLabel: range.map {
                         Text("Heart, resting heart rate \(whole) beats per minute, today's range \(HealthFormat.whole($0.lowerBound)) to \(HealthFormat.whole($0.upperBound))")
                     } ?? Text("Heart, resting heart rate \(whole) beats per minute"),
-                    chartCaption: range.map { _ in Text("Today", comment: "You › My statistics: the period a card's mini chart covers.") },
                     chartSummary: range.map { Self.heartSummary($0) },
+                    chartAxis: range.map { _ in Self.hourAxis },
                     action: { path.append(YouCardRoute.heart) }
                 ) {
-                    YouHeartRangeChart(hours: snapshot.heartRateToday)
+                    YouHeartRangeChart(hours: snapshot.heartRateToday, resting: resting)
                 }
                 .youZoomSource(.heart, in: zoom)
                 .accessibilityIdentifier("you.stats.heart")
@@ -162,13 +160,14 @@ struct YouStatistics: View {
                 VESSStatCard(
                     systemImage: "heart", title: "Heart", tint: VESSColor.heart, layout: .tile,
                     content: .value(VESSStatValue(text: String(localized: "\(HealthFormat.range(range))\u{00A0}bpm"), numbers: [low, high]),
-                                    detail: Text("Range", comment: "You › Heart: under today's lowest and highest heart rate, captioned Today.")),
+                                    // The value is the range, so the footer only names it.
+                                    detail: Text("Today's range", comment: "You › Heart: under today's lowest and highest heart rate, such as 49–142 bpm.")),
                     accessibilityLabel: Text("Heart, today's range \(low) to \(high) beats per minute"),
-                    chartCaption: Text("Today", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: Self.heartSummary(range),
+                    chartAxis: Self.hourAxis,
                     action: { path.append(YouCardRoute.heart) }
                 ) {
-                    YouHeartRangeChart(hours: snapshot.heartRateToday)
+                    YouHeartRangeChart(hours: snapshot.heartRateToday, resting: nil)
                 }
                 .youZoomSource(.heart, in: zoom)
                 .accessibilityIdentifier("you.stats.heart")
@@ -543,6 +542,23 @@ extension YouStatistics {
         return (format(low), format(high))
     }
 
+    /// "49–142 today's range": one phrase, the numbers in primary ink and bold.
+    fileprivate static func rangeFooter(_ range: ClosedRange<Double>) -> Text {
+        let numbers = HealthFormat.range(range)
+        var phrase = AttributedString(localized: "\(numbers) today's range",
+                                      comment: "You › Heart: today's lowest and highest heart rate, such as 49–142 today's range.")
+        if let span = phrase.range(of: numbers) {
+            phrase[span].foregroundColor = VESSColor.text
+            phrase[span].inlinePresentationIntent = .stronglyEmphasized
+        }
+        return Text(phrase)
+    }
+
+    /// Hours 0, 6, 12 and 18 under the heart chart's 24 hourly slots.
+    fileprivate static var hourAxis: VESSStatCard<YouHeartRangeChart>.ChartAxis {
+        .columns([0, 6, 12, 18].map { Text(verbatim: $0.formatted()) })
+    }
+
     fileprivate static func heartSummary(_ range: ClosedRange<Double>) -> Text {
         Text("Today's heart rate by hour, between \(HealthFormat.whole(range.lowerBound)) and \(HealthFormat.whole(range.upperBound)) beats per minute",
              comment: "VoiceOver: You › Heart mini chart, lowest and highest heart rate today.")
@@ -574,14 +590,25 @@ extension YouStatistics {
 // MARK: - Charts
 
 /// Today's heart rate, lowest to highest per hour, as thin range bars. The
-/// latest hour in the heart hue, earlier ones softer, as on Heart. Decorative.
+/// latest hour in the heart hue, earlier ones softer, as on Heart; a thin
+/// line at today's resting rate when there is one. Decorative.
 struct YouHeartRangeChart: View {
     let hours: [HourlyRange]
+    let resting: Double?
 
     var body: some View {
         Canvas { context, size in
-            guard let low = hours.map(\.min).min(), let high = hours.map(\.max).max() else { return }
+            guard let lowest = hours.map(\.min).min(), let highest = hours.map(\.max).max() else { return }
+            let low = min(lowest, resting ?? lowest)
+            let high = max(highest, resting ?? highest)
             let span = max(high - low, 1)
+            if let resting {
+                let y = size.height * CGFloat(1 - (resting - low) / span)
+                var line = Path()
+                line.move(to: CGPoint(x: 0, y: y))
+                line.addLine(to: CGPoint(x: size.width, y: y))
+                context.stroke(line, with: .color(VESSColor.secondaryText), lineWidth: 1)
+            }
             let slots = 24
             let slot = size.width / CGFloat(slots)
             let barWidth = min(slot * 0.6, 4)
