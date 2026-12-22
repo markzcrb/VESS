@@ -23,6 +23,13 @@ struct ProfileView: View {
     /// The centred YOU title shows once the profile row is under the bar.
     @State private var showsTitle = false
     @State private var headerHeight: CGFloat = 0
+    /// The page starts under the transparent bar, just below the status
+    /// bar: both measured, the status bar on the stack and the status bar
+    /// plus the navigation bar on the page.
+    @State private var statusBarInset: CGFloat = 0
+    @State private var barInset: CGFloat = 0
+    /// Anything scrolled under the status bar: its strip turns opaque.
+    @State private var isScrolled = false
     @ScaledMetric(relativeTo: .title2) private var avatarSize = VESSSize.profileAvatar
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -53,16 +60,34 @@ struct ProfileView: View {
                     .padding(.top, VESSSpacing.xxs)
                     .padding(.bottom, VESSSpacing.huge)
                 }
-                .onScrollGeometryChange(for: Bool.self) { geometry in
-                    geometry.contentOffset.y + geometry.contentInsets.top > VESSSpacing.xxs + headerHeight
-                } action: { _, under in
-                    guard under != showsTitle else { return }
+                .contentMargins(.top, statusBarInset, for: .scrollContent)
+                .contentMargins(.top, barInset, for: .scrollIndicators)
+                // Our own backdrop below; the system edge would cover the row at rest.
+                .vessScrollEdgeEffectHidden(for: .top)
+                .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                    geometry.contentOffset.y + geometry.contentInsets.top
+                } action: { _, scrolled in
+                    // The title once the row is past the navigation bar.
+                    let navigationBar = max(barInset - statusBarInset, 0)
+                    let under = scrolled > VESSSpacing.xxs + headerHeight - navigationBar
+                    let scrolledUnder = scrolled > 0
+                    guard under != showsTitle || scrolledUnder != isScrolled else { return }
                     if reduceMotion {
                         showsTitle = under
+                        isScrolled = scrolledUnder
                     } else {
-                        withAnimation(VESSMotion.fade) { showsTitle = under }
+                        withAnimation(VESSMotion.fade) {
+                            showsTitle = under
+                            isScrolled = scrolledUnder
+                        }
                     }
                 }
+                .ignoresSafeArea(.container, edges: .top)
+                // Measured outside the page, which ignores the top safe area.
+                .background {
+                    Color.clear.onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { barInset = $0 }
+                }
+                .overlay(alignment: .top) { youBarBackdrop }
                 #if DEBUG
                 // `-captureScrolled [y]`: the lower stat cards, for captures
                 // (optional anchor 0...1 down the content; 0.2 by default).
@@ -70,10 +95,9 @@ struct ProfileView: View {
                 #endif
                 // Back from a pushed screen keeps the list where it was.
                 .vessStableBottomInset()
-                .vessScreenBackground(nil)
+                .vessScreenBackground(nil, clipsUnderBar: false)
                 .vessScrollsToTopOnReselect()
                 .vessTabBarFade()
-                .vessStatusBarBackdrop()
                 // The centred YOU title appears once the profile row has
                 // scrolled under the bar; at rest the row leads the page.
                 .vessDetailTitle("You", showsTitle: showsTitle)
@@ -88,6 +112,7 @@ struct ProfileView: View {
                 .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { statusBarInset = $0 }
         #if DEBUG
         // `-captureProfile`: You › Profile for captures.
         .onAppear {
@@ -100,6 +125,21 @@ struct ProfileView: View {
             NotificationResponder.shared.openedSupplements()
             path = NavigationPath([ProfileRoute.supplements])
         }
+    }
+
+    /// Opaque behind the status bar once anything scrolls under it, and
+    /// behind the navigation bar too once the title shows, so no text is
+    /// ever visible behind them.
+    private var youBarBackdrop: some View {
+        VESSColor.background
+            .frame(height: showsTitle ? barInset : (isScrolled ? statusBarInset : 0))
+            .overlay(alignment: .bottom) {
+                if showsTitle { VESSHairline() }
+            }
+            .frame(maxWidth: .infinity)
+            .ignoresSafeArea(.container, edges: .top)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     /// The profile row: avatar, name, "Profile", to Profile. Borderless,
