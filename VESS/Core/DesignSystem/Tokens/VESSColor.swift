@@ -32,6 +32,10 @@ enum VESSColor {
     static let tertiaryText = Color(.vessTertiaryText)
     /// Axis ticks, dividers and other marks. Never use for text.
     static let decorative = Color(.vessDecorative)
+    /// A stat card's unit ("steps", "kcal"): paler than `secondaryText`,
+    /// still 4.70:1 (Light) and 4.66:1 (Dark) on `card`. Tertiary text with a
+    /// fifth of the decorative ink, mixed in sRGB.
+    static let statUnitText = tertiaryText.mix(with: decorative, by: 0.2, in: .device)
 
     // MARK: Accent
 

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A My statistics card on You: a metric icon and tracked-caps title, a big
-/// rounded number with its unit in secondary text, one line
+/// rounded number with its unit near its size but paler, one line
 /// below it, and a tiny chart. Tiles (two side by side) put the chart under
 /// the number; wide cards put it on the right. Without data the card says so
 /// in a short line and, at most, offers one action in the link accent; it
@@ -312,19 +312,27 @@ struct VESSStatValue: View {
     let numbers: [String]
 
     @ScaledMetric(relativeTo: .title2) private var valueSize: CGFloat = VESSTextStyle.statCardValue.spec.size
-    @ScaledMetric(relativeTo: .title3) private var unitSize: CGFloat = VESSTextStyle.statCardUnit.spec.size
+    @ScaledMetric(relativeTo: .title2) private var unitSize: CGFloat = VESSTextStyle.statCardUnit.spec.size
+    @ScaledMetric(relativeTo: .title2) private var compactUnitSize: CGFloat = VESSTextStyle.statCardUnitCompact.spec.size
 
     var body: some View {
-        Text(attributed)
-            .fixedSize(horizontal: false, vertical: true)
+        // The unit near the number's size while the phrase fits on one line;
+        // a size down where it would wrap (a half-width tile), wrapping
+        // between words as before at accessibility sizes.
+        ViewThatFits(in: .horizontal) {
+            Text(attributed(unit: .statCardUnit, size: unitSize))
+                .lineLimit(1)
+            Text(attributed(unit: .statCardUnitCompact, size: compactUnitSize))
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
-    private var attributed: AttributedString {
+    private func attributed(unit: VESSTextStyle, size unitSize: CGFloat) -> AttributedString {
         let valueSpec = VESSTextStyle.statCardValue.spec
-        let unitSpec = VESSTextStyle.statCardUnit.spec
+        let unitSpec = unit.spec
         var string = AttributedString(text)
         string.font = unitSpec.font(size: unitSize)
-        string.foregroundColor = VESSColor.secondaryText
+        string.foregroundColor = VESSColor.statUnitText
         string.tracking = unitSize * unitSpec.trackingPercent / 100
         var searchStart = string.startIndex
         for number in numbers {
