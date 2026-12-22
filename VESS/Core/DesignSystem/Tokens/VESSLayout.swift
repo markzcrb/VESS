@@ -58,6 +58,9 @@ enum VESSSize {
     static let hairline: CGFloat = 1
     /// A rule that sits behind chart data, such as Heart's resting line.
     static let hairlineThin: CGFloat = 0.5
+    /// A dashed goal or guide line in a chart: its width and dash pattern.
+    static let guideLine: CGFloat = 1
+    static let guideDash: [CGFloat] = [2, 3]
     /// The avatar in You's profile row.
     static let profileAvatar: CGFloat = 70
     /// Where it stops growing with Dynamic Type (1.3×), so the name keeps the width.

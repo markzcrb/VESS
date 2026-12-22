@@ -109,6 +109,10 @@ enum VESSColor {
     static let chartTrack = Color(.vessChartTrack)
     static let chartGuide = Color(.vessChartGuide)
     static let chartMuted = Color(.vessChartMuted)
+    /// A dashed goal or guide line over a mini chart: separator-strength
+    /// ink, visible in both modes but quieter than the data. (`chartGuide`
+    /// stays for grid lines; on its own it all but vanishes in Light.)
+    static let chartGoal = decorative
 
     // MARK: Atmosphere
     // Top-of-screen tint behind a metric's detail screen.

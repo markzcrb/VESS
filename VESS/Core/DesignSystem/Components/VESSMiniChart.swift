@@ -101,8 +101,6 @@ private struct VESSMiniChartDrawing: View, Animatable {
     private static let lineWidth: CGFloat = 1.5
     private static let lineOpacity: Double = 0.6
     private static let dotDiameter: CGFloat = 6
-    private static let guideWidth: CGFloat = 1
-    private static let guideDash: [CGFloat] = [2, 3]
     /// Tick length and width as shares of the dial's radius.
     private static let tickLength: CGFloat = 0.16
     private static let tickWidth: CGFloat = 0.035
@@ -134,8 +132,8 @@ private struct VESSMiniChartDrawing: View, Animatable {
         var guide = Path()
         guide.move(to: CGPoint(x: 0, y: y))
         guide.addLine(to: CGPoint(x: width, y: y))
-        context.stroke(guide, with: .color(VESSColor.chartGuide),
-                       style: StrokeStyle(lineWidth: Self.guideWidth, dash: Self.guideDash))
+        context.stroke(guide, with: .color(VESSColor.chartGoal),
+                       style: StrokeStyle(lineWidth: VESSSize.guideLine, dash: VESSSize.guideDash))
     }
 
     /// Share of the data's span the guide may sit beyond it; further out it
