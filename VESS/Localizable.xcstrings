@@ -2254,7 +2254,7 @@
       "comment" : "Range chip: six months. Keep it two or three characters."
     },
     "7 days" : {
-
+      "comment" : "You › My statistics: the period a card's mini chart covers."
     },
     "7- and 30-day nutrient averages are part of UMEVA+." : {
 
@@ -2278,7 +2278,7 @@
 
     },
     "30 days" : {
-
+      "comment" : "You › My statistics: the period a card's mini chart covers."
     },
     "30 minutes after a main meal's usual time, only if it isn't logged" : {
 
@@ -5489,11 +5489,67 @@
     "Last 7 days · avg %lld" : {
 
     },
+    "Last 7 days, %@ kilocalories" : {
+      "comment" : "VoiceOver: You › Nutrition mini chart when every logged day has the same energy."
+    },
+    "Last 7 days, %@ liters" : {
+      "comment" : "VoiceOver: You › Water mini chart when every day with drinks has the same amount."
+    },
+    "Last 7 days, %@ steps" : {
+      "comment" : "VoiceOver: You › Steps mini chart when every day has the same count."
+    },
+    "Last 7 days, from %@ to %@ kilocalories" : {
+      "comment" : "VoiceOver: You › Nutrition mini chart, lowest and highest logged day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Last 7 days, from %1$@ to %2$@ kilocalories"
+          }
+        }
+      }
+    },
+    "Last 7 days, from %@ to %@ liters" : {
+      "comment" : "VoiceOver: You › Water mini chart, lowest and highest day with drinks.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Last 7 days, from %1$@ to %2$@ liters"
+          }
+        }
+      }
+    },
+    "Last 7 days, from %@ to %@ steps" : {
+      "comment" : "VoiceOver: You › Steps mini chart, lowest and highest day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Last 7 days, from %1$@ to %2$@ steps"
+          }
+        }
+      }
+    },
     "Last 7 nights" : {
 
     },
     "Last 30 days" : {
 
+    },
+    "Last 30 days, %@ kilograms" : {
+      "comment" : "VoiceOver: You › Weight mini chart when the trend is flat."
+    },
+    "Last 30 days, from %@ to %@ kilograms" : {
+      "comment" : "VoiceOver: You › Weight mini chart, lowest and highest point.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Last 30 days, from %1$@ to %2$@ kilograms"
+          }
+        }
+      }
     },
     "Last at %@" : {
 
@@ -5505,7 +5561,7 @@
 
     },
     "Last night" : {
-
+      "comment" : "You › My statistics: the period a card's mini chart covers."
     },
     "Last night is your main sleep that ended between 03:00 and 14:00 today. Naps don't count." : {
 
@@ -7946,6 +8002,17 @@
     "Sleep last night" : {
 
     },
+    "Sleep stages last night, %@ to %@" : {
+      "comment" : "VoiceOver: You › Sleep mini chart, such as Sleep stages last night, 11:04 PM to 6:58 AM.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sleep stages last night, %1$@ to %2$@"
+          }
+        }
+      }
+    },
     "Sleep target" : {
 
     },
@@ -8695,7 +8762,7 @@
 
     },
     "This week" : {
-
+      "comment" : "You › My statistics: the period a card's mini chart covers."
     },
     "This week · %@" : {
 
@@ -8709,6 +8776,9 @@
           }
         }
       }
+    },
+    "This week, highest daily volume %@" : {
+      "comment" : "VoiceOver: You › Strength mini chart, such as This week, highest daily volume 4,200 kg."
     },
     "this week's strength workouts: each session's date, minutes, muscle groups, sets and volume, personal bests with the exercise name and estimated max, and planned workouts with the names you gave them" : {
 
@@ -8774,7 +8844,7 @@
 
     },
     "Today" : {
-
+      "comment" : "You › My statistics: the period a card's mini chart covers."
     },
     "Today · %@" : {
 
@@ -8821,6 +8891,17 @@
     },
     "Today's drinks" : {
 
+    },
+    "Today's heart rate by hour, %@ to %@ beats per minute" : {
+      "comment" : "VoiceOver: You › Heart mini chart, lowest and highest heart rate today.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Today's heart rate by hour, %1$@ to %2$@ beats per minute"
+          }
+        }
+      }
     },
     "Today's range" : {
 

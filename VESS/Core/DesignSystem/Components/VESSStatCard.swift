@@ -53,6 +53,12 @@ struct VESSStatCard<Chart: View>: View {
     var layout: Layout = .wide
     let content: Content
     let accessibilityLabel: Text
+    /// Tile and wide: the period the chart covers ("7 days"), in small
+    /// tertiary text under the chart. Gone with the chart at accessibility sizes.
+    var chartCaption: Text? = nil
+    /// What the chart shows, read as the card's VoiceOver value (the card is
+    /// one element, so the chart's own label is never reached).
+    var chartSummary: Text? = nil
     let action: () -> Void
     @ViewBuilder var chart: Chart
 
@@ -73,6 +79,7 @@ struct VESSStatCard<Chart: View>: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(chartSummary ?? Text(verbatim: ""))
         .accessibilityAddTraits(.isButton)
     }
 
@@ -92,7 +99,11 @@ struct VESSStatCard<Chart: View>: View {
                     main
                     Spacer(minLength: 0)
                     if hasValue {
-                        chart.frame(width: wideChartWidth, height: wideChartHeight)
+                        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                            chart.frame(width: wideChartWidth, height: wideChartHeight)
+                            caption
+                        }
+                        .frame(width: wideChartWidth)
                     }
                 }
             } else {
@@ -133,7 +144,10 @@ struct VESSStatCard<Chart: View>: View {
                 value
                 // Decorative and small: gone at accessibility sizes.
                 if layout == .tile && !dynamicTypeSize.isAccessibilitySize {
-                    chart.frame(maxWidth: .infinity).frame(height: tileChartHeight)
+                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                        chart.frame(maxWidth: .infinity).frame(height: tileChartHeight)
+                        caption
+                    }
                 }
                 detail?
                     .vessTextStyle(.bodyS)
@@ -152,6 +166,13 @@ struct VESSStatCard<Chart: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    private var caption: some View {
+        chartCaption?
+            .vessTextStyle(.caption)
+            .foregroundStyle(VESSColor.tertiaryText)
+            .lineLimit(1)
     }
 
     // MARK: Small, medium and large
