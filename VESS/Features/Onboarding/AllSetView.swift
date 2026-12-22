@@ -178,11 +178,10 @@ struct AllSetView: View {
             let number = VESSFormat.liters(fromMilliliters: milliliters)
             return VESSNumberWithUnit(String(localized: "\(number)\u{00A0}L"), number: number, style: .numberRow)
         case .steps(let steps):
-            // VESSFormat's grouping, as the other rows ("2 400"); a %lld plural
-            // would group by the catalog's locale instead ("8,000"). A steps
-            // target is never 1.
+            // The number alone ("8 000"): the row title already says Steps.
+            // VESSFormat's grouping, as the other rows.
             let number = VESSFormat.steps(Double(steps))
-            return VESSNumberWithUnit(String(localized: "\(number) steps"), number: number, style: .numberRow)
+            return VESSNumberWithUnit(number, number: number, style: .numberRow)
         case .sleep(let minutes):
             // "8 h" for whole hours, "7 h 30" otherwise.
             let hours = (minutes / 60).formatted()
