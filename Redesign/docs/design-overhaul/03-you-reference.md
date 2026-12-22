@@ -35,11 +35,13 @@ Compared before any edit: the reference phone screen (cropped, scaled to the sam
 - Profile photo: the initial avatar stays unless the user adds a photo.
 - Their colours, type and marketing frame.
 
-## Still different after the pass (at c704665)
+## Still different after the polish pass (at a5fb5b7)
+
+Polish done: series over 7 points draw a plain line with only the latest marker (Weight); the heart resting line is a 0.5 pt muted rule behind the bars; goal dashes use `chartGoal` at 0.5 pt (2.68:1 Light, 2.87:1 Dark), quieter than the data line `chartLine` (3.25:1 / 3.50:1); units 23 pt against the 25 pt value in `statUnitText` (4.70:1 / 4.66:1), 20 pt fallback only where the tile would wrap; the Strength empty card has the wide-card height with the link on the goal line's row; the Heart tile reads "Resting heart" when it shows a resting value.
 
 - Profile row top ~80 pt vs ~68 pt: the reference frame has no real status bar; ours keeps the system inset.
-- Units ~20 pt against a ~25 pt value; the reference sets them near the number's size. Kept smaller so long units ("steps", "kcal") fit the tile width at default size; still paler and ≥ 4.5:1.
-- Heart resting line is a plain rule without an end dot, and sits low when resting is near the day's minimum (real data).
+- Units are a little smaller than in the reference (23 vs ~25 pt) so contrast and tile width hold.
+- Heart resting line has no end dot; it sits low when resting is near the day's minimum (real data).
 - Sleep strip shows as many blocks as recorded stage segments (4 in the sample night vs ~10 in the reference).
-- Guide lines are drawn only when the target lies within the data range ±50 %, so a far-off goal never flattens the trend (Weight 82 kg with a 65 kg goal shows no line).
-- Heart value "58 bpm" carries no visible "resting" word (VoiceOver says it); the footer follows the reference "49–142 today's range". Open for Mark.
+- Guide lines are drawn only when the target lies within the data range ±50 %, so a far-off goal never flattens the trend.
+- Strength empty card leaves the value row empty above the link, so the card keeps the wide-card height.
