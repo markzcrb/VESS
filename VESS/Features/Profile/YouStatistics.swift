@@ -604,8 +604,9 @@ extension YouStatistics {
 // MARK: - Charts
 
 /// Today's heart rate, lowest to highest per hour, as thin range bars. The
-/// latest hour in the heart hue, earlier ones softer, as on Heart; a thin
-/// line at today's resting rate when there is one. Decorative.
+/// latest hour in the heart hue, earlier ones softer, as on Heart; a quiet
+/// hairline at today's resting rate when there is one, behind the bars.
+/// Decorative.
 struct YouHeartRangeChart: View {
     let hours: [HourlyRange]
     let resting: Double?
@@ -622,7 +623,7 @@ struct YouHeartRangeChart: View {
                 var line = Path()
                 line.move(to: CGPoint(x: 0, y: y))
                 line.addLine(to: CGPoint(x: size.width, y: y))
-                context.stroke(line, with: .color(VESSColor.secondaryText), lineWidth: VESSSize.hairline)
+                context.stroke(line, with: .color(VESSColor.chartMuted), lineWidth: VESSSize.hairlineThin)
             }
             let slots = 24
             let slot = size.width / CGFloat(slots)
@@ -633,8 +634,11 @@ struct YouHeartRangeChart: View {
                 let top = size.height * CGFloat(1 - (hour.max - low) / span)
                 let bottom = size.height * CGFloat(1 - (hour.min - low) / span)
                 let rect = CGRect(x: slot * CGFloat(index) + (slot - barWidth) / 2, y: top, width: barWidth, height: max(bottom - top, barWidth))
-                context.fill(Path(roundedRect: rect, cornerRadius: barWidth / 2),
-                             with: .color(hour.start == latest ? VESSColor.heart : VESSColor.heart.opacity(0.5)))
+                let bar = Path(roundedRect: rect, cornerRadius: barWidth / 2)
+                // The softer bars are translucent: the card first, so the
+                // resting line stays behind them instead of showing through.
+                context.fill(bar, with: .color(VESSColor.card))
+                context.fill(bar, with: .color(hour.start == latest ? VESSColor.heart : VESSColor.heart.opacity(0.5)))
             }
         }
         .accessibilityHidden(true)
