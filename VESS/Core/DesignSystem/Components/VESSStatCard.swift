@@ -60,10 +60,6 @@ struct VESSStatCard<Chart: View>: View {
     var layout: Layout = .wide
     let content: Content
     let accessibilityLabel: Text
-    /// Tile and wide: the period the chart covers ("7 days"), in small
-    /// tertiary text under the chart. At accessibility sizes, where the
-    /// chart goes, it stays under the value.
-    var chartCaption: Text? = nil
     /// What the chart shows, read as the card's VoiceOver value (the card is
     /// one element, so the chart's own label is never reached).
     var chartSummary: Text? = nil
@@ -164,12 +160,7 @@ struct VESSStatCard<Chart: View>: View {
                     VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                         chart.frame(maxWidth: .infinity).frame(height: tileChartHeight)
                         axis
-                        caption
                     }
-                }
-                // Without the chart, the period still shows, under the value.
-                if dynamicTypeSize.isAccessibilitySize {
-                    caption
                 }
                 detail?
                     .vessTextStyle(.bodyS)
@@ -215,13 +206,6 @@ struct VESSStatCard<Chart: View>: View {
         case nil:
             EmptyView()
         }
-    }
-
-    private var caption: some View {
-        chartCaption?
-            .vessTextStyle(.caption)
-            .foregroundStyle(VESSColor.tertiaryText)
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
     }
 
     // MARK: Small, medium and large

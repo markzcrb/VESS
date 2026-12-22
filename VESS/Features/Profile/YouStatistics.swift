@@ -210,8 +210,7 @@ struct YouStatistics: View {
                     content: .value(VESSStatValue(text: String(localized: "\(steps) steps"), numbers: [steps]),
                                     detail: Text("\(goal) steps goal", comment: "You › Steps: the daily step goal, such as 8,000 steps goal.")),
                     accessibilityLabel: Text("Steps, \(steps) today, goal \(goal)"),
-                    // No caption or summary over a week of zero days: nothing is drawn.
-                    chartCaption: chartSummary == nil ? nil : Text("7 days", comment: "You › My statistics: the period a card's mini chart covers."),
+                    // No summary over a week of zero days: nothing is drawn.
                     chartSummary: chartSummary,
                     action: { path.append(YouCardRoute.steps(day: now)) }
                 ) {
@@ -269,7 +268,6 @@ struct YouStatistics: View {
                     content: .value(VESSStatValue(text: String(localized: "\(kcal)\u{00A0}kcal"), numbers: [kcal]),
                                     detail: Text("\(target)\u{00A0}kcal goal · \(protein)\u{00A0}g protein", comment: "You › Nutrition: the calorie target and today's protein, such as 2,400 kcal goal · 108 g protein.")),
                     accessibilityLabel: Text("Nutrition, \(kcal) of \(target) kilocalories today, \(protein) grams of protein"),
-                    chartCaption: Text("7 days", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: chartSummary,
                     action: { path.append(YouCardRoute.nutrition) }
                 ) {
@@ -332,7 +330,6 @@ struct YouStatistics: View {
                 content: .value(VESSStatValue(text: String(localized: "\(liters)\u{00A0}L"), numbers: [liters]),
                                 detail: Text("\(target)\u{00A0}L goal", comment: "You › Water: the daily water target, such as 2.5 L goal.")),
                 accessibilityLabel: Text("Water, \(liters) of \(target) liters today"),
-                chartCaption: Text("7 days", comment: "You › My statistics: the period a card's mini chart covers."),
                 chartSummary: chartSummary,
                 action: { path.append(YouCardRoute.water) }
             ) {
@@ -385,7 +382,6 @@ struct YouStatistics: View {
                     accessibilityLabel: week.volumeKg > 0
                         ? Text("Strength, \(count) sessions this week, \(volume) volume")
                         : Text("Strength, \(count) sessions this week"),
-                    chartCaption: Text("This week", comment: "You › My statistics: the period a card's mini chart covers."),
                     chartSummary: chartSummary,
                     action: { path.append(YouCardRoute.strength) }
                 ) {
@@ -437,7 +433,6 @@ struct YouStatistics: View {
                 systemImage: "scalemass", title: "Weight", tint: VESSColor.secondaryText,
                 content: .value(VESSStatValue(text: String(localized: "\(value)\u{00A0}kg"), numbers: [value]), detail: detail),
                 accessibilityLabel: Text("Weight, \(value) kilograms, \(detail)"),
-                chartCaption: showsChart ? Text("30 days", comment: "You › My statistics: the period a card's mini chart covers.") : nil,
                 chartSummary: chartSummary,
                 action: { path.append(YouCardRoute.weight) }
             ) {
