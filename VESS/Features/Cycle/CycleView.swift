@@ -154,16 +154,15 @@ struct CycleView: View {
                     .accessibilityHidden(true)
                 CycleSymptomChips(symptoms: todayBinding(now: now, \.symptoms, default: []))
             }
-            VESSRowGroup {
-                Button {
-                    editingDay = EditingDay(date: calendar.startOfDay(for: now))
-                } label: {
-                    VESSListRow(title: Text("Note"), value: today?.note.map { Text(verbatim: $0) } ?? Text("Optional"))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("cycle.note")
+            Button {
+                editingDay = EditingDay(date: calendar.startOfDay(for: now))
+            } label: {
+                VESSListRow(title: Text("Note"), value: today?.note.map { Text(verbatim: $0) } ?? Text("Optional"))
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .vessHairlineBottom()
+            .accessibilityIdentifier("cycle.note")
             if !(today?.flow.isPeriod ?? false) {
                 Button("Period started today") { periodStarted(now: now) }
                     .buttonStyle(.vessSecondary)
@@ -171,8 +170,6 @@ struct CycleView: View {
                     .accessibilityIdentifier("cycle.periodStarted")
             }
         }
-        // The section's header and its Note row in the card row style.
-        .vessRowStyle(.cards)
     }
 
     private func recentCycles(_ summary: CyclePrediction.Summary) -> some View {

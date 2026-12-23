@@ -293,16 +293,13 @@ struct SoberView: View {
                         .accessibilityIdentifier("sober.mood.\(mood.rawValue)")
                 }
             }
-            VESSRowGroup {
-                Button { logsCraving = true } label: {
-                    VESSListRow(systemImage: "bolt", title: Text("Log a craving"), value: Text("\(cravings) this week"))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("sober.craving")
+            Button { logsCraving = true } label: {
+                VESSListRow(systemImage: "bolt", title: Text("Log a craving"), value: Text("\(cravings) this week"))
             }
+            .buttonStyle(.plain)
+            .vessHairlineBottom()
+            .accessibilityIdentifier("sober.craving")
         }
-        // The section's header and its craving row in the card row style.
-        .vessRowStyle(.cards)
     }
 
     static func title(_ mood: SoberEvent.Mood) -> LocalizedStringResource {
