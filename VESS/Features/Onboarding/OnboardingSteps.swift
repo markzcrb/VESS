@@ -1,5 +1,16 @@
 import SwiftUI
 
+/// Where a question sits in onboarding ("Step 6 of 12"), set by
+/// `OnboardingFlow` for the step line above the title.
+struct OnboardingStepPosition: Equatable, Sendable {
+    let index: Int
+    let count: Int
+}
+
+extension EnvironmentValues {
+    @Entry var onboardingStepPosition: OnboardingStepPosition?
+}
+
 /// Shared layout for a question: the question as the Day Word-sized title,
 /// one line of context, then the answers. Section headers are sentence
 /// case; option and value rows are card rows (`.vessRowStyle(.cards)` on
@@ -9,10 +20,21 @@ private struct QuestionScaffold<Content: View>: View {
     var subtitle: LocalizedStringKey?
     @ViewBuilder let content: Content
 
+    @Environment(\.onboardingStepPosition) private var position
+
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xl) {
             // 12 pt, as R04: at 8 the subtitle read as part of the title.
             VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+                // "STEP 6 OF 12" above the title (R04). VoiceOver hears the
+                // step from the progress bar in the header instead.
+                if let position {
+                    Text("Step \(position.index) of \(position.count)")
+                        .vessTextStyle(.labelCaps)
+                        .foregroundStyle(VESSColor.secondaryText)
+                        .padding(.bottom, VESSSpacing.xxs)
+                        .accessibilityHidden(true)
+                }
                 Text(title)
                     .vessTextStyle(.dayWord)
                     .fixedSize(horizontal: false, vertical: true)

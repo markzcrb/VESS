@@ -101,6 +101,8 @@ struct VESSIconButton: View {
     enum Variant {
         case standard
         case glass
+        /// The glyph alone, no circle (R04's inline back chevron).
+        case plain
     }
 
     let systemImage: String
@@ -142,6 +144,8 @@ private struct VESSIconButtonSurface: ViewModifier {
             content
                 .background(Circle().fill(isFilled ? VESSColor.accentFill : VESSColor.fill))
                 .overlay(Circle().strokeBorder(VESSColor.divider))
+        case .plain:
+            content
         case .glass:
             if #available(iOS 26, *) {
                 content.glassEffect(.regular.interactive(), in: Circle())

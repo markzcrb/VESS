@@ -136,6 +136,7 @@ struct OnboardingFlow: View {
             ZStack {
                 ScrollView {
                     stepContent
+                        .environment(\.onboardingStepPosition, position)
                         .padding(.horizontal, VESSSpacing.screenInset)
                         .padding(.top, VESSSpacing.xl - VESSSpacing.sm)
                         .padding(.bottom, VESSSpacing.xl)
@@ -198,50 +199,36 @@ struct OnboardingFlow: View {
         }
     }
 
-    private var progressHeader: some View {
+    /// Where the current step sits among the questions, 1-based.
+    private var position: OnboardingStepPosition {
         let questions = OnboardingStep.questions
-        let index = (questions.firstIndex(of: step) ?? 0) + 1
+        return OnboardingStepPosition(index: (questions.firstIndex(of: step) ?? 0) + 1, count: questions.count)
+    }
 
-        // Back · centred tracked-caps title · step counter at the 20 pt
-        // margin, then a neutral progress line (progress isn't a link).
-        // VoiceOver: Back, title, step, in that order.
-        return VStack(spacing: VESSSpacing.sm) {
-            ZStack {
-                // The title is centred on the screen, not between the controls.
-                Text(step.headerTitle)
-                    .vessTextStyle(.labelCaps)
-                    .foregroundStyle(VESSColor.text)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilitySortPriority(2)
-                    .multilineTextAlignment(.center)
-                    // Clear of the back button and the counter on either side.
-                    .padding(.horizontal, VESSSpacing.screenInset + VESSHitTarget.minimum)
-                    .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum)
-                HStack {
-                    // The circular ‹ of the sheet headers (Coach, Profile).
-                    VESSIconButton(systemImage: "chevron.left", label: "Back") {
-                        if let previous = step.previous { go(to: previous) }
-                    }
-                    .accessibilitySortPriority(3)
-                    Spacer()
-                    Text(verbatim: "\(index)/\(questions.count)")
-                        .vessTextStyle(.caption)
-                        .foregroundStyle(VESSColor.secondaryText)
-                        .monospacedDigit()
-                        .accessibilityLabel(Text("Step \(index) of \(questions.count)"))
-                        .accessibilitySortPriority(1)
-                }
-                // The circle, not its hit area, on the 20 pt margin.
-                .padding(.leading, VESSSpacing.screenInset - (VESSHitTarget.minimum - VESSSize.iconButton) / 2)
-                .padding(.trailing, VESSSpacing.screenInset)
+    private var progressHeader: some View {
+        let position = position
+
+        // R04: a plain back chevron inline with one segment per screen,
+        // filled up to this one. The step in words is the caps line above
+        // the title. VoiceOver: Back, then "Step n of N".
+        return HStack(spacing: 0) {
+            VESSIconButton(systemImage: "chevron.left", label: "Back", variant: .plain) {
+                if let previous = step.previous { go(to: previous) }
             }
-            .accessibilityElement(children: .contain)
+            .accessibilitySortPriority(2)
 
-            VESSVesselLine(value: Double(index) / Double(questions.count), tint: VESSColor.text)
-                .padding(.horizontal, VESSSpacing.screenInset)
-                .animation(reduceMotion ? nil : VESSMotion.spring, value: index)
+            VESSVesselLine(value: Double(position.index) / Double(position.count), tint: VESSColor.text,
+                           segments: position.count)
+                .animation(reduceMotion ? nil : VESSMotion.spring, value: position.index)
+                .accessibilityElement()
+                .accessibilityLabel(Text("Step \(position.index) of \(position.count)"))
+                .accessibilitySortPriority(1)
         }
+        // The chevron's glyph near the margin, its 44 pt hit area around it.
+        .padding(.leading, VESSSpacing.xs)
+        .padding(.trailing, VESSSpacing.screenInset)
         .padding(.top, VESSSpacing.xs)
+        .accessibilityElement(children: .contain)
         // Like a navigation bar, the header stops growing at large sizes.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
@@ -420,21 +407,6 @@ private extension OnboardingStep {
     /// Steps whose one input is a number pad, with the keyboard's Done bar.
     var asksNumber: Bool {
         self == .age || self == .height || self == .weight
-    }
-
-    /// The centred caps title above each question.
-    var headerTitle: LocalizedStringResource {
-        switch self {
-        case .welcome: "Welcome"
-        case .goal: "Goal"
-        case .name, .age, .sex, .height, .weight: "About you"
-        case .activity: "Activity"
-        case .diet: "Diet"
-        case .restrictions: "Avoid"
-        case .focus: "Focus"
-        case .shop: "Where you shop"
-        case .appleHealth: "Apple Health"
-        }
     }
 }
 
