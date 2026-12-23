@@ -44,17 +44,21 @@ struct ProfileView: View {
                         header(profile)
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
                         YouStatistics(profile: profile, path: $path, zoom: statsZoom)
-                        goals(profile)
-                        healthAndHabits
-                        preferences(profile)
-                        accountGroup
-                        dataAndPrivacy
-                        group("Notifications") { link(.notifications, icon: "bell", title: "Notifications") }
-                        group("Appearance") {
-                            link(.settings, icon: "paintbrush", title: "Appearance", value: Text(appearance.title))
+                        // Settings below the statistics: one card per row.
+                        VStack(alignment: .leading, spacing: VESSRowCard.headerAbove) {
+                            goals(profile)
+                            healthAndHabits
+                            preferences(profile)
+                            accountGroup
+                            dataAndPrivacy
+                            group("Notifications") { link(.notifications, icon: "bell", title: "Notifications") }
+                            group("Appearance") {
+                                link(.settings, icon: "paintbrush", title: "Appearance", value: Text(appearance.title))
+                            }
+                            group("Support") { link(.help, icon: "questionmark.circle", title: "Help") }
+                            group("About") { link(.sources, icon: "book.closed", title: "Sources and methods") }
                         }
-                        group("Support") { link(.help, icon: "questionmark.circle", title: "Help") }
-                        group("About") { link(.sources, icon: "book.closed", title: "Sources and methods") }
+                        .vessRowStyle(.cards)
                     }
                     .padding(.horizontal, VESSSpacing.screenInset)
                     .padding(.top, VESSSpacing.xxs)
@@ -181,7 +185,7 @@ struct ProfileView: View {
 
     private func goals(_ profile: UserProfile) -> some View {
         let targets = profile.nutritionTargets
-        return VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        return VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Daily goals")
             VESSCardGroup {
                 link(.goals, icon: "flame", title: "Energy", value: Text("\(VESSFormat.calories(targets.calories))\u{00A0}kcal"))
@@ -193,7 +197,7 @@ struct ProfileView: View {
     }
 
     private func preferences(_ profile: UserProfile) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Preferences")
             VESSCardGroup {
                 link(.nutrition, icon: "fork.knife", title: "Diet", value: Text(profile.dietTitle))
@@ -287,9 +291,9 @@ struct ProfileView: View {
         }
     }
 
-    /// A titled card of settings rows.
+    /// A titled group of settings rows, one card each.
     private func group<Rows: View>(_ title: LocalizedStringResource, @ViewBuilder rows: () -> Rows) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: title)
             VESSCardGroup { rows() }
         }
