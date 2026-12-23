@@ -97,7 +97,8 @@ struct CreateWithAISheet: View {
                             VESSListRow(
                                 systemImage: "fork.knife.circle",
                                 title: Text("Diet and avoid"),
-                                value: profile.map { Text(verbatim: ChefSheetRules.dietSummary(diet: $0.preferences.diet, allergies: $0.allergies, avoid: $0.preferences.avoidIngredients)) }
+                                value: profile.map { Text(verbatim: ChefSheetRules.dietSummary(diet: $0.preferences.diet, allergies: $0.allergies, avoid: $0.preferences.avoidIngredients)) },
+                                valueTruncates: true
                             )
                         }
                         .buttonStyle(.plain)

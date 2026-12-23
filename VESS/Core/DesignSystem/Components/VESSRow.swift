@@ -323,6 +323,9 @@ struct VESSListRow<Trailing: View>: View {
     var showsChevron = true
     /// One line unless a screen lets explanations wrap (Sources and methods).
     var subtitleLineLimit = 1
+    /// A long summary value ("Pescatarian · 4 avoided") truncates to one
+    /// line so the title keeps its width; VoiceOver still reads it in full.
+    var valueTruncates = false
     @ViewBuilder var trailing: Trailing
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -348,12 +351,13 @@ struct VESSListRow<Trailing: View>: View {
                     value?
                         .vessTextStyle(isCard ? .rowCardValue : .bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
+                        .lineLimit(valueTruncates ? 1 : nil)
                     trailing
                     if showsChevron && !isStacked { chevron }
                 }
                 // The value keeps its natural width before the title shrinks,
                 // so "20.6 g protein" never breaks between number and unit.
-                .layoutPriority(1)
+                .layoutPriority(valueTruncates ? 0 : 1)
             }, appliesCardInsets: false)
             if showsChevron && isStacked { chevron }
         }
@@ -379,8 +383,8 @@ struct VESSListRow<Trailing: View>: View {
 }
 
 extension VESSListRow where Trailing == EmptyView {
-    init(systemImage: String? = nil, iconAsset: String? = nil, title: Text, subtitle: Text? = nil, value: Text? = nil, showsChevron: Bool = true, subtitleLineLimit: Int = 1) {
-        self.init(systemImage: systemImage, iconAsset: iconAsset, title: title, subtitle: subtitle, value: value, showsChevron: showsChevron, subtitleLineLimit: subtitleLineLimit) { EmptyView() }
+    init(systemImage: String? = nil, iconAsset: String? = nil, title: Text, subtitle: Text? = nil, value: Text? = nil, showsChevron: Bool = true, subtitleLineLimit: Int = 1, valueTruncates: Bool = false) {
+        self.init(systemImage: systemImage, iconAsset: iconAsset, title: title, subtitle: subtitle, value: value, showsChevron: showsChevron, subtitleLineLimit: subtitleLineLimit, valueTruncates: valueTruncates) { EmptyView() }
     }
 }
 
