@@ -2116,12 +2116,12 @@
     "^[%lld open slot](inflect: true), considered." : {
 
     },
-    "^[%lld question](inflect: true) left today · %@ Coach can make mistakes." : {
+    "^[%lld question](inflect: true) left today · %@ Coach is an AI and can make mistakes. Check anything important." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "^[%1$lld question](inflect: true) left today · %2$@ Coach can make mistakes."
+            "value" : "^[%1$lld question](inflect: true) left today · %2$@ Coach is an AI and can make mistakes. Check anything important."
           }
         }
       }
@@ -3560,7 +3560,7 @@
     "Coach answers with AI." : {
 
     },
-    "Coach can make mistakes. Check anything important." : {
+    "Coach is an AI and can make mistakes. Check anything important." : {
 
     },
     "Coach is answering" : {

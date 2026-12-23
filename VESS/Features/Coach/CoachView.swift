@@ -351,9 +351,9 @@ struct CoachView: View {
         VStack(spacing: VESSSpacing.xs) {
             Group {
                 if let left = remainingToday, account.isSignedIn {
-                    Text("^[\(left) question](inflect: true) left today · \(AIQuotaText.resets(after: AppClock.now)) Coach can make mistakes.")
+                    Text("^[\(left) question](inflect: true) left today · \(AIQuotaText.resets(after: AppClock.now)) Coach is an AI and can make mistakes. Check anything important.")
                 } else {
-                    Text("Coach can make mistakes. Check anything important.")
+                    Text("Coach is an AI and can make mistakes. Check anything important.")
                 }
             }
             .vessTextStyle(.caption)
