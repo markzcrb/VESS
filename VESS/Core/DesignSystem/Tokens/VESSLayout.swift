@@ -113,6 +113,12 @@ enum VESSRowCard {
     /// An option card's radio (R05): the ring, its stroke, the dot's inset
     /// inside it, and the outline of the selected card.
     static let radio: CGFloat = 22
+    /// Where the radio stops growing with Dynamic Type, so it doesn't
+    /// outweigh the title at accessibility sizes.
+    static let radioMaxScale: CGFloat = 1.3
+    /// Half the title's cap height at the default size: the radio's centre
+    /// sits this far above the title's first baseline (scaled with it).
+    static let radioBaselineLift: CGFloat = 6
     static let radioStroke: CGFloat = 1.5
     static let radioDotInset: CGFloat = 5
     static let selectedOutline: CGFloat = 1.5

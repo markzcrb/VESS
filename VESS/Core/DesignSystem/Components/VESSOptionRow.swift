@@ -13,7 +13,10 @@ struct VESSOptionRow: View {
 
     @Environment(\.vessRowStyle) private var rowStyle
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .body) private var radioSize = VESSRowCard.radio
+    @ScaledMetric(relativeTo: .body) private var scaledRadio = VESSRowCard.radio
+    private var radioSize: CGFloat { min(scaledRadio, VESSRowCard.radio * VESSRowCard.radioMaxScale) }
+    /// Grows with the title, not with the capped radio.
+    @ScaledMetric(relativeTo: .body) private var baselineLift = VESSRowCard.radioBaselineLift
 
     var body: some View {
         Button(action: action) {
@@ -90,7 +93,7 @@ struct VESSOptionRow: View {
         }
         .frame(width: radioSize, height: radioSize)
         // Centred on the title's first line when aligned to its baseline.
-        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + radioSize * 0.25 }
+        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + baselineLift }
         .accessibilityHidden(true)
     }
 }
