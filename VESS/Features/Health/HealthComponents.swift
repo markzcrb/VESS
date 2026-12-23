@@ -303,12 +303,14 @@ struct HealthAccessRow: View {
 
     var body: some View {
         if Self.isShown(health.state, kinds: kinds) {
-            NavigationLink(value: HealthRoute.appleHealth) {
-                VESSListRow(title: Text("Apple Health isn't sharing \(what)"), value: Text("Check access"))
+            VESSRowGroup {
+                NavigationLink(value: HealthRoute.appleHealth) {
+                    VESSListRow(title: Text("Apple Health isn't sharing \(what)"), value: Text("Check access"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("health.checkAccess")
             }
-            .buttonStyle(.plain)
-            .vessHairlineBottom()
-            .accessibilityIdentifier("health.checkAccess")
+            .vessRowStyle(.cards)
         }
     }
 }
