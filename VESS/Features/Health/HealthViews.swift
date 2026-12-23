@@ -69,16 +69,16 @@ struct HealthHubView: View {
                     }
                 }
 
-                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                     VESSSectionHeader(title: "From Apple Health")
                     VESSRowGroup {
-                        permission("Sleep analysis", hasData: !(snapshot?.sleep.isEmpty ?? true))
-                        permission("Heart rate, resting, HRV", hasData: !(snapshot?.restingHeartRate.isEmpty ?? true) || !(snapshot?.heartRateVariability.isEmpty ?? true))
-                        permission("State of Mind", hasData: !(snapshot?.stateOfMind.isEmpty ?? true))
-                        permission("Mindful minutes", hasData: snapshot?.mindfulMinutesToday != nil)
+                        permission("bed.double", "Sleep analysis", hasData: !(snapshot?.sleep.isEmpty ?? true))
+                        permission("heart", "Heart rate, resting, HRV", hasData: !(snapshot?.restingHeartRate.isEmpty ?? true) || !(snapshot?.heartRateVariability.isEmpty ?? true))
+                        permission("face.smiling", "State of Mind", hasData: !(snapshot?.stateOfMind.isEmpty ?? true))
+                        permission("brain.head.profile", "Mindful minutes", hasData: snapshot?.mindfulMinutesToday != nil)
                     }
-                    .vessHairlineBottom()
                 }
+                .vessRowStyle(.cards)
 
                 if case .notConnected = health.state, health.canConnect {
                     Button("Connect Apple Health") {
@@ -94,6 +94,7 @@ struct HealthHubView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
+            .vessSentenceCaseHeaders()
         }
         .vessScreenBackground(.fuel)
         .vessDetailTitle("Health")
@@ -143,13 +144,13 @@ struct HealthHubView: View {
 
     /// iOS doesn't tell apps what they may read, so the status says what
     /// VESS sees: data, or none yet.
-    private func permission(_ title: LocalizedStringResource, hasData: Bool) -> some View {
+    private func permission(_ systemImage: String, _ title: LocalizedStringResource, hasData: Bool) -> some View {
         let status: Text = switch health.state {
         case .notConnected: Text("Not connected")
         default: hasData ? Text("Allowed") : Text("No data")
         }
         return NavigationLink(value: HealthRoute.appleHealth) {
-            VESSListRow(title: Text(title), value: status)
+            VESSListRow(systemImage: systemImage, title: Text(title), value: status)
         }
         .buttonStyle(.plain)
     }
