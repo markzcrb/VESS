@@ -53,7 +53,16 @@ struct OnboardingFlow: View {
         case nothing
         case quickSetup(HealthProfileBasics)
     }
-    @State private var restore: Restore?
+    /// DEBUG `-captureQuickSetup` opens Quick setup with nothing from
+    /// Apple Health, for captures.
+    @State private var restore: Restore? = {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-captureQuickSetup") {
+            return .quickSetup(HealthProfileBasics())
+        }
+        #endif
+        return nil
+    }()
     @State private var isReadingHealth = false
     /// The Age, Height or Weight field is being edited: Continue keeps
     /// room for the keyboard's Done bar below it.
