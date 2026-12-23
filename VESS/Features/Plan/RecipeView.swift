@@ -61,11 +61,15 @@ struct RecipeView: View {
                     RecipeMacroKey(nutrition: cooked.nutrition, includesProtein: false)
                     RecipePriceSummary(ingredients: cooked.ingredients, missing: use.missing, baseServings: recipe.servings, servings: servings)
                     // The full label per serving: vitamins, minerals and more.
-                    NavigationLink { RecipeNutritionFactsView(name: recipe.name, nutrition: cooked.nutrition) } label: {
-                        VESSListRow(title: Text("Nutrition facts"), subtitle: Text("Per serving · vitamins, minerals and more"))
+                    NavigationLink {
+                        RecipeNutritionFactsView(name: recipe.name, nutrition: cooked.nutrition)
+                            .vessRowStyle(.hairline)
+                            .vessSentenceCaseHeaders(false)
+                    } label: {
+                        VESSListRow(systemImage: "list.bullet.clipboard", title: Text("Nutrition facts"), subtitle: Text("Per serving · vitamins, minerals and more"))
                     }
                     .buttonStyle(.plain)
-                    .vessHairlineBottom()
+                    .vessRowStyle(.cards)
                     .accessibilityIdentifier("recipe.nutritionFacts")
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
@@ -109,6 +113,8 @@ struct RecipeView: View {
                 }
             }
             .padding(.bottom, VESSSpacing.huge)
+            // Ingredients and Method in sentence case; the lists stay hairline.
+            .vessSentenceCaseHeaders()
         }
         .onPhotoScrolled { scrolledUnderBar = $0 }
         .task { await prices.load(cooked.ingredients.compactMap { PriceRules.line(for: $0, scale: 1) }) }
@@ -167,10 +173,12 @@ struct RecipeView: View {
         .vessErrorAlert(isPresented: $showError)
     }
 
+    /// The sentence-case section header, beside the servings stepper.
     private var ingredientsLabel: some View {
         Text("Ingredients")
-            .vessTextStyle(.labelCaps)
-            .foregroundStyle(VESSColor.secondaryText)
+            .vessTextStyle(.sectionHeader)
+            .foregroundStyle(VESSColor.text)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// A photo for one of the user's own recipes.
