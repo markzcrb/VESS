@@ -230,8 +230,11 @@ struct OnboardingFlow: View {
             VESSVesselLine(value: Double(position.index) / Double(position.count), tint: VESSColor.text,
                            segments: position.count)
                 .animation(reduceMotion ? nil : VESSMotion.spring, value: position.index)
-                .accessibilityElement()
-                .accessibilityLabel(Text("Step \(position.index) of \(position.count)"))
+                // The line hides itself from VoiceOver; this stands in for it
+                // as one element, whatever the line draws.
+                .accessibilityRepresentation {
+                    Text("Step \(position.index) of \(position.count)")
+                }
                 .accessibilitySortPriority(1)
         }
         // The chevron's glyph near the margin, its 44 pt hit area around it.
