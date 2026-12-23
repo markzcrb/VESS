@@ -40,16 +40,12 @@ struct AlcoholView: View {
                 logged(weekLogs)
                 lastThirty(month, logs: logs.filter { $0.loggedAt >= monthStart })
                 perWeek(AlcoholRules.weeks(logs, count: 7, endingOn: now, calendar: calendar))
-                VESSRowGroup {
-                    NavigationLink {
-                        SoberView(startKind: .alcohol).vessSheetPush("Sober", in: sheetPush).vessRowStyle(.hairline)
-                    } label: {
-                        VESSListRow(systemImage: "calendar.badge.checkmark", title: Text("Start an alcohol-free streak"), subtitle: Text("Sober: one day at a time"))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("alcohol.streak")
+                NavigationLink { SoberView(startKind: .alcohol).vessSheetPush("Sober", in: sheetPush) } label: {
+                    VESSListRow(systemImage: "calendar.badge.checkmark", title: Text("Start an alcohol-free streak"), subtitle: Text("Sober: one day at a time"))
                 }
-                .vessRowStyle(.cards)
+                .buttonStyle(.plain)
+                .vessHairlineBottom()
+                .accessibilityIdentifier("alcohol.streak")
                 ActivityFootnote(text: Text(pregnant
                     ? "Alcohol counts in your energy, not in Fuel or water. UMEVA shows what you log and doesn't judge it."
                     : "Alcohol counts in your energy, not in Fuel or water. UMEVA shows what you log and doesn't judge it. If you'd like support with drinking, your doctor can help."))

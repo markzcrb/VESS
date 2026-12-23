@@ -61,16 +61,12 @@ struct RecipeView: View {
                     RecipeMacroKey(nutrition: cooked.nutrition, includesProtein: false)
                     RecipePriceSummary(ingredients: cooked.ingredients, missing: use.missing, baseServings: recipe.servings, servings: servings)
                     // The full label per serving: vitamins, minerals and more.
-                    VESSRowGroup {
-                        NavigationLink {
-                            RecipeNutritionFactsView(name: recipe.name, nutrition: cooked.nutrition).vessRowStyle(.hairline)
-                        } label: {
-                            VESSListRow(title: Text("Nutrition facts"), subtitle: Text("Per serving · vitamins, minerals and more"))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("recipe.nutritionFacts")
+                    NavigationLink { RecipeNutritionFactsView(name: recipe.name, nutrition: cooked.nutrition) } label: {
+                        VESSListRow(title: Text("Nutrition facts"), subtitle: Text("Per serving · vitamins, minerals and more"))
                     }
-                    .vessRowStyle(.cards)
+                    .buttonStyle(.plain)
+                    .vessHairlineBottom()
+                    .accessibilityIdentifier("recipe.nutritionFacts")
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
 
