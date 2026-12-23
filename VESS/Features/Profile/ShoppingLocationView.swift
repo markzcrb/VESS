@@ -38,7 +38,7 @@ struct ShoppingLocationFields: View {
         VStack(alignment: .leading, spacing: VESSSpacing.lg) {
             VESSRowGroup {
                 Button { showsCountries = true } label: {
-                    VESSListRow(title: Text("Country"),
+                    VESSListRow(systemImage: "mappin.circle", title: Text("Country"),
                                 value: countryCode.map { Text(verbatim: ShoppingLocation(countryCode: $0).countryName()) } ?? Text("Choose"))
                         .contentShape(Rectangle())
                 }
