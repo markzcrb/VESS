@@ -421,6 +421,28 @@ struct ProfileToggleRow: View {
         .padding(.vertical, VESSSpacing.sm)
         .frame(minHeight: VESSSize.rowHeight)
         .vessRowCardInsets(hasSubtitle: subtitle != nil)
+        // On a card, a tap anywhere on it switches, not only on the
+        // switch's own button (which still takes the taps it covers).
+        .modifier(CardToggleTap(isOn: $isOn, isActive: isCard))
+    }
+}
+
+private struct CardToggleTap: ViewModifier {
+    @Binding var isOn: Bool
+    let isActive: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        if isActive {
+            content
+                .contentShape(RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous))
+                .onTapGesture {
+                    withAnimation(reduceMotion ? nil : VESSMotion.selection) { isOn.toggle() }
+                }
+        } else {
+            content
+        }
     }
 }
 
