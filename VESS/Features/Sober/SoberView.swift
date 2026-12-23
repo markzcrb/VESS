@@ -668,7 +668,7 @@ struct NewTrackerSheet: View {
                     VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                         // Sentence-case header, as over the sheet's card rows.
                         VESSSectionHeader(title: "What do you want to track?")
-                            .vessRowStyle(.cards)
+                            .vessSentenceCaseHeaders()
                         LazyVGrid(columns: VESSPickTile.columns(for: dynamicTypeSize), spacing: VESSSpacing.xs) {
                             ForEach(SoberKind.allCases, id: \.self) { option in
                                 VESSPickTile(title: Text(option.title), systemImage: option.symbol, isSelected: kind == option, action: { kind = option }, image: option.icon)

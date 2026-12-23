@@ -203,7 +203,7 @@ struct CreateWithAISheet: View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             // Sentence-case header, as over the sheet's card rows.
             VESSSectionHeader(title: title)
-                .vessRowStyle(.cards)
+                .vessSentenceCaseHeaders()
             content()
         }
     }

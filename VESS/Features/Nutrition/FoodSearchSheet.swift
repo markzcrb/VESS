@@ -233,8 +233,8 @@ struct FoodSearchHome: View {
     private var savedFoods: some View {
         let foods = foods(in: collection)
         return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            // Sentence-case header, as over Other ways to add.
-            VESSSectionHeader(title: collection.title).vessRowStyle(.cards)
+            // Sentence-case header, as over Other ways to add; flush over the list.
+            VESSSectionHeader(title: collection.title).vessSentenceCaseHeaders()
             if foods.isEmpty {
                 Text(collection.emptyText)
                     .vessTextStyle(.bodyS)
@@ -257,7 +257,7 @@ struct FoodSearchHome: View {
     private var results: some View {
         let local = store.searchLocalFoods(trimmedQuery)
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            VESSSectionHeader(title: "On this iPhone").vessRowStyle(.cards)
+            VESSSectionHeader(title: "On this iPhone").vessSentenceCaseHeaders()
             if local.isEmpty {
                 Text("No saved or common foods match \u{201C}\(trimmedQuery)\u{201D}.")
                     .vessTextStyle(.bodyS)
@@ -272,7 +272,7 @@ struct FoodSearchHome: View {
         let usda = Self.usdaResults(trimmedQuery, in: generic, excluding: Set(local.map(\.id)))
         if !usda.isEmpty {
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                VESSSectionHeader(title: "Generic foods · USDA").vessRowStyle(.cards)
+                VESSSectionHeader(title: "Generic foods · USDA").vessSentenceCaseHeaders()
                 foodList(usda)
             }
             .accessibilityIdentifier("foodSearch.usda")
@@ -294,7 +294,7 @@ struct FoodSearchHome: View {
     @ViewBuilder
     private func onlineSection(excluding localIDs: Set<UUID>) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            VESSSectionHeader(title: "Open Food Facts").vessRowStyle(.cards)
+            VESSSectionHeader(title: "Open Food Facts").vessSentenceCaseHeaders()
             Group {
                 switch online {
                 case .idle:
