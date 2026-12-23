@@ -87,18 +87,11 @@ struct CreateWithAISheet: View {
                             VESSListRow(title: Text("Servings"), value: Text("\(servings)"))
                         }
                         .buttonStyle(.plain)
-                        Toggle(isOn: $onlyWhatIHave) {
-                            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                                Text("Only what I have")
-                                    .vessTextStyle(.bodyM)
-                                    .foregroundStyle(VESSColor.text)
-                                Text(onlyWhatIHave ? "Nothing to buy" : "Allow 1–2 missing items if needed")
-                                    .vessTextStyle(.bodyS)
-                                    .foregroundStyle(VESSColor.secondaryText)
-                            }
-                        }
-                        .toggleStyle(VESSToggleStyle())
-                        .frame(minHeight: VESSSize.rowHeight)
+                        ProfileToggleRow(
+                            title: Text("Only what I have"),
+                            subtitle: onlyWhatIHave ? Text("Nothing to buy") : Text("Allow 1–2 missing items if needed"),
+                            isOn: $onlyWhatIHave
+                        )
                         .accessibilityIdentifier("create.onlyWhatIHave")
                         NavigationLink { NutritionPreferencesView().vessSheetPush("Nutrition preferences", onClose: { dismiss() }) } label: {
                             VESSListRow(
@@ -109,7 +102,8 @@ struct CreateWithAISheet: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("create.diet")
                     }
-                    .vessHairlineBottom()
+                    // Card rows on the sheet's card surface.
+                    .vessRowStyle(.cards, onCardSurface: true)
 
                     if let failure {
                         Text(failure)
