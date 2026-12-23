@@ -196,7 +196,15 @@ struct OnboardingFlow: View {
         }
         .task {
             for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillHideNotification) {
-                editsNumber = false
+                // The sequence delivers late. Name's Return (or Continue)
+                // ends the text field, whose hide can arrive after Age's
+                // number field has begun editing and set the reserve; that
+                // hide belongs to the previous field, so it's ignored. A
+                // real hide (Done, a drag) ends the number field first, so
+                // it still clears the reserve.
+                if !NumberPadFocus.shared.editsNumberField {
+                    editsNumber = false
+                }
             }
         }
     }

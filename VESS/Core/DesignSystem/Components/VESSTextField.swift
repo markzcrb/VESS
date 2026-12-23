@@ -186,6 +186,9 @@ final class NumberPadFocus {
     private(set) var isKeyboardShown = false
     /// The field being edited has a number pad (Done may still be waiting).
     @ObservationIgnored private var editsNumberPad = false
+    /// A number-pad field is being edited right now: set as it begins
+    /// editing, cleared as it ends, before the keyboard's hide is posted.
+    var editsNumberField: Bool { editsNumberPad }
     @ObservationIgnored private var isKeyboardUp = false
     /// keyboardWillShow arrived: a keyboard is on its way, wait for it.
     @ObservationIgnored private var isKeyboardComing = false
