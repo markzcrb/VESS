@@ -104,6 +104,10 @@ enum VESSRowCard {
     /// the card before and 12 pt over its first card, as in the picture.
     static let headerAbove: CGFloat = 16
     static let headerBelow: CGFloat = 8
+    /// Extra space under a text block (a page intro, a footnote) that a
+    /// section header or the first card follows. Text has no edge, and at
+    /// `headerAbove` alone the header read as the paragraph's next line.
+    static let afterText: CGFloat = VESSSpacing.xs
     /// A section header's text, past the cards' leading edge.
     static let headerInset: CGFloat = 10
 }

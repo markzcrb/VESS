@@ -504,6 +504,7 @@ private struct CardToggleTap: ViewModifier {
 struct ProfileIntro: View {
     let title: LocalizedStringResource
     var text: LocalizedStringResource?
+    @Environment(\.vessRowStyle) private var rowStyle
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
@@ -519,6 +520,7 @@ struct ProfileIntro: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .padding(.bottom, rowStyle == .cards ? VESSRowCard.afterText : 0)
     }
 }
 

@@ -188,6 +188,7 @@ struct BodyView: View {
             ProfilePage(title: "Body", rowStyle: .cards) {
                 if let bmi {
                     BodyMassIndexSection(bmi: bmi, weight: BodyRules.weight(profile: profile, health: healthWeight), height: profile.heightCentimeters)
+                        .padding(.bottom, VESSRowCard.afterText)
                 } else {
                     ProfileIntro(title: "The context behind your targets.")
                 }

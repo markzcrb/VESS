@@ -372,6 +372,7 @@ struct SettingsView: View {
             .vessHairlineBottom()
 
             ActivityFootnote(text: Text("Week start and language follow your iPhone's settings. Units are metric."))
+                .padding(.bottom, VESSRowCard.afterText)
 
             VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "About")
