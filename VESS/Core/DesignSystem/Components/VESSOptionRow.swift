@@ -13,6 +13,7 @@ struct VESSOptionRow: View {
 
     @Environment(\.vessRowStyle) private var rowStyle
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var scaledRadio = VESSRowCard.radio
     private var radioSize: CGFloat { min(scaledRadio, VESSRowCard.radio * VESSRowCard.radioMaxScale) }
     /// Grows with the title, not with the capped radio.
@@ -62,7 +63,7 @@ struct VESSOptionRow: View {
                     .accessibilityHidden(true)
             }
         }
-        .animation(VESSMotion.fade, value: isSelected)
+        .animation(reduceMotion ? nil : VESSMotion.fade, value: isSelected)
     }
 
     private var label: some View {
@@ -107,6 +108,7 @@ struct VESSOptionSegments<Value: Hashable>: View {
     let options: [(value: Value, title: LocalizedStringResource)]
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var height = VESSRowCard.height
 
     var body: some View {
@@ -149,7 +151,7 @@ struct VESSOptionSegments<Value: Hashable>: View {
                     }
                 }
                 .contentShape(shape)
-                .animation(VESSMotion.fade, value: isSelected)
+                .animation(reduceMotion ? nil : VESSMotion.fade, value: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
