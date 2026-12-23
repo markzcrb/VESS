@@ -7,7 +7,7 @@ struct ShoppingLocationView: View {
     @State private var countryCode = ShoppingLocation.current()?.countryCode
 
     var body: some View {
-        ProfilePage(title: "Where you shop") {
+        ProfilePage(title: "Where you shop", rowStyle: .cards) {
             ProfileIntro(title: "Where you buy your food.",
                          text: "Food search shows products sold there first, and prices use its currency.")
             ShoppingLocationFields(countryCode: $countryCode)
@@ -51,6 +51,8 @@ struct ShoppingLocationFields: View {
         }
         .sheet(isPresented: $showsCountries) {
             CountryPickerSheet(selection: $countryCode)
+                // A picker list in a sheet, never cards.
+                .vessRowStyle(.hairline)
         }
     }
 }
