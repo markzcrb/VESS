@@ -198,7 +198,9 @@ struct CoachView: View {
     /// Under each group, on its side: when its last message was sent.
     private func groupTime(_ group: CoachMessageGroup) -> some View {
         let isUser = group.role == .user
-        return Text(verbatim: VESSFormat.messageTime(group.messages[group.messages.count - 1].createdAt, now: AppClock.now, calendar: calendar))
+        let time = VESSFormat.messageTime(group.messages[group.messages.count - 1].createdAt, now: AppClock.now, calendar: calendar)
+        return Text(verbatim: time)
+            .accessibilityLabel(Text("Sent \(time)"))
             .vessTextStyle(.caption)
             .foregroundStyle(VESSColor.tertiaryText)
             .monospacedDigit()
@@ -515,8 +517,8 @@ struct CoachAnswer: View {
                 case .text(let blocks):
                     VESSChatBubble(side: .other) {
                         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
-                                textBlock(block)
+                            ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
+                                textBlock(block, namesSender: index == 0 && isFirst(segment))
                             }
                         }
                     }
@@ -550,17 +552,30 @@ struct CoachAnswer: View {
         return segments
     }
 
+    /// The answer's first text, which VoiceOver reads as "Coach: …".
+    private func isFirst(_ segment: Segment) -> Bool {
+        guard case .text = segment, case .text = segments.first else { return false }
+        return true
+    }
+
+    /// The text, read as "Coach: …" when it opens the answer, the way the
+    /// user's bubbles read "You: …".
+    private func sentence(_ text: AttributedString, namesSender: Bool) -> Text {
+        namesSender ? Text(text).accessibilityLabel(Text("Coach: \(text)")) : Text(text)
+    }
+
     @ViewBuilder
-    private func textBlock(_ block: CoachReplyFormat.Block) -> some View {
+    private func textBlock(_ block: CoachReplyFormat.Block, namesSender: Bool) -> some View {
         switch block {
         case .paragraph(let paragraph):
-            styled(Text(paragraph))
+            styled(sentence(paragraph, namesSender: namesSender))
         case .list(let items):
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 ForEach(items.indices, id: \.self) { index in
                     HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
                         Text(verbatim: "•").foregroundStyle(.secondary)
-                        styled(Text(items[index]))
+                            .accessibilityHidden(true)
+                        styled(sentence(items[index], namesSender: namesSender && index == 0))
                     }
                 }
             }

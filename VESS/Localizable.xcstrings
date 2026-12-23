@@ -3563,6 +3563,9 @@
     "Coach" : {
 
     },
+    "Coach: %@" : {
+      "comment" : "Coach › VoiceOver: an answer's first text, read with its sender (as user messages read \"You: …\"). The argument is the answer's text."
+    },
     "Coach answers with AI." : {
 
     },
@@ -7799,6 +7802,9 @@
     },
     "Selenium" : {
 
+    },
+    "Sent %@" : {
+      "comment" : "Coach › VoiceOver: the time under a group of messages. The argument is a time (\"18:40\") or a date and time (\"5 Oct, 18:40\")."
     },
     "Send" : {
 
