@@ -94,3 +94,62 @@ struct VESSOptionRow: View {
         .accessibilityHidden(true)
     }
 }
+
+/// A short single choice as one row of equal option cards (outsiders-4's
+/// sex chips): the selected card is outlined and its title semibold. At
+/// accessibility sizes the options stack as full-width option cards, so no
+/// title breaks or truncates.
+struct VESSOptionSegments<Value: Hashable>: View {
+    @Binding var selection: Value?
+    let options: [(value: Value, title: LocalizedStringResource)]
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var height = VESSRowCard.height
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VESSRowGroup {
+                ForEach(options, id: \.value) { option in
+                    VESSOptionRow(title: option.title, isSelected: selection == option.value) {
+                        selection = option.value
+                    }
+                }
+            }
+            .vessRowStyle(.cards)
+        } else {
+            HStack(spacing: VESSRowCard.gap) {
+                ForEach(options, id: \.value) { option in
+                    segment(option.title, isSelected: selection == option.value) {
+                        selection = option.value
+                    }
+                }
+            }
+            // Every card as tall as the tallest ("Prefer not to say" wraps).
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func segment(_ title: LocalizedStringResource, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        let shape = RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous)
+        return Button(action: action) {
+            Text(title)
+                .vessTextStyle(isSelected ? .bodyMStrong : .bodyM)
+                .foregroundStyle(VESSColor.text)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, VESSSpacing.xs)
+                .padding(.vertical, VESSSpacing.sm)
+                .frame(maxWidth: .infinity, minHeight: height, maxHeight: .infinity)
+                .vessRowCardBackground()
+                .overlay {
+                    if isSelected {
+                        shape.strokeBorder(VESSColor.text, lineWidth: VESSRowCard.selectedOutline)
+                    }
+                }
+                .contentShape(shape)
+                .animation(VESSMotion.fade, value: isSelected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .vessHaptic(.selection, trigger: isSelected)
+    }
+}

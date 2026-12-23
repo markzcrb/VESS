@@ -106,14 +106,8 @@ struct SexStep: View {
 
     var body: some View {
         QuestionScaffold(title: "Which sex should the estimate use?", subtitle: "Energy formulas differ by sex. Prefer not to say uses a value in between.") {
-            VESSRowGroup {
-                ForEach(Sex.allCases, id: \.self) { sex in
-                    VESSOptionRow(title: sex.title, isSelected: draft.sex == sex) {
-                        draft.sex = sex
-                    }
-                }
-            }
-            .vessRowStyle(.cards)
+            // One row of three; stacked option cards at accessibility sizes.
+            VESSOptionSegments(selection: $draft.sex, options: Sex.allCases.map { ($0, $0.title) })
         }
     }
 }
