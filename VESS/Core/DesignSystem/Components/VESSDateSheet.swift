@@ -4,6 +4,7 @@ import SwiftUI
 /// secondary text and a chevron. Tapping it opens `VESSDateSheet`; the
 /// value changes only on Save. Never a compact date pill in a list.
 struct VESSDateRow: View {
+    var systemImage: String? = nil
     let title: Text
     var subtitle: Text?
     @Binding var date: Date
@@ -20,7 +21,7 @@ struct VESSDateRow: View {
 
     var body: some View {
         Button { showsSheet = true } label: {
-            VESSListRow(title: title, subtitle: subtitle, value: value ?? Text(verbatim: VESSDateSheet.text(date, components: components)))
+            VESSListRow(systemImage: systemImage, title: title, subtitle: subtitle, value: value ?? Text(verbatim: VESSDateSheet.text(date, components: components)))
                 .frame(minHeight: minHeight)
                 .contentShape(Rectangle())
         }
