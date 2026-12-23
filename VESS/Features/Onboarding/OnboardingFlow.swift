@@ -238,7 +238,10 @@ struct OnboardingFlow: View {
         switch step {
         case .welcome: EmptyView()
         case .goal: GoalStep(draft: draft)
-        case .name: NameStep(draft: draft)
+        case .name:
+            NameStep(draft: draft) {
+                if draft.isComplete(.name), let next = step.next { go(to: next) }
+            }
         case .age: AgeStep(draft: draft) { editsNumber = true }
         case .sex: SexStep(draft: draft)
         case .height: HeightStep(draft: draft) { editsNumber = true }

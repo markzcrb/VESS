@@ -76,28 +76,48 @@ struct GoalStep: View {
 
 struct NameStep: View {
     @Bindable var draft: OnboardingDraft
+    /// Return: the same path as Continue.
+    var onSubmit: () -> Void
     @FocusState private var isFocused: Bool
 
     var body: some View {
         QuestionScaffold(title: "What should we call you?", subtitle: "Optional. Used to greet you.") {
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-                TextField(text: $draft.name, prompt: Text(verbatim: "")) { Text("Name") }
-                    .focused($isFocused)
-                    .textContentType(.givenName)
-                    .submitLabel(.done)
-                    .vessTextStyle(.displayM)
-                    .foregroundStyle(VESSColor.text)
-                    // Drawn, not a system placeholder: that one is under 4.5:1.
-                    .background(alignment: .leading) {
-                        if draft.name.isEmpty {
-                            Text("Your name")
-                                .vessTextStyle(.displayM)
-                                .foregroundStyle(VESSColor.tertiaryText)
-                                .lineLimit(1)
-                                .accessibilityHidden(true)
+                HStack(spacing: VESSSpacing.xs) {
+                    TextField(text: $draft.name, prompt: Text(verbatim: "")) { Text("Name") }
+                        .focused($isFocused)
+                        .textContentType(.givenName)
+                        // Return goes on, as Continue does (outsiders-1/2).
+                        .submitLabel(.next)
+                        .onSubmit(onSubmit)
+                        .vessTextStyle(.displayM)
+                        .foregroundStyle(VESSColor.text)
+                        // Drawn, not a system placeholder: that one is under 4.5:1.
+                        .background(alignment: .leading) {
+                            if draft.name.isEmpty {
+                                Text("Your name")
+                                    .vessTextStyle(.displayM)
+                                    .foregroundStyle(VESSColor.tertiaryText)
+                                    .lineLimit(1)
+                                    .accessibilityHidden(true)
+                            }
                         }
+                        .accessibilityIdentifier("onboarding.name")
+                    if !draft.name.isEmpty {
+                        Button {
+                            draft.name = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(VESSColor.tertiaryText)
+                                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Clear name"))
+                        .accessibilityIdentifier("onboarding.name.clear")
                     }
-                    .accessibilityIdentifier("onboarding.name")
+                }
                 Rectangle()
                     .fill(isFocused ? VESSColor.borderStrong : VESSColor.divider)
                     .frame(height: 1)
