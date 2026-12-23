@@ -51,9 +51,10 @@ private struct VESSRowCardInsets: ViewModifier {
 
     func body(content: Content) -> some View {
         if rowStyle == .cards && isActive {
+            let isLarge = dynamicTypeSize.isAccessibilitySize
             content
-                .padding(.leading, VESSRowCard.iconInset)
-                .padding(.trailing, VESSRowCard.chevronInset)
+                .padding(.leading, isLarge ? VESSRowCard.accessibilityInset : VESSRowCard.iconInset)
+                .padding(.trailing, isLarge ? VESSRowCard.accessibilityInset : VESSRowCard.chevronInset)
                 .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? nil : (hasSubtitle ? tallHeight : height))
                 .contentShape(RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous))
         } else {
