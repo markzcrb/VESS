@@ -105,7 +105,9 @@ struct VESSSectionHeader: View {
                     .foregroundStyle(VESSColor.secondaryText)
             }
         }
-        .padding(.horizontal, isCardHeader ? VESSRowCard.headerInset : 0)
+        // Inset past the cards' edge over card rows; flush over hairline
+        // tables, which start at the margin.
+        .padding(.horizontal, rowStyle == .cards ? VESSRowCard.headerInset : 0)
     }
 
     private var isCardHeader: Bool { rowStyle == .cards || sentenceCaseHeaders }
