@@ -168,6 +168,8 @@ struct HealthPage<Content: View>: View {
     let metric: VESSMetricKind
     let infoLabel: LocalizedStringResource
     let info: HealthInfoSheet
+    /// Section headers in sentence case (the card-row header); opt-in.
+    var sentenceCaseHeaders = false
     @ViewBuilder let content: Content
 
     @State private var showInfo = false
@@ -177,6 +179,8 @@ struct HealthPage<Content: View>: View {
             VStack(alignment: .leading, spacing: VESSSpacing.section) {
                 content
             }
+            // Inside the scroll view, so the info sheet doesn't inherit it.
+            .vessSentenceCaseHeaders(sentenceCaseHeaders)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
@@ -292,6 +296,8 @@ struct HealthAccessRow: View {
     let what: String
 
     @Environment(HealthDataStore.self) private var health
+    /// An icon only as a card row; hairline pages stay as they were.
+    @Environment(\.vessRowStyle) private var rowStyle
 
     static func isShown(_ state: HealthSyncState, kinds: [HealthDataKind]) -> Bool {
         switch state {
@@ -304,7 +310,8 @@ struct HealthAccessRow: View {
     var body: some View {
         if Self.isShown(health.state, kinds: kinds) {
             NavigationLink(value: HealthRoute.appleHealth) {
-                VESSListRow(title: Text("Apple Health isn't sharing \(what)"), value: Text("Check access"))
+                VESSListRow(systemImage: rowStyle == .cards ? "exclamationmark.circle" : nil,
+                            title: Text("Apple Health isn't sharing \(what)"), value: Text("Check access"))
             }
             .buttonStyle(.plain)
             .vessHairlineBottom()

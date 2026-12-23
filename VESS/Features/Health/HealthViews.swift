@@ -182,7 +182,8 @@ struct SleepView: View {
                 "When your Apple Watch and another app both recorded the same time, the Watch is used.",
                 "Your usual is the middle value of the 28 nights before. The ring fills toward your sleep target.",
                 "Stages come from Apple Watch only. UMEVA doesn't diagnose sleep problems.",
-            ])
+            ]),
+            sentenceCaseHeaders: true
         ) {
             VESSScoreRing(
                 value: night.map { HealthFormat.duration(minutes: $0.asleepMinutes) } ?? "—",
@@ -197,6 +198,7 @@ struct SleepView: View {
             .frame(maxWidth: .infinity)
 
             HealthAccessRow(kinds: [.sleep], what: String(localized: "sleep"))
+                .vessRowStyle(.cards)
 
             if let line = readings.flatMap(editorial) {
                 Text(line)
@@ -219,13 +221,13 @@ struct SleepView: View {
                 }
                 VESSRowGroup {
                     Button { editsTarget = true } label: {
-                        VESSListRow(title: Text("Sleep target"), value: Text(verbatim: HealthFormat.hours(minutes: target)))
+                        VESSListRow(systemImage: "bed.double", title: Text("Sleep target"), value: Text(verbatim: HealthFormat.hours(minutes: target)))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("sleep.target")
                 }
-                .vessHairlineBottom()
+                .vessRowStyle(.cards)
             }
 
             if let readings, let pattern = TrendRule.lateDinnerSleep(
