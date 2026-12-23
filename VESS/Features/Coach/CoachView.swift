@@ -598,22 +598,30 @@ struct CoachAnswer: View {
     }
 }
 
-/// Messages in a row from one sender: one turn, drawn close together.
+/// Messages in a row from one sender, close in time: one turn, drawn
+/// close together under one time.
 nonisolated struct CoachMessageGroup: Identifiable, Equatable, Sendable {
     let role: CoachMessage.Role
-    let messages: [CoachMessage]
+    var messages: [CoachMessage]
+
+    /// A longer pause from the same sender starts a new group, so a group's
+    /// time never stands for messages sent much earlier.
+    static let maxGap: TimeInterval = 10 * 60
 
     var id: UUID { messages[0].id }
     /// The whole group, label included, for `scrollTo` (its first message
     /// keeps its own id).
     var scrollID: String { "group-\(id.uuidString)" }
 
-    /// Never empty: a group starts with a message.
-    static func groups(_ messages: [CoachMessage]) -> [CoachMessageGroup] {
+    /// Never empty: a group starts with a message. A new group starts at a
+    /// change of sender, after more than `maxGap`, or on a new day.
+    static func groups(_ messages: [CoachMessage], calendar: Calendar = .current) -> [CoachMessageGroup] {
         var groups: [CoachMessageGroup] = []
         for message in messages {
-            if let last = groups.last, last.role == message.role {
-                groups[groups.count - 1] = CoachMessageGroup(role: last.role, messages: last.messages + [message])
+            if let last = groups.last?.messages.last, last.role == message.role,
+               message.createdAt.timeIntervalSince(last.createdAt) <= maxGap,
+               calendar.isDate(message.createdAt, inSameDayAs: last.createdAt) {
+                groups[groups.count - 1].messages.append(message)
             } else {
                 groups.append(CoachMessageGroup(role: message.role, messages: [message]))
             }
