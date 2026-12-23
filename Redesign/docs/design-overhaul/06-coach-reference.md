@@ -56,7 +56,7 @@ The reference shows only text bubbles. Everything else here is our own call and 
    - Coach text inherits the bubble's foreground, so `CoachAnswer` no longer sets `text` itself.
 2. **Grouping.**
    - Consecutive messages from one sender form a group.
-   - Inside a group, gaps are 10 pt (a new token, `VESSChatBubble.groupGap`).
+   - Inside a group, gaps are 10 pt (a new token, `VESSBubble.groupGap`).
    - Between groups, gaps stay 24 pt (`xl`). This is what the brief asks for; the reference crop shows 10 pt even at a sender change.
    - The grouping is a pure function, not view logic.
 3. **Tail.** The last bubble of a user group gets a small tail at the bottom right, drawn in the same fill as the bubble. Coach bubbles get none.
@@ -66,3 +66,31 @@ The reference shows only text bubbles. Everything else here is our own call and 
    - VoiceOver reads it as its own element.
 
 Side margins stay 20 pt (`screenInset`), the app-wide grid, rather than the reference's 16 / 24.
+
+## Status after the fixes
+
+Commits on `design-overhaul`:
+
+- 57a90ad: the bubble;
+- 16d7f42: grouping;
+- 2ff2c77: the tail;
+- 1c88aff: the times.
+
+After: `Redesign/Captures/overhaul-coach/after/{chat-top,chat-end,typing,error}-{dark,light,ax5}.png` and `today-dark.png`. Compare: `compare/coach-after.png` (same layout as `coach.png`).
+
+| Property | Status | Notes |
+|---|---|---|
+| Both sides are bubbles, one shape | Changed | `VESSChatBubble`, used for the user, Coach and typing. |
+| Radius / padding | Changed | Radius 22 (scales with Dynamic Type, capped at 1.5x), padding 15 × 11, which gives a 44 pt line. |
+| Colours | Changed (Coach); same (user) | Dark: Coach uses `accentFill` / `onAccent` (#EDEEEA on dark), as in the reference. The user keeps `fill`, which is darker than the reference's #313330, so the user bubble and its tail are quieter. Light: Coach is a white `card`. The user's `fill` on the light background is faint; check it on the iPhone. |
+| Max width / alignment | Changed | Bubbles hug their text, 48 pt is kept free opposite, and the user's bubbles end 24 pt from the edge with the tail at 15 pt, as in the reference. The left edge stays at 20 pt (`screenInset`), not the reference's 16 pt. |
+| Grouping | Changed | 10 pt inside a group and 24 pt between groups. **Still differs:** the reference crop shows 10 pt at a sender change too; the brief asked for more. |
+| Tail | Changed | On the last bubble of each user group only. |
+| Timestamps | Changed | One caption per group, in `tertiaryText`, aligned to that side's text. It shows the date too on an earlier day. **Still differs:** our caption is a little smaller than the reference's (about 15 pt), and it grows with Dynamic Type. |
+| "∿ COACH" label | Changed | Once per Coach group instead of once per answer. **Still differs:** the reference has no label. We keep it so that every AI turn is named. |
+| Charts, today card | Kept, re-placed | Full-width cards between Coach's bubbles at the 10 pt group gap, not inside a bubble. |
+| Long answer, lists | Changed | In one bubble. Bullets use `.secondary` of the bubble's ink, and bold and italic are kept. |
+| Typing | Changed | Three dots in a Coach bubble under the label. `coach.thinking` is unchanged. |
+| Error | Same | Warning text and "Try again". It is not a message, so it has no bubble. |
+| Footer disclosure, settings copy | Same | Same wording, size and place. |
+| Today | Same | No shared component (Today only has the Coach icon button). `today-dark.png` before and after is pixel-identical below the status bar. |
