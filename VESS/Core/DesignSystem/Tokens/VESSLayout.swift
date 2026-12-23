@@ -467,4 +467,7 @@ enum VESSBubble {
     static let verticalPadding: CGFloat = 11
     /// Kept free on the side opposite the sender.
     static let freeSide: CGFloat = VESSSpacing.huge
+    /// Between bubbles (and cards) from one sender in a row. Groups sit
+    /// `VESSSpacing.xl` apart.
+    static let groupGap: CGFloat = 10
 }

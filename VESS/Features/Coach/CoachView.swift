@@ -51,10 +51,9 @@ struct CoachView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    ForEach(messages) { message in
-                        bubble(message)
-                            .id(message.id)
-                            .transition(.opacity)
+                    // Messages in a row from one sender sit close together.
+                    ForEach(CoachMessageGroup.groups(messages)) { group in
+                        messageGroup(group)
                     }
 
                     if isSending {
@@ -175,6 +174,25 @@ struct CoachView: View {
     }
 
     @ViewBuilder
+    private func messageGroup(_ group: CoachMessageGroup) -> some View {
+        let messages = VStack(alignment: .leading, spacing: VESSBubble.groupGap) {
+            ForEach(group.messages) { message in
+                bubble(message)
+                    .id(message.id)
+                    .transition(.opacity)
+            }
+        }
+        if group.role == .assistant {
+            VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+                CoachLabel()
+                messages
+            }
+        } else {
+            messages
+        }
+    }
+
+    @ViewBuilder
     private func bubble(_ message: CoachMessage) -> some View {
         switch message.role {
         case .user:
@@ -186,11 +204,8 @@ struct CoachView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("You: \(message.text)"))
         case .assistant:
-            VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                CoachLabel()
-                CoachAnswer(text: message.text) { metric in
-                    if metric == .water { openAdd(.drink) } else { openChart = metric }
-                }
+            CoachAnswer(text: message.text) { metric in
+                if metric == .water { openAdd(.drink) } else { openChart = metric }
             }
             .accessibilityElement(children: .combine)
         }
@@ -479,7 +494,7 @@ struct CoachAnswer: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+        VStack(alignment: .leading, spacing: VESSBubble.groupGap) {
             ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
                 switch segment {
                 case .text(let blocks):
@@ -544,6 +559,27 @@ struct CoachAnswer: View {
         text
             .vessTextStyle(.bodyM)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Messages in a row from one sender: one turn, drawn close together.
+nonisolated struct CoachMessageGroup: Identifiable, Equatable, Sendable {
+    let role: CoachMessage.Role
+    let messages: [CoachMessage]
+
+    var id: UUID { messages[0].id }
+
+    /// Never empty: a group starts with a message.
+    static func groups(_ messages: [CoachMessage]) -> [CoachMessageGroup] {
+        var groups: [CoachMessageGroup] = []
+        for message in messages {
+            if let last = groups.last, last.role == message.role {
+                groups[groups.count - 1] = CoachMessageGroup(role: last.role, messages: last.messages + [message])
+            } else {
+                groups.append(CoachMessageGroup(role: message.role, messages: [message]))
+            }
+        }
+        return groups
     }
 }
 
