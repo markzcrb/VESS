@@ -118,9 +118,12 @@ struct ProfileView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { statusBarInset = $0 }
         #if DEBUG
-        // `-captureProfile`: You › Profile for captures.
+        // `-captureProfile`: You › Profile; `-captureSettings`: You ›
+        // Appearance (E09, the settings screen). For captures.
         .onAppear {
-            if ProcessInfo.processInfo.arguments.contains("-captureProfile") { path = NavigationPath([ProfileRoute.profile]) }
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("-captureProfile") { path = NavigationPath([ProfileRoute.profile]) }
+            if arguments.contains("-captureSettings") { path = NavigationPath([ProfileRoute.settings]) }
         }
         #endif
         // A tapped supplement reminder opens Supplements, with a standard push.
