@@ -388,7 +388,7 @@ private struct CollectionsList: View {
                         )
                         .vessRowStyle(.hairline)
                     } label: {
-                        VESSListRow(title: Text(entry.collection.title), value: Text("\(entry.count) for you"))
+                        VESSListRow(systemImage: "square.stack", title: Text(entry.collection.title), value: Text("\(entry.count) for you"))
                     }
                     .buttonStyle(.plain)
                 }
