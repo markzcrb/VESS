@@ -37,12 +37,15 @@ extension View {
 }
 
 /// A card row's insets and minimum height (56, or 72 with a subtitle), both
-/// scaled with Dynamic Type. Only in the card style; hairline rows pass through.
+/// scaled with Dynamic Type. At accessibility sizes the text sets the height
+/// (a scaled 56 would leave a one-line card mostly empty). Only in the card
+/// style; hairline rows pass through.
 private struct VESSRowCardInsets: ViewModifier {
     let hasSubtitle: Bool
     var isActive = true
 
     @Environment(\.vessRowStyle) private var rowStyle
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var height = VESSRowCard.height
     @ScaledMetric(relativeTo: .body) private var tallHeight = VESSRowCard.heightWithSubtitle
 
@@ -51,7 +54,7 @@ private struct VESSRowCardInsets: ViewModifier {
             content
                 .padding(.leading, VESSRowCard.iconInset)
                 .padding(.trailing, VESSRowCard.chevronInset)
-                .frame(minHeight: hasSubtitle ? tallHeight : height)
+                .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? nil : (hasSubtitle ? tallHeight : height))
                 .contentShape(RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous))
         } else {
             content
