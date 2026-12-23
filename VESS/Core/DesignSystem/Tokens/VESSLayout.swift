@@ -110,6 +110,12 @@ enum VESSRowCard {
     static let afterText: CGFloat = VESSSpacing.xs
     /// A section header's text, past the cards' leading edge.
     static let headerInset: CGFloat = 10
+    /// An option card's radio (R05): the ring, its stroke, the dot's inset
+    /// inside it, and the outline of the selected card.
+    static let radio: CGFloat = 22
+    static let radioStroke: CGFloat = 1.5
+    static let radioDotInset: CGFloat = 5
+    static let selectedOutline: CGFloat = 1.5
 }
 
 /// The strength set table (W01): SET, PREVIOUS, weight, REPS and ✓ columns

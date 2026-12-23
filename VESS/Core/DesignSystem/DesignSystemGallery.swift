@@ -231,6 +231,12 @@ struct DesignSystemGallery: View {
             }
             VESSOptionRow(title: "Maintain weight", isSelected: goal == .maintainWeight) { goal = .maintainWeight }
             VESSOptionRow(title: "Eat healthier", detail: "More whole foods", isSelected: goal == .eatHealthier) { goal = .eatHealthier }
+            // Option cards (R05): leading radio, outline when selected.
+            VESSRowGroup {
+                VESSOptionRow(title: "Maintain weight", isSelected: goal == .maintainWeight) { goal = .maintainWeight }
+                VESSOptionRow(title: "Eat healthier", detail: "More whole foods", isSelected: goal == .eatHealthier) { goal = .eatHealthier }
+            }
+            .vessRowStyle(.cards)
             VESSVesselLine(value: 0.73, tint: VESSColor.water, segments: 9)
         }
     }
