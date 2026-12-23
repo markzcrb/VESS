@@ -91,7 +91,7 @@ struct RecipeEditorView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .vessRowStyle(.cards)
+                    .vessHairlineBottom()
 
                     ingredientList
 
