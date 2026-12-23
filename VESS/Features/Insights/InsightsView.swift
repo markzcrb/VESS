@@ -51,7 +51,7 @@ struct InsightsView: View {
 
     /// The detail pages that explain a day: Fuel, and Alcohol.
     private var explore: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Explore")
             VESSRowGroup {
                 NavigationLink(value: FuelRoute.fuel) {
@@ -65,8 +65,8 @@ struct InsightsView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("insights.alcohol")
             }
-            .vessHairlineBottom()
         }
+        .vessRowStyle(.cards)
     }
 
     // MARK: S3
