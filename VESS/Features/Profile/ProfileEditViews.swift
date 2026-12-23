@@ -446,8 +446,7 @@ struct NutritionPreferencesView: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("preferences.mealTimes")
                     }
-                    // Card rows under the page's caps headers, like the chip sections.
-                    .vessRowStyle(.cards)
+                    .vessHairlineBottom()
                     ActivityFootnote(text: Text("Always check labels yourself. Recipe allergen tags come from the ingredients and can miss cross-contamination."))
                 }
             }

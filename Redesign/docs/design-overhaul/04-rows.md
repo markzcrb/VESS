@@ -61,7 +61,7 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | ProductCheck/ProductScoreSheet.swift | keep | Sources table in a sheet |
 | Profile/AccountView.swift | convert | Account settings rows |
 | Profile/PersonalProfileView.swift | convert | Personal value rows and account rows |
-| Profile/ProfileEditViews.swift | convert | Goals (selection and value), Body (value and toggle), Nutrition preferences toggle, meal times |
+| Profile/ProfileEditViews.swift | mixed | Goals (selection and value) and Body (value and toggle) convert; Nutrition preferences keeps: its chip sections use caps headers, and two card rows under one caps header mixed two header styles on a page. It converts with the chip headers or not at all. The meal-times sheet keeps (in-sheet picker) |
 | Profile/ProfileView.swift | convert | Settings groups below My statistics (the stat cards stay) |
 | Profile/SettingsViews.swift | mixed | Notifications, Appearance, Help and Privacy's toggles and export convert; Apple Health keeps (Status and Last sync are status rows, Read from Health is a non-tappable list) and Privacy's "what is stored where" facts keep (explanatory table) |
 | Profile/ShoppingLocationView.swift | convert | Country selection and value row |
@@ -83,10 +83,10 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 
 ## Counts
 
-Features (61 files): **convert 11** (2 of them ask first), **mixed 11**, **keep 39**. Design system: 6 files (2 components, 2 that follow their container, 1 keep, the gallery).
+Features (61 files): **convert 10** (2 of them ask first), **mixed 12**, **keep 39**. Design system: 6 files (2 components, 2 that follow their container, 1 keep, the gallery).
 
-Convert: CoachView, HealthComponents, InsightsView, NutritionView, OnboardingSteps (ask first), AccountView, PersonalProfileView, ProfileEditViews, ProfileView, ShoppingLocationView, SupplementsView (ask first).
+Convert: CoachView, HealthComponents, InsightsView, NutritionView, OnboardingSteps (ask first), AccountView, PersonalProfileView, ProfileView, ShoppingLocationView, SupplementsView (ask first).
 
-Mixed (convert only the named groups): ActivityView, CycleView, HealthViews, AlcoholView, FoodSearchSheet, RecipeView, SettingsViews, CreateWithAI, RecipeEditorView, RecipesContent, SoberView.
+Mixed (convert only the named groups): ActivityView, CycleView, HealthViews, AlcoholView, FoodSearchSheet, RecipeView, ProfileEditViews, SettingsViews, CreateWithAI, RecipeEditorView, RecipesContent, SoberView.
 
 This round converts SettingsViews, ProfileView, PersonalProfileView and ProfileEditViews only.
