@@ -125,6 +125,10 @@ struct RootTabView: View {
                 || arguments.contains("-captureRoute") { selection = .you }
             // `-captureNutrition`: the Nutrition diary.
             if arguments.contains("-captureNutrition") { selection = .nutrition }
+            // `-captureCoach`: Coach over Today with a fixed conversation.
+            if arguments.contains("-captureCoach") {
+                Task { try? await Task.sleep(for: .seconds(1)); coachRequests += 1 }
+            }
             if StrengthDemo.screen != nil { demoScreenShown = true }
             if StrengthDemo.opensShare { shareDemoShown = true }
         }

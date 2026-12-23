@@ -102,6 +102,25 @@ struct CoachView: View {
             .onChange(of: isSending) {
                 withAnimation(reduceMotion ? nil : VESSMotion.selection) { proxy.scrollTo("bottom", anchor: .bottom) }
             }
+            #if DEBUG
+            // `-captureCoach`: a fixed conversation, never sent anywhere.
+            .task {
+                guard let state = CoachCaptureFixture.state, store.coachMessages.isEmpty else { return }
+                for message in CoachCaptureFixture.messages(for: state, now: AppClock.now) { try? store.add(message) }
+                switch state {
+                case .chat: break
+                case .typing: isSending = true
+                case .error: failure = .offline
+                }
+                try? await Task.sleep(for: .seconds(1))
+                let all = store.coachMessages
+                if let index = CoachCaptureFixture.scrollIndex, all.indices.contains(index) {
+                    proxy.scrollTo(all[index].id, anchor: .top)
+                } else {
+                    proxy.scrollTo("bottom", anchor: .bottom)
+                }
+            }
+            #endif
         }
         // Messages fade out at the nav bar instead of running under COACH.
         .vessFadeUnderNavBar()
