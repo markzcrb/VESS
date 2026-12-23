@@ -67,11 +67,15 @@ struct NutritionView: View {
                         .accessibilityAddTraits(.isHeader)
                     DiaryTotals(summary: summary)
                     // The full label for the day: vitamins, minerals and more.
-                    NavigationLink { NutrientsView(day: selectedDay) } label: {
-                        VESSListRow(title: Text("Nutrients"), subtitle: Text("Vitamins, minerals and more"))
+                    NavigationLink {
+                        NutrientsView(day: selectedDay)
+                            .vessRowStyle(.hairline)
+                            .vessSentenceCaseHeaders(false)
+                    } label: {
+                        VESSListRow(systemImage: "list.bullet.clipboard", title: Text("Nutrients"), subtitle: Text("Vitamins, minerals and more"))
                     }
                     .buttonStyle(.plain)
-                    .vessHairlineBottom()
+                    .vessRowStyle(.cards)
                     .accessibilityIdentifier("nutrition.nutrients")
                 }
 
@@ -110,6 +114,9 @@ struct NutritionView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
+            // Meal and drink headers in sentence case; the logged items stay
+            // a hairline list.
+            .vessSentenceCaseHeaders()
         }
         #if DEBUG
         // The swipe clip on a food row (`-swipeDemo food`) starts with the meals in view.

@@ -10,6 +10,9 @@ private struct DiaryHeader: View {
     /// A link to the section's own screen: a chevron after the title.
     var isLink = false
 
+    /// On a page with sentence-case headers: the card-row header style.
+    @Environment(\.vessSentenceCaseHeaders) private var sentenceCase
+
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
@@ -29,7 +32,7 @@ private struct DiaryHeader: View {
     private var titleText: some View {
         HStack(spacing: 2) {
             Text(title)
-                .vessTextStyle(.labelCaps)
+                .vessTextStyle(sentenceCase ? .sectionHeader : .labelCaps)
             if isLink {
                 Image(systemName: "chevron.right")
                     .font(.caption2.weight(.semibold))
@@ -37,7 +40,7 @@ private struct DiaryHeader: View {
                     .accessibilityHidden(true)
             }
         }
-        .foregroundStyle(VESSColor.secondaryText)
+        .foregroundStyle(sentenceCase ? VESSColor.text : VESSColor.secondaryText)
     }
 
     private var detailText: some View {
