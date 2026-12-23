@@ -87,6 +87,8 @@ struct VESSDateSheet: View {
         .background(VESSColor.card)
         .presentationDetents(components == .date ? [.height(560)] : [.height(380)])
         .presentationDragIndicator(.visible)
+        // A sheet's rows never inherit the card style of the page that opens it.
+        .vessRowStyle(.hairline)
         .presentationCornerRadius(VESSRadius.sheet)
     }
 }

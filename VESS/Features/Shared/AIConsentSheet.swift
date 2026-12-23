@@ -55,6 +55,8 @@ struct AIConsentSheet: View {
             }
             .vessDetailTitle(navigationTitle)
         }
+        // A sheet's rows never inherit the card style of the page that opens it.
+        .vessRowStyle(.hairline)
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(VESSRadius.sheet)
     }

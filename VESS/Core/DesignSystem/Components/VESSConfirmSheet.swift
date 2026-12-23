@@ -48,6 +48,8 @@ struct VESSConfirmSheet: View {
         // the large detent and scrolls.
         .presentationDetents(contentHeight > 0 ? [.height(contentHeight)] : [.medium])
         .presentationDragIndicator(.visible)
+        // A sheet's rows never inherit the card style of the page that opens it.
+        .vessRowStyle(.hairline)
         .presentationCornerRadius(VESSRadius.sheet)
         // Glass on this sheet only (Mark's call; otherwise only the tab bar).
         .presentationBackground {

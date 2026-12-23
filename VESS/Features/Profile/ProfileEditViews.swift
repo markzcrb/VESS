@@ -569,6 +569,8 @@ private struct MealTimesSheet: View {
             }
         }
         // Full height: a medium sheet is drawn scaled down, below 44 pt targets.
+        // A sheet's rows never inherit the card style of the page that opens it.
+        .vessRowStyle(.hairline)
         .presentationDetents([.large])
         .presentationBackground(VESSColor.card)
     }
@@ -643,6 +645,8 @@ struct NumberEditSheet: View {
             .background(VESSColor.card)
             .vessSheetHeader(title, leading: .close { dismiss() })
         }
+        // A sheet's rows never inherit the card style of the page that opens it.
+        .vessRowStyle(.hairline)
         .presentationDetents([.height(260)])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(VESSRadius.sheet)

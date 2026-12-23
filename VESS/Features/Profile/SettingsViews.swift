@@ -238,6 +238,7 @@ struct PrivacyView: View {
             }
             .sheet(item: $asking) { feature in
                 AIConsentSheet(feature: feature, onAllow: {})
+                    .vessRowStyle(.hairline)
             }
 
             VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {

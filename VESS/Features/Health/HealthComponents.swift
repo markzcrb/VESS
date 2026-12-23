@@ -155,6 +155,8 @@ struct HealthInfoSheet: View {
                 .vessSharedBackgroundHidden()
             }
         }
+        // A sheet's rows never inherit the card style of the page that opens it.
+        .vessRowStyle(.hairline)
         .presentationDetents([.medium, .large])
         .presentationCornerRadius(VESSRadius.sheet)
     }
