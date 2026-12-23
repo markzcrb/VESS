@@ -177,7 +177,7 @@ struct CoachView: View {
     private func messageGroup(_ group: CoachMessageGroup) -> some View {
         let messages = VStack(alignment: .leading, spacing: VESSBubble.groupGap) {
             ForEach(group.messages) { message in
-                bubble(message)
+                bubble(message, isLastInGroup: message.id == group.messages.last?.id)
                     .id(message.id)
                     .transition(.opacity)
             }
@@ -193,10 +193,10 @@ struct CoachView: View {
     }
 
     @ViewBuilder
-    private func bubble(_ message: CoachMessage) -> some View {
+    private func bubble(_ message: CoachMessage, isLastInGroup: Bool) -> some View {
         switch message.role {
         case .user:
-            VESSChatBubble(side: .user) {
+            VESSChatBubble(side: .user, hasTail: isLastInGroup) {
                 Text(verbatim: message.text)
                     .vessTextStyle(.bodyM)
                     .fixedSize(horizontal: false, vertical: true)

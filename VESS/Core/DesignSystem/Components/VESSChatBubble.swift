@@ -4,7 +4,8 @@ import SwiftUI
 /// padding for both sides. The user's bubbles are quiet grey on the right;
 /// the other side (Coach) is the strong one on the left: light in Dark,
 /// white in Light. The content inherits the bubble's foreground, so
-/// `.secondary` inside it stays readable.
+/// `.secondary` inside it stays readable. The last bubble of a run of the
+/// user's gets a tail at the bottom right (`hasTail`).
 struct VESSChatBubble<Content: View>: View {
     enum Side {
         case user
@@ -12,6 +13,7 @@ struct VESSChatBubble<Content: View>: View {
     }
 
     let side: Side
+    var hasTail = false
     @ViewBuilder let content: Content
 
     @Environment(\.colorScheme) private var colorScheme
@@ -23,9 +25,10 @@ struct VESSChatBubble<Content: View>: View {
             .foregroundStyle(foreground)
             .padding(.horizontal, VESSBubble.horizontalPadding)
             .padding(.vertical, VESSBubble.verticalPadding)
-            .background(fill, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .background(fill, in: VESSChatBubbleShape(radius: radius, hasTail: hasTail && side == .user))
             .frame(maxWidth: .infinity, alignment: side == .user ? .trailing : .leading)
             .padding(side == .user ? .leading : .trailing, VESSBubble.freeSide)
+            .padding(.trailing, side == .user ? VESSBubble.userTrailingInset : 0)
     }
 
     private var fill: Color {
@@ -43,10 +46,33 @@ struct VESSChatBubble<Content: View>: View {
     }
 }
 
+/// The bubble, and for the user's last one a small tail at the bottom
+/// right that reaches `VESSBubble.tailReach` past the edge.
+struct VESSChatBubbleShape: Shape {
+    let radius: CGFloat
+    var hasTail = false
+
+    func path(in rect: CGRect) -> Path {
+        let bubble = RoundedRectangle(cornerRadius: radius, style: .continuous).path(in: rect)
+        guard hasTail else { return bubble }
+        let reach = VESSBubble.tailReach
+        let x = rect.maxX, y = rect.maxY
+        var tail = Path()
+        tail.move(to: CGPoint(x: x - reach / 2, y: y - radius * 0.75))
+        tail.addQuadCurve(to: CGPoint(x: x + reach, y: y), control: CGPoint(x: x - reach / 6, y: y - reach / 4))
+        tail.addQuadCurve(to: CGPoint(x: x - reach * 1.5, y: y - reach / 3), control: CGPoint(x: x - reach / 6, y: y + reach / 9))
+        tail.closeSubpath()
+        return bubble.union(tail)
+    }
+}
+
 #if DEBUG
 #Preview("Chat bubbles") {
     VStack(spacing: VESSSpacing.xs) {
         VESSChatBubble(side: .user) {
+            Text(verbatim: "I had skyr with berries for breakfast.").vessTextStyle(.bodyM)
+        }
+        VESSChatBubble(side: .user, hasTail: true) {
             Text(verbatim: "What could I add at lunch?").vessTextStyle(.bodyM)
         }
         VESSChatBubble(side: .other) {

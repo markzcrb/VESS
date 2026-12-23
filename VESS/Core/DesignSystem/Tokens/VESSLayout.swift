@@ -470,4 +470,9 @@ enum VESSBubble {
     /// Between bubbles (and cards) from one sender in a row. Groups sit
     /// `VESSSpacing.xl` apart.
     static let groupGap: CGFloat = 10
+    /// How far the user's tail reaches past the bubble's edge, and the
+    /// extra inset that keeps the tail inside the screen margin (the
+    /// bubble's edge 24 pt from the screen's, the tail's tip 15 pt).
+    static let tailReach: CGFloat = 9
+    static let userTrailingInset: CGFloat = VESSSpacing.xxs
 }
