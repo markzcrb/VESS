@@ -37,6 +37,9 @@ struct ActivityView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
+            // Section headers in sentence case; metrics, workouts and the
+            // week's plan stay hairline.
+            .vessSentenceCaseHeaders()
         }
         .vessSwipeActionsGroup()
         .vessScreenBackground(.activity)
@@ -342,7 +345,7 @@ struct ActivityView: View {
                 VESSListRow(systemImage: "chart.line.uptrend.xyaxis", title: Text("Strength statistics"))
             }
             .buttonStyle(.plain)
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
             .accessibilityIdentifier("activity.strengthStats")
             Button {
                 strength.start(title: String(localized: "Strength", comment: "The title of a new strength workout."))

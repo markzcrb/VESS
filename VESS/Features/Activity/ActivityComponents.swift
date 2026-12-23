@@ -459,6 +459,8 @@ struct ActivitySectionHeader: View {
     let route: ActivityRoute
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// On a page with sentence-case headers: the card-row header style.
+    @Environment(\.vessSentenceCaseHeaders) private var sentenceCase
 
     var body: some View {
         // At accessibility sizes the link goes under the title (as in
@@ -469,8 +471,8 @@ struct ActivitySectionHeader: View {
 
         layout {
             Text(title)
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
+                .vessTextStyle(sentenceCase ? .sectionHeader : .labelCaps)
+                .foregroundStyle(sentenceCase ? VESSColor.text : VESSColor.secondaryText)
                 .accessibilityAddTraits(.isHeader)
             if !dynamicTypeSize.isAccessibilitySize {
                 Spacer(minLength: VESSSpacing.md)
