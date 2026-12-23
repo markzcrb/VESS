@@ -242,7 +242,10 @@ struct OnboardingFlow: View {
         case .goal: GoalStep(draft: draft)
         case .name:
             NameStep(draft: draft) {
-                if draft.isComplete(.name), let next = step.next { go(to: next) }
+                // Only from Name itself: a second (or hardware) Return during
+                // the transition must not skip Age.
+                guard step == .name, draft.isComplete(.name), let next = step.next else { return }
+                go(to: next)
             }
         case .age: AgeStep(draft: draft) { editsNumber = true }
         case .sex: SexStep(draft: draft)
