@@ -244,9 +244,13 @@ final class SiteCapturesUITests: XCTestCase {
             if app.buttons["keyboard.done"].exists { app.buttons["keyboard.done"].tap() }
             // The question at the top, then the answer's first lines and its
             // protein chart: drag back down in small steps until the question shows.
-            let question = app.staticTexts["How is my protein today?"].firstMatch
+            // The user's bubble is one accessibility element, "You: …". Its
+            // frame, not isHittable: during the turn's fade-in the bubble has
+            // no activation point yet and isHittable fails instead of waiting.
+            let question = app.descendants(matching: .any)["You: How is my protein today?"].firstMatch
             let window = app.windows.firstMatch
-            for _ in 0..<12 where !(question.exists && question.isHittable && question.frame.minY > window.frame.height * 0.14) {
+            for _ in 0..<12 where !(question.exists && question.frame.minY > window.frame.height * 0.14
+                                    && question.frame.maxY < window.frame.maxY) {
                 window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
                     .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.47)))
             }
