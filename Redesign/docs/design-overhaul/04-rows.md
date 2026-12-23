@@ -28,7 +28,7 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Activity/Strength/StrengthTemplateEditor.swift | keep | Strength exercise and set rows |
 | Add/AddSupplementsContent.swift | keep | Tap-to-log status rows and an in-sheet catalogue |
 | Add/MenuScanViews.swift | keep | Dish list and dish facts are data |
-| Coach/CoachView.swift | convert | "What Coach sees" is a navigation row |
+| Coach/CoachView.swift | keep (sheet) | "What Coach sees" is a navigation row, but in a card-toned sheet |
 | Cycle/CycleView.swift | mixed | "Log today" value rows convert; recent and all cycles keep (data) |
 | Habits/AddHabitSheet.swift | keep | In-sheet suggestion picker, a table of one-tap items |
 | Habits/HabitsView.swift | keep | Today's habits are status rows |
@@ -49,7 +49,7 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Nutrition/NutritionView.swift | convert | "Nutrients" is a navigation row |
 | Nutrition/SavedFoodsView.swift | keep | Content list with swipe actions, not settings |
 | Onboarding/AllSetView.swift | keep | Targets are metric rows |
-| Onboarding/OnboardingSteps.swift | convert (ask first) | Answer rows are selection rows, but Phase 2 onboarding was just redesigned |
+| Onboarding/OnboardingSteps.swift | keep | Onboarding is its own next phase |
 | Plan/AddToSlotView.swift | keep | Meal picker content list |
 | Plan/GroceryViews.swift | keep | Grocery checklist and "Needed for" are data |
 | Plan/PantryView.swift | keep | Pantry items are content |
@@ -66,7 +66,7 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Profile/SettingsViews.swift | mixed | Notifications, Appearance, Help and Privacy's toggles and export convert; Apple Health keeps (Status and Last sync are status rows, Read from Health is a non-tappable list) and Privacy's "what is stored where" facts keep (explanatory table) |
 | Profile/ShoppingLocationView.swift | convert | Country selection and value row |
 | Profile/SourcesView.swift | keep | Citations with long explanations (reference table) |
-| Profile/SupplementsView.swift | convert (ask first) | User's supplements with reminder switches: settings-like, but rows carry several controls |
+| Profile/SupplementsView.swift | keep | Daily checklist: taken circle and reminder switch per supplement |
 | Profile/WeightDetailView.swift | keep | Weighings are data |
 | Recipes/AIChefContent.swift | keep | Recipe results list |
 | Recipes/AddIngredientSheet.swift | keep | In-sheet search results |
@@ -90,3 +90,18 @@ Convert: CoachView, HealthComponents, InsightsView, NutritionView, OnboardingSte
 Mixed (convert only the named groups): ActivityView, CycleView, HealthViews, AlcoholView, FoodSearchSheet, RecipeView, ProfileEditViews, SettingsViews, CreateWithAI, RecipeEditorView, RecipesContent, SoberView.
 
 This round converts SettingsViews, ProfileView, PersonalProfileView and ProfileEditViews only.
+
+## Rollout (design-overhaul, 2026-12-23)
+
+Converted: SettingsViews (Notifications, Privacy toggles and export, Appearance, Help), ProfileView (settings groups), PersonalProfileView, ProfileEditViews (Goals, Body), AccountView, ShoppingLocationView, InsightsView (Explore), NutritionView (Nutrients link), HealthComponents (Check access link), HealthViews (Sleep target), ActivityView (Strength statistics link), CycleView (Log today: header and Note row), AlcoholView (alcohol-free streak link), RecipeView (Nutrition facts link), RecipeEditorView (Servings, Time), RecipesContent (Collections), SoberView (How's today: header and craving row).
+
+Decided to keep, against the table above:
+- OnboardingSteps, AllSetView: onboarding is its own next phase.
+- SupplementsView: the Daily list is a checklist (taken circle, reminder switch), not settings.
+- CoachView, FoodSearchSheet, CreateWithAI: their rows sit in sheets whose background is the `card` tone, so a card row would not show. They wait for a decision on a card tone inside sheets.
+
+Rules learned on the way:
+- Sheets never inherit the card style: the sheets card pages open reset to hairline at their root, and call sites inside card regions reset too.
+- A view-based `NavigationLink` destination inside a card group gets `.vessRowStyle(.hairline)`, so the pushed page keeps its own lists.
+- Where a converted row has its own section, the section header converts with it (sentence case). Mixed pages can therefore show both header styles; hairline sections keep their caps headers.
+
