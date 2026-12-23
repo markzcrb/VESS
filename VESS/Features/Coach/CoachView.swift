@@ -633,7 +633,7 @@ struct CoachSettingsSheet: View {
                                 .vessSheetPush("What Coach sees", onClose: { dismiss() })
                                 .vessRowStyle(.hairline)
                         } label: {
-                            VESSListRow(title: Text("What Coach sees"), subtitle: Text("The summary sent with each question"))
+                            VESSListRow(systemImage: "eye", title: Text("What Coach sees"), subtitle: Text("The summary sent with each question"))
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("coach.whatCoachSees")
