@@ -319,6 +319,9 @@ struct AppleHealthStep: View {
                 }
             }
             .vessRowStyle(.cards)
+            // All six fit above Continue and the privacy line at the default
+            // size; accessibility sizes scroll.
+            .vessCompactRowCards()
 
             // Under Continue (OnboardingFlow's footer), except at
             // accessibility sizes, where docked it would cover the screen.

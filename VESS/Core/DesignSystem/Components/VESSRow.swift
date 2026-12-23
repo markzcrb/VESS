@@ -17,6 +17,8 @@ extension EnvironmentValues {
     /// Section headers take the card-row header (sentence case, bold,
     /// primary ink) over any rows, hairline tables included. Opt-in per page.
     @Entry var vessSentenceCaseHeaders = false
+    /// Card rows drawn compact (`VESSRowCard.compact…`). Opt-in per list.
+    @Entry var vessCompactRowCards = false
 }
 
 extension ContainerValues {
@@ -43,6 +45,14 @@ extension View {
     /// inside a page's scroll content, so sheets don't inherit it.
     func vessSentenceCaseHeaders(_ isOn: Bool = true) -> some View {
         environment(\.vessSentenceCaseHeaders, isOn)
+    }
+
+    /// Card rows inside are compact: shorter subtitle rows, less padding, a
+    /// tighter gap. For a short list that must fit above a docked button
+    /// (onboarding's Apple Health reasons). Accessibility sizes are
+    /// unchanged; they scroll.
+    func vessCompactRowCards(_ isOn: Bool = true) -> some View {
+        environment(\.vessCompactRowCards, isOn)
     }
 
     /// The card behind one card row: `card` tone, radius 26, and the soft
@@ -77,9 +87,11 @@ private struct VESSRowCardInsets: ViewModifier {
     var isActive = true
 
     @Environment(\.vessRowStyle) private var rowStyle
+    @Environment(\.vessCompactRowCards) private var isCompact
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var height = VESSRowCard.height
     @ScaledMetric(relativeTo: .body) private var tallHeight = VESSRowCard.heightWithSubtitle
+    @ScaledMetric(relativeTo: .body) private var compactTallHeight = VESSRowCard.compactHeightWithSubtitle
 
     func body(content: Content) -> some View {
         if rowStyle == .cards && isActive {
@@ -87,7 +99,7 @@ private struct VESSRowCardInsets: ViewModifier {
             content
                 .padding(.leading, isLarge ? VESSRowCard.accessibilityInset : VESSRowCard.iconInset)
                 .padding(.trailing, isLarge ? VESSRowCard.accessibilityInset : VESSRowCard.chevronInset)
-                .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? nil : (hasSubtitle ? tallHeight : height))
+                .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? nil : (hasSubtitle ? (isCompact ? compactTallHeight : tallHeight) : height))
                 .contentShape(RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous))
         } else {
             content
@@ -118,6 +130,7 @@ struct VESSRowGroup<Content: View>: View {
     @ViewBuilder let content: Content
 
     @Environment(\.vessRowStyle) private var rowStyle
+    @Environment(\.vessCompactRowCards) private var isCompact
 
     var body: some View {
         if rowStyle == .cards {
@@ -130,7 +143,7 @@ struct VESSRowGroup<Content: View>: View {
     /// One card per row, `VESSRowCard.gap` apart, no hairlines.
     private var cards: some View {
         Group(subviews: content) { subviews in
-            VStack(spacing: VESSRowCard.gap) {
+            VStack(spacing: isCompact ? VESSRowCard.compactGap : VESSRowCard.gap) {
                 ForEach(Array(subviews.enumerated()), id: \.element.id) { index, subview in
                     if staggered {
                         card(subview).vessRowAppear(index: index)
@@ -260,6 +273,7 @@ struct VESSRow<Leading: View, Trailing: View>: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.vessRowStyle) private var rowStyle
+    @Environment(\.vessCompactRowCards) private var isCompact
 
     /// Between the leading view and the text.
     static var leadingGap: CGFloat { VESSSpacing.sm + 2 }
@@ -296,7 +310,7 @@ struct VESSRow<Leading: View, Trailing: View>: View {
                 trailing
             }
         }
-        .padding(.vertical, isCard ? VESSSpacing.sm : VESSSpacing.sm + 2)
+        .padding(.vertical, isCard ? (isCompact ? VESSRowCard.compactVerticalPadding : VESSSpacing.sm) : VESSSpacing.sm + 2)
         .frame(minHeight: VESSHitTarget.minimum)
         .contentShape(Rectangle())
         .modifier(VESSRowCardInsets(hasSubtitle: subtitle != nil, isActive: appliesCardInsets))

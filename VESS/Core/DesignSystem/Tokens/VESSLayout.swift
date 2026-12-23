@@ -83,6 +83,12 @@ enum VESSRowCard {
     /// A one-line row, and a row with a subtitle.
     static let height: CGFloat = 56
     static let heightWithSubtitle: CGFloat = 72
+    /// Compact card rows (`.vessCompactRowCards()`), for a list that must
+    /// fit above a docked button: a subtitle row as tall as a one-line row,
+    /// with less padding and a tighter gap. Radius and icons unchanged.
+    static let compactHeightWithSubtitle: CGFloat = 56
+    static let compactGap: CGFloat = 6
+    static let compactVerticalPadding: CGFloat = VESSSpacing.xs
     /// Leading edge to the icon (or to the text, without one).
     static let iconInset: CGFloat = 18
     /// Leading edge to the text, past a 20 pt icon.
