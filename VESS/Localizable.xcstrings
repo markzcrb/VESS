@@ -2543,9 +2543,6 @@
     "About usual" : {
 
     },
-    "About you" : {
-
-    },
     "above" : {
 
     },
@@ -3163,9 +3160,6 @@
     "avg" : {
       "comment" : "W04 card unit under Reps per set, such as 9,7 avg."
     },
-    "Avoid" : {
-
-    },
     "Awake" : {
 
     },
@@ -3563,9 +3557,6 @@
     "Coach" : {
 
     },
-    "Coach: %@" : {
-      "comment" : "Coach › VoiceOver: an answer's first text, read with its sender (as user messages read \"You: …\"). The argument is the answer's text."
-    },
     "Coach answers with AI." : {
 
     },
@@ -3589,6 +3580,9 @@
     },
     "Coach, photo estimates and AI Chef stop until you sign in again. Your log stays on this iPhone unless you also delete all data." : {
 
+    },
+    "Coach: %@" : {
+      "comment" : "Coach › VoiceOver: an answer's first text, read with its sender (as user messages read \"You: …\"). The argument is the answer's text."
     },
     "Coach's sugar chart: sugars vs the 50 g reference" : {
 
@@ -4233,6 +4227,9 @@
     "Energy for workouts you enter is estimated from type, duration, effort and your weight, so it's shown with ≈. Recorded workouts use Apple Health's measurement." : {
 
     },
+    "Energy formulas differ by sex. Prefer not to say uses a value in between." : {
+
+    },
     "Energy from alcohol" : {
 
     },
@@ -4271,6 +4268,9 @@
     "Energy vs. target" : {
 
     },
+    "Energy, protein and water are estimated from your answers. You can change your targets anytime." : {
+
+    },
     "energy, protein, water, carbs, fat, fiber and sugar for the last 7 and 30 days" : {
 
     },
@@ -4307,9 +4307,6 @@
     "Estimate" : {
 
     },
-    "Estimated target" : {
-
-    },
     "estimate · %@ confidence" : {
 
     },
@@ -4338,9 +4335,6 @@
     "Estimated from a photo" : {
 
     },
-    "Energy, protein and water are estimated from your answers. You can change your targets anytime." : {
-
-    },
     "Estimated per portion from the menu. You have %@ kcal and %@ g protein left today." : {
       "localizations" : {
         "en" : {
@@ -4358,6 +4352,9 @@
 
     },
     "Estimated prices · + ^[%lld item](inflect: true) without a price" : {
+
+    },
+    "Estimated target" : {
 
     },
     "Estimates by AI when there's no data" : {
@@ -4581,9 +4578,6 @@
 
     },
     "Flow" : {
-
-    },
-    "Focus" : {
 
     },
     "Folate (B9)" : {
@@ -6994,10 +6988,10 @@
     "Optional · or from your drinks log" : {
 
     },
-    "Optional. Used to greet you." : {
+    "Optional. Stays on this iPhone." : {
 
     },
-    "Optional. Stays on this iPhone." : {
+    "Optional. Used to greet you." : {
 
     },
     "or with a code by email" : {
@@ -7803,9 +7797,6 @@
     "Selenium" : {
 
     },
-    "Sent %@" : {
-      "comment" : "Coach › VoiceOver: the time under a group of messages. The argument is a time (\"18:40\") or a date and time (\"5 Oct, 18:40\")."
-    },
     "Send" : {
 
     },
@@ -7829,6 +7820,9 @@
     },
     "Sends your question and a summary of recent logs." : {
 
+    },
+    "Sent %@" : {
+      "comment" : "Coach › VoiceOver: the time under a group of messages. The argument is a time (\"18:40\") or a date and time (\"5 Oct, 18:40\")."
     },
     "Series" : {
 
@@ -9337,9 +9331,6 @@
     "Used it all" : {
 
     },
-    "Energy formulas differ by sex. Prefer not to say uses a value in between." : {
-
-    },
     "Used only for this estimate, then deleted." : {
 
     },
@@ -9602,9 +9593,6 @@
 
     },
     "weight, goal weight and BMI" : {
-
-    },
-    "Welcome" : {
 
     },
     "Welcome back" : {
@@ -10031,9 +10019,6 @@
     "Your name" : {
 
     },
-    "Your targets as you left them. You can change them anytime." : {
-
-    },
     "Your nights and their patterns" : {
 
     },
@@ -10083,6 +10068,9 @@
 
     },
     "Your starting targets come from a published formula; you can change every one." : {
+
+    },
+    "Your targets as you left them. You can change them anytime." : {
 
     },
     "Your trackers stay on this iPhone. Coach sees them only if you allow it in You › Privacy. UMEVA isn't a treatment programme." : {
