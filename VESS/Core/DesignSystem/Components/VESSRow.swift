@@ -11,6 +11,9 @@ enum VESSRowStyle: Sendable {
 
 extension EnvironmentValues {
     @Entry var vessRowStyle: VESSRowStyle = .hairline
+    /// Card rows sit on a `card` surface (a sheet): they fill with `fill`
+    /// instead of `card`, so they still show.
+    @Entry var vessRowsOnCardSurface = false
 }
 
 extension ContainerValues {
@@ -25,13 +28,32 @@ extension View {
         environment(\.vessRowStyle, style)
     }
 
+    /// Card rows on a `card` surface, such as a sheet: each row fills with
+    /// `fill`, without the elevation.
+    func vessRowStyle(_ style: VESSRowStyle, onCardSurface: Bool) -> some View {
+        environment(\.vessRowStyle, style)
+            .environment(\.vessRowsOnCardSurface, onCardSurface)
+    }
+
     /// The card behind one card row: `card` tone, radius 26, and the soft
-    /// elevation in Light. Rows pad their own content, so all of it is tappable.
+    /// elevation in Light (`fill` and no elevation on a card surface). Rows
+    /// pad their own content, so all of it is tappable.
     func vessRowCardBackground() -> some View {
-        background {
-            RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous)
-                .fill(VESSColor.card)
-                .vessElevation()
+        modifier(VESSRowCardBackground())
+    }
+}
+
+private struct VESSRowCardBackground: ViewModifier {
+    @Environment(\.vessRowsOnCardSurface) private var onCardSurface
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous)
+        content.background {
+            if onCardSurface {
+                shape.fill(VESSColor.fill)
+            } else {
+                shape.fill(VESSColor.card).vessElevation()
+            }
         }
     }
 }

@@ -104,6 +104,7 @@ struct DesignSystemGallery: View {
                     if shows(13) {
                         rowStyles(.hairline)
                         rowStyles(.cards)
+                        rowsOnCardSurface
                     }
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
@@ -598,6 +599,20 @@ struct DesignSystemGallery: View {
             .padding(.bottom, VESSSpacing.md)
         }
         .vessRowStyle(style)
+    }
+
+    /// Card rows on a sheet's `card` surface: filled with `fill`.
+    private var rowsOnCardSurface: some View {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+            caption("Rows · proposed · cards in a sheet")
+            VESSRowGroup {
+                VESSListRow(systemImage: "eye", title: Text(verbatim: "What Coach sees"), subtitle: Text(verbatim: "The summary sent with each question"))
+                ProfileToggleRow(title: Text(verbatim: "Share cycle with Coach"), isOn: $rowToggle)
+            }
+            .padding(VESSSpacing.md)
+            .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.sheet, style: .continuous))
+        }
+        .vessRowStyle(.cards, onCardSurface: true)
     }
 
     /// VESSStatTile (W01): today's flat value, then number with unit.
