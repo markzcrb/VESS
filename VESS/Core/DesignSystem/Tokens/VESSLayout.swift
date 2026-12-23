@@ -454,3 +454,17 @@ private struct VESSElevationModifier: ViewModifier {
         )
     }
 }
+
+/// Chat bubbles (`VESSChatBubble`, `References/coach/chat-bubbles.jpg`):
+/// one shape for both sides. A one-line bubble is 44 pt, a capsule.
+enum VESSBubble {
+    /// Half a one-line bubble at the default size.
+    static let radius: CGFloat = 22
+    /// Where the radius stops growing with Dynamic Type, so the corners of
+    /// tall AX5 bubbles don't cut into their text.
+    static let radiusMaxScale: CGFloat = 1.5
+    static let horizontalPadding: CGFloat = 15
+    static let verticalPadding: CGFloat = 11
+    /// Kept free on the side opposite the sender.
+    static let freeSide: CGFloat = VESSSpacing.huge
+}

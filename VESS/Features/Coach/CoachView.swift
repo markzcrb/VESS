@@ -60,7 +60,7 @@ struct CoachView: View {
                     if isSending {
                         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                             CoachLabel()
-                            CoachTypingIndicator()
+                            VESSChatBubble(side: .other) { CoachTypingIndicator() }
                         }
                         .transition(.opacity)
                         .accessibilityIdentifier("coach.thinking")
@@ -178,16 +178,13 @@ struct CoachView: View {
     private func bubble(_ message: CoachMessage) -> some View {
         switch message.role {
         case .user:
-            Text(verbatim: message.text)
-                .vessTextStyle(.bodyM)
-                .foregroundStyle(VESSColor.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, VESSSpacing.md)
-                .padding(.vertical, VESSSpacing.sm)
-                .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.leading, VESSSpacing.huge)
-                .accessibilityLabel(Text("You: \(message.text)"))
+            VESSChatBubble(side: .user) {
+                Text(verbatim: message.text)
+                    .vessTextStyle(.bodyM)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("You: \(message.text)"))
         case .assistant:
             VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                 CoachLabel()
@@ -465,7 +462,9 @@ struct CoachView: View {
 }
 
 /// An answer in blocks: paragraphs with bold and italic, lists with a
-/// hanging bullet. Raw Markdown markers never show.
+/// hanging bullet. Raw Markdown markers never show. Text sits in Coach's
+/// bubbles; a chart or a today card sits between them at full width, never
+/// inside a bubble.
 struct CoachAnswer: View {
     let text: String
     var onOpenChart: (CoachChartRequest.Metric) -> Void = { _ in }
@@ -473,18 +472,21 @@ struct CoachAnswer: View {
     @Environment(LocalStore.self) private var store
     @Environment(HealthDataStore.self) private var health
 
+    /// A run of text blocks (one bubble), or a chart.
+    private enum Segment {
+        case text([CoachReplyFormat.Block])
+        case chart(CoachChartRequest)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            ForEach(Array(CoachReplyFormat.blocks(text).enumerated()), id: \.offset) { _, block in
-                switch block {
-                case .paragraph(let paragraph):
-                    styled(Text(paragraph))
-                case .list(let items):
-                    VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-                        ForEach(items.indices, id: \.self) { index in
-                            HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
-                                Text(verbatim: "•").foregroundStyle(VESSColor.secondaryText)
-                                styled(Text(items[index]))
+            ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+                switch segment {
+                case .text(let blocks):
+                    VESSChatBubble(side: .other) {
+                        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+                            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
+                                textBlock(block)
                             }
                         }
                     }
@@ -502,10 +504,45 @@ struct CoachAnswer: View {
         .textSelection(.enabled)
     }
 
+    private var segments: [Segment] {
+        var segments: [Segment] = []
+        var run: [CoachReplyFormat.Block] = []
+        for block in CoachReplyFormat.blocks(text) {
+            if case .chart(let request) = block {
+                if !run.isEmpty { segments.append(.text(run)) }
+                run = []
+                segments.append(.chart(request))
+            } else {
+                run.append(block)
+            }
+        }
+        if !run.isEmpty { segments.append(.text(run)) }
+        return segments
+    }
+
+    @ViewBuilder
+    private func textBlock(_ block: CoachReplyFormat.Block) -> some View {
+        switch block {
+        case .paragraph(let paragraph):
+            styled(Text(paragraph))
+        case .list(let items):
+            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                ForEach(items.indices, id: \.self) { index in
+                    HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
+                        Text(verbatim: "•").foregroundStyle(.secondary)
+                        styled(Text(items[index]))
+                    }
+                }
+            }
+        case .chart:
+            EmptyView()
+        }
+    }
+
+    /// The bubble's foreground, not `text`: Coach's bubble is light in Dark.
     private func styled(_ text: Text) -> some View {
         text
             .vessTextStyle(.bodyM)
-            .foregroundStyle(VESSColor.text)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
