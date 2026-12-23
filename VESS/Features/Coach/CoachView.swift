@@ -184,7 +184,6 @@ struct CoachView: View {
             ForEach(group.messages) { message in
                 bubble(message, isLastInGroup: message.id == group.messages.last?.id)
                     .id(message.id)
-                    .transition(.opacity)
             }
         }
         VStack(alignment: .leading, spacing: VESSBubble.timeGap) {
@@ -199,6 +198,8 @@ struct CoachView: View {
             groupTime(group)
         }
         .id(group.scrollID)
+        // A new turn fades in whole: label, bubbles and time.
+        .transition(.opacity)
     }
 
     /// Under each group, on its side: when its last message was sent.
