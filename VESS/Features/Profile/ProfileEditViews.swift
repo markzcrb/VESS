@@ -40,13 +40,13 @@ struct GoalsView: View {
                 VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                     VESSSectionHeader(title: "Daily targets")
                     VESSRowGroup {
-                        row(.calories, "Calories", "\(VESSFormat.calories(targets.calories))\u{00A0}kcal")
-                        row(.protein, "Protein", "\(VESSFormat.grams(targets.proteinGrams))\u{00A0}g")
-                        row(.carbs, "Carbs", "\(VESSFormat.grams(targets.carbohydrateGrams))\u{00A0}g")
-                        row(.fat, "Fat", "\(VESSFormat.grams(targets.fatGrams))\u{00A0}g")
-                        row(.fiber, "Fibre", "\(VESSFormat.grams(profile.dailyFiberTargetGrams))\u{00A0}g")
-                        row(.water, "Water", "\(VESSFormat.liters(fromMilliliters: profile.waterTargetMilliliters))\u{00A0}L")
-                        row(.steps, "Steps", VESSFormat.steps(Double(profile.dailyStepsTarget)))
+                        row(.calories, "flame", "Calories", "\(VESSFormat.calories(targets.calories))\u{00A0}kcal")
+                        row(.protein, "fish", "Protein", "\(VESSFormat.grams(targets.proteinGrams))\u{00A0}g")
+                        row(.carbs, "carrot", "Carbs", "\(VESSFormat.grams(targets.carbohydrateGrams))\u{00A0}g")
+                        row(.fat, "circle.hexagongrid", "Fat", "\(VESSFormat.grams(targets.fatGrams))\u{00A0}g")
+                        row(.fiber, "leaf", "Fibre", "\(VESSFormat.grams(profile.dailyFiberTargetGrams))\u{00A0}g")
+                        row(.water, "drop", "Water", "\(VESSFormat.liters(fromMilliliters: profile.waterTargetMilliliters))\u{00A0}L")
+                        row(.steps, "figure.walk", "Steps", VESSFormat.steps(Double(profile.dailyStepsTarget)))
                     }
                     .vessHairlineBottom()
                 }
@@ -77,9 +77,9 @@ struct GoalsView: View {
         }
     }
 
-    private func row(_ field: Field, _ title: LocalizedStringResource, _ value: String) -> some View {
+    private func row(_ field: Field, _ systemImage: String, _ title: LocalizedStringResource, _ value: String) -> some View {
         Button { editing = field } label: {
-            VESSListRow(title: Text(title), value: Text(verbatim: value))
+            VESSListRow(systemImage: systemImage, title: Text(title), value: Text(verbatim: value))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -197,18 +197,20 @@ struct BodyView: View {
                     VESSRowGroup {
                         if let healthWeight, BodyRules.isFromHealth(profile: profile, health: healthWeight) {
                             VESSListRow(
+                                systemImage: "scalemass",
                                 title: Text("Weight"),
                                 subtitle: Text("From Apple Health · \(Self.day(healthWeight.measuredAt, now: now, calendar: calendar))"),
                                 value: Text("\(VESSFormat.quantity(healthWeight.kilograms))\u{00A0}kg"),
                                 showsChevron: false
                             )
                         } else {
-                            edit(.weight, "Weight", "\(VESSFormat.quantity(profile.weightKilograms))\u{00A0}kg")
+                            edit(.weight, "scalemass", "Weight", "\(VESSFormat.quantity(profile.weightKilograms))\u{00A0}kg")
                         }
-                        edit(.height, "Height", "\(VESSFormat.quantity(profile.heightCentimeters))\u{00A0}cm")
+                        edit(.height, "ruler", "Height", "\(VESSFormat.quantity(profile.heightCentimeters))\u{00A0}cm")
                         // Read only, and only when Health has a value.
                         if let waist = snapshot?.waist {
                             VESSListRow(
+                                systemImage: "lines.measurement.horizontal",
                                 title: Text("Waist"),
                                 subtitle: Text("From Apple Health · \(Self.day(waist.measuredAt, now: now, calendar: calendar))"),
                                 value: Text("\(VESSFormat.quantity(waist.value))\u{00A0}cm"),
@@ -217,19 +219,20 @@ struct BodyView: View {
                         }
                         if let fat = snapshot?.bodyFat {
                             VESSListRow(
+                                systemImage: "chart.pie",
                                 title: Text("Body fat"),
                                 subtitle: Text("From Apple Health · \(Self.day(fat.measuredAt, now: now, calendar: calendar))"),
                                 value: Text("\(VESSFormat.quantity(fat.value))\u{00A0}%"),
                                 showsChevron: false
                             )
                         }
-                        edit(.year, "Year of birth", profile.dateOfBirth.map { String(calendar.component(.year, from: $0)) } ?? "—")
-                        menuRow(title: "Sex", subtitle: "Used only to estimate energy needs", value: Text(profile.sex.title)) {
+                        edit(.year, "birthday.cake", "Year of birth", profile.dateOfBirth.map { String(calendar.component(.year, from: $0)) } ?? "—")
+                        menuRow(systemImage: "person.crop.square", title: "Sex", subtitle: "Used only to estimate energy needs", value: Text(profile.sex.title)) {
                             ForEach(Sex.allCases, id: \.self) { sex in
                                 Button { update { $0.sex = sex } } label: { Text(sex.title) }
                             }
                         }
-                        menuRow(title: "Activity level", value: Text(profile.activityLevel.title)) {
+                        menuRow(systemImage: "bolt.heart", title: "Activity level", value: Text(profile.activityLevel.title)) {
                             ForEach(ActivityLevel.allCases, id: \.self) { level in
                                 Button { update { $0.activityLevel = level } } label: { Text(level.title) }
                             }
@@ -305,19 +308,19 @@ struct BodyView: View {
             : date.formatted(.dateTime.day().month(.abbreviated))
     }
 
-    private func edit(_ field: Field, _ title: LocalizedStringResource, _ value: String) -> some View {
+    private func edit(_ field: Field, _ systemImage: String, _ title: LocalizedStringResource, _ value: String) -> some View {
         Button { editing = field } label: {
-            VESSListRow(title: Text(title), value: Text(verbatim: value))
+            VESSListRow(systemImage: systemImage, title: Text(title), value: Text(verbatim: value))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
-    private func menuRow<Items: View>(title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil, value: Text, @ViewBuilder items: () -> Items) -> some View {
+    private func menuRow<Items: View>(systemImage: String, title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil, value: Text, @ViewBuilder items: () -> Items) -> some View {
         Menu {
             items()
         } label: {
-            VESSListRow(title: Text(title), subtitle: subtitle.map { Text($0) }, value: value)
+            VESSListRow(systemImage: systemImage, title: Text(title), subtitle: subtitle.map { Text($0) }, value: value)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
