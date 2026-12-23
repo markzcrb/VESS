@@ -92,7 +92,12 @@ struct CoachView: View {
                 // A new answer is read from its start; a question goes to the bottom.
                 withAnimation(reduceMotion ? nil : VESSMotion.selection) {
                     if let last = messages.last, last.role == .assistant {
-                        proxy.scrollTo(last.id, anchor: .top)
+                        // The first answer of a turn: from its COACH label.
+                        if let group = CoachMessageGroup.groups(messages).last, group.id == last.id {
+                            proxy.scrollTo(group.scrollID, anchor: .top)
+                        } else {
+                            proxy.scrollTo(last.id, anchor: .top)
+                        }
                     } else {
                         proxy.scrollTo("bottom", anchor: .bottom)
                     }
@@ -193,6 +198,7 @@ struct CoachView: View {
             }
             groupTime(group)
         }
+        .id(group.scrollID)
     }
 
     /// Under each group, on its side: when its last message was sent.
@@ -598,6 +604,9 @@ nonisolated struct CoachMessageGroup: Identifiable, Equatable, Sendable {
     let messages: [CoachMessage]
 
     var id: UUID { messages[0].id }
+    /// The whole group, label included, for `scrollTo` (its first message
+    /// keeps its own id).
+    var scrollID: String { "group-\(id.uuidString)" }
 
     /// Never empty: a group starts with a message.
     static func groups(_ messages: [CoachMessage]) -> [CoachMessageGroup] {
