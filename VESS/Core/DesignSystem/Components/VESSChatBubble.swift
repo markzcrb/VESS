@@ -53,12 +53,14 @@ struct VESSChatBubbleShape: Shape {
     var hasTail = false
 
     func path(in rect: CGRect) -> Path {
-        let bubble = RoundedRectangle(cornerRadius: radius, style: .continuous).path(in: rect)
+        // No more than a capsule, for the body and the tail's anchor alike.
+        let r = min(radius, rect.height / 2)
+        let bubble = RoundedRectangle(cornerRadius: r, style: .continuous).path(in: rect)
         guard hasTail else { return bubble }
         let reach = VESSBubble.tailReach
         let x = rect.maxX, y = rect.maxY
         var tail = Path()
-        tail.move(to: CGPoint(x: x - reach / 2, y: y - radius * 0.75))
+        tail.move(to: CGPoint(x: x - reach / 2, y: y - r * 0.75))
         tail.addQuadCurve(to: CGPoint(x: x + reach, y: y), control: CGPoint(x: x - reach / 6, y: y - reach / 4))
         tail.addQuadCurve(to: CGPoint(x: x - reach * 1.5, y: y - reach / 3), control: CGPoint(x: x - reach / 6, y: y + reach / 9))
         tail.closeSubpath()
