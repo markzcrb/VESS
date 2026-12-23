@@ -386,13 +386,14 @@ private struct CollectionsList: View {
                             title: entry.collection.title,
                             items: RecipeDiscover.listed(items, meal: .all, preferences: preferences).filter { entry.collection.contains($0.recipe) }
                         )
+                        .vessRowStyle(.hairline)
                     } label: {
                         VESSListRow(title: Text(entry.collection.title), value: Text("\(entry.count) for you"))
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
             .padding(.horizontal, VESSSpacing.screenInset)
         }
         .vessScreenBackground()
