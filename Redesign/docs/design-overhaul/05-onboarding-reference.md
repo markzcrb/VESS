@@ -156,3 +156,35 @@ About **11–13 commits**, plus captures and a doc update. Steps 4 and 9 wait on
 4. **All set macro ring:** add it (new data visual, metric hues, must not look like the locked Today rings) or keep the single kcal hero?
 5. **AX5 number steps:** option A (hide the subtitle while editing at AX sizes) is still open from Phase 2.
 6. **Number-step range hints and the under-18 deficit:** still open from Phase 2; not part of this visual pass.
+
+## Status after the fixes (to b966327)
+
+Decisions from Mark (2026-12-23):
+- One segment per screen, with "STEP n OF N" using the real count.
+- Apple Health wording and button stay; only the line's position changes.
+- No ring on All set.
+- The AX5 subtitle option stays open.
+
+After captures are in `Redesign/Captures/overhaul-onboarding/after/` (light, dark, ax5; `-filled` for name, age, height, weight). Compare images, reference left, after right, are in `Redesign/Captures/overhaul-onboarding/compare/*-after.png`.
+
+| Step | Changed | Still differs | Status | Compare |
+|---|---|---|---|---|
+| Header (all questions) | Plain back chevron inline with 12 segments, filled up to this screen; fill springs, none under Reduce Motion. "STEP n OF N" caps above the title (existing "Step %lld of %lld" key). Centred group title and n/12 counter removed. VoiceOver: Back, then the bar as "Step n of N"; the caps line is hidden from VoiceOver | Opaque header with a scroll hairline (R04 has none). At AX sizes the caps line shows in sentence case, as every `labelCaps` does there | done; hairline **kept** (AX5 title fix) | `question-header-R04-after.png` |
+| Title block | 12 pt title→subtitle | none | done | same |
+| Goal | Option cards: leading radio, outline when selected, semibold titles | R05's corner radius looks smaller than our 26 pt card radius | done; radius **kept** (one card radius app-wide) | `goal-after.png` |
+| Name | Return is Next and takes Continue's path; clear button while filled ("Clear name") | Our CTA says Continue (reference: arrow); bold sans title (ours serif) | done; label and type **kept** (VoiceOver, brand type) | `name-after.png` |
+| Age | Empty field shows "years" as a quiet placeholder | Number pad, not a date wheel | done; wheel **kept out** (minimal data, keyboard fixes) | `age-after.png` |
+| Sex | One row of three equal option cards; stacked option cards at AX sizes | No sentence-case "Sex" label over the chips (our question is the title) | done | `sex-after.png` |
+| Height, Weight | Empty field shows "cm" / "kg" as the placeholder | No range hint | done; range hint is a product decision (Phase 2) | in after/ only |
+| Activity | Option cards with detail | none | done | `activity-after.png` |
+| Diet | Option cards; "Also prefer · any" sentence case, flush over chips | none | done | `diet-after.png` |
+| Avoid | "Other" field title sentence case | none | done | in after/ only (no reference) |
+| Where you shop | Country row is a card; Skip is a text link | none | done | `shop-after.png` |
+| Apple Health | Reasons are card rows (icons drop at AX sizes); the privacy line sits under Continue, centred, same words | At AX sizes the line stays in the scroll content after the reasons (docked, it covered the screen). No permission-sheet picture, no personalised title | done; picture and title **kept out** (the rows match the system sheet; the name is optional) | `health-after.png` |
+| All set | Centred kicker, title, line and kcal hero; targets as card rows (each card reveals with its row); the note centred under them | No ring, no macro bars, no goal date, no info card; our CTA is Open Today plus the Connect Apple Health link | done; the omissions are **honesty** (no invented or unlogged numbers) | `all-set-R06-after.png`, `all-set-outsider-after.png` |
+| Quick setup | Section and field titles sentence case (`VESSTextField sentenceCaseTitle`); DEBUG `-captureQuickSetup` | "Almost there" kicker stays caps (kickers stay small caps) | done | in after/ only |
+| Option radio | Capped at 1.3× (`radioMaxScale`), centred on the title's cap line | none | done | `goal-ax5`, `sex-ax5` in after/ |
+
+Not changed (no keyboard in sim screenshots): the keyboard's own keys. Continue above the Done bar on number steps and the AX5 title under the opaque header were checked after each commit and are as before. Check the keyboard on the iPhone.
+
+New strings: "Clear name".
