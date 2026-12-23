@@ -69,9 +69,7 @@ struct RecipeEditorView: View {
                         .accessibilityIdentifier("editor.name")
 
                     VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                        Text("Meal")
-                            .vessTextStyle(.labelCaps)
-                            .foregroundStyle(VESSColor.secondaryText)
+                        VESSSectionHeader(title: "Meal")
                         VESSBleedingRow {
                             HStack(spacing: VESSSpacing.xs) {
                                 ForEach(RecipeCategory.allCases, id: \.self) { option in
@@ -83,15 +81,15 @@ struct RecipeEditorView: View {
 
                     VESSRowGroup {
                         Button { editsServings = true } label: {
-                            VESSListRow(title: Text("Servings"), value: Text("\(servings)"))
+                            VESSListRow(systemImage: "person.2", title: Text("Servings"), value: Text("\(servings)"))
                         }
                         .buttonStyle(.plain)
                         Button { editsTime = true } label: {
-                            VESSListRow(title: Text("Time"), value: Text("\(minutes)\u{00A0}min"))
+                            VESSListRow(systemImage: "clock", title: Text("Time"), value: Text("\(minutes)\u{00A0}min"))
                         }
                         .buttonStyle(.plain)
                     }
-                    .vessHairlineBottom()
+                    .vessRowStyle(.cards)
 
                     ingredientList
 
@@ -102,6 +100,9 @@ struct RecipeEditorView: View {
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.top, VESSSpacing.xs)
                 .padding(.bottom, VESSSpacing.huge)
+                // Meal, Ingredients and Method in sentence case; the
+                // ingredient and step lists stay as they are.
+                .vessSentenceCaseHeaders()
             }
             .scrollDismissesKeyboard(.interactively)
             // On the scroll view itself, so the header sees it scroll and gets
@@ -263,9 +264,7 @@ struct RecipeEditorView: View {
 
     private var ingredientList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Ingredients · \(ingredients.count)")
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
+            VESSSectionHeader(title: "Ingredients · \(ingredients.count)")
                 .padding(.bottom, VESSSpacing.xs)
             VESSRowGroup {
                 ForEach(Array(zip(ingredientIDs, ingredients).enumerated()), id: \.element.0) { index, row in
@@ -342,9 +341,7 @@ struct RecipeEditorView: View {
 
     private var methodList: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            Text("Method")
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
+            VESSSectionHeader(title: "Method")
             ForEach(steps.indices, id: \.self) { index in
                 HStack(alignment: .center, spacing: VESSSpacing.md) {
                     Text("\(index + 1)")
