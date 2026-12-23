@@ -76,32 +76,36 @@ struct VESSNumberField: View {
     private var fieldAndUnit: some View {
         let spec = style.spec
         return HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
-            TextField(text: $text, prompt: Text(verbatim: "")) { Text(label) }
-                .focused($isFocused)
-                .font(spec.font(size: numberSize))
-                .tracking(numberSize * spec.trackingPercent / 100)
-                .foregroundStyle(VESSColor.text)
-                // Hugs the digits so the unit follows them; never narrower
-                // than about one digit, so the empty field stays tappable.
-                .fixedSize()
-                .frame(minWidth: numberSize, alignment: .leading)
-                // Empty: the unit itself, quiet, at the number's size ("cm"),
-                // as the placeholder; no sample value that could read as data.
-                // Drawn, not a system placeholder: that one is under 4.5:1.
-                .background(alignment: .leading) {
-                    if text.isEmpty {
-                        // The unit's own weight, so it reads as a hint, not a value.
-                        Text(unit)
-                            .font(.system(size: numberSize, weight: .medium, design: design))
-                            .foregroundStyle(VESSColor.tertiaryText)
-                            .fixedSize()
-                            .accessibilityHidden(true)
-                    }
+            // Empty: the unit itself, quiet, at the number's size ("cm"), as
+            // the placeholder; no sample value that could read as data. Drawn,
+            // not a system placeholder (that one is under 4.5:1). In the
+            // ZStack it takes part in layout, so it's never clipped and the
+            // whole word is in the tap area.
+            ZStack(alignment: .leading) {
+                if text.isEmpty {
+                    // The unit's own weight, so it reads as a hint, not a value.
+                    Text(unit)
+                        .font(.system(size: numberSize, weight: .medium, design: design))
+                        .foregroundStyle(VESSColor.tertiaryText)
+                        .fixedSize()
+                        .accessibilityHidden(true)
                 }
-                .accessibilityLabel(Text(label))
-                .accessibilityValue(Text(verbatim: spokenValue ?? text))
-                // The unit is hidden below; say it even while the field is empty.
-                .accessibilityHint(Text(unit))
+                TextField(text: $text, prompt: Text(verbatim: "")) { Text(label) }
+                    .focused($isFocused)
+                    .font(spec.font(size: numberSize))
+                    .tracking(numberSize * spec.trackingPercent / 100)
+                    .foregroundStyle(VESSColor.text)
+                    // Hugs the digits so the unit follows them; never narrower
+                    // than about one digit, so the empty field stays tappable.
+                    .fixedSize()
+                    .frame(minWidth: numberSize, alignment: .leading)
+                    .accessibilityLabel(Text(label))
+                    .accessibilityValue(Text(verbatim: spokenValue ?? text))
+                    // The unit is hidden below; say it even while the field is empty.
+                    .accessibilityHint(Text(unit))
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { isFocused = true }
 
             // After the digits once there are any; the placeholder says it
             // while the field is empty.
