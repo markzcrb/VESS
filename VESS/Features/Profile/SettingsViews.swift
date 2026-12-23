@@ -12,7 +12,7 @@ struct AppleHealthView: View {
     var body: some View {
         let stepsTarget = store.profile?.dailyStepsTarget ?? UserProfile.defaultStepsTarget
 
-        ProfilePage(title: "Apple Health") {
+        ProfilePage(title: "Apple Health", rowStyle: .cards) {
             ProfileIntro(title: "Read-only, on your terms.", text: "UMEVA reads movement, sleep, heart and body data from Apple Health to show it in Activity, Today, Health and You. It never writes to Health.")
 
             VESSRowGroup {
@@ -25,7 +25,7 @@ struct AppleHealthView: View {
             }
             .vessHairlineBottom()
 
-            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "Read from Health")
                 VESSRowGroup {
                     VESSListRow(title: Text("Steps"), showsChevron: false)
@@ -87,7 +87,7 @@ struct NotificationsView: View {
     var body: some View {
         let supplementsOn = store.supplements.filter(\.reminderEnabled).count
 
-        ProfilePage(title: "Notifications") {
+        ProfilePage(title: "Notifications", rowStyle: .cards) {
             ProfileIntro(title: "A nudge, when it helps.")
 
             VESSRowGroup {
@@ -110,7 +110,7 @@ struct NotificationsView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "Quiet hours")
                 VESSRowGroup {
                     quietRow(Text("From"), sheetTitle: "Quiet hours from", minutes: \.start)
@@ -201,7 +201,7 @@ struct PrivacyView: View {
             VESSExportFile(data: $0, name: "UMEVA-export-\(now.formatted(.iso8601.year().month().day())).json")
         }
 
-        ProfilePage(title: "Privacy") {
+        ProfilePage(title: "Privacy", rowStyle: .cards) {
             ProfileIntro(title: "Your data stays yours.")
 
             VESSRowGroup {
@@ -220,8 +220,10 @@ struct PrivacyView: View {
                 fact("Nothing else", "No analytics and no ads. An account only if you use Coach, photo estimates or AI Chef.")
             }
             .vessHairlineBottom()
+            // An explanatory table, not settings: stays hairline.
+            .vessRowStyle(.hairline)
 
-            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "AI features")
                 VESSRowGroup {
                     consentToggle(.coach, title: "Coach", detail: "Sends your question and a summary of recent logs.")
@@ -238,7 +240,7 @@ struct PrivacyView: View {
                 AIConsentSheet(feature: feature, onAllow: {})
             }
 
-            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "Sober")
                 VESSRowGroup {
                     ProfileToggleRow(
@@ -262,13 +264,15 @@ struct PrivacyView: View {
             }
 
             if let export {
-                ShareLink(item: export, preview: SharePreview(Text("UMEVA data export"))) {
-                    VESSListRow(title: Text("Export my data"), subtitle: Text("Everything stored on this iPhone, as a JSON file. Includes your Sober trackers and notes."))
-                        .contentShape(Rectangle())
+                VESSRowGroup {
+                    ShareLink(item: export, preview: SharePreview(Text("UMEVA data export"))) {
+                        VESSListRow(title: Text("Export my data"), subtitle: Text("Everything stored on this iPhone, as a JSON file. Includes your Sober trackers and notes."))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("privacy.export")
                 }
-                .buttonStyle(.plain)
                 .vessHairlineBottom()
-                .accessibilityIdentifier("privacy.export")
             }
 
             Button("Delete all data", role: .destructive) { confirmDelete = true }
@@ -338,10 +342,10 @@ struct SettingsView: View {
         let weekStart = calendar.standaloneWeekdaySymbols[(calendar.firstWeekday - 1) % 7]
         let language = Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "en") ?? "English"
 
-        ProfilePage(title: "Appearance") {
+        ProfilePage(title: "Appearance", rowStyle: .cards) {
             ProfileIntro(title: "Make UMEVA feel familiar.")
 
-            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "Appearance")
                 VESSRowGroup {
                     ForEach(AppAppearance.allCases, id: \.self) { option in
@@ -367,7 +371,7 @@ struct SettingsView: View {
 
             ActivityFootnote(text: Text("Week start and language follow your iPhone's settings. Units are metric."))
 
-            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "About")
                 VESSRowGroup {
                     // The full attribution wraps instead of ending in "…".
@@ -430,7 +434,7 @@ struct HelpView: View {
         let version = info?["CFBundleShortVersionString"] as? String ?? "—"
         let build = info?["CFBundleVersion"] as? String ?? "—"
 
-        ProfilePage(title: "Help") {
+        ProfilePage(title: "Help", rowStyle: .cards) {
             ProfileIntro(title: "A little clarity.")
             VESSRowGroup {
                 ForEach(HelpArticle.allCases, id: \.self) { article in

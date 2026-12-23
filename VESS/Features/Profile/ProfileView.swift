@@ -442,13 +442,17 @@ struct ProfileIntro: View {
 /// The scroll page every You destination uses.
 struct ProfilePage<Content: View>: View {
     let title: LocalizedStringResource
+    /// `.cards`: settings rows as one card per row (`settings-rows.png`),
+    /// sections `VESSRowCard.headerAbove` apart.
+    var rowStyle: VESSRowStyle = .hairline
     @ViewBuilder let content: Content
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+            VStack(alignment: .leading, spacing: rowStyle == .cards ? VESSRowCard.headerAbove : VESSSpacing.xl) {
                 content
             }
+            .vessRowStyle(rowStyle)
             // Full width, so short pages (Help articles) aren't centred.
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, VESSSpacing.screenInset)
