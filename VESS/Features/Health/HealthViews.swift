@@ -224,7 +224,7 @@ struct SleepView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("sleep.target")
                 }
-                .vessHairlineBottom()
+                .vessRowStyle(.cards)
             }
 
             if let readings, let pattern = TrendRule.lateDinnerSleep(
