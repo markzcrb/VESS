@@ -35,7 +35,7 @@ Tokens and components live in `VESS/Core/DesignSystem/`; previews in `DesignSyst
 
 1. **Tokens only.** No hex values, font sizes or spacing literals in feature views.
 2. **Colour is data.** Metric hues only on rings, bars, deltas and metric icons. Everything else greyscale. Links and CTAs use the link accent.
-3. **Lists.** Hairline lists, not stacked cards. Allowed cards: InsightCard, ImpactRow, embedded Coach card, featured recipe, sheets.
+3. **Lists.** Hairline lists for data tables, timelines, status/metric rows, sheets and everything in Today. Settings-style pages (settings, navigation, value, toggle and selection rows outside Today) use one card per row via `.vessRowStyle(.cards)`, converting a page's rows and headers together or not at all (`Redesign/References/components/settings-rows.png`, `Redesign/docs/design-overhaul/04-rows.md`). Other allowed cards: InsightCard, ImpactRow, embedded Coach card, featured recipe, sheets.
 4. **No emoji, sparkles, gradient text or glassmorphism** (the tab bar material is the only exception).
 5. **Dark-first.** Keep the Appearance setting (System / Light / Dark). Every token has a Light value.
 6. **Typography:** system serif (New York) for at most one editorial line per screen; SF Pro elsewhere, monospaced digits for numbers. Never bundle Newsreader.
