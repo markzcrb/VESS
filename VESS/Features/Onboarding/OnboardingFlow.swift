@@ -204,6 +204,17 @@ struct OnboardingFlow: View {
                 // it still clears the reserve.
                 if !NumberPadFocus.shared.editsNumberField {
                     editsNumber = false
+                } else {
+                    // Nothing orders NumberPadFocus's end-editing observer
+                    // (main queue) before this delivery, so a real hide (Done
+                    // on Age, a drag) could still see the field as edited.
+                    // Look again one main-actor turn later: that observer was
+                    // enqueued with the hide and has run by then. After
+                    // Name's Return, Age is still editing, so it stays set.
+                    await Task.yield()
+                    if !NumberPadFocus.shared.editsNumberField {
+                        editsNumber = false
+                    }
                 }
             }
         }
