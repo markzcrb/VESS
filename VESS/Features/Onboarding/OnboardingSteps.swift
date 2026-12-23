@@ -327,7 +327,9 @@ struct AppleHealthStep: View {
         VESSRow(
             title: Text(title),
             subtitle: Text(detail),
-            leading: { VESSRowIcon(systemImage: systemImage) },
+            // Hidden at accessibility sizes, like VESSListRow's icons, so
+            // the text keeps the card's width.
+            leading: { if !dynamicTypeSize.isAccessibilitySize { VESSRowIcon(systemImage: systemImage) } },
             trailing: { EmptyView() }
         )
         .accessibilityElement(children: .combine)
