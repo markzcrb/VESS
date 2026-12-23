@@ -21,7 +21,7 @@ struct AccountView: View {
     @State private var error: BackendError?
 
     var body: some View {
-        ProfilePage(title: "Account") {
+        ProfilePage(title: "Account", rowStyle: .cards) {
             // One headline, signed in or not.
             ProfileIntro(
                 title: "An account for AI features.",
