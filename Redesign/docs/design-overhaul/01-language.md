@@ -87,7 +87,7 @@ Remove after migration: `tintLink` (alias of `accentSoft`); unused `atmos*`.
 ## 6. Iconography
 
 - SF Symbols only; custom template assets only where SF has none (`UmevaMark`, `milk-carton`).
-- One weight per context: regular in rows and chips, semibold in nav and circular buttons, filled for state (selected tab, completed set) and for the leading icon of a card row (`settings-rows.png`, secondary grey). Hairline rows and cards keep outline-regular.
+- One weight per context: regular in rows and chips, semibold in nav and circular buttons, filled for state (selected tab, completed set) and for the leading icon of a card row (`settings-rows.png`, secondary grey). Symbols without a `.fill` variant (`fork.knife`, `figure.walk`, `figure.stand`, `calendar`, `checklist`) stay outline in card rows; don't swap them for another symbol just to get a fill. Hairline rows and cards keep outline-regular.
 - Size by context: row 20 (`VESSSize.rowIcon`), icon button 17 in a 40 pt circle (`iconButton`), tab bar system size.
 - Monochrome, colour from role; metric icons take their data hue.
 - No emoji or sparkles (existing rule).
