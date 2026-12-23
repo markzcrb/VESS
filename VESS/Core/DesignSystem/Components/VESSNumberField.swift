@@ -5,7 +5,8 @@ import SwiftUI
 /// unit styled exactly as `VESSNumberWithUnit`'s (60 % of the number's
 /// size, never under the caption size, medium, secondary text), on a shared
 /// baseline over a hairline, on one line at every size (onboarding's
-/// values are 3 to 5 characters and fit at AX5).
+/// values are 3 to 5 characters and fit at AX5). Empty, the unit stands in
+/// the number's place as a quiet placeholder.
 ///
 /// Set the keyboard at the call site. VoiceOver reads the label, then
 /// `spokenValue`, the whole localised phrase ("Age, 29 years").
@@ -84,15 +85,32 @@ struct VESSNumberField: View {
                 // than about one digit, so the empty field stays tappable.
                 .fixedSize()
                 .frame(minWidth: numberSize, alignment: .leading)
+                // Empty: the unit itself, quiet, at the number's size ("cm"),
+                // as the placeholder; no sample value that could read as data.
+                // Drawn, not a system placeholder: that one is under 4.5:1.
+                .background(alignment: .leading) {
+                    if text.isEmpty {
+                        // The unit's own weight, so it reads as a hint, not a value.
+                        Text(unit)
+                            .font(.system(size: numberSize, weight: .medium, design: design))
+                            .foregroundStyle(VESSColor.tertiaryText)
+                            .fixedSize()
+                            .accessibilityHidden(true)
+                    }
+                }
                 .accessibilityLabel(Text(label))
                 .accessibilityValue(Text(verbatim: spokenValue ?? text))
                 // The unit is hidden below; say it even while the field is empty.
                 .accessibilityHint(Text(unit))
 
-            Text(unit)
-                .font(.system(size: unitSize, weight: .medium, design: design))
-                .foregroundStyle(VESSColor.secondaryText)
-                .accessibilityHidden(true)
+            // After the digits once there are any; the placeholder says it
+            // while the field is empty.
+            if !text.isEmpty {
+                Text(unit)
+                    .font(.system(size: unitSize, weight: .medium, design: design))
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .accessibilityHidden(true)
+            }
         }
     }
 
