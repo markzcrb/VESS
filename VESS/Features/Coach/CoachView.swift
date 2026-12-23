@@ -52,7 +52,7 @@ struct CoachView: View {
                     }
 
                     // Messages in a row from one sender sit close together.
-                    ForEach(CoachMessageGroup.groups(messages)) { group in
+                    ForEach(CoachMessageGroup.groups(messages, calendar: calendar)) { group in
                         messageGroup(group)
                     }
 
@@ -93,7 +93,7 @@ struct CoachView: View {
                 withAnimation(reduceMotion ? nil : VESSMotion.selection) {
                     if let last = messages.last, last.role == .assistant {
                         // The first answer of a turn: from its COACH label.
-                        if let group = CoachMessageGroup.groups(messages).last, group.id == last.id {
+                        if let group = CoachMessageGroup.groups(messages, calendar: calendar).last, group.id == last.id {
                             proxy.scrollTo(group.scrollID, anchor: .top)
                         } else {
                             proxy.scrollTo(last.id, anchor: .top)
@@ -519,13 +519,13 @@ struct CoachAnswer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSBubble.groupGap) {
-            ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+            ForEach(Array(segments.enumerated()), id: \.offset) { offset, segment in
                 switch segment {
                 case .text(let blocks):
                     VESSChatBubble(side: .other) {
                         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                             ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
-                                textBlock(block, namesSender: index == 0 && isFirst(segment))
+                                textBlock(block, namesSender: offset == 0 && index == 0)
                             }
                         }
                     }
@@ -557,12 +557,6 @@ struct CoachAnswer: View {
         }
         if !run.isEmpty { segments.append(.text(run)) }
         return segments
-    }
-
-    /// The answer's first text, which VoiceOver reads as "Coach: …".
-    private func isFirst(_ segment: Segment) -> Bool {
-        guard case .text = segment, case .text = segments.first else { return false }
-        return true
     }
 
     /// The text, read as "Coach: …" when it opens the answer, the way the
