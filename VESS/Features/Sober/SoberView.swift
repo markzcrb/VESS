@@ -708,29 +708,26 @@ struct NewTrackerSheet: View {
                                 VESSListRow(title: Text("Why it matters to you"), subtitle: Text("Only you see this"),
                                             value: SoberSheetText.preview(reason).map { Text(verbatim: $0) } ?? Text("Add"))
                             }
-                            Toggle(isOn: $checkInOn) {
-                                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                                    Text("Daily check-in").vessTextStyle(.bodyM).foregroundStyle(VESSColor.text)
-                                    Text("A quiet reminder that never names the habit").vessTextStyle(.bodyS).foregroundStyle(VESSColor.secondaryText)
-                                }
-                            }
-                            .toggleStyle(.vess)
-                            .padding(.vertical, VESSSpacing.sm + 2)
+                            ProfileToggleRow(
+                                title: Text("Daily check-in"),
+                                subtitle: Text("A quiet reminder that never names the habit"),
+                                isOn: $checkInOn
+                            )
                             .frame(minHeight: rowHeight)
                             if checkInOn {
                                 VESSDateRow(title: Text("Time"), date: $checkInTime, components: .hourAndMinute,
                                             sheetTitle: "Check-in time", minHeight: rowHeight)
                                     .accessibilityIdentifier("sober.checkInTime")
-                                // Declined before: the check-in can't arrive until it's on in Settings.
-                                if reminders.isDenied {
-                                    NotificationsDeniedNote {
-                                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                                    }
-                                    .padding(.vertical, VESSSpacing.sm)
-                                }
                             }
                         }
-                        .vessHairlineBottom()
+                        // Card rows on the sheet's card surface.
+                        .vessRowStyle(.cards, onCardSurface: true)
+                        // Declined before: the check-in can't arrive until it's on in Settings.
+                        if checkInOn && reminders.isDenied {
+                            NotificationsDeniedNote {
+                                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                            }
+                        }
                         ActivityFootnote(text: Text("Stays on this iPhone. Coach sees it only if you allow it in You › Privacy. You can add more than one tracker."))
                     }
                 }
