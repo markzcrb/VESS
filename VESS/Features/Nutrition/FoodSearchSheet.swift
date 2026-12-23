@@ -203,14 +203,15 @@ struct FoodSearchHome: View {
     }
 
     private var actions: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Other ways to add")
             // Quick add, Photo and Cycle are tiles in the carousel now.
             VESSRowGroup {
                 actionRow("Create a food", detail: "Save your own food or recipe", symbol: "square.and.pencil", route: .createFood(barcode: nil), identifier: "foodSearch.createFood")
             }
-            .vessHairlineBottom()
         }
+        // The Add sheet sits on the page background: plain card rows.
+        .vessRowStyle(.cards)
     }
 
     private func actionRow(
