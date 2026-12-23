@@ -266,7 +266,9 @@ struct OnboardingFlow: View {
                 .disabled(isRequestingHealth)
                 .accessibilityIdentifier("onboarding.continue")
         } else if step == .shop {
-            VStack(spacing: VESSSpacing.sm) {
+            // The secondary action as a text link under Continue (R04), as
+            // Welcome's "I already use UMEVA".
+            VStack(spacing: VESSSpacing.xs) {
                 Button("Continue") {
                     if let country = draft.shopCountry {
                         ShoppingLocation(countryCode: country).save()
@@ -278,7 +280,7 @@ struct OnboardingFlow: View {
                 Button("Skip") {
                     if let next = step.next { go(to: next) }
                 }
-                .buttonStyle(.vessSecondary)
+                .buttonStyle(.brandText)
                 .accessibilityIdentifier("onboarding.skip")
             }
         } else {
