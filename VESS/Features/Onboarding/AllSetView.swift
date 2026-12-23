@@ -2,7 +2,9 @@ import SwiftUI
 
 /// B03, once, right after onboarding: the targets that were set, then
 /// Open Today, or Connect Apple Health first (hidden once Health is
-/// connected or where there's no Health).
+/// connected or where there's no Health). R06's structure: a centred
+/// kicker, title and kcal hero, the targets as card rows, the note centred
+/// under them. No ring, no goal date: nothing UMEVA didn't calculate.
 struct AllSetView: View {
     let profile: UserProfile
     /// Restored from the user's iCloud: "Welcome back" and the targets.
@@ -49,7 +51,7 @@ struct AllSetView: View {
     }
 
     private var titleBlock: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        VStack(alignment: .center, spacing: VESSSpacing.xs) {
             Text(isWelcomeBack ? "Welcome back" : "All set")
                 .vessTextStyle(.labelCaps)
                 .foregroundStyle(VESSColor.secondaryText)
@@ -64,13 +66,15 @@ struct AllSetView: View {
                 .foregroundStyle(VESSColor.secondaryText)
                 .padding(.top, VESSSpacing.xxs)
         }
+        .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
     }
 
     /// Daily energy, the one big number.
     private func hero(kcal: Double) -> some View {
         let number = VESSFormat.calories(kcal)
-        return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+        return VStack(alignment: .center, spacing: VESSSpacing.xxs) {
             Text("Daily energy")
                 .vessTextStyle(.labelCaps)
                 .foregroundStyle(VESSColor.secondaryText)
@@ -82,11 +86,13 @@ struct AllSetView: View {
                     .foregroundStyle(VESSColor.secondaryText)
             }
         }
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("allSet.energy")
     }
 
-    /// Protein, water, steps and sleep as hairline rows.
+    /// Protein, water, steps and sleep as card rows. Each row draws its own
+    /// card, so the card fades and rises with it.
     private var targets: some View {
         let rows = AllSetTargets.rows(for: profile).filter { if case .energy = $0 { false } else { true } }
         return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
@@ -95,20 +101,24 @@ struct AllSetView: View {
                     VESSRow(title: title(row)) {
                         value(row)
                     }
-                    .frame(minHeight: VESSSize.rowHeight)
                     .accessibilityElement(children: .combine)
+                    .vessRowCardBackground()
                     .modifier(RowReveal(isRevealed: isRevealed, reduceMotion: reduceMotion,
                                         animation: reveal(delay: rowDelay(index))))
+                    .containerValue(\.vessDrawsOwnRowCard, true)
                 }
             }
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
             // Steps and sleep are defaults, not estimates; sleep isn't in Goals.
             Text(isWelcomeBack
                  ? "Your targets as you left them. You can change them anytime."
                  : "Energy, protein and water are estimated from your answers. You can change your targets anytime.")
                 .vessTextStyle(.caption)
                 .foregroundStyle(VESSColor.secondaryText)
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.top, VESSSpacing.xs)
                 .opacity(isRevealed ? 1 : 0)
                 .animation(reveal(delay: rowDelay(rows.count)), value: isRevealed)
         }
