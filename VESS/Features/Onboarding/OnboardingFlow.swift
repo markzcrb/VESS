@@ -16,12 +16,13 @@ struct OnboardingFlow: View {
     @Environment(HealthDataStore.self) private var health
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// DEBUG `-captureDraft` fills age 29, height 178 and weight 72, so the
-    /// number steps can be captured with a value next to the unit.
+    /// DEBUG `-captureDraft` fills the name (Mark), age 29, height 178 and
+    /// weight 72, so the steps can be captured filled.
     @State private var draft: OnboardingDraft = {
         let draft = OnboardingDraft()
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-captureDraft") {
+            draft.name = "Mark"
             draft.ageText = "29"
             draft.heightText = "178"
             draft.weightText = "72"
