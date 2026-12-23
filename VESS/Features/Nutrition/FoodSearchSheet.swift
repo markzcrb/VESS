@@ -472,7 +472,7 @@ enum FoodCollection: String, CaseIterable, Identifiable {
     /// and My foods list them.
     func foods(in store: LocalStore) -> [Food] {
         switch self {
-        case .recent: store.recentFoods()
+        case .recent: store.recentFoods(now: AppClock.now)
         case .favorites: store.favoriteFoods()
         case .mine: store.customFoods()
         }
