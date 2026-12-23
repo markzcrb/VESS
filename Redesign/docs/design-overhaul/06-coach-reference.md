@@ -1,0 +1,68 @@
+# Coach: reference pass
+
+Pass at 5c38bd8 on `design-overhaul`. I viewed `Redesign/References/coach/chat-bubbles.jpg` (1206 × 848, dark) at full size and measured it in pixels. It is 3x, like the simulator captures, so 3 px = 1 pt and the two can be compared 1:1.
+
+- **Fixture:** `-uiTesting -appearance system -seedSampleData -aiMock -captureCoach [chat|typing|error]`. `-captureCoachScroll N` scrolls message N to the top. DEBUG only. The messages go straight into the in-memory store, and the typing and error states are set directly, so nothing is sent.
+- **Conversation:**
+  - two questions, then two answers;
+  - an answer with a 7-day protein chart;
+  - an answer with the Sleep today card;
+  - a long answer with a list, bold "estimates" and italics;
+  - the typing and error captures end on one more question.
+  - All of it is pescatarian and nut-free.
+- **Before:** `Redesign/Captures/overhaul-coach/before/{chat-top,chat-end,typing,error}-{dark,light,ax5}.png` (AX5 is dark), plus `today-dark.png`.
+- **Compare:** `Redesign/Captures/overhaul-coach/compare/coach.png`. It shows the reference on the left at 1:1, then ours: chat top (dark), chat end (dark), chat top (light) and chat top (AX5).
+
+## What the reference shows (measured)
+
+| Property | Reference | Ours before |
+|---|---|---|
+| Sides | User on the right, the other side on the left. Both sides are bubbles. | The user is a bubble on the right. Coach is plain text across the full width, with a "∿ COACH" caps label above every answer. |
+| Shape | One shape for both sides. A single-line bubble is 44 pt tall with a 22 pt radius, which makes it a capsule. | The user bubble has a 16 pt radius (`VESSRadius.control`). Coach has no shape. |
+| Padding | 15 pt horizontal, 11 pt vertical (17 pt text, 22 pt line). | 16 pt horizontal, 12 pt vertical (`md`/`sm`), which makes a 46 pt single line. |
+| Colours (dark) | User #313330 on #101010, light text. The other side is #E4E8EB with dark text. | User is `fill` (#1E2123) with `text`. Coach is `text` on the background. |
+| Max width | The left bubbles are 262 pt and 210 pt wide; they hug their text. The user bubble is 283 pt. | The user bubble hugs its text and keeps 48 pt free on the left (`huge`). Coach is full width. |
+| Grouping | Two bubbles from one sender sit 10 pt apart. The crop shows only one sender change (user → other), also about 10 pt apart. | Every message is 24 pt apart (`xl`), whoever sent it. |
+| Tail | A small tail on the user bubble at the bottom right. It reaches about 9 pt past the bubble's edge, level with its bottom. The other side has none. | None. |
+| Timestamp | "01:46 AM" in small grey text, about 8 pt under the last bubble of the group, aligned to that side's text. | None. |
+| Side margins | 16 pt on the left. The user bubble ends 24 pt from the right edge; its tail ends 15 pt from it. | 20 pt on both sides (`screenInset`). |
+
+## How the rest sits in the system
+
+The reference shows only text bubbles. Everything else here is our own call and keeps the existing behaviour.
+
+| Element | Now | Proposal |
+|---|---|---|
+| Long answer with a list | Plain paragraphs and bullet lists (`CoachAnswer`). | The text goes in one Coach bubble, with paragraphs and the hanging bullets kept inside it. Bold and italic stay. |
+| CoachChart (7d / 30d) | A full-width card inside the answer. | It stays a full-width card and is **not** put inside a bubble, because a card inside a bubble would mean two surfaces. It sits between the answer's bubbles at the tight group gap, so it reads as part of the same turn. |
+| Today card (`CoachTodayCard`, the only embedded card) | A full-width card. | The same as the chart. |
+| "∿ COACH" label | Above every answer. | Shown once above each Coach group, which is one turn. It still names who is speaking before every turn, so the label is not lost. |
+| Typing | "∿ COACH" with three dots on the background. | The label, then the three dots inside a Coach bubble, the way the next answer will appear. `coach.thinking` stays. |
+| Error | Warning text and a quick "Try again" button. | Unchanged. This is the app's state, not a message, so it gets no bubble. |
+| Disclosures | The footer reads "Coach can make mistakes. Check anything important." When the plan is known, it reads "N questions left today · … Coach can make mistakes." The settings sheet has the processor line and "What Coach sees". | Unchanged in size, place and wording. |
+| Greeting line | Plain bodyM text above the conversation. | Unchanged. It is not a message. |
+
+## Proposed fixes
+
+1. **One bubble component, `VESSChatBubble`.**
+   - One shape and one set of padding for both sides:
+     - radius 22, scaled with Dynamic Type and capped at 1.5x so long AX5 bubbles don't cut into their text;
+     - padding 15 × 11.
+   - It hugs its text. The side opposite the sender keeps 48 pt free (`huge`).
+   - The user side uses `fill` / `text` in both modes. This is the reference's quiet dark grey, and it is what the user bubble uses today.
+   - Coach in dark uses `accentFill` / `onAccent`, the reference's light bubble with dark text.
+   - Coach in light uses `card` / `text`: a white bubble on the warm background, the usual card contrast. An ink bubble for long answers would be very heavy.
+   - Only existing palette tokens are used; no colour assets are added.
+   - Coach text inherits the bubble's foreground, so `CoachAnswer` no longer sets `text` itself.
+2. **Grouping.**
+   - Consecutive messages from one sender form a group.
+   - Inside a group, gaps are 10 pt (a new token, `VESSChatBubble.groupGap`).
+   - Between groups, gaps stay 24 pt (`xl`). This is what the brief asks for; the reference crop shows 10 pt even at a sender change.
+   - The grouping is a pure function, not view logic.
+3. **Tail.** The last bubble of a user group gets a small tail at the bottom right, drawn in the same fill as the bubble. Coach bubbles get none.
+4. **Timestamps.**
+   - One caption line in `tertiaryText` under each group, aligned to its side. It shows the time of the group's last message.
+   - Today it is the time only (`VESSFormat.time`). An earlier day also gets the date, formatted as one localised date-time.
+   - VoiceOver reads it as its own element.
+
+Side margins stay 20 pt (`screenInset`), the app-wide grid, rather than the reference's 16 / 24.
