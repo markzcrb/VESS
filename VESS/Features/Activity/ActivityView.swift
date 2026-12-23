@@ -341,12 +341,14 @@ struct ActivityView: View {
     private var workoutButtons: some View {
         VStack(spacing: VESSSpacing.sm) {
             plannedThisWeek
-            NavigationLink(value: ActivityRoute.strengthStats) {
-                VESSListRow(systemImage: "chart.line.uptrend.xyaxis", title: Text("Strength statistics"))
+            VESSRowGroup {
+                NavigationLink(value: ActivityRoute.strengthStats) {
+                    VESSListRow(systemImage: "chart.line.uptrend.xyaxis", title: Text("Strength statistics"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("activity.strengthStats")
             }
-            .buttonStyle(.plain)
             .vessRowStyle(.cards)
-            .accessibilityIdentifier("activity.strengthStats")
             Button {
                 strength.start(title: String(localized: "Strength", comment: "The title of a new strength workout."))
                 openStrength()

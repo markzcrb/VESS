@@ -157,15 +157,17 @@ struct CycleView: View {
                     .accessibilityHidden(true)
                 CycleSymptomChips(symptoms: todayBinding(now: now, \.symptoms, default: []))
             }
-            Button {
-                editingDay = EditingDay(date: calendar.startOfDay(for: now))
-            } label: {
-                VESSListRow(systemImage: "doc.text", title: Text("Note"), value: today?.note.map { Text(verbatim: $0) } ?? Text("Optional"))
-                    .contentShape(Rectangle())
+            VESSRowGroup {
+                Button {
+                    editingDay = EditingDay(date: calendar.startOfDay(for: now))
+                } label: {
+                    VESSListRow(systemImage: "doc.text", title: Text("Note"), value: today?.note.map { Text(verbatim: $0) } ?? Text("Optional"))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("cycle.note")
             }
-            .buttonStyle(.plain)
             .vessRowStyle(.cards)
-            .accessibilityIdentifier("cycle.note")
             if !(today?.flow.isPeriod ?? false) {
                 Button("Period started today") { periodStarted(now: now) }
                     .buttonStyle(.vessSecondary)

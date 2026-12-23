@@ -197,8 +197,13 @@ struct SleepView: View {
             )
             .frame(maxWidth: .infinity)
 
-            HealthAccessRow(kinds: [.sleep], what: String(localized: "sleep"))
+            // Checked here too, so an empty group adds no gap.
+            if HealthAccessRow.isShown(health.state, kinds: [.sleep]) {
+                VESSRowGroup {
+                    HealthAccessRow(kinds: [.sleep], what: String(localized: "sleep"))
+                }
                 .vessRowStyle(.cards)
+            }
 
             if let line = readings.flatMap(editorial) {
                 Text(line)

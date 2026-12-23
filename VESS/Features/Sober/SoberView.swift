@@ -295,12 +295,14 @@ struct SoberView: View {
                         .accessibilityIdentifier("sober.mood.\(mood.rawValue)")
                 }
             }
-            Button { logsCraving = true } label: {
-                VESSListRow(systemImage: "bolt", title: Text("Log a craving"), value: Text("\(cravings) this week"))
+            VESSRowGroup {
+                Button { logsCraving = true } label: {
+                    VESSListRow(systemImage: "bolt", title: Text("Log a craving"), value: Text("\(cravings) this week"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("sober.craving")
             }
-            .buttonStyle(.plain)
             .vessRowStyle(.cards)
-            .accessibilityIdentifier("sober.craving")
         }
     }
 
