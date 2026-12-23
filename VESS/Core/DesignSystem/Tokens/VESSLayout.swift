@@ -93,9 +93,12 @@ enum VESSRowCard {
     static let valueGap: CGFloat = 14
     /// Between the icon and the text: what `textInset` leaves.
     static let iconGap: CGFloat = textInset - iconInset - VESSSize.rowIcon
-    /// Above a section header (from the card before) and below it.
-    static let headerAbove: CGFloat = VESSSpacing.lg
-    static let headerBelow: CGFloat = VESSSpacing.sm
+    /// Above a section header (from the card before) and below it, as
+    /// layout spacing: the header's line box adds about 5 pt above its
+    /// capitals and 5 pt below its baseline, so the text sits 20 pt under
+    /// the card before and 12 pt over its first card, as in the picture.
+    static let headerAbove: CGFloat = 15
+    static let headerBelow: CGFloat = 7
     /// A section header's text, past the cards' leading edge.
     static let headerInset: CGFloat = 10
 }
