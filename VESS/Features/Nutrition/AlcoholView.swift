@@ -40,11 +40,16 @@ struct AlcoholView: View {
                 logged(weekLogs)
                 lastThirty(month, logs: logs.filter { $0.loggedAt >= monthStart })
                 perWeek(AlcoholRules.weeks(logs, count: 7, endingOn: now, calendar: calendar))
-                NavigationLink { SoberView(startKind: .alcohol).vessSheetPush("Sober", in: sheetPush) } label: {
+                NavigationLink {
+                    SoberView(startKind: .alcohol)
+                        .vessRowStyle(.hairline)
+                        .vessSentenceCaseHeaders(false)
+                        .vessSheetPush("Sober", in: sheetPush)
+                } label: {
                     VESSListRow(systemImage: "calendar.badge.checkmark", title: Text("Start an alcohol-free streak"), subtitle: Text("Sober: one day at a time"))
                 }
                 .buttonStyle(.plain)
-                .vessHairlineBottom()
+                .vessRowStyle(.cards)
                 .accessibilityIdentifier("alcohol.streak")
                 ActivityFootnote(text: Text(pregnant
                     ? "Alcohol counts in your energy, not in Fuel or water. UMEVA shows what you log and doesn't judge it."
@@ -53,6 +58,9 @@ struct AlcoholView: View {
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.bottom, VESSSpacing.huge)
+            // Section headers in sentence case; the log and the 30-day
+            // figures stay hairline.
+            .vessSentenceCaseHeaders()
         }
         .vessScreenBackground(.alcohol)
         .vessDetailTitle("Alcohol")
