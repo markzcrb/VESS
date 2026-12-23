@@ -374,11 +374,24 @@ struct VESSRowIcon: View {
             .resizable()
             .scaledToFit()
             // Card rows use the filled symbol where there is one ("bell.fill").
-            .symbolVariant(rowStyle == .cards ? .fill : .none)
+            .modifier(CardRowSymbolFill(isActive: rowStyle == .cards))
             .fontWeight(weight)
             .foregroundStyle(tint)
             .frame(width: width, height: width)
             .accessibilityHidden(true)
+    }
+}
+
+/// `.fill` on a card row's icon; hairline icons are left untouched.
+private struct CardRowSymbolFill: ViewModifier {
+    let isActive: Bool
+
+    func body(content: Content) -> some View {
+        if isActive {
+            content.symbolVariant(.fill)
+        } else {
+            content
+        }
     }
 }
 
