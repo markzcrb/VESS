@@ -201,9 +201,9 @@ struct CreateWithAISheet: View {
 
     private func section<Content: View>(_ title: LocalizedStringResource, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            Text(title)
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
+            // Sentence-case header, as over the sheet's card rows.
+            VESSSectionHeader(title: title)
+                .vessRowStyle(.cards)
             content()
         }
     }
