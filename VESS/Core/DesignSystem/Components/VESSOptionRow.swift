@@ -104,6 +104,8 @@ struct VESSOptionRow: View {
 /// accessibility sizes the options stack as full-width option cards, so no
 /// title breaks or truncates.
 struct VESSOptionSegments<Value: Hashable>: View {
+    /// What is being chosen ("Sex"): VoiceOver's context for the group.
+    let label: LocalizedStringResource
     @Binding var selection: Value?
     let options: [(value: Value, title: LocalizedStringResource)]
 
@@ -112,6 +114,13 @@ struct VESSOptionSegments<Value: Hashable>: View {
     @ScaledMetric(relativeTo: .body) private var height = VESSRowCard.height
 
     var body: some View {
+        // One group with its label; each option stays its own button.
+        choices
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text(label))
+    }
+
+    @ViewBuilder private var choices: some View {
         if dynamicTypeSize.isAccessibilitySize {
             VESSRowGroup {
                 ForEach(options, id: \.value) { option in
