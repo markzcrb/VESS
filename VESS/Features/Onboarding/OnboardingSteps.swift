@@ -106,9 +106,11 @@ struct NameStep: View {
                     if !draft.name.isEmpty {
                         Button {
                             draft.name = ""
+                            // Back to typing, as a system clear button does.
+                            isFocused = true
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .font(.title2)
+                                .vessTextStyle(.titleL)
                                 .foregroundStyle(VESSColor.tertiaryText)
                                 .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
                                 .contentShape(Rectangle())
