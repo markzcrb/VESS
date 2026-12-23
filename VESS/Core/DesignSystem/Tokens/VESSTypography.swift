@@ -130,7 +130,7 @@ enum VESSTextStyle: CaseIterable {
         case .rowCardValue: Spec(size: 17, weight: .semibold, trackingPercent: -0.2, lineHeight: nil, relativeTo: .body, numeric: true)
         case .rowCardSubtitle: Spec(size: 14, weight: .regular, trackingPercent: -0.1, lineHeight: 19, relativeTo: .subheadline)
         case .rowCardChevron: Spec(size: 13, weight: .regular, trackingPercent: 0, lineHeight: nil, relativeTo: .footnote)
-        case .sectionHeader: Spec(size: 19, weight: .bold, trackingPercent: -0.5, lineHeight: nil, relativeTo: .title3)
+        case .sectionHeader: Spec(size: 17, weight: .bold, trackingPercent: -0.5, lineHeight: nil, relativeTo: .headline)
         case .editorialL: Spec(size: 30, weight: .regular, trackingPercent: -1, lineHeight: 34, relativeTo: .title, serif: true)
         case .editorialM: Spec(size: 24, weight: .regular, trackingPercent: -0.5, lineHeight: 29, relativeTo: .title2, serif: true)
 
