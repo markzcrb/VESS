@@ -114,8 +114,22 @@ struct ProfileView: View {
                 .youCardDestinations(zoom: statsZoom)
                 .vessErrorAlert(isPresented: $showError)
                 .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
+                #if DEBUG
+                .navigationDestination(for: CaptureScreen.self) { screen in
+                    switch screen {
+                    case .cycle: CycleView()
+                    case .recipe:
+                        if let recipe = store.userRecipes.first { RecipeView(recipe: recipe) }
+                    }
+                }
+                #endif
             }
         }
+        #if DEBUG
+        // `-captureRouteScrolled y`: the pushed capture route scrolled to an
+        // anchor (0...1 down the content), so lower rows are in frame.
+        .defaultScrollAnchor(Self.captureRouteScrollAnchor, for: .initialOffset)
+        #endif
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { statusBarInset = $0 }
         #if DEBUG
         // `-captureProfile`: You › Profile; `-captureSettings`: You ›
@@ -164,6 +178,18 @@ struct ProfileView: View {
     #endif
 
     #if DEBUG
+    /// Screens outside the You stack's own routes, pushed for captures.
+    enum CaptureScreen: Hashable {
+        case cycle, recipe
+    }
+
+    private static var captureRouteScrollAnchor: UnitPoint? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-captureRouteScrolled"), index + 1 < arguments.count,
+              let y = Double(arguments[index + 1]) else { return nil }
+        return UnitPoint(x: 0.5, y: y)
+    }
+
     /// `-captureRoute <name>`: a screen the You stack can push, for captures.
     private static func appendCaptureRoute(_ name: String, to path: inout NavigationPath) {
         switch name {
@@ -180,6 +206,9 @@ struct ProfileView: View {
         case "activity": path.append(ActivityRoute.activity)
         case "insights": path.append(FuelRoute.insights)
         case "alcohol": path.append(HydrationRoute.alcohol)
+        case "nutritionPrefs": path.append(ProfileRoute.nutrition)
+        case "cycle": path.append(CaptureScreen.cycle)
+        case "recipe": path.append(CaptureScreen.recipe)
         default: break
         }
     }

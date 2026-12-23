@@ -123,6 +123,8 @@ struct RootTabView: View {
             let arguments = ProcessInfo.processInfo.arguments
             if arguments.contains("-captureYou") || arguments.contains("-captureProfile") || arguments.contains("-captureSettings")
                 || arguments.contains("-captureRoute") { selection = .you }
+            // `-captureNutrition`: the Nutrition diary.
+            if arguments.contains("-captureNutrition") { selection = .nutrition }
             if StrengthDemo.screen != nil { demoScreenShown = true }
             if StrengthDemo.opensShare { shareDemoShown = true }
         }
@@ -226,6 +228,15 @@ struct RootTabView: View {
         .sheet(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureCreateWithAI"))) {
             CreateWithAISheet(meal: .dinner, useSoon: [], proteinGap: nil)
                 .vessRootActions(rootActions)
+        }
+        // `-captureNewTracker`: Sober's new tracker sheet; `-captureRecipeEditor`
+        // (with `-recipesDemo`): the editor on the first own recipe.
+        .sheet(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureNewTracker"))) {
+            NewTrackerSheet(tracker: nil, kind: .alcohol) { _ in }
+                .vessRootActions(rootActions)
+        }
+        .fullScreenCover(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureRecipeEditor"))) {
+            CaptureRecipeEditor()
         }
         .task {
             // `-cameraTiming`: open Add on Photo three times (one cold, two
@@ -579,3 +590,16 @@ private struct StrengthSummaryItem {
     let summary: WorkoutSummary
     let display: StrengthDisplay
 }
+
+#if DEBUG
+/// The recipe editor on the first own recipe, once the demo recipes are in.
+private struct CaptureRecipeEditor: View {
+    @Environment(LocalStore.self) private var store
+
+    var body: some View {
+        if let recipe = store.userRecipes.first {
+            RecipeEditorView(recipe: recipe)
+        }
+    }
+}
+#endif
