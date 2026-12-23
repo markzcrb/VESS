@@ -92,7 +92,10 @@ struct PersonalProfileView: View {
     /// The name as a row, like the rows below it.
     private var nameRow: some View {
         VESSRowGroup {
-            VESSRow(title: Text("Name")) {
+            VESSRow(title: Text("Name"), leading: {
+                // Hidden at accessibility sizes, like VESSListRow's icons.
+                if !dynamicTypeSize.isAccessibilitySize { VESSRowIcon(systemImage: "person") }
+            }, trailing: {
                 TextField("Name", text: Binding(get: { name }, set: { name = InputLimits.clamp($0, to: InputLimits.itemName) }), prompt: Text("Your name"))
                     // At accessibility sizes the field sits under the title.
                     .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
@@ -108,7 +111,7 @@ struct PersonalProfileView: View {
                     // Saved on Return and on leaving, not per keystroke: each
                     // save also writes the iCloud mirror.
                     .onSubmit(saveName)
-            }
+            })
             // The whole row focuses the field, not only its text.
             .onTapGesture { nameFocused = true }
         }
@@ -127,19 +130,19 @@ struct PersonalProfileView: View {
         VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Personal")
             VESSRowGroup {
-                menuRow(title: "Sex", subtitle: "Used only to estimate energy needs", value: Text(profile.sex.title), id: "profile.sex") {
+                menuRow(systemImage: "person.crop.square", title: "Sex", subtitle: "Used only to estimate energy needs", value: Text(profile.sex.title), id: "profile.sex") {
                     ForEach(Sex.allCases, id: \.self) { sex in
                         Button { update { $0.sex = sex } } label: { Text(sex.title) }
                     }
                 }
-                edit(.year, "Year of birth", profile.dateOfBirth.map { String(calendar.component(.year, from: $0)) } ?? "—")
-                edit(.height, "Height", "\(VESSFormat.quantity(profile.heightCentimeters))\u{00A0}cm")
-                menuRow(title: "Activity level", value: Text(profile.activityLevel.title), id: "profile.activity") {
+                edit(.year, "birthday.cake", "Year of birth", profile.dateOfBirth.map { String(calendar.component(.year, from: $0)) } ?? "—")
+                edit(.height, "ruler", "Height", "\(VESSFormat.quantity(profile.heightCentimeters))\u{00A0}cm")
+                menuRow(systemImage: "bolt.heart", title: "Activity level", value: Text(profile.activityLevel.title), id: "profile.activity") {
                     ForEach(ActivityLevel.allCases, id: \.self) { level in
                         Button { update { $0.activityLevel = level } } label: { Text(level.title) }
                     }
                 }
-                menuRow(title: "Strength units", value: Text(unitTitle(profile.strengthWeightUnit ?? .kilograms)), id: "profile.units") {
+                menuRow(systemImage: "scalemass", title: "Strength units", value: Text(unitTitle(profile.strengthWeightUnit ?? .kilograms)), id: "profile.units") {
                     ForEach(WeightUnit.allCases, id: \.self) { unit in
                         Button { update { $0.strengthWeightUnit = unit } } label: { Text(unitTitle(unit)) }
                     }
@@ -169,23 +172,23 @@ struct PersonalProfileView: View {
                     )
                     .accessibilityIdentifier("profile.identity")
                     Button { Task { await account.signOut() } } label: {
-                        VESSListRow(title: Text("Sign out"), showsChevron: false).contentShape(Rectangle())
+                        VESSListRow(systemImage: "rectangle.portrait.and.arrow.right", title: Text("Sign out"), showsChevron: false).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("profile.signOut")
                     NavigationLink(value: ProfileRoute.account) {
-                        VESSListRow(title: Text("Delete account and data"))
+                        VESSListRow(systemImage: "trash", title: Text("Delete account and data"))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("profile.deleteAccount")
                 } else {
                     NavigationLink(value: ProfileRoute.account) {
-                        VESSListRow(title: Text("Sign in"), subtitle: Text("Needed only for Coach, photo estimates and AI Chef"), subtitleLineLimit: 3)
+                        VESSListRow(systemImage: "person.crop.circle", title: Text("Sign in"), subtitle: Text("Needed only for Coach, photo estimates and AI Chef"), subtitleLineLimit: 3)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("profile.signIn")
                     NavigationLink(value: ProfileRoute.privacy) {
-                        VESSListRow(title: Text("Delete all data"))
+                        VESSListRow(systemImage: "trash", title: Text("Delete all data"))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("profile.deleteData")
@@ -197,20 +200,20 @@ struct PersonalProfileView: View {
 
     // MARK: Rows
 
-    private func edit(_ field: Field, _ title: LocalizedStringResource, _ value: String) -> some View {
+    private func edit(_ field: Field, _ systemImage: String, _ title: LocalizedStringResource, _ value: String) -> some View {
         Button { editing = field } label: {
-            VESSListRow(title: Text(title), value: Text(verbatim: value))
+            VESSListRow(systemImage: systemImage, title: Text(title), value: Text(verbatim: value))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("profile.\(field.rawValue)")
     }
 
-    private func menuRow<Items: View>(title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil, value: Text, id: String, @ViewBuilder items: () -> Items) -> some View {
+    private func menuRow<Items: View>(systemImage: String, title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil, value: Text, id: String, @ViewBuilder items: () -> Items) -> some View {
         Menu {
             items()
         } label: {
-            VESSListRow(title: Text(title), subtitle: subtitle.map { Text($0) }, value: value)
+            VESSListRow(systemImage: systemImage, title: Text(title), subtitle: subtitle.map { Text($0) }, value: value)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
