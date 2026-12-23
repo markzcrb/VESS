@@ -15,6 +15,7 @@ struct OnboardingFlow: View {
     @Environment(ProfileMirror.self) private var mirror
     @Environment(HealthDataStore.self) private var health
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// DEBUG `-captureDraft` fills the name (Mark), age 29, height 178 and
     /// weight 72, so the steps can be captured filled.
@@ -261,10 +262,17 @@ struct OnboardingFlow: View {
         if step == .appleHealth {
             // Always on to the system sheet (App Review 5.1.1(iv)); the user
             // chooses there.
-            Button("Continue", action: requestHealthThenFinish)
-                .buttonStyle(.vessPrimary)
-                .disabled(isRequestingHealth)
-                .accessibilityIdentifier("onboarding.continue")
+            // The privacy line right under the button it explains
+            // (outsiders-3), the same words as before.
+            VStack(spacing: VESSSpacing.sm) {
+                Button("Continue", action: requestHealthThenFinish)
+                    .buttonStyle(.vessPrimary)
+                    .disabled(isRequestingHealth)
+                    .accessibilityIdentifier("onboarding.continue")
+                if !dynamicTypeSize.isAccessibilitySize {
+                    AppleHealthPrivacyLine()
+                }
+            }
         } else if step == .shop {
             // The secondary action as a text link under Continue (R04), as
             // Welcome's "I already use UMEVA".

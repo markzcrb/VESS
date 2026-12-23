@@ -296,6 +296,8 @@ struct ShopStep: View {
 /// Explains what VESS reads from Apple Health and why. Its Continue always
 /// opens the system sheet, where the user chooses (App Review 5.1.1(iv)).
 struct AppleHealthStep: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         QuestionScaffold(
             title: "Apple Health",
@@ -313,10 +315,11 @@ struct AppleHealthStep: View {
             }
             .vessRowStyle(.cards)
 
-            Text("Next, Apple Health asks what to share. Choose there; you can change it anytime in the Health app. UMEVA only reads, never writes.")
-                .vessTextStyle(.caption)
-                .foregroundStyle(VESSColor.tertiaryText)
-                .fixedSize(horizontal: false, vertical: true)
+            // Under Continue (OnboardingFlow's footer), except at
+            // accessibility sizes, where docked it would cover the screen.
+            if dynamicTypeSize.isAccessibilitySize {
+                AppleHealthPrivacyLine()
+            }
         }
     }
 
@@ -328,5 +331,19 @@ struct AppleHealthStep: View {
             trailing: { EmptyView() }
         )
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// What happens after the Apple Health step's Continue, and that UMEVA only
+/// reads: under the button (outsiders-3), or after the reasons at
+/// accessibility sizes.
+struct AppleHealthPrivacyLine: View {
+    var body: some View {
+        Text("Next, Apple Health asks what to share. Choose there; you can change it anytime in the Health app. UMEVA only reads, never writes.")
+            .vessTextStyle(.caption)
+            .foregroundStyle(VESSColor.tertiaryText)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
     }
 }
