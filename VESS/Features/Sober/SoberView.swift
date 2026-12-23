@@ -681,7 +681,7 @@ struct NewTrackerSheet: View {
                     // sits 16 pt under the last one.
                     VStack(alignment: .leading, spacing: VESSSpacing.md) {
                         VESSRowGroup {
-                            VESSDateRow(title: Text("Sober since"), date: $start, components: .date,
+                            VESSDateRow(systemImage: "calendar.circle", title: Text("Sober since"), date: $start, components: .date,
                                         range: Date.distantPast ... AppClock.now, sheetTitle: "Sober since", minHeight: rowHeight)
                                 .accessibilityIdentifier("tracker.since")
                             Menu {
@@ -692,20 +692,20 @@ struct NewTrackerSheet: View {
                                     }
                                 }
                             } label: {
-                                VESSListRow(title: Text("Goal"), value: goal.map { Text("^[\($0) day](inflect: true)") } ?? Text("No goal"))
+                                VESSListRow(systemImage: "flag", title: Text("Goal"), value: goal.map { Text("^[\($0) day](inflect: true)") } ?? Text("No goal"))
                                     .frame(minHeight: rowHeight)
                             }
                             .buttonStyle(.plain)
                             row(id: "sober.cost", action: { editsCost = true }) {
-                                VESSListRow(title: Text("What it costs you"), subtitle: Text("Optional · for money kept"),
+                                VESSListRow(systemImage: "banknote", title: Text("What it costs you"), subtitle: Text("Optional · for money kept"),
                                             value: cost.map { Text("\($0.formatted(.currency(code: Locale.current.currency?.identifier ?? "EUR"))) \(unitName.isEmpty ? (kind ?? .other).defaultUnit : unitName)") } ?? Text("Add"))
                             }
                             row(id: "sober.baseline", action: { editsBaseline = true }) {
-                                VESSListRow(title: Text("How much before, per week"), subtitle: Text(kind == .alcohol ? "Optional · or from your drinks log" : "Optional"),
+                                VESSListRow(systemImage: "chart.bar", title: Text("How much before, per week"), subtitle: Text(kind == .alcohol ? "Optional · or from your drinks log" : "Optional"),
                                             value: baseline.map { Text(VESSFormat.number($0, fractionLength: 0...1)) } ?? Text("Add"))
                             }
                             row(id: "sober.reason", action: { editsReason = true }) {
-                                VESSListRow(title: Text("Why it matters to you"), subtitle: Text("Only you see this"),
+                                VESSListRow(systemImage: "heart.text.square", title: Text("Why it matters to you"), subtitle: Text("Only you see this"),
                                             value: SoberSheetText.preview(reason).map { Text(verbatim: $0) } ?? Text("Add"))
                             }
                             ProfileToggleRow(
@@ -715,7 +715,7 @@ struct NewTrackerSheet: View {
                             )
                             .frame(minHeight: rowHeight)
                             if checkInOn {
-                                VESSDateRow(title: Text("Time"), date: $checkInTime, components: .hourAndMinute,
+                                VESSDateRow(systemImage: "clock", title: Text("Time"), date: $checkInTime, components: .hourAndMinute,
                                             sheetTitle: "Check-in time", minHeight: rowHeight)
                                     .accessibilityIdentifier("sober.checkInTime")
                             }
