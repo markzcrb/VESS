@@ -83,6 +83,8 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 
 ## Counts
 
+The table and counts are the first inventory; the final decisions are in **Rollout** below.
+
 Features (61 files): **convert 10** (2 of them ask first), **mixed 12**, **keep 39**. Design system: 6 files (2 components, 2 that follow their container, 1 keep, the gallery).
 
 Convert: CoachView, HealthComponents, InsightsView, NutritionView, OnboardingSteps (ask first), AccountView, PersonalProfileView, ProfileView, ShoppingLocationView, SupplementsView (ask first).
