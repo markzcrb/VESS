@@ -84,7 +84,7 @@ struct CreateWithAISheet: View {
 
                     VESSRowGroup {
                         Button { editsServings = true } label: {
-                            VESSListRow(title: Text("Servings"), value: Text("\(servings)"))
+                            VESSListRow(systemImage: "person.2", title: Text("Servings"), value: Text("\(servings)"))
                         }
                         .buttonStyle(.plain)
                         ProfileToggleRow(
@@ -95,6 +95,7 @@ struct CreateWithAISheet: View {
                         .accessibilityIdentifier("create.onlyWhatIHave")
                         NavigationLink { NutritionPreferencesView().vessSheetPush("Nutrition preferences", onClose: { dismiss() }) } label: {
                             VESSListRow(
+                                systemImage: "fork.knife.circle",
                                 title: Text("Diet and avoid"),
                                 value: profile.map { Text(verbatim: ChefSheetRules.dietSummary(diet: $0.preferences.diet, allergies: $0.allergies, avoid: $0.preferences.avoidIngredients)) }
                             )
