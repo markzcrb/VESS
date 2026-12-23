@@ -631,6 +631,7 @@ struct CoachSettingsSheet: View {
                         NavigationLink {
                             CoachContextView(shareCycle: shareCycle)
                                 .vessSheetPush("What Coach sees", onClose: { dismiss() })
+                                .vessRowStyle(.hairline)
                         } label: {
                             VESSListRow(title: Text("What Coach sees"), subtitle: Text("The summary sent with each question"))
                         }
@@ -645,7 +646,8 @@ struct CoachSettingsSheet: View {
                             .accessibilityIdentifier("coach.shareCycle")
                         }
                     }
-                    .vessHairlineBottom()
+                    // Card rows on the sheet's card surface.
+                    .vessRowStyle(.cards, onCardSurface: true)
 
                     Text("Questions go to \(AIProcessor.displayName) through UMEVA's server. UMEVA doesn't store them. \(AIProcessor.company) processes them under its API terms. The conversation is kept only on this iPhone.")
                         .vessTextStyle(.caption)
