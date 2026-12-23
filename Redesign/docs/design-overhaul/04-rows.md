@@ -106,6 +106,56 @@ Final convert list (card rows):
 - ShoppingLocationView (Where you shop)
 - RecipesContent: Collections (the whole page)
 
+### Sheets
+
+A card row on a sheet's `card` surface fills with `VESSColor.fill` and drops the elevation (`.vessRowStyle(.cards, onCardSurface: true)`); a sheet on the page background takes plain `.cards`.
+
+Converted (settings and navigation rows):
+- CoachView: the Coach settings sheet (What Coach sees, Share cycle), on the card surface.
+- FoodSearchSheet: "Other ways to add". The Add sheet uses the page background, so plain cards.
+- CreateWithAI: Servings, Only what I have, Diet and avoid, on the card surface.
+- SoberView: the new tracker sheet's rows, on the card surface; the notifications note moved below the cards.
+
+Kept hairline (facts, single values or forms):
+- AIConsentSheet: the facts list is an explanation, not settings.
+- VESSDateSheet, NumberEditSheet, MealTimesSheet: one value or a short form to edit.
+- VESSConfirmSheet, HealthInfoSheet: text, not rows.
+- CountryPickerSheet: a long picker list.
+- AddHabitSheet, SupplementEditSheet: forms mixing fields, chips and caps headers.
+
+### Icons
+
+Every navigation and value card row has a leading SF Symbol, filled in cards (`symbolVariant(.fill)`, secondary grey) and hidden at accessibility sizes. Toggles and selection options (System / Light / Dark, goal direction, country picker) have none. Symbols without a `.fill` variant show outlined.
+
+| Screen | Row | Symbol |
+|---|---|---|
+| Profile | Name | `person` |
+| Profile, Body | Sex | `person.crop.square` |
+| Profile, Body | Year of birth | `birthday.cake` |
+| Profile, Body | Height | `ruler` (no fill) |
+| Profile, Body | Activity level | `bolt.heart` |
+| Profile | Strength units | `scalemass` |
+| Profile | Sign out | `rectangle.portrait.and.arrow.right` |
+| Profile | Delete account and data, Delete all data | `trash` |
+| Profile | Sign in | `person.crop.circle` |
+| Profile, Account | Signed-in identity | `apple.logo` / `envelope` (existing) |
+| Appearance | Week starts on | `calendar.circle` |
+| Appearance | Language | `globe.europe.africa` |
+| Appearance | Data sources | `book.closed` |
+| Notifications | Supplement reminders | `pills` |
+| Notifications | Quiet hours From / To | `moon` / `sunrise` |
+| Privacy | Export my data | `square.and.arrow.up` |
+| Help | Getting started, How estimates work, Plan grocery and pantry, Apple Health | `flag`, `plusminus.circle`, `cart`, `heart` |
+| Goals | Calories, Protein, Carbs, Fat, Fibre, Water, Steps | `flame`, `fish`, `carrot`, `circle.hexagongrid`, `leaf`, `drop`, `figure.walk` (no fill; as on You) |
+| Body | Weight | `scalemass` |
+| Body | Waist | `lines.measurement.horizontal` (no fill) |
+| Body | Body fat | `chart.pie` |
+| Where you shop | Country | `mappin.circle` |
+| Collections | each collection | `square.stack` |
+| Coach settings | What Coach sees | `eye` |
+| Create with AI | Servings, Diet and avoid | `person.2`, `fork.knife.circle` |
+| New Sober tracker | Sober since, Goal, What it costs you, How much before, Why it matters, Time | `calendar.circle`, `flag`, `banknote`, `chart.bar`, `heart.text.square`, `clock` |
+
 Converted first, then back to hairline by the rule: NutritionView (Nutrients link), RecipeView (Nutrition facts link), AlcoholView (alcohol-free streak link), ActivityView (Strength statistics link), HealthComponents (Check access link), HealthViews (Sleep target, under the caps "LAST 7 NIGHTS"), CycleView (Log today and its Note row), SoberView (How's today and its craving row), InsightsView (Explore: the only navigation section on a data page), RecipeEditorView (Servings and Time on an otherwise hairline editor).
 
 Kept hairline, also:
@@ -114,7 +164,6 @@ Kept hairline, also:
 - Nutrition preferences (ProfileEditViews): converts with its chip-section caps headers or not at all.
 - OnboardingSteps, AllSetView: onboarding is its own next phase.
 - SupplementsView: the Daily list is a checklist (taken circle, reminder switch), not settings.
-- Card-toned sheets keep hairline rows: CoachView's settings sheet, FoodSearchSheet ("Other ways to add") and CreateWithAI. A card row would not show on the sheet's `card` background; they wait for a decision on a card tone inside sheets.
 
 Rules learned on the way:
 - Sheets never inherit the card style: the sheets card pages open reset to hairline at their root, and call sites inside card regions reset too.
