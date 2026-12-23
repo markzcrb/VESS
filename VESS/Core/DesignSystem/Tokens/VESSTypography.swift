@@ -61,6 +61,8 @@ enum VESSTextStyle: CaseIterable {
     case rowCardValue
     /// A card row's second line, such as "Access for your coach".
     case rowCardSubtitle
+    /// A card row's thin chevron (about 6 pt wide, as in `settings-rows.png`).
+    case rowCardChevron
     /// A section header over card rows, sentence case in primary ink, such as "General".
     case sectionHeader
     /// The screen's one editorial line, such as "A steady day.".
@@ -127,6 +129,7 @@ enum VESSTextStyle: CaseIterable {
         case .rowCardTitle: Spec(size: 17, weight: .semibold, trackingPercent: -0.2, lineHeight: nil, relativeTo: .body)
         case .rowCardValue: Spec(size: 17, weight: .semibold, trackingPercent: -0.2, lineHeight: nil, relativeTo: .body, numeric: true)
         case .rowCardSubtitle: Spec(size: 14, weight: .regular, trackingPercent: -0.1, lineHeight: 19, relativeTo: .subheadline)
+        case .rowCardChevron: Spec(size: 13, weight: .regular, trackingPercent: 0, lineHeight: nil, relativeTo: .footnote)
         case .sectionHeader: Spec(size: 19, weight: .bold, trackingPercent: -0.5, lineHeight: nil, relativeTo: .title3)
         case .editorialL: Spec(size: 30, weight: .regular, trackingPercent: -1, lineHeight: 34, relativeTo: .title, serif: true)
         case .editorialM: Spec(size: 24, weight: .regular, trackingPercent: -0.5, lineHeight: 29, relativeTo: .title2, serif: true)

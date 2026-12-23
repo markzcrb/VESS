@@ -339,7 +339,7 @@ struct VESSListRow<Trailing: View>: View {
     @ViewBuilder private var chevron: some View {
         if rowStyle == .cards {
             Image(systemName: "chevron.right")
-                .font(.body.weight(.regular))
+                .vessTextStyle(.rowCardChevron)
                 .foregroundStyle(VESSColor.secondaryText)
                 .accessibilityHidden(true)
         } else {
