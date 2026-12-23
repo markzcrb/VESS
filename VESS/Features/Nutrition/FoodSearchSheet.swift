@@ -233,7 +233,8 @@ struct FoodSearchHome: View {
     private var savedFoods: some View {
         let foods = foods(in: collection)
         return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            VESSSectionHeader(title: collection.title)
+            // Sentence-case header, as over Other ways to add.
+            VESSSectionHeader(title: collection.title).vessRowStyle(.cards)
             if foods.isEmpty {
                 Text(collection.emptyText)
                     .vessTextStyle(.bodyS)
@@ -256,7 +257,7 @@ struct FoodSearchHome: View {
     private var results: some View {
         let local = store.searchLocalFoods(trimmedQuery)
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            VESSSectionHeader(title: "On this iPhone")
+            VESSSectionHeader(title: "On this iPhone").vessRowStyle(.cards)
             if local.isEmpty {
                 Text("No saved or common foods match \u{201C}\(trimmedQuery)\u{201D}.")
                     .vessTextStyle(.bodyS)
@@ -271,7 +272,7 @@ struct FoodSearchHome: View {
         let usda = Self.usdaResults(trimmedQuery, in: generic, excluding: Set(local.map(\.id)))
         if !usda.isEmpty {
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                VESSSectionHeader(title: "Generic foods · USDA")
+                VESSSectionHeader(title: "Generic foods · USDA").vessRowStyle(.cards)
                 foodList(usda)
             }
             .accessibilityIdentifier("foodSearch.usda")
@@ -293,7 +294,7 @@ struct FoodSearchHome: View {
     @ViewBuilder
     private func onlineSection(excluding localIDs: Set<UUID>) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            VESSSectionHeader(title: "Open Food Facts")
+            VESSSectionHeader(title: "Open Food Facts").vessRowStyle(.cards)
             Group {
                 switch online {
                 case .idle:
