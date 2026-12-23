@@ -406,7 +406,7 @@ struct ProfileToggleRow: View {
             // at accessibility sizes it goes, as in VESSListRow.
             HStack(alignment: .top, spacing: isCard ? VESSRowCard.iconGap : VESSRow<EmptyView, EmptyView>.leadingGap) {
                 if let systemImage, !dynamicTypeSize.isAccessibilitySize { VESSRowIcon(systemImage: systemImage) }
-                VStack(alignment: .leading, spacing: isCard ? 2 : VESSSpacing.xxs) {
+                VStack(alignment: .leading, spacing: isCard ? VESSRowCard.lineGap : VESSSpacing.xxs) {
                     title
                         .vessTextStyle(isCard ? .rowCardTitle : .bodyM)
                         .foregroundStyle(VESSColor.text)

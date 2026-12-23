@@ -91,6 +91,8 @@ enum VESSRowCard {
     static let chevronInset: CGFloat = 22
     /// Between the value and the chevron.
     static let valueGap: CGFloat = 14
+    /// Between a title and its subtitle (the same 2 pt as `VESSRow`).
+    static let lineGap: CGFloat = VESSSpacing.xxs / 2
     /// Between the icon and the text: what `textInset` leaves.
     static let iconGap: CGFloat = textInset - iconInset - VESSSize.rowIcon
     /// Above a section header (from the card before) and below it, as
