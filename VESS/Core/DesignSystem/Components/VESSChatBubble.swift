@@ -16,7 +16,6 @@ struct VESSChatBubble<Content: View>: View {
     var hasTail = false
     @ViewBuilder let content: Content
 
-    @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .body) private var scaledRadius = VESSBubble.radius
 
     var body: some View {
@@ -32,17 +31,11 @@ struct VESSChatBubble<Content: View>: View {
     }
 
     private var fill: Color {
-        switch side {
-        case .user: VESSColor.fill
-        case .other: colorScheme == .dark ? VESSColor.accentFill : VESSColor.card
-        }
+        side == .user ? VESSColor.bubbleUser : VESSColor.bubbleCoach
     }
 
     private var foreground: Color {
-        switch side {
-        case .user: VESSColor.text
-        case .other: colorScheme == .dark ? VESSColor.onAccent : VESSColor.text
-        }
+        side == .user ? VESSColor.text : VESSColor.onBubbleCoach
     }
 }
 

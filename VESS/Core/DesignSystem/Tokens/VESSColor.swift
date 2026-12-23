@@ -63,6 +63,25 @@ enum VESSColor {
     /// VESS sage. Brand assets only (wordmark, welcome), never UI chrome.
     static let brandSage = Color(.vessBrandSage)
 
+    // MARK: Chat
+
+    /// The user's chat bubble: `fill` in Dark; in Light the `divider` ink
+    /// (8 % black, about 1.2:1 on the background and the same over the
+    /// screen's atmosphere), since `fill` there is about 1.05:1.
+    static let bubbleUser = dynamic(dark: .vessFill, light: .vessDivider)
+    /// Coach's bubble: the `accentFill` ink in Dark (the reference's light
+    /// bubble), a white `card` in Light. Its own name, so a CTA colour
+    /// change doesn't recolour the chat.
+    static let bubbleCoach = dynamic(dark: .vessAccentFill, light: .vessCard)
+    /// Text on `bubbleCoach`.
+    static let onBubbleCoach = dynamic(dark: .vessOnAccent, light: .vessText)
+
+    private static func dynamic(dark: ColorResource, light: ColorResource) -> Color {
+        Color(UIColor { traits in
+            UIColor(resource: traits.userInterfaceStyle == .dark ? dark : light)
+        })
+    }
+
     // MARK: Metrics
     // Rings, bars, deltas and metric icons only. Values are always also shown as text.
 
