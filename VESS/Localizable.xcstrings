@@ -7935,14 +7935,14 @@
     "Showing the check saved %@." : {
 
     },
-    "Shown as patterns, not a diagnosis" : {
-      "comment" : "Onboarding › Apple Health: detail under State of Mind and mindful minutes. What UMEVA does with them: patterns only, never a diagnosis."
-    },
     "Shown greyed out with the reason" : {
 
     },
     "Shown in You, with their trends" : {
 
+    },
+    "Shown next to your stress estimate, never part of it" : {
+      "comment" : "Onboarding › Apple Health: detail under State of Mind and mindful minutes. They appear beside the stress estimate and never feed into it."
     },
     "Shows a calendar" : {
 

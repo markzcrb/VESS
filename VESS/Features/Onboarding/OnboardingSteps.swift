@@ -315,7 +315,7 @@ struct AppleHealthStep: View {
                     reason("Weight, body fat and waist", detail: "Shown in You, with their trends", systemImage: "scalemass")
                     reason("Sleep", detail: "Your nights and their patterns", systemImage: "bed.double")
                     reason("Heart rate and HRV", detail: "Resting heart and stress patterns", systemImage: "heart")
-                    reason("State of Mind and mindful minutes", detail: "Shown as patterns, not a diagnosis", systemImage: "brain.head.profile")
+                    reason("State of Mind and mindful minutes", detail: "Shown next to your stress estimate, never part of it", systemImage: "brain.head.profile")
                 }
             }
             .vessRowStyle(.cards)
