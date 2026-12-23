@@ -96,16 +96,22 @@ struct AllSetView: View {
     private var targets: some View {
         let rows = AllSetTargets.rows(for: profile).filter { if case .energy = $0 { false } else { true } }
         return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            VESSRowGroup {
-                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                    VESSRow(title: title(row)) {
-                        value(row)
+            // Header and rows together, in the card-row style.
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                VESSSectionHeader(title: "Daily targets")
+                    .opacity(isRevealed ? 1 : 0)
+                    .animation(reveal(delay: rowDelay(0)), value: isRevealed)
+                VESSRowGroup {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                        VESSRow(title: title(row)) {
+                            value(row)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .vessRowCardBackground()
+                        .modifier(RowReveal(isRevealed: isRevealed, reduceMotion: reduceMotion,
+                                            animation: reveal(delay: rowDelay(index))))
+                        .containerValue(\.vessDrawsOwnRowCard, true)
                     }
-                    .accessibilityElement(children: .combine)
-                    .vessRowCardBackground()
-                    .modifier(RowReveal(isRevealed: isRevealed, reduceMotion: reduceMotion,
-                                        animation: reveal(delay: rowDelay(index))))
-                    .containerValue(\.vessDrawsOwnRowCard, true)
                 }
             }
             .vessRowStyle(.cards)

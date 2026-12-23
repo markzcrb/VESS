@@ -305,15 +305,18 @@ struct AppleHealthStep: View {
             title: "Apple Health",
             subtitle: "UMEVA can use what Apple Health already knows, so you log less."
         ) {
-            VESSRowGroup {
-                // Every type HealthKitService asks for (candidateTypes), so
-                // this matches the system sheet that follows.
-                reason("Steps and active energy", detail: "Reflects how much you move", systemImage: "figure.walk")
-                reason("Workouts", detail: "So you don't log them twice", systemImage: "dumbbell")
-                reason("Weight, body fat and waist", detail: "Shown in You, with their trends", systemImage: "scalemass")
-                reason("Sleep", detail: "Your nights and their patterns", systemImage: "bed.double")
-                reason("Heart rate and HRV", detail: "Resting heart and stress patterns", systemImage: "heart")
-                reason("State of Mind and mindful minutes", detail: "Read as stress signals", systemImage: "brain.head.profile")
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                VESSSectionHeader(title: "Read from Health")
+                VESSRowGroup {
+                    // Every type HealthKitService asks for (candidateTypes), so
+                    // this matches the system sheet that follows.
+                    reason("Steps and active energy", detail: "Reflects how much you move", systemImage: "figure.walk")
+                    reason("Workouts", detail: "So you don't log them twice", systemImage: "dumbbell")
+                    reason("Weight, body fat and waist", detail: "Shown in You, with their trends", systemImage: "scalemass")
+                    reason("Sleep", detail: "Your nights and their patterns", systemImage: "bed.double")
+                    reason("Heart rate and HRV", detail: "Resting heart and stress patterns", systemImage: "heart")
+                    reason("State of Mind and mindful minutes", detail: "Read as stress signals", systemImage: "brain.head.profile")
+                }
             }
             .vessRowStyle(.cards)
 
