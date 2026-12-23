@@ -42,6 +42,7 @@ struct VESSSectionHeader: View {
     /// Over card rows: sentence case, bold, primary ink, inset past the
     /// cards' edge (`settings-rows.png`).
     @Environment(\.vessRowStyle) private var rowStyle
+    @Environment(\.vessSentenceCaseHeaders) private var sentenceCaseHeaders
 
     var body: some View {
         // At accessibility sizes the action goes under the title, so neither
@@ -107,7 +108,7 @@ struct VESSSectionHeader: View {
         .padding(.horizontal, isCardHeader ? VESSRowCard.headerInset : 0)
     }
 
-    private var isCardHeader: Bool { rowStyle == .cards }
+    private var isCardHeader: Bool { rowStyle == .cards || sentenceCaseHeaders }
 }
 
 /// A compact add action for section headers, such as adding to a meal.

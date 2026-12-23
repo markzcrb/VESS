@@ -14,6 +14,9 @@ extension EnvironmentValues {
     /// Card rows sit on a `card` surface (a sheet): they fill with `fill`
     /// instead of `card`, so they still show.
     @Entry var vessRowsOnCardSurface = false
+    /// Section headers take the card-row header (sentence case, bold,
+    /// primary ink) over any rows, hairline tables included. Opt-in per page.
+    @Entry var vessSentenceCaseHeaders = false
 }
 
 extension ContainerValues {
@@ -33,6 +36,13 @@ extension View {
     func vessRowStyle(_ style: VESSRowStyle, onCardSurface: Bool) -> some View {
         environment(\.vessRowStyle, style)
             .environment(\.vessRowsOnCardSurface, onCardSurface)
+    }
+
+    /// Section headers inside use the sentence-case card-row header, while
+    /// tables and status rows below them keep their own row style. Apply it
+    /// inside a page's scroll content, so sheets don't inherit it.
+    func vessSentenceCaseHeaders(_ isOn: Bool = true) -> some View {
+        environment(\.vessSentenceCaseHeaders, isOn)
     }
 
     /// The card behind one card row: `card` tone, radius 26, and the soft
