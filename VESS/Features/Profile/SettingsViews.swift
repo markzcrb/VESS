@@ -98,7 +98,7 @@ struct NotificationsView: View {
                 )
                 .accessibilityIdentifier("notifications.meals")
                 NavigationLink(value: ProfileRoute.supplements) {
-                    VESSListRow(title: Text("Supplement reminders"), value: Text("\(supplementsOn) on"))
+                    VESSListRow(systemImage: "pills", title: Text("Supplement reminders"), value: Text("\(supplementsOn) on"))
                 }
                 .buttonStyle(.plain)
             }
@@ -113,9 +113,9 @@ struct NotificationsView: View {
             VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "Quiet hours")
                 VESSRowGroup {
-                    quietRow(Text("From"), sheetTitle: "Quiet hours from", minutes: \.start)
+                    quietRow("moon", Text("From"), sheetTitle: "Quiet hours from", minutes: \.start)
                         .accessibilityIdentifier("notifications.quietFrom")
-                    quietRow(Text("To"), sheetTitle: "Quiet hours to", minutes: \.end)
+                    quietRow("sunrise", Text("To"), sheetTitle: "Quiet hours to", minutes: \.end)
                         .accessibilityIdentifier("notifications.quietTo")
                 }
                 .vessHairlineBottom()
@@ -127,8 +127,8 @@ struct NotificationsView: View {
     }
 
     /// "From · 22:00 ›", opening a time sheet; saves and plans again.
-    private func quietRow(_ title: Text, sheetTitle: LocalizedStringResource, minutes: WritableKeyPath<QuietHours, Int>) -> some View {
-        VESSDateRow(title: title, date: quietBinding(minutes), components: .hourAndMinute, sheetTitle: sheetTitle)
+    private func quietRow(_ systemImage: String, _ title: Text, sheetTitle: LocalizedStringResource, minutes: WritableKeyPath<QuietHours, Int>) -> some View {
+        VESSDateRow(systemImage: systemImage, title: title, date: quietBinding(minutes), components: .hourAndMinute, sheetTitle: sheetTitle)
     }
 
     private func quietBinding(_ minutes: WritableKeyPath<QuietHours, Int>) -> Binding<Date> {
@@ -267,7 +267,7 @@ struct PrivacyView: View {
             if let export {
                 VESSRowGroup {
                     ShareLink(item: export, preview: SharePreview(Text("UMEVA data export"))) {
-                        VESSListRow(title: Text("Export my data"), subtitle: Text("Everything stored on this iPhone, as a JSON file. Includes your Sober trackers and notes."))
+                        VESSListRow(systemImage: "square.and.arrow.up", title: Text("Export my data"), subtitle: Text("Everything stored on this iPhone, as a JSON file. Includes your Sober trackers and notes."))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -337,6 +337,7 @@ nonisolated struct VESSExportFile: Transferable {
 struct SettingsView: View {
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.default
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let calendar = Calendar.current
@@ -358,11 +359,11 @@ struct SettingsView: View {
             }
 
             VESSRowGroup {
-                VESSListRow(title: Text("Week starts on"), value: Text(verbatim: weekStart), showsChevron: false)
+                VESSListRow(systemImage: "calendar.circle", title: Text("Week starts on"), value: Text(verbatim: weekStart), showsChevron: false)
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 } label: {
-                    VESSListRow(title: Text("Language"), value: Text(verbatim: language))
+                    VESSListRow(systemImage: "globe.europe.africa", title: Text("Language"), value: Text(verbatim: language))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -379,8 +380,13 @@ struct SettingsView: View {
                     VESSRow(
                         title: Text("Data sources"),
                         subtitle: Text("Generic foods: USDA FoodData Central (public domain). Products: Open Food Facts, ODbL."),
-                        subtitleLineLimit: 3
-                    ) { EmptyView() }
+                        subtitleLineLimit: 3,
+                        leading: {
+                            // Hidden at accessibility sizes, like VESSListRow's icons.
+                            if !dynamicTypeSize.isAccessibilitySize { VESSRowIcon(systemImage: "book.closed") }
+                        },
+                        trailing: { EmptyView() }
+                    )
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("settings.dataSources")
                 }
@@ -394,6 +400,15 @@ struct SettingsView: View {
 
 enum HelpArticle: String, Hashable, CaseIterable {
     case gettingStarted, estimates, planning, appleHealth
+
+    var systemImage: String {
+        switch self {
+        case .gettingStarted: "flag"
+        case .estimates: "plusminus.circle"
+        case .planning: "cart"
+        case .appleHealth: "heart"
+        }
+    }
 
     var title: LocalizedStringResource {
         switch self {
@@ -440,7 +455,7 @@ struct HelpView: View {
             VESSRowGroup {
                 ForEach(HelpArticle.allCases, id: \.self) { article in
                     NavigationLink(value: ProfileRoute.helpArticle(article)) {
-                        VESSListRow(title: Text(article.title))
+                        VESSListRow(systemImage: article.systemImage, title: Text(article.title))
                     }
                     .buttonStyle(.plain)
                 }
