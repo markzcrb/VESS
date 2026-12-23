@@ -212,6 +212,21 @@ struct RootTabView: View {
             }
         }
         #if DEBUG
+        // Captures: `-captureAdd` opens Add on Food; `-captureCoachSettings`
+        // and `-captureCreateWithAI` show those sheets over Today.
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-captureAdd") else { return }
+            try? await Task.sleep(for: .seconds(3))
+            requestAdd(.food)
+        }
+        .sheet(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureCoachSettings"))) {
+            CoachSettingsSheet()
+                .vessRootActions(rootActions)
+        }
+        .sheet(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureCreateWithAI"))) {
+            CreateWithAISheet(meal: .dinner, useSoon: [], proteinGap: nil)
+                .vessRootActions(rootActions)
+        }
         .task {
             // `-cameraTiming`: open Add on Photo three times (one cold, two
             // warm), so the console shows how long the camera takes.
