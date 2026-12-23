@@ -11,7 +11,8 @@ private struct QuestionScaffold<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xl) {
-            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            // 12 pt, as R04: at 8 the subtitle read as part of the title.
+            VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                 Text(title)
                     .vessTextStyle(.dayWord)
                     .fixedSize(horizontal: false, vertical: true)
