@@ -445,7 +445,7 @@ struct NutritionPreferencesView: View {
                             isOn: Binding(get: { preferences.showNonFittingRecipes }, set: { on in update { $0.showNonFittingRecipes = on } })
                         )
                         Button { editsMealTimes = true } label: {
-                            VESSListRow(systemImage: "clock", title: Text("Usual meal times"), value: Text(Self.timesText(times)))
+                            VESSListRow(systemImage: "clock", title: Text("Usual meal times"), value: Text(Self.timesText(times)), valueTruncates: true)
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("preferences.mealTimes")
