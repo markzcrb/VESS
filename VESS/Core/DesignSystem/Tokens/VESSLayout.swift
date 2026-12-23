@@ -91,7 +91,7 @@ enum VESSRowCard {
     static let chevronInset: CGFloat = 22
     /// Both sides at accessibility sizes, where icons drop: the text keeps
     /// the width, so long words ("Supplements") don't break at AX5.
-    static let accessibilityInset: CGFloat = VESSSpacing.sm
+    static let accessibilityInset: CGFloat = VESSSpacing.md
     /// Between the value and the chevron.
     static let valueGap: CGFloat = 14
     /// Between a title and its subtitle (the same 2 pt as `VESSRow`).
