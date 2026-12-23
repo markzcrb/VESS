@@ -172,19 +172,32 @@ After captures are in `Redesign/Captures/overhaul-onboarding/after/` (light, dar
 | Header (all questions) | Plain back chevron inline with 12 segments, filled up to this screen; fill springs, none under Reduce Motion. "STEP n OF N" caps above the title (existing "Step %lld of %lld" key). Centred group title and n/12 counter removed. VoiceOver: Back, then the bar as "Step n of N"; the caps line is hidden from VoiceOver | Opaque header with a scroll hairline (R04 has none). At AX sizes the caps line shows in sentence case, as every `labelCaps` does there | done; hairline **kept** (AX5 title fix) | `question-header-R04-after.png` |
 | Title block | 12 pt title→subtitle | none | done | same |
 | Goal | Option cards: leading radio, outline when selected, semibold titles | R05's corner radius looks smaller than our 26 pt card radius | done; radius **kept** (one card radius app-wide) | `goal-after.png` |
-| Name | Return is Next and takes Continue's path; clear button while filled ("Clear name") | Our CTA says Continue (reference: arrow); bold sans title (ours serif) | done; label and type **kept** (VoiceOver, brand type) | `name-after.png` |
+| Name | Return is Next and takes Continue's path, once (guarded to Name); clear button while filled ("Clear name"), which refocuses the field | Our CTA says Continue (reference: arrow); bold sans title (ours serif) | done; label and type **kept** (VoiceOver, brand type). Return → Age needs the iPhone (keyboard reserve fix 3789249) | `name-after.png` |
 | Age | Empty field shows "years" as a quiet placeholder | Number pad, not a date wheel | done; wheel **kept out** (minimal data, keyboard fixes) | `age-after.png` |
-| Sex | One row of three equal option cards; stacked option cards at AX sizes | No sentence-case "Sex" label over the chips (our question is the title) | done | `sex-after.png` |
+| Sex | One row of three equal option cards, one VoiceOver group labelled "Sex"; stacked option cards at AX sizes | "Prefer not to say" wraps to two lines in its third, and the other two cards match its height. No sentence-case "Sex" label over the chips (our question is the title) | done | `sex-after.png` |
 | Height, Weight | Empty field shows "cm" / "kg" as the placeholder | No range hint | done; range hint is a product decision (Phase 2) | in after/ only |
 | Activity | Option cards with detail | none | done | `activity-after.png` |
 | Diet | Option cards; "Also prefer · any" sentence case, flush over chips | none | done | `diet-after.png` |
 | Avoid | "Other" field title sentence case | none | done | in after/ only (no reference) |
 | Where you shop | Country row is a card; Skip is a text link | none | done | `shop-after.png` |
-| Apple Health | Reasons are card rows (icons drop at AX sizes); the privacy line sits under Continue, centred, same words | At AX sizes the line stays in the scroll content after the reasons (docked, it covered the screen). No permission-sheet picture, no personalised title | done; picture and title **kept out** (the rows match the system sheet; the name is optional) | `health-after.png` |
-| All set | Centred kicker, title, line and kcal hero; targets as card rows (each card reveals with its row); the note centred under them | No ring, no macro bars, no goal date, no info card; our CTA is Open Today plus the Connect Apple Health link | done; the omissions are **honesty** (no invented or unlogged numbers) | `all-set-R06-after.png`, `all-set-outsider-after.png` |
+| Apple Health | Reasons are card rows under the sentence-case header "Read from Health" (existing key); icons drop at AX sizes; the privacy line sits under Continue, centred, same words | At AX sizes the line stays in the scroll content after the reasons (docked, it covered the screen). At default size the last card (State of Mind) sits under the docked footer until you scroll. No permission-sheet picture, no personalised title | done; picture and title **kept out** (the rows match the system sheet; the name is optional) | `health-after.png` |
+| All set | Centred "ALL SET" kicker, title and line. Hero: "DAILY ENERGY" caps, then the number with "kcal" inline (`VESSNumberWithUnit`), then "Estimated target". Targets are card rows under the sentence-case header "Daily targets" (existing key); each card reveals with its row; the starting-point note is centred under them | R06 puts "kcal a day" under the number and has no header. We keep "Daily energy" + inline kcal + "Estimated target": existing strings, and the estimate label must stay. No ring, macro bars, goal date or info card; our CTA is Open Today plus the Connect Apple Health link | done; the omissions are **honesty** (no invented or unlogged numbers, the estimate stays labelled) | `all-set-R06-after.png`, `all-set-outsider-after.png` |
 | Quick setup | Section and field titles sentence case (`VESSTextField sentenceCaseTitle`); DEBUG `-captureQuickSetup` | "Almost there" kicker stays caps (kickers stay small caps) | done | in after/ only |
 | Option radio | Capped at 1.3× (`radioMaxScale`), centred on the title's cap line | none | done | `goal-ax5`, `sex-ax5` in after/ |
 
 Not changed (no keyboard in sim screenshots): the keyboard's own keys. Continue above the Done bar on number steps and the AX5 title under the opaque header were checked after each commit and are as before. Check the keyboard on the iPhone.
 
 New strings: "Clear name".
+
+Follow-ups from review (to d4ad94c):
+- The progress bar is one VoiceOver element (`accessibilityRepresentation`, "Step n of N").
+- Option selection changes at once under Reduce Motion.
+- The number field placeholder takes part in layout and the tap area.
+- A late keyboard hide from Name no longer clears Age's Done-bar reserve (`NumberPadFocus.editsNumberField`). Verify Name → Return → Age on the iPhone: the sim can't send Return without Simulator.app.
+
+To check on the phone:
+- Unselected option and segment cards in Dark are `card` on the canvas, a small step in tone. Check that they read as tappable in sunlight.
+- At default size, Apple Health's last card sits under the docked Continue and privacy line until you scroll.
+
+**For Mark (legal):** "Read as stress signals" (State of Mind and mindful minutes) is existing copy, unchanged in this pass. It reads close to a health inference; it's flagged for the legal and healthcare check, not changed here.
+
