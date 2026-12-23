@@ -159,6 +159,8 @@ struct SoberView: View {
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.bottom, VESSSpacing.huge)
+                // Section headers in sentence case; the figures stay hairline.
+                .vessSentenceCaseHeaders()
             }
             .sheet(isPresented: $logsCraving) { CravingSheet(tracker: tracker) }
             .confirmationDialog("Log a slip?", isPresented: $confirmSlip, titleVisibility: .visible) {
@@ -297,7 +299,7 @@ struct SoberView: View {
                 VESSListRow(systemImage: "bolt", title: Text("Log a craving"), value: Text("\(cravings) this week"))
             }
             .buttonStyle(.plain)
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
             .accessibilityIdentifier("sober.craving")
         }
     }
