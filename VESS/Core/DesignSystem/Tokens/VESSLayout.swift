@@ -475,4 +475,6 @@ enum VESSBubble {
     /// bubble's edge 24 pt from the screen's, the tail's tip 15 pt).
     static let tailReach: CGFloat = 9
     static let userTrailingInset: CGFloat = VESSSpacing.xxs
+    /// Between a group's last bubble and its time.
+    static let timeGap: CGFloat = VESSSpacing.xxs
 }

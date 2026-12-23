@@ -118,6 +118,13 @@ nonisolated extension VESSFormat {
         date.formatted(Date.FormatStyle(locale: locale).hour().minute())
     }
 
+    /// When a chat message was sent: the time today ("18:40"), with the
+    /// date on an earlier day ("5 Oct, 18:40"), as one localised format.
+    static func messageTime(_ date: Date, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return time(date, locale: locale) }
+        return date.formatted(Date.FormatStyle(locale: locale, calendar: calendar).day().month(.abbreviated).hour().minute())
+    }
+
     /// Whether the locale (with the user's 24-hour setting) writes AM/PM.
     static func uses12HourClock(locale: Locale = .current) -> Bool {
         (DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: locale) ?? "").contains("a")

@@ -182,14 +182,29 @@ struct CoachView: View {
                     .transition(.opacity)
             }
         }
-        if group.role == .assistant {
-            VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                CoachLabel()
+        VStack(alignment: .leading, spacing: VESSBubble.timeGap) {
+            if group.role == .assistant {
+                VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+                    CoachLabel()
+                    messages
+                }
+            } else {
                 messages
             }
-        } else {
-            messages
+            groupTime(group)
         }
+    }
+
+    /// Under each group, on its side: when its last message was sent.
+    private func groupTime(_ group: CoachMessageGroup) -> some View {
+        let isUser = group.role == .user
+        return Text(verbatim: VESSFormat.messageTime(group.messages[group.messages.count - 1].createdAt, now: AppClock.now, calendar: calendar))
+            .vessTextStyle(.caption)
+            .foregroundStyle(VESSColor.tertiaryText)
+            .monospacedDigit()
+            .padding(.horizontal, VESSBubble.horizontalPadding)
+            .padding(.trailing, isUser ? VESSBubble.userTrailingInset : 0)
+            .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
     }
 
     @ViewBuilder
