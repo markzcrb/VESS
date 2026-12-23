@@ -9,9 +9,15 @@ struct VESSOptionRow: View {
     let isSelected: Bool
     let action: () -> Void
 
+    /// On a card (`.vessRowStyle(.cards)`) the check stays on the title's
+    /// first line at accessibility sizes.
+    @Environment(\.vessRowStyle) private var rowStyle
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
+        let onTitleLine = rowStyle == .cards && dynamicTypeSize.isAccessibilitySize
         Button(action: action) {
-            HStack(spacing: VESSSpacing.sm) {
+            HStack(alignment: onTitleLine ? .firstTextBaseline : .center, spacing: VESSSpacing.sm) {
                 VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                     Text(title)
                         .vessTextStyle(.bodyM)

@@ -244,6 +244,9 @@ struct VESSRow<Leading: View, Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
     /// `false` when a wrapper (`VESSListRow`) applies the card insets itself.
     var appliesCardInsets = true
+    /// A selection row's checkmark: on a card it stays trailing on the
+    /// title's first line at accessibility sizes instead of moving below.
+    var keepsTrailingOnTitleLine = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.vessRowStyle) private var rowStyle
@@ -254,10 +257,11 @@ struct VESSRow<Leading: View, Trailing: View>: View {
     var body: some View {
         // At accessibility sizes the trailing value moves below the text,
         // so titles keep the full width instead of breaking mid-word.
-        let isStacked = dynamicTypeSize.isAccessibilitySize
         let isCard = rowStyle == .cards
+        let keepsInline = isCard && keepsTrailingOnTitleLine
+        let isStacked = dynamicTypeSize.isAccessibilitySize && !keepsInline
 
-        HStack(spacing: isCard ? VESSRowCard.iconGap : Self.leadingGap) {
+        HStack(alignment: keepsInline ? .firstTextBaseline : .center, spacing: isCard ? VESSRowCard.iconGap : Self.leadingGap) {
             leading
 
             VStack(alignment: .leading, spacing: 2) {

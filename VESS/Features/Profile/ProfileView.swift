@@ -399,14 +399,14 @@ struct ProfileCheckRow: View {
 
     var body: some View {
         Button(action: action) {
-            VESSRow(title: title, subtitle: subtitle) { EmptyView() } trailing: {
+            VESSRow(title: title, subtitle: subtitle, leading: { EmptyView() }, trailing: {
                 if isSelected {
                     Image(systemName: "checkmark")
                         .font(.body.weight(.semibold))
                         .foregroundStyle(VESSColor.text)
                         .accessibilityHidden(true)
                 }
-            }
+            }, keepsTrailingOnTitleLine: true)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
