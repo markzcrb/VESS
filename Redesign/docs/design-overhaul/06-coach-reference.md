@@ -76,15 +76,25 @@ Commits on `design-overhaul`:
 - 2ff2c77: the tail;
 - 1c88aff: the times.
 
-After: `Redesign/Captures/overhaul-coach/after/{chat-top,chat-end,typing,error}-{dark,light,ax5}.png` and `today-dark.png`. Compare: `compare/coach-after.png` (same layout as `coach.png`).
+Review fixes (round 6):
+
+- f69c0cc: VoiceOver sender and "Sent" times;
+- ced6350: scroll to a new turn's label;
+- e0ac3ad: time-based grouping;
+- fbd7210: a new group fades in as one;
+- 06b6122: the radius and tail are clamped at a capsule;
+- 9f6b72b: the Light user bubble and the chat colour names;
+- 1174ab5: the fixture only runs in memory, from 09:30.
+
+After: `Redesign/Captures/overhaul-coach/after/{chat-top,chat-end,typing,error}-{dark,light,ax5}.png` and `today-dark.png`. Compare: `compare/coach-after.png`. The reference is on the left at 1:1. Ours: chat top and chat end (dark), chat top and chat end (light), typing (AX5), and error (light). The fixture now starts at 09:30, with two questions 11 minutes apart.
 
 | Property | Status | Notes |
 |---|---|---|
 | Both sides are bubbles, one shape | Changed | `VESSChatBubble`, used for the user, Coach and typing. |
 | Radius / padding | Changed | Radius 22 (scales with Dynamic Type, capped at 1.5x), padding 15 × 11, which gives a 44 pt line. |
-| Colours | Changed (Coach); same (user) | Dark: Coach uses `accentFill` / `onAccent` (#EDEEEA on dark), as in the reference. The user keeps `fill`, which is darker than the reference's #313330, so the user bubble and its tail are quieter. Light: Coach is a white `card`. The user's `fill` on the light background is faint; check it on the iPhone. |
+| Colours | Changed | The colours have chat names: `VESSColor.bubbleUser`, `bubbleCoach` and `onBubbleCoach`. They alias existing assets, so a CTA change doesn't recolour the chat. Dark: Coach is the `accentFill` ink with `onAccent` text (#EDEEEA), as in the reference. The user keeps `fill`, which is darker than the reference's #313330, so the user bubble is quieter. Light: Coach is a white `card`. **Fixed:** the user bubble is now the `divider` ink (8 % black), measured at 1.18:1 against the screen behind it in the capture. `fill` was about 1.05:1. |
 | Max width / alignment | Changed | Bubbles hug their text, 48 pt is kept free opposite, and the user's bubbles end 24 pt from the edge with the tail at 15 pt, as in the reference. The left edge stays at 20 pt (`screenInset`), not the reference's 16 pt. |
-| Grouping | Changed | 10 pt inside a group and 24 pt between groups. **Still differs:** the reference crop shows 10 pt at a sender change too; the brief asked for more. |
+| Grouping | Changed | 10 pt inside a group and 24 pt between groups. A new group starts at a change of sender, after a pause of more than 10 minutes (`CoachMessageGroup.maxGap`), or on a new day, so a group's time never stands for much earlier messages. **Still differs:** the reference crop shows 10 pt at a sender change too; the brief asked for more. |
 | Tail | Changed | On the last bubble of each user group only. |
 | Timestamps | Changed | One caption per group, in `tertiaryText`, aligned to that side's text. It shows the date too on an earlier day. **Still differs:** our caption is a little smaller than the reference's (about 15 pt), and it grows with Dynamic Type. |
 | "∿ COACH" label | Changed | Once per Coach group instead of once per answer. **Still differs:** the reference has no label. We keep it so that every AI turn is named. |
@@ -94,3 +104,4 @@ After: `Redesign/Captures/overhaul-coach/after/{chat-top,chat-end,typing,error}-
 | Error | Same | Warning text and "Try again". It is not a message, so it has no bubble. |
 | Footer disclosure, settings copy | Same | Same wording, size and place. |
 | Today | Same | No shared component (Today only has the Coach icon button). `today-dark.png` before and after is pixel-identical below the status bar. |
+| VoiceOver | Changed | The user's bubbles read "You: …". An answer's first text reads "Coach: …"; an answer that opens with a chart has no prefix. A group's time reads "Sent 9:41 AM". The bullets and the visual COACH label are hidden. No visible disclosure changed. New keys: "Coach: %@" and "Sent %@". |
