@@ -22,10 +22,10 @@ struct GoalsView: View {
             let targets = profile.nutritionTargets
             let suggested = Self.suggestedTargets(for: profile)
 
-            ProfilePage(title: "Goals") {
+            ProfilePage(title: "Goals", rowStyle: .cards) {
                 ProfileIntro(title: "A guide, not a grade.", text: "UMEVA shapes your daily targets from these. It never changes them without asking.")
 
-                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                     VESSSectionHeader(title: "Direction")
                     VESSRowGroup {
                         ForEach(Self.directions(current: profile.effectiveGoal, pregnant: profile.pregnant), id: \.self) { goal in
@@ -37,7 +37,7 @@ struct GoalsView: View {
                     .vessHairlineBottom()
                 }
 
-                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                     VESSSectionHeader(title: "Daily targets")
                     VESSRowGroup {
                         row(.calories, "Calories", "\(VESSFormat.calories(targets.calories))\u{00A0}kcal")
@@ -185,14 +185,14 @@ struct BodyView: View {
             let now = AppClock.now
             let bmi = BodyRules.showsBMI(profile: profile, now: now, calendar: calendar) ? BodyRules.bmi(profile: profile, health: healthWeight) : nil
 
-            ProfilePage(title: "Body") {
+            ProfilePage(title: "Body", rowStyle: .cards) {
                 if let bmi {
                     BodyMassIndexSection(bmi: bmi, weight: BodyRules.weight(profile: profile, health: healthWeight), height: profile.heightCentimeters)
                 } else {
                     ProfileIntro(title: "The context behind your targets.")
                 }
 
-                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                     if bmi != nil { VESSSectionHeader(title: "Body") }
                     VESSRowGroup {
                         if let healthWeight, BodyRules.isFromHealth(profile: profile, health: healthWeight) {
@@ -249,7 +249,7 @@ struct BodyView: View {
                 if bmi != nil {
                     let trend = BodyRules.trend(snapshot?.weights ?? [], heightCentimeters: profile.heightCentimeters)
                     if trend.count >= 2 {
-                        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+                        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                             VESSSectionHeader(title: "BMI · 12 weeks")
                             BodyTrendLine(points: trend)
                         }
@@ -446,7 +446,8 @@ struct NutritionPreferencesView: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("preferences.mealTimes")
                     }
-                    .vessHairlineBottom()
+                    // Card rows under the page's caps headers, like the chip sections.
+                    .vessRowStyle(.cards)
                     ActivityFootnote(text: Text("Always check labels yourself. Recipe allergen tags come from the ingredients and can miss cross-contamination."))
                 }
             }
