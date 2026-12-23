@@ -12,7 +12,7 @@ struct AppleHealthView: View {
     var body: some View {
         let stepsTarget = store.profile?.dailyStepsTarget ?? UserProfile.defaultStepsTarget
 
-        ProfilePage(title: "Apple Health", rowStyle: .cards) {
+        ProfilePage(title: "Apple Health") {
             ProfileIntro(title: "Read-only, on your terms.", text: "UMEVA reads movement, sleep, heart and body data from Apple Health to show it in Activity, Today, Health and You. It never writes to Health.")
 
             VESSRowGroup {
@@ -25,7 +25,7 @@ struct AppleHealthView: View {
             }
             .vessHairlineBottom()
 
-            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 VESSSectionHeader(title: "Read from Health")
                 VESSRowGroup {
                     VESSListRow(title: Text("Steps"), showsChevron: false)

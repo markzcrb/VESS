@@ -63,7 +63,7 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Profile/PersonalProfileView.swift | convert | Personal value rows and account rows |
 | Profile/ProfileEditViews.swift | convert | Goals (selection and value), Body (value and toggle), Nutrition preferences toggle, meal times |
 | Profile/ProfileView.swift | convert | Settings groups below My statistics (the stat cards stay) |
-| Profile/SettingsViews.swift | mixed | Apple Health, Notifications, Appearance, Help and Privacy toggles convert; Privacy's "what is stored where" facts keep (explanatory table) |
+| Profile/SettingsViews.swift | mixed | Notifications, Appearance, Help and Privacy's toggles and export convert; Apple Health keeps (Status and Last sync are status rows, Read from Health is a non-tappable list) and Privacy's "what is stored where" facts keep (explanatory table) |
 | Profile/ShoppingLocationView.swift | convert | Country selection and value row |
 | Profile/SourcesView.swift | keep | Citations with long explanations (reference table) |
 | Profile/SupplementsView.swift | convert (ask first) | User's supplements with reminder switches: settings-like, but rows carry several controls |
