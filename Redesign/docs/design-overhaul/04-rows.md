@@ -95,16 +95,45 @@ This round converts SettingsViews, ProfileView, PersonalProfileView and ProfileE
 
 ## Rollout (design-overhaul, 2026-12-23)
 
-**Rule:** a page's rows convert together with its headers, or not at all. A lone link, or a single section, on a page whose other sections stay hairline under caps headers stays hairline too.
+**Rule:** a page converts its rows and all its headers together. Navigation, value and toggle rows become card rows; every section header on the page takes the sentence-case header. Data tables, timelines, charts, logged items and status rows stay hairline under the new headers. (CLAUDE.md design rule 3 still says "converting a page's rows and headers together or not at all"; Mark updates CLAUDE.md.)
+
+Headers:
+- Over card rows: `VESSSectionHeader` inside `.vessRowStyle(.cards)`, inset 10 pt past the card's edge.
+- Over hairline tables, chips and tiles: `.vessSentenceCaseHeaders()` on the page's scroll content (or `ProfilePage(sentenceCaseHeaders:)` / `HealthPage(sentenceCaseHeaders:)`), flush with the margin. Off by default, so Today and untouched pages render as before. Custom headers (`DiaryHeader`, `ActivitySectionHeader`) read the same environment value.
+- Sub-labels inside a section or a card (Cycle's Flow and Symptoms, kickers, card captions) stay small caps.
 
 Final convert list (card rows):
 - SettingsViews: Notifications, Privacy (AI toggles, Sober toggles, Export), Appearance, Help
 - ProfileView: the settings groups below My statistics
 - PersonalProfileView (Profile)
-- ProfileEditViews: Goals, Body
+- ProfileEditViews: Goals, Body, Nutrition preferences (Recipes rows; chip-section headers in sentence case)
 - AccountView
 - ShoppingLocationView (Where you shop)
 - RecipesContent: Collections (the whole page)
+- NutritionView (diary): Nutrients link; meal and drink headers in sentence case, logged items hairline
+- RecipeView: Nutrition facts link; Ingredients and Method headers, lists hairline
+- AlcoholView: alcohol-free streak link; log and 30-day figures hairline
+- ActivityView: Strength statistics; metrics, workouts and the training week hairline
+- HealthViews hub: From Apple Health rows; tiles unchanged
+- HealthViews Sleep: Sleep target and Check access; stages and week bars unchanged
+- CycleView: Note; the calendar and cycles list unchanged
+- SoberView (tracker): Log a craving; figures hairline
+- InsightsView: Explore
+- RecipeEditorView: Servings and Time; ingredient and step lists unchanged
+
+Kept hairline:
+- Apple Health (SettingsViews): Status and Last sync are status rows, Read from Health is a list you can't tap.
+- Privacy's "what is stored where" facts: an explanatory table.
+- Heart and Stress (HealthViews): untouched pages; their Check access row stays hairline without an icon.
+- OnboardingSteps, AllSetView: onboarding is its own next phase.
+- SupplementsView: the Daily list is a checklist (taken circle, reminder switch), not settings.
+
+Icons added in this round: Nutrients and Nutrition facts `list.bullet.clipboard`, From Apple Health `bed.double` / `heart` / `face.smiling` / `brain.head.profile`, Sleep target `bed.double`, Check access `exclamationmark.circle` (card rows only), Cycle Note `doc.text`, Recipe editor Servings `person.2` and Time `clock`, Usual meal times `clock`. Existing icons kept: streak `calendar.badge.checkmark`, Strength statistics `chart.line.uptrend.xyaxis`, craving `bolt`, Explore `circle.dashed` / `wineglass`.
+
+Rules learned on the way:
+- Sheets never inherit the card style: the sheets card pages open reset to hairline at their root, and call sites inside card regions reset too.
+- A view-based `NavigationLink` destination inside a card group gets `.vessRowStyle(.hairline)` (and `.vessSentenceCaseHeaders(false)`), so the pushed page keeps its own lists.
+- `.vessSentenceCaseHeaders()` goes inside the scroll view, below the page's `.sheet` modifiers, so sheets don't inherit it.
 
 ### Sheets
 
@@ -115,6 +144,8 @@ Converted (settings and navigation rows):
 - FoodSearchSheet: "Other ways to add". The Add sheet uses the page background, so plain cards.
 - CreateWithAI: Servings, Only what I have, Diet and avoid, on the card surface.
 - SoberView: the new tracker sheet's rows, on the card surface; the notifications note moved below the cards.
+
+Every section header on these sheets is sentence case: the Add sheet's Food tab (Other ways to add, Recent / Favourites / My foods, On this iPhone, Generic foods, Open Food Facts), Create with AI (Must use, Meal, Goal) and the new tracker sheet (What do you want to track?). Diet and avoid's value truncates to one line (`valueTruncates`), the title keeps priority, VoiceOver reads the full value.
 
 Kept hairline (facts, single values or forms):
 - AIConsentSheet: the facts list is an explanation, not settings.
@@ -156,15 +187,5 @@ Every navigation and value card row has a leading SF Symbol, filled in cards (`s
 | Create with AI | Servings, Diet and avoid | `person.2`, `fork.knife.circle` |
 | New Sober tracker | Sober since, Goal, What it costs you, How much before, Why it matters, Time | `calendar.circle`, `flag`, `banknote`, `chart.bar`, `heart.text.square`, `clock` |
 
-Converted first, then back to hairline by the rule: NutritionView (Nutrients link), RecipeView (Nutrition facts link), AlcoholView (alcohol-free streak link), ActivityView (Strength statistics link), HealthComponents (Check access link), HealthViews (Sleep target, under the caps "LAST 7 NIGHTS"), CycleView (Log today and its Note row), SoberView (How's today and its craving row), InsightsView (Explore: the only navigation section on a data page), RecipeEditorView (Servings and Time on an otherwise hairline editor).
+Phase B (2026-12-23) reconverted the pages first reverted by the old "or not at all" rule; see the list above.
 
-Kept hairline, also:
-- Apple Health (SettingsViews): Status and Last sync are status rows, Read from Health is a list you can't tap.
-- Privacy's "what is stored where" facts: an explanatory table.
-- Nutrition preferences (ProfileEditViews): converts with its chip-section caps headers or not at all.
-- OnboardingSteps, AllSetView: onboarding is its own next phase.
-- SupplementsView: the Daily list is a checklist (taken circle, reminder switch), not settings.
-
-Rules learned on the way:
-- Sheets never inherit the card style: the sheets card pages open reset to hairline at their root, and call sites inside card regions reset too.
-- A view-based `NavigationLink` destination inside a card group gets `.vessRowStyle(.hairline)`, so the pushed page keeps its own lists.
