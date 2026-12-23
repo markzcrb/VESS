@@ -51,8 +51,10 @@ struct ShoppingLocationFields: View {
         }
         .sheet(isPresented: $showsCountries) {
             CountryPickerSheet(selection: $countryCode)
-                // A picker list in a sheet, never cards.
+                // A picker list in a sheet, never cards, with its own headers
+                // (onboarding's sentence-case headers stay on the page).
                 .vessRowStyle(.hairline)
+                .vessSentenceCaseHeaders(false)
         }
     }
 }

@@ -1,7 +1,9 @@
 import SwiftUI
 
 /// Shared layout for a question: the question as the Day Word-sized title,
-/// one line of context, then the answers.
+/// one line of context, then the answers. Section headers are sentence
+/// case; option and value rows are card rows (`.vessRowStyle(.cards)` on
+/// each group, so headers over chips stay flush with the margin).
 private struct QuestionScaffold<Content: View>: View {
     let title: LocalizedStringKey
     var subtitle: LocalizedStringKey?
@@ -23,6 +25,7 @@ private struct QuestionScaffold<Content: View>: View {
             }
             content
         }
+        .vessSentenceCaseHeaders()
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -41,7 +44,7 @@ struct GoalStep: View {
                     }
                 }
             }
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
         }
     }
 }
@@ -110,7 +113,7 @@ struct SexStep: View {
                     }
                 }
             }
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
         }
     }
 }
@@ -162,7 +165,7 @@ struct ActivityStep: View {
                     }
                 }
             }
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
         }
     }
 }
@@ -183,7 +186,7 @@ struct DietStep: View {
                         }
                     }
                 }
-                .vessHairlineBottom()
+                .vessRowStyle(.cards)
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
                     VESSSectionHeader(title: "Also prefer · any")
                     VESSChipFlow {
@@ -214,7 +217,7 @@ struct RestrictionsStep: View {
                         }
                     }
                 }
-                VESSTextField("Other", text: $draft.otherRestriction, prompt: Text("Anything else, optional"))
+                VESSTextField("Other", text: $draft.otherRestriction, prompt: Text("Anything else, optional"), sentenceCaseTitle: true)
             }
         }
     }
@@ -246,6 +249,7 @@ struct ShopStep: View {
     var body: some View {
         QuestionScaffold(title: "Where do you shop?", subtitle: "Food search shows products sold there first, and prices use its currency. You can change it in You.") {
             ShoppingLocationFields(countryCode: $draft.shopCountry)
+                .vessRowStyle(.cards)
         }
     }
 }
@@ -270,7 +274,7 @@ struct AppleHealthStep: View {
                 reason("Heart rate and HRV", detail: "Resting heart and stress patterns", systemImage: "heart")
                 reason("State of Mind and mindful minutes", detail: "Read as stress signals", systemImage: "brain.head.profile")
             }
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
 
             Text("Next, Apple Health asks what to share. Choose there; you can change it anytime in the Health app. UMEVA only reads, never writes.")
                 .vessTextStyle(.caption)

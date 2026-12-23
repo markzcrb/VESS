@@ -24,6 +24,10 @@ struct VESSTextField: View {
     /// The Return key's label; it ends editing (`.send` where Return
     /// submits, as the email field). Number pads have none: they get Done.
     var submitLabel: SubmitLabel = .done
+    /// The title above the field as a sentence-case section header (bold,
+    /// primary ink) instead of small caps, on pages whose headers are
+    /// sentence case (onboarding).
+    var sentenceCaseTitle = false
 
     @FocusState private var isFocused: Bool
 
@@ -35,6 +39,7 @@ struct VESSTextField: View {
         error: Text? = nil,
         titleInside: Bool = false,
         submitLabel: SubmitLabel = .done,
+        sentenceCaseTitle: Bool = false,
         onFocus: (() -> Void)? = nil
     ) {
         self.title = title
@@ -44,6 +49,7 @@ struct VESSTextField: View {
         self.error = error
         self.titleInside = titleInside
         self.submitLabel = submitLabel
+        self.sentenceCaseTitle = sentenceCaseTitle
         self.onFocus = onFocus
     }
 
@@ -54,8 +60,8 @@ struct VESSTextField: View {
             // The field itself carries the label for VoiceOver.
             if !titleInside {
                 Text(title)
-                    .vessTextStyle(.labelCaps)
-                    .foregroundStyle(VESSColor.secondaryText)
+                    .vessTextStyle(sentenceCaseTitle ? .sectionHeader : .labelCaps)
+                    .foregroundStyle(sentenceCaseTitle ? VESSColor.text : VESSColor.secondaryText)
                     .accessibilityHidden(true)
             }
 

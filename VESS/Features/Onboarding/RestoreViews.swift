@@ -86,7 +86,7 @@ struct QuickSetupView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
 
-                VESSTextField("What should we call you?", text: $draft.name, prompt: Text("Optional"))
+                VESSTextField("What should we call you?", text: $draft.name, prompt: Text("Optional"), sentenceCaseTitle: true)
                     .textContentType(.givenName)
                     .accessibilityIdentifier("quickSetup.name")
 
@@ -118,6 +118,8 @@ struct QuickSetupView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xl)
             .padding(.bottom, VESSSpacing.xl)
+            // One header style with the question steps: sentence case.
+            .vessSentenceCaseHeaders()
         }
         // Dragging closes the keyboard right away: while the keyboard follows
         // the finger, the Done bar rides over the docked Continue.
@@ -150,7 +152,7 @@ struct QuickSetupView: View {
     @ViewBuilder
     private var missingBasics: some View {
         if basics.dateOfBirth == nil {
-            VESSTextField("Age", text: $draft.ageText, unit: "years")
+            VESSTextField("Age", text: $draft.ageText, unit: "years", sentenceCaseTitle: true)
                 .keyboardType(.numberPad)
                 .accessibilityIdentifier("quickSetup.age")
         }
@@ -167,12 +169,12 @@ struct QuickSetupView: View {
                 : AnyLayout(HStackLayout(spacing: VESSSpacing.sm))
             layout {
                 if basics.heightCentimeters == nil {
-                    VESSTextField("Height", text: $draft.heightText, unit: "cm")
+                    VESSTextField("Height", text: $draft.heightText, unit: "cm", sentenceCaseTitle: true)
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("quickSetup.height")
                 }
                 if basics.weightKilograms == nil {
-                    VESSTextField("Weight", text: $draft.weightText, unit: "kg")
+                    VESSTextField("Weight", text: $draft.weightText, unit: "kg", sentenceCaseTitle: true)
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("quickSetup.weight")
                 }
@@ -182,10 +184,7 @@ struct QuickSetupView: View {
 
     private func section<Content: View>(_ title: LocalizedStringResource, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            Text(title)
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
-                .accessibilityAddTraits(.isHeader)
+            VESSSectionHeader(title: title)
             VESSChipFlow { content() }
         }
     }
