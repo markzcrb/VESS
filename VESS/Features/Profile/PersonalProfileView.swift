@@ -26,7 +26,7 @@ struct PersonalProfileView: View {
 
     var body: some View {
         if let profile = store.profile {
-            ProfilePage(title: "Profile") {
+            ProfilePage(title: "Profile", rowStyle: .cards) {
                 top(profile)
                 nameRow
                 personal(profile)
@@ -89,7 +89,7 @@ struct PersonalProfileView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// The name as a hairline row, like the rows below it.
+    /// The name as a row, like the rows below it.
     private var nameRow: some View {
         VESSRowGroup {
             VESSRow(title: Text("Name")) {
@@ -124,7 +124,7 @@ struct PersonalProfileView: View {
     // MARK: Personal
 
     private func personal(_ profile: UserProfile) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Personal")
             VESSRowGroup {
                 menuRow(title: "Sex", subtitle: "Used only to estimate energy needs", value: Text(profile.sex.title), id: "profile.sex") {
@@ -157,7 +157,7 @@ struct PersonalProfileView: View {
     // MARK: Account
 
     private var accountSection: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Account")
             VESSRowGroup {
                 if let session = account.session {
