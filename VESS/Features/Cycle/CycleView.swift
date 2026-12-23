@@ -45,6 +45,9 @@ struct CycleView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
+            // Section headers in sentence case; the calendar and the cycles
+            // list stay as they are.
+            .vessSentenceCaseHeaders()
         }
         .vessScreenBackground(.cycle)
         .vessDetailTitle("Cycle")
@@ -157,11 +160,11 @@ struct CycleView: View {
             Button {
                 editingDay = EditingDay(date: calendar.startOfDay(for: now))
             } label: {
-                VESSListRow(title: Text("Note"), value: today?.note.map { Text(verbatim: $0) } ?? Text("Optional"))
+                VESSListRow(systemImage: "doc.text", title: Text("Note"), value: today?.note.map { Text(verbatim: $0) } ?? Text("Optional"))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
             .accessibilityIdentifier("cycle.note")
             if !(today?.flow.isPeriod ?? false) {
                 Button("Period started today") { periodStarted(now: now) }
