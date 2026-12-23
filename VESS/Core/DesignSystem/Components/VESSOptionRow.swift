@@ -64,8 +64,9 @@ struct VESSOptionRow: View {
 
     private var label: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            // Semibold on a card, like the other card rows' titles.
             Text(title)
-                .vessTextStyle(.bodyM)
+                .vessTextStyle(rowStyle == .cards ? .bodyMStrong : .bodyM)
                 .foregroundStyle(VESSColor.text)
             if let detail {
                 Text(detail)
