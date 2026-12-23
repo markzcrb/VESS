@@ -55,6 +55,14 @@ enum VESSTextStyle: CaseIterable {
     case chevronS
     /// Tracked caps link, such as "BREAK DOWN MY DAY".
     case labelCapsLink
+    /// A card row's title, such as "Language" (`settings-rows.png`).
+    case rowCardTitle
+    /// A card row's value on the right, such as "English", in secondary grey.
+    case rowCardValue
+    /// A card row's second line, such as "Access for your coach".
+    case rowCardSubtitle
+    /// A section header over card rows, sentence case in primary ink, such as "General".
+    case sectionHeader
     /// The screen's one editorial line, such as "A steady day.".
     case editorialL
     case editorialM
@@ -116,6 +124,10 @@ enum VESSTextStyle: CaseIterable {
         case .labelCapsStrong: Spec(size: 13, weight: .bold, trackingPercent: 3, lineHeight: nil, relativeTo: .footnote, uppercase: true)
         case .chevronS: Spec(size: 12, weight: .semibold, trackingPercent: 0, lineHeight: nil, relativeTo: .caption)
         case .labelCapsLink: Spec(size: 12, weight: .bold, trackingPercent: 10, lineHeight: nil, relativeTo: .caption, uppercase: true)
+        case .rowCardTitle: Spec(size: 17, weight: .semibold, trackingPercent: -0.2, lineHeight: nil, relativeTo: .body)
+        case .rowCardValue: Spec(size: 17, weight: .semibold, trackingPercent: -0.2, lineHeight: nil, relativeTo: .body, numeric: true)
+        case .rowCardSubtitle: Spec(size: 14, weight: .regular, trackingPercent: -0.1, lineHeight: 19, relativeTo: .subheadline)
+        case .sectionHeader: Spec(size: 19, weight: .bold, trackingPercent: -0.5, lineHeight: nil, relativeTo: .title3)
         case .editorialL: Spec(size: 30, weight: .regular, trackingPercent: -1, lineHeight: 34, relativeTo: .title, serif: true)
         case .editorialM: Spec(size: 24, weight: .regular, trackingPercent: -0.5, lineHeight: 29, relativeTo: .title2, serif: true)
 

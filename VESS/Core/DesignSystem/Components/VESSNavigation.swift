@@ -39,6 +39,9 @@ struct VESSSectionHeader: View {
     var isProminent = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Over card rows: sentence case, bold, primary ink, inset past the
+    /// cards' edge (`settings-rows.png`).
+    @Environment(\.vessRowStyle) private var rowStyle
 
     var body: some View {
         // At accessibility sizes the action goes under the title, so neither
@@ -52,18 +55,23 @@ struct VESSSectionHeader: View {
                 Button(action: titleAction) {
                     HStack(spacing: 2) {
                         Text(title)
-                            .vessTextStyle(.labelCaps)
+                            .vessTextStyle(isCardHeader ? .sectionHeader : .labelCaps)
                         Image(systemName: "chevron.right")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(VESSColor.tertiaryText)
                             .accessibilityHidden(true)
                     }
-                    .foregroundStyle(VESSColor.secondaryText)
+                    .foregroundStyle(isCardHeader ? VESSColor.text : VESSColor.secondaryText)
                     .frame(minHeight: VESSHitTarget.minimum, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(.isHeader)
+            } else if isCardHeader {
+                Text(title)
+                    .vessTextStyle(.sectionHeader)
+                    .foregroundStyle(VESSColor.text)
+                    .accessibilityAddTraits(.isHeader)
             } else {
                 Text(title)
                     .vessTextStyle(isProminent ? .labelCapsStrong : .labelCaps)
@@ -96,7 +104,10 @@ struct VESSSectionHeader: View {
                     .foregroundStyle(VESSColor.secondaryText)
             }
         }
+        .padding(.horizontal, isCardHeader ? VESSRowCard.headerInset : 0)
     }
+
+    private var isCardHeader: Bool { rowStyle == .cards }
 }
 
 /// A compact add action for section headers, such as adding to a meal.

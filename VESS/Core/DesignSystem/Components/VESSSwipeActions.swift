@@ -76,6 +76,8 @@ struct VESSSwipeActions<Content: View>: View {
     @ViewBuilder let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// On a card row the card slides with the row, clipped to its radius.
+    @Environment(\.vessRowStyle) private var rowStyle
     @Environment(VESSSwipeGroup.self) private var group: VESSSwipeGroup?
     @ScaledMetric(relativeTo: .body) private var scaledDiameter = VESSSwipeLayout.buttonDiameter
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -112,9 +114,7 @@ struct VESSSwipeActions<Content: View>: View {
                     .offset(x: exit)
                     .allowsHitTesting(shownReveal > 0 && committing == nil)
                     .accessibilityHidden(true)
-                content
-                    .background(shownReveal > 0 ? background : .clear)
-                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius(reveal: shownReveal), style: .continuous))
+                rowContent(reveal: shownReveal)
                     .contentShape(Rectangle())
                     .offset(x: x + exit)
                     .onTapGesture(perform: tapRow)
@@ -139,10 +139,27 @@ struct VESSSwipeActions<Content: View>: View {
         // Gone for VoiceOver once committed: its actions rotor would run the
         // delete a second time while the row collapses.
         .accessibilityHidden(committing != nil)
+        // Its group doesn't draw a card behind: the card moves with the row.
+        .containerValue(\.vessDrawsOwnRowCard, rowStyle == .cards)
         // Put back in an animation (Undo): the delete in reverse.
         // Only a row an Undo brings back opens its height; other inserts
         // (a new log, a week change, a section appearing) just fade in.
         .transition(VESSSwipeRestore.isActive && !reduceMotion ? .vessSwipeRowOpen : .opacity)
+    }
+
+    /// The row as it slides: a card row with its own card, clipped to the
+    /// card's radius; a hairline row on the page background while swiped,
+    /// its corners rounding as it travels.
+    @ViewBuilder private func rowContent(reveal: CGFloat) -> some View {
+        if rowStyle == .cards {
+            content
+                .clipShape(RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous))
+                .vessRowCardBackground()
+        } else {
+            content
+                .background(reveal > 0 ? background : .clear)
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius(reveal: reveal), style: .continuous))
+        }
     }
 
     // MARK: Buttons

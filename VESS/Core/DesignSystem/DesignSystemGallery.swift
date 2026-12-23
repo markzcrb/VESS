@@ -9,13 +9,13 @@ import SwiftUI
 /// On the simulator (DEBUG only): launch with `-captureGallery`, and
 /// `-galleryPage N` (1…`pageCount`) for one page. Pages 7-13 show the
 /// overhaul components, today's look ("Current") above the opt-in
-/// proposal ("Proposed").
+/// proposal ("Proposed"). Page 14: hairline rows, then card rows.
 struct DesignSystemGallery: View {
     /// Which slice to show, from 0; `nil` shows everything. Previews can't
     /// scroll, so each page fits roughly one screen.
     var page: Int?
 
-    static let pageCount = 13
+    static let pageCount = 14
 
     @State private var range = 0
     @State private var collection = 0
@@ -27,6 +27,9 @@ struct DesignSystemGallery: View {
     @State private var mealFilter = "all"
     @State private var currentRange = 1
     @State private var proposedRange = 1
+    @State private var rowToggle = true
+    @State private var rowChoice = 0
+    @State private var swipeRows = ["Vitamin D3", "Omega-3"]
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let calendar = Calendar.current
@@ -97,6 +100,10 @@ struct DesignSystemGallery: View {
                     }
                     if shows(12) {
                         confirmSheets
+                    }
+                    if shows(13) {
+                        rowStyles(.hairline)
+                        rowStyles(.cards)
                     }
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
@@ -564,6 +571,33 @@ struct DesignSystemGallery: View {
                 .padding(.bottom, VESSSpacing.md)
             }
         }
+    }
+
+    /// VESSRowGroup in both row styles (`settings-rows.png` for cards): one
+    /// line, value, subtitle, toggle, selection and a swipe-able row.
+    private func rowStyles(_ style: VESSRowStyle) -> some View {
+        VStack(alignment: .leading, spacing: style == .cards ? VESSRowCard.headerBelow : VESSSpacing.xs) {
+            caption(style == .cards ? "Rows · proposed · cards" : "Rows · current · hairline")
+            VESSSectionHeader(title: "Appearance")
+            VESSRowGroup {
+                VESSListRow(systemImage: "bell", title: Text(verbatim: "Notifications"))
+                VESSListRow(systemImage: "paintbrush", title: Text(verbatim: "Appearance"), value: Text(verbatim: "System"))
+                VESSListRow(systemImage: "heart", title: Text(verbatim: "Health"), subtitle: Text(verbatim: "Sleep, heart, stress and body"))
+                ProfileToggleRow(systemImage: "calendar", title: Text(verbatim: "Cycle tracking"),
+                                 subtitle: Text(verbatim: "Stays on this iPhone"), isOn: $rowToggle)
+                ForEach(0..<2, id: \.self) { index in
+                    ProfileCheckRow(title: Text(verbatim: index == 0 ? "Dark" : "Light"), isSelected: rowChoice == index) { rowChoice = index }
+                }
+                ForEach(swipeRows, id: \.self) { name in
+                    VESSSwipeActions(actions: [.delete { swipeRows.removeAll { $0 == name } }]) {
+                        VESSListRow(systemImage: "pills", title: Text(verbatim: name), subtitle: Text(verbatim: "Swipe left · 1 capsule"), showsChevron: false)
+                    }
+                }
+            }
+            .vessHairlineBottom()
+            .padding(.bottom, VESSSpacing.md)
+        }
+        .vessRowStyle(style)
     }
 
     /// VESSStatTile (W01): today's flat value, then number with unit.

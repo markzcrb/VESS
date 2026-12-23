@@ -382,7 +382,7 @@ struct ProfileCheckRow: View {
     }
 }
 
-/// A hairline row with a switch.
+/// A row with a switch: hairline, or its own card in the card row style.
 struct ProfileToggleRow: View {
     var systemImage: String?
     let title: Text
@@ -390,19 +390,21 @@ struct ProfileToggleRow: View {
     @Binding var isOn: Bool
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.vessRowStyle) private var rowStyle
 
     var body: some View {
+        let isCard = rowStyle == .cards
         Toggle(isOn: $isOn) {
             // The icon sits by the title, not centred on a long subtitle;
             // at accessibility sizes it goes, as in VESSListRow.
-            HStack(alignment: .top, spacing: VESSRow<EmptyView, EmptyView>.leadingGap) {
+            HStack(alignment: .top, spacing: isCard ? VESSRowCard.iconGap : VESSRow<EmptyView, EmptyView>.leadingGap) {
                 if let systemImage, !dynamicTypeSize.isAccessibilitySize { VESSRowIcon(systemImage: systemImage) }
-                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                VStack(alignment: .leading, spacing: isCard ? 2 : VESSSpacing.xxs) {
                     title
-                        .vessTextStyle(.bodyM)
+                        .vessTextStyle(isCard ? .rowCardTitle : .bodyM)
                         .foregroundStyle(VESSColor.text)
                     subtitle?
-                        .vessTextStyle(.bodyS)
+                        .vessTextStyle(isCard ? .rowCardSubtitle : .bodyS)
                         .foregroundStyle(VESSColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -411,6 +413,7 @@ struct ProfileToggleRow: View {
         .toggleStyle(.vess)
         .padding(.vertical, VESSSpacing.sm)
         .frame(minHeight: VESSSize.rowHeight)
+        .vessRowCardInsets(hasSubtitle: subtitle != nil)
     }
 }
 

@@ -35,6 +35,8 @@ enum VESSRadius {
     static let card: CGFloat = 16
     /// Chips and small controls that are not a capsule.
     static let chip: CGFloat = 8
+    /// A card row (`settings-rows.png`): each settings row is its own card.
+    static let rowCard: CGFloat = 26
     /// Sheet top corners.
     static let sheet: CGFloat = 32
 }
@@ -70,6 +72,32 @@ enum VESSSize {
     static let tabBarFade: CGFloat = 120
     /// The floating Done bar over a number pad (iOS 26+).
     static let keyboardDoneBar: CGFloat = 36
+}
+
+/// Card rows (`.vessRowStyle(.cards)`, `settings-rows.png`): one card per
+/// row, no hairlines. Heights scale with Dynamic Type; insets are from the
+/// card's edge.
+enum VESSRowCard {
+    /// Between two cards.
+    static let gap: CGFloat = VESSSpacing.xs
+    /// A one-line row, and a row with a subtitle.
+    static let height: CGFloat = 56
+    static let heightWithSubtitle: CGFloat = 72
+    /// Leading edge to the icon (or to the text, without one).
+    static let iconInset: CGFloat = 18
+    /// Leading edge to the text, past a 20 pt icon.
+    static let textInset: CGFloat = 49
+    /// Trailing edge to the chevron (or the last trailing view).
+    static let chevronInset: CGFloat = 22
+    /// Between the value and the chevron.
+    static let valueGap: CGFloat = 14
+    /// Between the icon and the text: what `textInset` leaves.
+    static let iconGap: CGFloat = textInset - iconInset - VESSSize.rowIcon
+    /// Above a section header (from the card before) and below it.
+    static let headerAbove: CGFloat = VESSSpacing.lg
+    static let headerBelow: CGFloat = VESSSpacing.sm
+    /// A section header's text, past the cards' leading edge.
+    static let headerInset: CGFloat = 10
 }
 
 /// The strength set table (W01): SET, PREVIOUS, weight, REPS and ✓ columns

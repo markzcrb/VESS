@@ -1,5 +1,72 @@
 import SwiftUI
 
+// MARK: - Row style
+
+/// How rows in a `VESSRowGroup` or `VESSCardGroup` are drawn. Hairline by
+/// default; `.cards` puts each row on its own card (`settings-rows.png`) for
+/// settings, navigation, value, toggle and selection rows outside Today.
+enum VESSRowStyle: Sendable {
+    case hairline, cards
+}
+
+extension EnvironmentValues {
+    @Entry var vessRowStyle: VESSRowStyle = .hairline
+}
+
+extension ContainerValues {
+    /// Set by a row that draws its own card (a swipe row, whose card slides
+    /// with it), so its group doesn't draw one behind it.
+    @Entry var vessDrawsOwnRowCard = false
+}
+
+extension View {
+    /// Rows, groups and section headers inside take this style.
+    func vessRowStyle(_ style: VESSRowStyle) -> some View {
+        environment(\.vessRowStyle, style)
+    }
+
+    /// The card behind one card row: `card` tone, radius 26, and the soft
+    /// elevation in Light. Rows pad their own content, so all of it is tappable.
+    func vessRowCardBackground() -> some View {
+        background {
+            RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous)
+                .fill(VESSColor.card)
+                .vessElevation()
+        }
+    }
+}
+
+/// A card row's insets and minimum height (56, or 72 with a subtitle), both
+/// scaled with Dynamic Type. Only in the card style; hairline rows pass through.
+private struct VESSRowCardInsets: ViewModifier {
+    let hasSubtitle: Bool
+    var isActive = true
+
+    @Environment(\.vessRowStyle) private var rowStyle
+    @ScaledMetric(relativeTo: .body) private var height = VESSRowCard.height
+    @ScaledMetric(relativeTo: .body) private var tallHeight = VESSRowCard.heightWithSubtitle
+
+    func body(content: Content) -> some View {
+        if rowStyle == .cards && isActive {
+            content
+                .padding(.leading, VESSRowCard.iconInset)
+                .padding(.trailing, VESSRowCard.chevronInset)
+                .frame(minHeight: hasSubtitle ? tallHeight : height)
+                .contentShape(RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous))
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// A card row's insets and height; nothing in the hairline style. For
+    /// rows built outside `VESSRow` (a toggle row).
+    func vessRowCardInsets(hasSubtitle: Bool) -> some View {
+        modifier(VESSRowCardInsets(hasSubtitle: hasSubtitle))
+    }
+}
+
 // MARK: - Hairline list
 
 /// A list of rows separated by hairlines, set directly on the page: data
@@ -14,7 +81,40 @@ struct VESSRowGroup<Content: View>: View {
     var staggered = false
     @ViewBuilder let content: Content
 
+    @Environment(\.vessRowStyle) private var rowStyle
+
     var body: some View {
+        if rowStyle == .cards {
+            cards
+        } else {
+            hairlines
+        }
+    }
+
+    /// One card per row, `VESSRowCard.gap` apart, no hairlines.
+    private var cards: some View {
+        Group(subviews: content) { subviews in
+            VStack(spacing: VESSRowCard.gap) {
+                ForEach(Array(subviews.enumerated()), id: \.element.id) { index, subview in
+                    if staggered {
+                        card(subview).vessRowAppear(index: index)
+                    } else {
+                        card(subview)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func card(_ subview: Subview) -> some View {
+        if subview.containerValues.vessDrawsOwnRowCard {
+            subview
+        } else {
+            subview.vessRowCardBackground()
+        }
+    }
+
+    private var hairlines: some View {
         Group(subviews: content) { subviews in
             VStack(spacing: 0) {
                 ForEach(Array(subviews.enumerated()), id: \.element.id) { index, subview in
@@ -46,8 +146,18 @@ struct VESSCardGroup<Content: View>: View {
 
     @ScaledMetric(relativeTo: .body) private var iconWidth = VESSSize.rowIcon
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.vessRowStyle) private var rowStyle
 
     var body: some View {
+        if rowStyle == .cards {
+            // Each row its own card: no outer card.
+            VESSRowGroup { content }
+        } else {
+            card
+        }
+    }
+
+    @ViewBuilder private var card: some View {
         let shape = RoundedRectangle(cornerRadius: VESSRadius.card, style: .continuous)
         // Rows drop their icons at accessibility sizes, so the hairlines
         // run from the card's inset there.
@@ -78,8 +188,21 @@ struct VESSHairline: View {
 
 extension View {
     /// Draws a hairline under the view, for rows outside a `VESSRowGroup`.
+    /// None in the card row style.
     func vessHairlineBottom() -> some View {
-        overlay(alignment: .bottom) { VESSHairline() }
+        modifier(VESSHairlineBottom())
+    }
+}
+
+private struct VESSHairlineBottom: ViewModifier {
+    @Environment(\.vessRowStyle) private var rowStyle
+
+    func body(content: Content) -> some View {
+        if rowStyle == .cards {
+            content
+        } else {
+            content.overlay(alignment: .bottom) { VESSHairline() }
+        }
     }
 }
 
@@ -93,8 +216,11 @@ struct VESSRow<Leading: View, Trailing: View>: View {
     var subtitleLineLimit = 1
     @ViewBuilder var leading: Leading
     @ViewBuilder var trailing: Trailing
+    /// `false` when a wrapper (`VESSListRow`) applies the card insets itself.
+    var appliesCardInsets = true
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.vessRowStyle) private var rowStyle
 
     /// Between the leading view and the text.
     static var leadingGap: CGFloat { VESSSpacing.sm + 2 }
@@ -103,18 +229,19 @@ struct VESSRow<Leading: View, Trailing: View>: View {
         // At accessibility sizes the trailing value moves below the text,
         // so titles keep the full width instead of breaking mid-word.
         let isStacked = dynamicTypeSize.isAccessibilitySize
+        let isCard = rowStyle == .cards
 
-        HStack(spacing: Self.leadingGap) {
+        HStack(spacing: isCard ? VESSRowCard.iconGap : Self.leadingGap) {
             leading
 
             VStack(alignment: .leading, spacing: 2) {
                 title
-                    .vessTextStyle(titleStyle)
+                    .vessTextStyle(isCard && titleStyle == .bodyM ? .rowCardTitle : titleStyle)
                     .foregroundStyle(VESSColor.text)
                     .lineLimit(isStacked ? nil : 2)
                 if let subtitle {
                     subtitle
-                        .vessTextStyle(.bodyS)
+                        .vessTextStyle(isCard ? .rowCardSubtitle : .bodyS)
                         .foregroundStyle(VESSColor.secondaryText)
                         .lineLimit(isStacked ? nil : subtitleLineLimit)
                 }
@@ -129,9 +256,10 @@ struct VESSRow<Leading: View, Trailing: View>: View {
                 trailing
             }
         }
-        .padding(.vertical, VESSSpacing.sm + 2)
+        .padding(.vertical, isCard ? VESSSpacing.sm : VESSSpacing.sm + 2)
         .frame(minHeight: VESSHitTarget.minimum)
         .contentShape(Rectangle())
+        .modifier(VESSRowCardInsets(hasSubtitle: subtitle != nil, isActive: appliesCardInsets))
     }
 }
 
@@ -168,14 +296,16 @@ struct VESSListRow<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.vessRowStyle) private var rowStyle
 
     var body: some View {
         // Stacked rows move the value below the text; the chevron stays at
         // the row's trailing edge.
         let isStacked = dynamicTypeSize.isAccessibilitySize
+        let isCard = rowStyle == .cards
 
-        HStack(spacing: VESSSpacing.xs) {
-            VESSRow(title: title, subtitle: subtitle, subtitleLineLimit: subtitleLineLimit) {
+        HStack(spacing: isCard ? VESSRowCard.valueGap : VESSSpacing.xs) {
+            VESSRow(title: title, subtitle: subtitle, subtitleLineLimit: subtitleLineLimit, leading: {
                 // At accessibility sizes the icon goes, as in VESSStatusRow,
                 // so titles keep the width and never break mid-word.
                 if let iconAsset, !isStacked {
@@ -183,10 +313,10 @@ struct VESSListRow<Trailing: View>: View {
                 } else if let systemImage, !isStacked {
                     VESSRowIcon(systemImage: systemImage)
                 }
-            } trailing: {
-                HStack(spacing: VESSSpacing.xs) {
+            }, trailing: {
+                HStack(spacing: isCard ? VESSRowCard.valueGap : VESSSpacing.xs) {
                     value?
-                        .vessTextStyle(.bodyM)
+                        .vessTextStyle(isCard ? .rowCardValue : .bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
                     trailing
                     if showsChevron && !isStacked { chevron }
@@ -194,17 +324,27 @@ struct VESSListRow<Trailing: View>: View {
                 // The value keeps its natural width before the title shrinks,
                 // so "20.6 g protein" never breaks between number and unit.
                 .layoutPriority(1)
-            }
+            }, appliesCardInsets: false)
             if showsChevron && isStacked { chevron }
         }
+        // Here, not in VESSRow, so the stacked chevron sits inside the card too.
+        .vessRowCardInsets(hasSubtitle: subtitle != nil)
         .accessibilityElement(children: .combine)
     }
 
-    private var chevron: some View {
-        Image(systemName: "chevron.right")
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(VESSColor.tertiaryText)
-            .accessibilityHidden(true)
+    /// Thin and grey on a card row; small and semibold on a hairline row.
+    @ViewBuilder private var chevron: some View {
+        if rowStyle == .cards {
+            Image(systemName: "chevron.right")
+                .font(.body.weight(.regular))
+                .foregroundStyle(VESSColor.secondaryText)
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(VESSColor.tertiaryText)
+                .accessibilityHidden(true)
+        }
     }
 }
 
@@ -223,12 +363,15 @@ struct VESSRowIcon: View {
     var weight: Font.Weight = .regular
 
     @ScaledMetric(relativeTo: .body) private var width = VESSSize.rowIcon
+    @Environment(\.vessRowStyle) private var rowStyle
 
     var body: some View {
         // Wide symbols such as "fish" scale down to the same column as the rest.
         (assetName.map { Image($0) } ?? Image(systemName: systemImage))
             .resizable()
             .scaledToFit()
+            // Card rows use the filled symbol where there is one ("bell.fill").
+            .symbolVariant(rowStyle == .cards ? .fill : .none)
             .fontWeight(weight)
             .foregroundStyle(tint)
             .frame(width: width, height: width)
