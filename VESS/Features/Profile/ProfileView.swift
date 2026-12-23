@@ -499,6 +499,9 @@ struct ProfilePage<Content: View>: View {
     /// `.cards`: settings rows as one card per row (`settings-rows.png`),
     /// sections `VESSRowCard.headerAbove` apart.
     var rowStyle: VESSRowStyle = .hairline
+    /// Sentence-case section headers over hairline content and chips
+    /// (Nutrition preferences); card pages have them already.
+    var sentenceCaseHeaders = false
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -507,6 +510,7 @@ struct ProfilePage<Content: View>: View {
                 content
             }
             .vessRowStyle(rowStyle)
+            .vessSentenceCaseHeaders(sentenceCaseHeaders)
             // Full width, so short pages (Help articles) aren't centred.
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, VESSSpacing.screenInset)

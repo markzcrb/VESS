@@ -369,7 +369,7 @@ struct NutritionPreferencesView: View {
             )
             let times = RecipeDiscover.mealTimes(preferences: preferences) { history.usualTime(for: $0, calendar: calendar) }
 
-            ProfilePage(title: "Nutrition preferences") {
+            ProfilePage(title: "Nutrition preferences", sentenceCaseHeaders: true) {
                 ProfileIntro(title: "Food that fits your life.")
 
                 chipSection("Diet · one") {
@@ -402,8 +402,9 @@ struct NutritionPreferencesView: View {
                 VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                     HStack {
                         Text("Ingredients you don't eat")
-                            .vessTextStyle(.labelCaps)
-                            .foregroundStyle(VESSColor.secondaryText)
+                            .vessTextStyle(.sectionHeader)
+                            .foregroundStyle(VESSColor.text)
+                            .accessibilityAddTraits(.isHeader)
                         Spacer()
                         Button { addsAvoid = true } label: {
                             HStack(spacing: VESSSpacing.xxs) {
@@ -435,7 +436,7 @@ struct NutritionPreferencesView: View {
                     ActivityFootnote(text: Text("Hidden from Discover and never used by AI Chef; when one is only an optional garnish, the recipe stays and leaves it out. Unlike allergies, you can still open a recipe that has them."))
                 }
 
-                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                     VESSSectionHeader(title: "Recipes")
                     VESSRowGroup {
                         ProfileToggleRow(
@@ -444,14 +445,14 @@ struct NutritionPreferencesView: View {
                             isOn: Binding(get: { preferences.showNonFittingRecipes }, set: { on in update { $0.showNonFittingRecipes = on } })
                         )
                         Button { editsMealTimes = true } label: {
-                            VESSListRow(title: Text("Usual meal times"), value: Text(Self.timesText(times)))
+                            VESSListRow(systemImage: "clock", title: Text("Usual meal times"), value: Text(Self.timesText(times)))
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("preferences.mealTimes")
                     }
-                    .vessHairlineBottom()
                     ActivityFootnote(text: Text("Always check labels yourself. Recipe allergen tags come from the ingredients and can miss cross-contamination."))
                 }
+                .vessRowStyle(.cards)
             }
             .alert("Ingredient you don't eat", isPresented: $addsAvoid) {
                 TextField("Mushrooms", text: $newAvoid)
@@ -475,9 +476,7 @@ struct NutritionPreferencesView: View {
 
     private func chipSection<Content: View>(_ title: LocalizedStringResource, footnote: LocalizedStringResource? = nil, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            Text(title)
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
+            VESSSectionHeader(title: title)
             VESSChipFlow(spacing: VESSSpacing.xs) { content() }
             if let footnote {
                 ActivityFootnote(text: Text(footnote))
