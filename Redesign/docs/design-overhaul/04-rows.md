@@ -93,15 +93,27 @@ This round converts SettingsViews, ProfileView, PersonalProfileView and ProfileE
 
 ## Rollout (design-overhaul, 2026-12-23)
 
-Converted: SettingsViews (Notifications, Privacy toggles and export, Appearance, Help), ProfileView (settings groups), PersonalProfileView, ProfileEditViews (Goals, Body), AccountView, ShoppingLocationView, InsightsView (Explore), NutritionView (Nutrients link), HealthComponents (Check access link), HealthViews (Sleep target), ActivityView (Strength statistics link), CycleView (Log today: header and Note row), AlcoholView (alcohol-free streak link), RecipeView (Nutrition facts link), RecipeEditorView (Servings, Time), RecipesContent (Collections), SoberView (How's today: header and craving row).
+**Rule:** a page's rows convert together with its headers, or not at all. A lone link, or a single section, on a page whose other sections stay hairline under caps headers stays hairline too.
 
-Decided to keep, against the table above:
+Final convert list (card rows):
+- SettingsViews: Notifications, Privacy (AI toggles, Sober toggles, Export), Appearance, Help
+- ProfileView: the settings groups below My statistics
+- PersonalProfileView (Profile)
+- ProfileEditViews: Goals, Body
+- AccountView
+- ShoppingLocationView (Where you shop)
+- RecipesContent: Collections (the whole page)
+
+Converted first, then back to hairline by the rule: NutritionView (Nutrients link), RecipeView (Nutrition facts link), AlcoholView (alcohol-free streak link), ActivityView (Strength statistics link), HealthComponents (Check access link), HealthViews (Sleep target, under the caps "LAST 7 NIGHTS"), CycleView (Log today and its Note row), SoberView (How's today and its craving row), InsightsView (Explore: the only navigation section on a data page), RecipeEditorView (Servings and Time on an otherwise hairline editor).
+
+Kept hairline, also:
+- Apple Health (SettingsViews): Status and Last sync are status rows, Read from Health is a list you can't tap.
+- Privacy's "what is stored where" facts: an explanatory table.
+- Nutrition preferences (ProfileEditViews): converts with its chip-section caps headers or not at all.
 - OnboardingSteps, AllSetView: onboarding is its own next phase.
 - SupplementsView: the Daily list is a checklist (taken circle, reminder switch), not settings.
-- CoachView, FoodSearchSheet, CreateWithAI: their rows sit in sheets whose background is the `card` tone, so a card row would not show. They wait for a decision on a card tone inside sheets.
+- Card-toned sheets keep hairline rows: CoachView's settings sheet, FoodSearchSheet ("Other ways to add") and CreateWithAI. A card row would not show on the sheet's `card` background; they wait for a decision on a card tone inside sheets.
 
 Rules learned on the way:
 - Sheets never inherit the card style: the sheets card pages open reset to hairline at their root, and call sites inside card regions reset too.
 - A view-based `NavigationLink` destination inside a card group gets `.vessRowStyle(.hairline)`, so the pushed page keeps its own lists.
-- Where a converted row has its own section, the section header converts with it (sentence case). Mixed pages can therefore show both header styles; hairline sections keep their caps headers.
-
