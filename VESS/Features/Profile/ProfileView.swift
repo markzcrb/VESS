@@ -124,6 +124,9 @@ struct ProfileView: View {
             let arguments = ProcessInfo.processInfo.arguments
             if arguments.contains("-captureProfile") { path = NavigationPath([ProfileRoute.profile]) }
             if arguments.contains("-captureSettings") { path = NavigationPath([ProfileRoute.settings]) }
+            if let index = arguments.firstIndex(of: "-captureRoute"), index + 1 < arguments.count {
+                Self.appendCaptureRoute(arguments[index + 1], to: &path)
+            }
         }
         #endif
         // A tapped supplement reminder opens Supplements, with a standard push.
@@ -157,6 +160,28 @@ struct ProfileView: View {
         guard let index = arguments.firstIndex(of: "-captureScrolled") else { return nil }
         let y = index + 1 < arguments.count ? Double(arguments[index + 1]) : nil
         return UnitPoint(x: 0.5, y: y ?? 0.2)
+    }
+    #endif
+
+    #if DEBUG
+    /// `-captureRoute <name>`: a screen the You stack can push, for captures.
+    private static func appendCaptureRoute(_ name: String, to path: inout NavigationPath) {
+        switch name {
+        case "account": path.append(ProfileRoute.account)
+        case "shopping": path.append(ProfileRoute.shopping)
+        case "sober": path.append(ProfileRoute.sober)
+        case "goals": path.append(ProfileRoute.goals)
+        case "body": path.append(ProfileRoute.body)
+        case "notifications": path.append(ProfileRoute.notifications)
+        case "privacy": path.append(ProfileRoute.privacy)
+        case "help": path.append(ProfileRoute.help)
+        case "sleep": path.append(HealthRoute.sleep)
+        case "healthHub": path.append(HealthRoute.hub)
+        case "activity": path.append(ActivityRoute.activity)
+        case "insights": path.append(FuelRoute.insights)
+        case "alcohol": path.append(HydrationRoute.alcohol)
+        default: break
+        }
     }
     #endif
 

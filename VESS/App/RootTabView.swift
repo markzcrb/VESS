@@ -118,10 +118,11 @@ struct RootTabView: View {
             }
             // `-planSegmentDemo`, `-planWeekOffset N`: Plan.
             if PlanDemo.isOn { selection = .plan }
-            // `-captureYou`, `-captureProfile`, `-captureSettings`: You (and
-            // Profile or Appearance settings) for captures.
+            // `-captureYou`, `-captureProfile`, `-captureSettings`,
+            // `-captureRoute <name>`: You (and a screen on its stack) for captures.
             let arguments = ProcessInfo.processInfo.arguments
-            if arguments.contains("-captureYou") || arguments.contains("-captureProfile") || arguments.contains("-captureSettings") { selection = .you }
+            if arguments.contains("-captureYou") || arguments.contains("-captureProfile") || arguments.contains("-captureSettings")
+                || arguments.contains("-captureRoute") { selection = .you }
             if StrengthDemo.screen != nil { demoScreenShown = true }
             if StrengthDemo.opensShare { shareDemoShown = true }
         }
