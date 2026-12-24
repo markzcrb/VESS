@@ -1444,6 +1444,32 @@
         }
       }
     },
+    "%lld more exercises" : {
+      "comment" : "Workout share card: the exercises not listed, such as 3 more exercises.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more exercise"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more exercises"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld × %@" : {
+      "comment" : "Workout share card: an exercise's done sets and its name, such as 3 × Bench press."
+    },
     "%lld minutes" : {
       "comment" : "VoiceOver: a difference in minutes, such as 4 minutes.",
       "localizations" : {

@@ -1,7 +1,7 @@
 import XCTest
 
 /// R08: Share workout with its demo session (`-strengthShareDemo`: Wednesday,
-/// Lower body, 52 min, 8 420 kg, 18 sets, 5 exercises, new best back squat
+/// Lower body, 52 min, 8 420 kg, 18 sets, 7 exercises, new best back squat
 /// 100 kg × 5), opened over the app on launch.
 final class StrengthShareUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -25,7 +25,7 @@ final class StrengthShareUITests: XCTestCase {
         XCTAssertTrue(card.label.contains("Lower body"), card.label)
         XCTAssertTrue(card.label.contains("52 minutes"), card.label)
         XCTAssertTrue(card.label.contains("18 sets"), card.label)
-        XCTAssertTrue(card.label.contains("5 exercises"), card.label)
+        XCTAssertTrue(card.label.contains("7 exercises"), card.label)
 
         let transparent = app.buttons["strength.share.transparent"]
         XCTAssertTrue(transparent.exists, "The Transparent option is there")

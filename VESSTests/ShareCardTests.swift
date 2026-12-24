@@ -65,7 +65,22 @@ struct ShareCardTests {
     func nothingElse() throws {
         let content = ShareCardContent(summary: try summary(newBests: true), unit: .kilograms)
         let labels = Mirror(reflecting: content).children.compactMap(\.label)
-        #expect(Set(labels) == ["date", "title", "minutes", "volume", "unit", "setCount", "exerciseCount", "newBest"])
+        #expect(Set(labels) == ["date", "title", "minutes", "volume", "unit", "setCount", "exerciseCount", "exercises", "newBest"])
         #expect(!String(describing: content).contains("Left knee"))
+    }
+
+    @Test("Exercises: done sets and best set per line; past the cap, one line fewer and the rest counted")
+    func exercises() throws {
+        let content = ShareCardContent(summary: try summary(newBests: true), unit: .kilograms)
+        #expect(content.exercises.map(\.name) == ["Back squat", "Walking lunge", "Pull-up"])
+        #expect(content.exercises.map(\.setCount) == [2, 1, 1])
+        #expect(content.exercises.first?.bestSet?.weightKg == 100)
+        #expect(content.listedExercises.count == 3)
+        #expect(content.moreExerciseCount == 0)
+
+        let many = ShareCardContent.demo(now: try TestClock.date(2026, 12, 9, 7))
+        #expect(many.exercises.count == 7)
+        #expect(many.listedExercises.count == ShareCardContent.maxExerciseLines - 1)
+        #expect(many.moreExerciseCount == 3)
     }
 }

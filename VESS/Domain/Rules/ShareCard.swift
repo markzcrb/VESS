@@ -1,8 +1,8 @@
 import Foundation
 
 /// What the workout share card (Figma R08) shows: only what was done.
-/// The date, title, minutes, volume, sets, exercises and, when there is
-/// one, a new best. No energy, notes or health claims. Weights are in the
+/// The date, title, minutes, volume, sets, exercises (each with its done
+/// sets and best set) and, when there is one, a new best. No energy, notes or health claims. Weights are in the
 /// profile's unit.
 nonisolated struct ShareCardContent: Equatable, Sendable {
     struct NewBest: Equatable, Sendable {
@@ -11,6 +11,17 @@ nonisolated struct ShareCardContent: Equatable, Sendable {
         let weight: Double
         let reps: Int
     }
+
+    /// One exercise line: "3 × Bench press", its best set on the right.
+    struct Exercise: Equatable, Sendable {
+        let name: String
+        let setCount: Int
+        /// In kilograms, as logged; `nil` with no done working set.
+        let bestSet: SetEntry?
+    }
+
+    /// The card lists at most this many lines, so the fixed-size image never clips.
+    static let maxExerciseLines = 5
 
     let date: Date
     let title: String
@@ -21,6 +32,7 @@ nonisolated struct ShareCardContent: Equatable, Sendable {
     let unit: WeightUnit
     let setCount: Int
     let exerciseCount: Int
+    let exercises: [Exercise]
     /// The new best with the highest estimated 1RM, and its best set.
     let newBest: NewBest?
 
@@ -32,6 +44,7 @@ nonisolated struct ShareCardContent: Equatable, Sendable {
         self.unit = unit
         setCount = summary.setCount
         exerciseCount = summary.exercises.count
+        exercises = summary.exercises.map { Exercise(name: $0.name, setCount: $0.setCount, bestSet: $0.bestSet) }
         newBest = summary.newBests
             .max { ($0.bestEstimatedOneRepMax ?? 0) < ($1.bestEstimatedOneRepMax ?? 0) }
             .flatMap { line in
@@ -39,4 +52,12 @@ nonisolated struct ShareCardContent: Equatable, Sendable {
                 return NewBest(exerciseName: line.name, weight: unit.display(fromKilograms: kilograms), reps: set.reps)
             }
     }
+
+    /// All exercises when they fit; else one line fewer, which goes to "N more exercises".
+    var listedExercises: [Exercise] {
+        exercises.count <= Self.maxExerciseLines ? exercises : Array(exercises.prefix(Self.maxExerciseLines - 1))
+    }
+
+    /// The exercises left off the card.
+    var moreExerciseCount: Int { exercises.count - listedExercises.count }
 }

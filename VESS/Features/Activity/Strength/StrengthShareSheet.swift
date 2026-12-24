@@ -227,6 +227,10 @@ struct StrengthShareCard: View {
                 row(Text("Exercises"), "\(content.exerciseCount)")
             }
             .padding(.top, VESSSpacing.md)
+            if !content.exercises.isEmpty {
+                exerciseList
+                    .padding(.top, VESSSpacing.md)
+            }
             if let best = content.newBest {
                 VESSTag(text: Self.newBestText(best, display: display), tone: .positive)
                     .lineLimit(1)
@@ -243,6 +247,39 @@ struct StrengthShareCard: View {
         }
         // The same size in the image whatever the text size setting.
         .dynamicTypeSize(.large)
+    }
+
+    /// "3 × Back squat" with the best set on the right, at most
+    /// `ShareCardContent.maxExerciseLines` lines; long names truncate.
+    private var exerciseList: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            ForEach(Array(content.listedExercises.enumerated()), id: \.offset) { _, exercise in
+                HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.sm) {
+                    Text("\(exercise.setCount) × \(exercise.name)",
+                         comment: "Workout share card: an exercise's done sets and its name, such as 3 × Bench press.")
+                        .vessTextStyle(.bodyS)
+                        .foregroundStyle(VESSColor.text)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    Spacer(minLength: 0)
+                    if let load = exercise.bestSet.flatMap(display.load) {
+                        Text(verbatim: load)
+                            .vessTextStyle(.bodyS)
+                            .monospacedDigit()
+                            .foregroundStyle(secondary)
+                            .lineLimit(1)
+                            .layoutPriority(1)
+                    }
+                }
+            }
+            if content.moreExerciseCount > 0 {
+                Text("\(content.moreExerciseCount) more exercises",
+                     comment: "Workout share card: the exercises not listed, such as 3 more exercises.")
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(secondary)
+                    .lineLimit(1)
+            }
+        }
     }
 
     private func row(_ title: Text, _ value: String) -> some View {
@@ -332,8 +369,9 @@ nonisolated enum WorkoutImageSaver {
 
 #if DEBUG
 extension ShareCardContent {
-    /// R08's demo: Wednesday, Lower body, 52 min, 8 420 kg, 18 sets, 5
-    /// exercises, a new best of 100 kg × 5 on the back squat.
+    /// R08's demo: Wednesday, Lower body, 52 min, 8 420 kg, 18 sets, 7
+    /// exercises (so the card shows "3 more exercises"), a new best of
+    /// 100 kg × 5 on the back squat.
     static func demo(now: Date, unit: WeightUnit = .kilograms) -> ShareCardContent {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: now)
@@ -346,12 +384,15 @@ extension ShareCardContent {
             .init(exerciseId: id, name: name, setCount: sets, bestSet: best,
                   bestEstimatedOneRepMax: best.flatMap { StrengthRules.estimatedOneRepMax($0, bodyWeightKg: nil) }, isNewBest: isNewBest)
         }
+        func best(_ kg: Double, _ reps: Int) -> SetEntry { SetEntry(index: 1, weightKg: kg, reps: reps, isDone: true) }
         let summary = WorkoutSummary(sessionId: UUID(), title: "Lower body", date: start, duration: 52 * 60, totalVolumeKg: 8_420, setCount: 18, totalSetCount: 18, exercises: [
             line("back-squat", "Back squat", sets: 4, best: squatSet, isNewBest: true),
-            line("romanian-deadlift", "Romanian deadlift", sets: 4),
-            line("walking-lunge", "Walking lunge", sets: 4),
-            line("leg-press", "Leg press", sets: 3),
-            line("leg-extension", "Leg extension", sets: 3),
+            line("romanian-deadlift", "Romanian deadlift", sets: 3, best: best(80, 8)),
+            line("walking-lunge", "Walking lunge", sets: 3, best: best(20, 10)),
+            line("leg-press", "Leg press", sets: 2, best: best(160, 10)),
+            line("leg-extension", "Leg extension", sets: 2, best: best(50, 12)),
+            line("hip-thrust", "Hip thrust", sets: 2, best: best(100, 10)),
+            line("standing-calf-raise", "Standing calf raise", sets: 2, best: best(60, 12)),
         ])
         return ShareCardContent(summary: summary, unit: unit)
     }
