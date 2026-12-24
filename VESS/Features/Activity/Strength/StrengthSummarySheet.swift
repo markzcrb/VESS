@@ -22,7 +22,7 @@ struct StrengthSummarySheet: View {
                     StrengthSummaryHeaderCard(summary: summary, display: display)
 
                     if !summary.exercises.isEmpty {
-                        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                             VESSSectionHeader(title: "Exercises")
                             VESSRowGroup {
                                 ForEach(summary.exercises, id: \.exerciseId) { line in
@@ -35,8 +35,9 @@ struct StrengthSummarySheet: View {
                                     }
                                 }
                             }
-                            .vessHairlineBottom()
                         }
+                        // Each exercise its own card, on the sheet's card surface.
+                        .vessRowStyle(.cards, onCardSurface: true)
                         .accessibilityIdentifier("strength.summary.exercises")
                     }
 
@@ -47,6 +48,8 @@ struct StrengthSummarySheet: View {
 
                     // Step 4: "Save as template" goes here, above Done.
                 }
+                // The page's headers in sentence case, with its card rows.
+                .vessSentenceCaseHeaders()
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.top, VESSSpacing.md)
                 .padding(.bottom, VESSSpacing.huge)
@@ -223,30 +226,20 @@ private struct StrengthSummaryTile: View, Identifiable {
 
 // MARK: - Energy
 
-/// The "Energy" header with "How we count" on its right, over the card
-/// "≈ 310 kcal · Estimate", from the same estimate as Activity. Only with a
-/// body weight.
+/// The "Energy" header over the card "≈ 310 kcal · Estimate", from the
+/// same estimate as Activity, and "How we count" under it as a capsule,
+/// where screens put "How it's calculated". Only with a body weight.
 private struct StrengthSummaryEnergySection: View {
     let kilocalories: Double
     let showInfo: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            // At accessibility sizes the link goes under the title, as in
-            // VESSSectionHeader, so neither breaks mid-word.
-            let layout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-                : AnyLayout(HStackLayout(alignment: .center, spacing: VESSSpacing.md))
-            layout {
-                VESSSectionHeader(title: "Energy")
-                Button("How we count", action: showInfo)
-                    .buttonStyle(.vessQuiet)
-                    .layoutPriority(1)
-                    .accessibilityIdentifier("strength.summary.energy.info")
-            }
+            VESSSectionHeader(title: "Energy")
             card
+            VESSCapsuleButton(title: "How we count", action: showInfo)
+                .padding(.top, VESSSpacing.md)
+                .accessibilityIdentifier("strength.summary.energy.info")
         }
     }
 
