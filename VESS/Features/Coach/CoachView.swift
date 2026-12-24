@@ -135,7 +135,7 @@ struct CoachView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showSettings = true } label: {
-                    Image(systemName: "slider.horizontal.3")
+                    Image(systemName: "gear")
                 }
                 .accessibilityLabel("Coach settings")
                 .accessibilityIdentifier("coach.settings")
