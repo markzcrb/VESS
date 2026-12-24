@@ -56,6 +56,8 @@ enum VESSSize {
     static let confirmMark: CGFloat = 56
     static let addButton: CGFloat = 62
     static let rowIcon: CGFloat = 20
+    /// The circle around a step's symbol in a timeline (the paywall's trial).
+    static let timelineMark: CGFloat = 28
     /// Hairline strokes in charts, such as a resting-rate line.
     static let hairline: CGFloat = 1
     /// A rule that sits behind chart data, such as Heart's resting line.

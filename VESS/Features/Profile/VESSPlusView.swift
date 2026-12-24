@@ -266,8 +266,8 @@ struct VESSPlusView: View {
     /// from `PlusPricing.reminderLeadDays`; no middle step when it would be today).
     private func timeline(_ trial: PlusPricing.Trial) -> some View {
         let reminderDay = trial.days - PlusPricing.reminderLeadDays(trialDays: trial.days)
-        return VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            step("lock.open", Text("Today"), Text("Full UMEVA+, nothing charged"))
+        return VStack(alignment: .leading, spacing: 0) {
+            step("lock.open", Text("Today"), Text("Full UMEVA+, nothing charged"), isCurrent: true)
             if reminderDay >= 1 {
                 // The reminder is promised only when VESS may send one.
                 if reminders.canRemind {
@@ -277,7 +277,8 @@ struct VESSPlusView: View {
                 }
             }
             step("checkmark.seal", inDays(trial.days),
-                 plan == .annual ? Text("\(price(.annual)) a year starts, unless you cancel") : Text("\(price(.monthly)) a month starts, unless you cancel"))
+                 plan == .annual ? Text("\(price(.annual)) a year starts, unless you cancel") : Text("\(price(.monthly)) a month starts, unless you cancel"),
+                 isLast: true)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("plus.timeline")
@@ -288,21 +289,10 @@ struct VESSPlusView: View {
         Text(verbatim: PlusPlanCopy.inflected("In ^[\(days) day](inflect: true)"))
     }
 
-    private func step(_ systemImage: String, _ title: Text, _ detail: Text) -> some View {
-        // The row icon scales with the text, so at AX5 it keeps its column.
-        Label {
-            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                title
-                    .vessTextStyle(.bodyMStrong)
-                    .foregroundStyle(VESSColor.text)
-                detail
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        } icon: {
-            VESSRowIcon(systemImage: systemImage)
-        }
+    private func step(_ systemImage: String, _ title: Text, _ detail: Text,
+                      isCurrent: Bool = false, isLast: Bool = false) -> some View {
+        VESSTimelineStep(systemImage: systemImage, title: title, detail: detail,
+                         isCurrent: isCurrent, isLast: isLast)
     }
 
     /// "No payment now" (trial only), the button and one plain line.
