@@ -274,20 +274,26 @@ struct StrengthSessionView: View {
         let volume = sets.reduce(0) { $0 + $1.volumeKg(bodyWeightKg: engine.bodyWeightKg) }
         // Done working sets but no volume: bodyweight sets without a body weight.
         let bodyweightOnly = volume == 0 && sets.contains { $0.isDone && !$0.isWarmup }
-        let layout = dynamicTypeSize.isAccessibilitySize
+        // At accessibility sizes the tiles stack, each title and value on
+        // one line (capped at AX3 so they fit it), so the column stays short
+        // enough to sit above the docked rest timer instead of under it.
+        let isColumn = dynamicTypeSize.isAccessibilitySize
+        let layout = isColumn
             ? AnyLayout(VStackLayout(spacing: VESSSpacing.xs))
             : AnyLayout(HStackLayout(spacing: VESSSpacing.xs))
         return layout {
             if bodyweightOnly {
-                VESSStatTile(title: "Volume", value: Text(verbatim: "—"), caption: Text("Bodyweight"))
+                VESSStatTile(title: "Volume", value: Text(verbatim: "—"), caption: Text("Bodyweight")).inline(isColumn)
             } else {
-                VESSStatTile(title: "Volume", value: Text(verbatim: display.volume(volume)))
+                VESSStatTile(title: "Volume", value: Text(verbatim: display.volume(volume))).inline(isColumn)
             }
             VESSStatTile(title: "Sets",
                          value: Text("\(done) of \(sets.count)", comment: "W01: sets done of all the session's sets, such as 4 of 12."),
                          spokenValue: Text("\(done) of \(sets.count) sets"))
-            VESSStatTile(title: "Exercises", value: Text(verbatim: "\(session.exercises.count)"))
+                .inline(isColumn)
+            VESSStatTile(title: "Exercises", value: Text(verbatim: "\(session.exercises.count)")).inline(isColumn)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     // MARK: Empty

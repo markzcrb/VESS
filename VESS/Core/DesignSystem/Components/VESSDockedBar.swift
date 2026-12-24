@@ -62,6 +62,9 @@ struct VESSStatTile: View {
     var caption: Text?
     /// The proposal's value: the localised phrase and the numbers in it.
     private var phrase: (text: String, numbers: [String])?
+    /// The title and value on one line where they fit (else stacked), for
+    /// tiles in a column at accessibility sizes, so the column stays short.
+    var isInline = false
 
     init(title: LocalizedStringResource, value: Text, spokenValue: Text? = nil, caption: Text? = nil) {
         self.title = title
@@ -77,29 +80,26 @@ struct VESSStatTile: View {
         self.phrase = (phrase, numbers)
     }
 
+    /// This tile with `isInline` set.
+    func inline(_ isInline: Bool) -> Self {
+        var tile = self
+        tile.isInline = isInline
+        return tile
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            // Tightens, then shrinks a little, so "EXERCISES" fits a third of an SE.
-            Text(title)
-                .vessTextStyle(.labelCapsS)
-                .foregroundStyle(VESSColor.secondaryText)
-                .lineLimit(1)
-                .allowsTightening(true)
-                .minimumScaleFactor(0.75)
-            if let phrase {
-                VESSNumberWithUnit(phrase.text, numbers: phrase.numbers, style: .statValue)
+        Group {
+            if isInline {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.sm) {
+                        titleText.layoutPriority(1)
+                        Spacer(minLength: 0)
+                        valueText(fits: true)
+                    }
+                    stacked
+                }
             } else {
-                value
-                    .vessTextStyle(.statValue)
-                    .foregroundStyle(VESSColor.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            if let caption {
-                caption
-                    .vessTextStyle(.caption)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .lineLimit(1)
+                stacked
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -108,6 +108,47 @@ struct VESSStatTile: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title))
         .accessibilityValue(spokenValue ?? caption ?? value)
+    }
+
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            titleText
+            valueText(fits: false)
+        }
+    }
+
+    // Tightens, then shrinks a little, so "EXERCISES" fits a third of an SE.
+    private var titleText: some View {
+        Text(title)
+            .vessTextStyle(.labelCapsS)
+            .foregroundStyle(VESSColor.secondaryText)
+            .lineLimit(1)
+            .allowsTightening(true)
+            .minimumScaleFactor(0.75)
+    }
+
+    /// `fits`: on the inline line the value keeps its size (no shrinking),
+    /// so ViewThatFits stacks the tile instead of squeezing the number.
+    @ViewBuilder
+    private func valueText(fits: Bool) -> some View {
+        VStack(alignment: fits ? .trailing : .leading, spacing: VESSSpacing.xxs) {
+            if let phrase {
+                VESSNumberWithUnit(phrase.text, numbers: phrase.numbers, style: .statValue)
+            } else {
+                value
+                    .vessTextStyle(.statValue)
+                    .foregroundStyle(VESSColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(fits ? 1 : 0.7)
+            }
+            if let caption {
+                caption
+                    .vessTextStyle(.caption)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .lineLimit(1)
+            }
+        }
+        .fixedSize(horizontal: fits, vertical: false)
     }
 }
 
