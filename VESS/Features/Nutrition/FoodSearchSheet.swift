@@ -80,6 +80,9 @@ struct FoodSearchHome: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .vessContentTop(VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
+            // Every list on the page is card rows (the sheet sits on the
+            // page background), so every header is the card-row header.
+            .vessRowStyle(.cards)
         }
         .scrollDismissesKeyboard(.immediately)
         .safeAreaInset(edge: .bottom) {
@@ -213,8 +216,6 @@ struct FoodSearchHome: View {
                 actionRow("Create a food", detail: "Save your own food or recipe", symbol: "square.and.pencil", route: .createFood(barcode: nil), identifier: "foodSearch.createFood")
             }
         }
-        // The Add sheet sits on the page background: plain card rows.
-        .vessRowStyle(.cards)
     }
 
     private func actionRow(
@@ -235,9 +236,8 @@ struct FoodSearchHome: View {
 
     private var savedFoods: some View {
         let foods = foods(in: collection)
-        return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            // Sentence-case header, as over Other ways to add; flush over the list.
-            VESSSectionHeader(title: collection.title).vessSentenceCaseHeaders()
+        return VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+            VESSSectionHeader(title: collection.title)
             if foods.isEmpty {
                 Text(collection.emptyText)
                     .vessTextStyle(.bodyS)
@@ -259,8 +259,8 @@ struct FoodSearchHome: View {
     @ViewBuilder
     private var results: some View {
         let local = store.searchLocalFoods(trimmedQuery)
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            VESSSectionHeader(title: "On this iPhone").vessSentenceCaseHeaders()
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+            VESSSectionHeader(title: "On this iPhone")
             if local.isEmpty {
                 Text("No saved or common foods match \u{201C}\(trimmedQuery)\u{201D}.")
                     .vessTextStyle(.bodyS)
@@ -274,8 +274,8 @@ struct FoodSearchHome: View {
         // Open Food Facts; none that repeat a common food.
         let usda = Self.usdaResults(trimmedQuery, in: generic, excluding: Set(local.map(\.id)))
         if !usda.isEmpty {
-            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                VESSSectionHeader(title: "Generic foods · USDA").vessSentenceCaseHeaders()
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                VESSSectionHeader(title: "Generic foods · USDA")
                 foodList(usda)
             }
             .accessibilityIdentifier("foodSearch.usda")
@@ -297,7 +297,7 @@ struct FoodSearchHome: View {
     @ViewBuilder
     private func onlineSection(excluding localIDs: Set<UUID>) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            VESSSectionHeader(title: "Open Food Facts").vessSentenceCaseHeaders()
+            VESSSectionHeader(title: "Open Food Facts")
             Group {
                 switch online {
                 case .idle:
@@ -367,18 +367,18 @@ struct FoodSearchHome: View {
                 foodRow(food)
             }
         }
-        .vessHairlineBottom()
     }
 
     /// Name and "180 g · Brand"; kcal for the default portion; a + that
-    /// turns into a filled check when the food is selected.
+    /// turns into a filled check when the food is selected. One card: its
+    /// insets go round the label and the +.
     private func foodRow(_ food: Food) -> some View {
         let isSelected = selected.contains { $0.id == food.id }
         return HStack(spacing: VESSSpacing.sm) {
             Button {
                 path.append(.food(food))
             } label: {
-                SavedFoodRowLabel(food: food)
+                SavedFoodRowLabel(food: food, appliesCardInsets: false)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("foodRow.\(food.name)")
@@ -396,6 +396,7 @@ struct FoodSearchHome: View {
                 .vessHaptic(.selection, trigger: isSelected)
             }
         }
+        .vessRowCardInsets(hasSubtitle: true)
     }
 
     // MARK: Selection
@@ -533,23 +534,23 @@ extension View {
 
 /// A saved food's row: name, "180 g · Brand" (or its detail) and the kcal of
 /// its default portion. The Add sheet's lists and Nutrition › Favourites and
-/// My foods.
+/// My foods, as card rows with the diary's hierarchy.
 struct SavedFoodRowLabel: View {
     let food: Food
+    /// `false` when the caller puts the card insets round more than the
+    /// label (the Add sheet's row with its +).
+    var appliesCardInsets = true
 
     var body: some View {
-        VESSRow(title: Text(verbatim: food.displayName), subtitle: subtitle) {
+        VESSRow(title: Text(verbatim: food.displayName), subtitle: subtitle, leading: { EmptyView() }, trailing: {
             if food.nutrition.canBeLogged {
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(VESSFormat.calories(food.nutrition(forQuantity: food.defaultPortion.baseAmount).calories))
-                        .vessTextStyle(.numberS)
-                        .foregroundStyle(VESSColor.text)
-                    Text("kcal")
-                        .vessTextStyle(.caption)
-                        .foregroundStyle(VESSColor.tertiaryText)
-                }
+                // "72" in the row's value style, "kcal" smaller and secondary;
+                // under the name at accessibility sizes (VESSRow stacks it).
+                let calories = VESSFormat.calories(food.nutrition(forQuantity: food.defaultPortion.baseAmount).calories)
+                VESSNumberWithUnit(String(localized: "\(calories)\u{00A0}kcal"), numbers: [calories],
+                                   style: .rowCardValue, stacksAtAccessibilitySizes: false)
             }
-        }
+        }, appliesCardInsets: appliesCardInsets)
     }
 
     private var subtitle: Text {
