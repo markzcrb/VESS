@@ -194,10 +194,10 @@ struct AddWorkoutView: View {
                     withAnimation(reduceMotion ? nil : VESSMotion.selection) { when = .now }
                 }
                 VESSChip(title: "Earlier today", isSelected: when == .earlier) {
-                    withAnimation(reduceMotion ? nil : VESSMotion.selection) {
-                        when = .earlier
-                        showTimePicker = true
-                    }
+                    withAnimation(reduceMotion ? nil : VESSMotion.selection) { when = .earlier }
+                    // Outside the animation: the time sheet opens once the
+                    // row it hangs on is in place.
+                    showTimePicker = true
                 }
                 .accessibilityIdentifier("addWorkout.earlier")
             }
