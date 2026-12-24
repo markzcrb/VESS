@@ -29,6 +29,15 @@ struct NutritionView: View {
         .onChange(of: diaryRequests) { selectedDay = AppClock.now }
     }
 
+    #if DEBUG
+    private static var captureScrollAnchor: UnitPoint? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-captureNutritionScrolled"), index + 1 < arguments.count,
+              let y = Double(arguments[index + 1]) else { return nil }
+        return UnitPoint(x: 0.5, y: y)
+    }
+    #endif
+
     private func content(profile: UserProfile, now: Date) -> some View {
         #if DEBUG
         let span = SwipeTrace.begin("nutrition.content")
@@ -122,7 +131,8 @@ struct NutritionView: View {
         }
         #if DEBUG
         // The swipe clip on a food row (`-swipeDemo food`) starts with the meals in view.
-        .defaultScrollAnchor(SwipeDemo.isFood ? UnitPoint(x: 0.5, y: 0.3) : nil, for: .initialOffset)
+        // `-captureNutritionScrolled y`: scrolled to an anchor (0...1 down the content), for captures.
+        .defaultScrollAnchor(SwipeDemo.isFood ? UnitPoint(x: 0.5, y: 0.3) : Self.captureScrollAnchor, for: .initialOffset)
         #endif
         .vessSwipeActionsGroup()
         .vessScreenBackground()
