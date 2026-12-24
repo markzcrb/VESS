@@ -25,6 +25,8 @@ private struct DiaryHeader: View {
                 detailText
             }
         }
+        // Over the card rows, inset like VESSSectionHeader (settings-rows.png).
+        .padding(.horizontal, sentenceCase ? VESSRowCard.headerInset : 0)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
