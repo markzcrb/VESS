@@ -198,15 +198,17 @@ struct AddHabitSheet: View {
     }
 
     private var suggestions: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Suggestions")
             VESSRowGroup {
                 ForEach(suggestionItems) { item in
                     suggestion(item, isAdded: isAdded(item))
                 }
             }
-            .vessHairlineBottom()
         }
+        // Each suggestion its own card, the header over them in sentence
+        // case (settings-rows.png); on the sheet's surface.
+        .vessRowStyle(.cards, onCardSurface: true)
     }
 
     /// Added already: the same kind of rule, or the same name.
