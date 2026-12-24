@@ -37,6 +37,10 @@ struct VESSSheetHeader: View {
     /// How far the iPadOS window controls reach into the top-leading corner
     /// (zero on iPhone and wherever the header doesn't touch the corner).
     @State private var cornerInset: CGFloat = 0
+    /// The wider of the two sides (a text capsule is wider than ✕): the
+    /// title keeps clear of it on both sides, so it stays centred.
+    @State private var leadingWidth: CGFloat = VESSHitTarget.minimum
+    @State private var trailingWidth: CGFloat = VESSHitTarget.minimum
 
     var body: some View {
         ZStack {
@@ -48,12 +52,15 @@ struct VESSSheetHeader: View {
                 .minimumScaleFactor(0.7)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityShowsLargeContentViewer { Text(title) }
-                // Clear of the buttons on both sides.
-                .padding(.horizontal, VESSHitTarget.minimum + VESSSpacing.md)
+                // Clear of the buttons on both sides; it shrinks, then
+                // truncates, rather than run under a wide capsule.
+                .padding(.horizontal, max(leadingWidth, trailing == nil ? 0 : trailingWidth, VESSHitTarget.minimum) + VESSSpacing.md)
             HStack(spacing: 0) {
                 leadingButton
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { leadingWidth = $0 }
                 Spacer(minLength: 0)
                 trailing
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { trailingWidth = $0 }
             }
             // A full-screen cover reaches the window's corner: ✕ goes right
             // of the window controls instead of under them.
@@ -420,24 +427,17 @@ struct VESSSheetCloseButton: View {
     }
 }
 
-/// A sheet header's trailing text action ("Restore", "Save"): the caps link
-/// style in the link accent, centred on the header row with ✕, 44 pt target.
+/// A sheet header's text action ("Restore", "Share", "Save"): the text
+/// capsule on the ✕'s surface (`VESSCapsuleButton`), centred on the header
+/// row with ✕, 44 pt target.
 struct VESSSheetHeaderAction: View {
     let title: LocalizedStringResource
     var isDisabled = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Text(title)
-                .vessTextStyle(.labelCapsLink)
-                .foregroundStyle(isDisabled ? VESSColor.tertiaryText : VESSColor.accent)
-                .lineLimit(1)
-                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(isDisabled)
+        VESSCapsuleButton(title: title, action: action)
+            .disabled(isDisabled)
     }
 }
 

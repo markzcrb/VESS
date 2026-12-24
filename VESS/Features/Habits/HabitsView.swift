@@ -75,11 +75,16 @@ struct HabitsView: View {
         .toolbar {
             // S01: something to stop rather than start.
             ToolbarItem(placement: .topBarLeading) {
+                // The text capsule in glass, like the bar's own buttons; the
+                // item's shared glass is hidden so it isn't drawn twice.
                 NavigationLink { SoberView() } label: {
-                    Text("Sober").vessTextStyle(.bodyS)
+                    VESSCapsuleLabel(title: "Sober", variant: .glass)
                 }
+                .buttonStyle(.plain)
+                .accessibilityShowsLargeContentViewer { Text("Sober") }
                 .accessibilityIdentifier("habits.sober")
             }
+            .vessSharedBackgroundHidden()
             ToolbarItem(placement: .topBarTrailing) {
                 // The Add sheet, on Habits (21).
                 Button { openAdd(.habits) } label: {

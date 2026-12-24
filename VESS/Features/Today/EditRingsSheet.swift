@@ -83,9 +83,12 @@ struct EditRingsSheet: View {
             .environment(\.editMode, .constant(.active))
             .vessDetailTitle("Edit rings")
             .toolbar {
+                // The text capsule in glass, like the bar's own buttons; the
+                // item's shared glass is hidden so it isn't drawn twice.
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    VESSCapsuleButton(title: "Done", variant: .glass) { dismiss() }
                 }
+                .vessSharedBackgroundHidden()
             }
             .vessErrorAlert(isPresented: $showError)
         }
