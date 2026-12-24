@@ -1435,7 +1435,7 @@
       }
     },
     "%lld of %lld" : {
-      "comment" : "W01: sets done of all the session's sets, such as 4 of 12.\nWorkout summary: done working sets of all working sets, such as 7 of 9.",
+      "comment" : "Workout summary: done working sets of all working sets, such as 7 of 9.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
