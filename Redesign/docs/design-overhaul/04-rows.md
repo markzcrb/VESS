@@ -1,6 +1,6 @@
 # Rows: which screens take the card row style
 
-Reference: `Redesign/References/components/settings-rows.png`. Each settings, navigation, value, toggle or selection row becomes its own card (8 pt apart, no hairlines). Data tables, timelines, status and metric rows, strength set rows and the rest of Today stay hairline. Exception (2026-12-24, Mark): on Today the Energy, Protein, Fibre and Hydration rows, the Habits row and the Cycle row are cards; their section headers stay tracked caps.
+Reference: `Redesign/References/components/settings-rows.png`. Each settings, navigation, value, toggle or selection row becomes its own card (8 pt apart, no hairlines). Data tables, timelines, status and metric rows, strength set rows and the rest of Today stay hairline. Exception (2026-12-24, Mark): on Today the Energy, Protein, Fibre and Hydration rows, the Meals list, the Water block, the Habits row and the Cycle row are cards; their section headers stay tracked caps. Also cards (2026-12-24, Mark): the diary's logged foods and drinks with Caffeine, Add exercise and the Add a habit suggestions.
 
 Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGroup` (grep of `VESS/`, at 675c4f0). **Mixed** means the file has both kinds: only the groups named convert.
 
@@ -22,7 +22,7 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Activity/ActivityDetailViews.swift | keep | Step and workout stats are value tables |
 | Activity/ActivityView.swift | mixed | Metric rows and Movement stats keep; the "Strength statistics" link row converts |
 | Activity/Strength/StrengthExerciseDetailView.swift | keep | Records and history are data tables |
-| Activity/Strength/StrengthExercisePicker.swift | keep | Long searchable catalogue in a sheet (table, not settings) |
+| Activity/Strength/StrengthExercisePicker.swift | convert | Each exercise a card, muscle-group headers in sentence case (2026-12-24, Mark) |
 | Activity/Strength/StrengthStatsView.swift | keep | New bests list is data |
 | Activity/Strength/StrengthSummarySheet.swift | keep | Exercises with best sets are data |
 | Activity/Strength/StrengthTemplateEditor.swift | keep | Strength exercise and set rows |
@@ -30,7 +30,7 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Add/MenuScanViews.swift | keep | Dish list and dish facts are data |
 | Coach/CoachView.swift | keep (sheet) | "What Coach sees" is a navigation row, but in a card-toned sheet |
 | Cycle/CycleView.swift | mixed | "Log today" value rows convert, and Today's Cycle row is a card (exception); recent and all cycles keep (data) |
-| Habits/AddHabitSheet.swift | keep | In-sheet suggestion picker, a table of one-tap items |
+| Habits/AddHabitSheet.swift | convert | Suggestions are cards; every header on the sheet in sentence case (2026-12-24, Mark) |
 | Habits/HabitsView.swift | mixed | Today's Habits row on Today is a card (exception); the habit list keeps (status rows) |
 | Health/HealthComponents.swift | convert | "Apple Health isn't sharing … Check access" is a navigation row |
 | Health/HealthViews.swift | mixed | Sleep target setting row converts; Health hub status list, sleep stages and heart readings keep (status and metric) |
@@ -45,7 +45,7 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Nutrition/HydrationView.swift | keep | Breakdown, today's drinks and last days are data and timeline |
 | Nutrition/NutrientList.swift | keep | Nutrient table |
 | Nutrition/NutritionFactsList.swift | keep | Nutrition facts table |
-| Nutrition/NutritionSections.swift | keep | Meal timeline (diary) |
+| Nutrition/NutritionSections.swift | convert | Logged foods, drinks and Caffeine are cards (2026-12-24, Mark) |
 | Nutrition/NutritionView.swift | convert | "Nutrients" is a navigation row |
 | Nutrition/SavedFoodsView.swift | keep | Content list with swipe actions, not settings |
 | Onboarding/AllSetView.swift | keep | Targets are metric rows |
@@ -79,7 +79,7 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Today/EnergyDetailView.swift | keep | Today is locked |
 | Today/FuelInfoSheet.swift | keep | Today is locked |
 | Today/FuelView.swift | keep | Today is locked |
-| Today/TodaySections.swift | mixed | Energy, Protein, Fibre and Hydration rows are cards (exception); the rest of Today keeps |
+| Today/TodaySections.swift | mixed | Energy, Protein, Fibre and Hydration rows, the Meals list and the Water block are cards (exception); the rest of Today keeps |
 
 ## Counts
 
@@ -110,7 +110,7 @@ Final convert list (card rows):
 - AccountView
 - ShoppingLocationView (Where you shop)
 - RecipesContent: Collections (the whole page)
-- NutritionView (diary): Nutrients link; meal and drink headers in sentence case, logged items hairline
+- NutritionView (diary): Nutrients link; meal and drink headers in sentence case, logged items and drinks as cards
 - RecipeView: Nutrition facts link; Ingredients and Method headers, lists hairline
 - AlcoholView: alcohol-free streak link; log and 30-day figures hairline
 - ActivityView: Strength statistics; metrics, workouts and the training week hairline
@@ -152,7 +152,7 @@ Kept hairline (facts, single values or forms):
 - VESSDateSheet, NumberEditSheet, MealTimesSheet: one value or a short form to edit.
 - VESSConfirmSheet, HealthInfoSheet: text, not rows.
 - CountryPickerSheet: a long picker list.
-- AddHabitSheet, SupplementEditSheet: forms mixing fields, chips and caps headers.
+- SupplementEditSheet: a form mixing fields, chips and caps headers. (AddHabitSheet converted 2026-12-24: card suggestions, sentence-case headers.)
 
 ### Icons
 
