@@ -57,10 +57,10 @@ struct VESSSheetHeader: View {
                 .padding(.horizontal, max(leadingWidth, trailing == nil ? 0 : trailingWidth, VESSHitTarget.minimum) + VESSSpacing.md)
             HStack(spacing: 0) {
                 leadingButton
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { leadingWidth = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { if abs($0 - leadingWidth) >= 1 { leadingWidth = $0 } }
                 Spacer(minLength: 0)
                 trailing
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { trailingWidth = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { if abs($0 - trailingWidth) >= 1 { trailingWidth = $0 } }
             }
             // A full-screen cover reaches the window's corner: ✕ goes right
             // of the window controls instead of under them.
