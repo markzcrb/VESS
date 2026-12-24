@@ -257,6 +257,10 @@ struct AddIngredientSheet: View {
             .onChange(of: query) { moreGeneric = false; moreBrands = false }
             .task { await foods.load() }
             .onAppear(perform: startWithExisting)
+            #if DEBUG
+            // `-captureQuery <text>`, for captures.
+            .onAppear { if query.isEmpty { query = CaptureFlags.query } }
+            #endif
             .sheet(isPresented: $showsScanner) { scanner }
         }
         .presentationDetents([.large])

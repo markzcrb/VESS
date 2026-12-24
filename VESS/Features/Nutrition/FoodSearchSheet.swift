@@ -58,6 +58,9 @@ struct FoodSearchHome: View {
         _meal = meal
         _path = path
         _collection = State(initialValue: collection)
+        #if DEBUG
+        _query = State(initialValue: CaptureFlags.query)
+        #endif
     }
 
     var body: some View {

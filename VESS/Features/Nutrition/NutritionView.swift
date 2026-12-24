@@ -27,6 +27,12 @@ struct NutritionView: View {
         }
         // Today › Diary lands on the same day Today shows.
         .onChange(of: diaryRequests) { selectedDay = AppClock.now }
+        #if DEBUG
+        // `-captureNutritionRoute favourites|myFoods`, for captures.
+        .onAppear {
+            if let route = CaptureFlags.nutritionRoute, path.isEmpty { path.append(route) }
+        }
+        #endif
     }
 
     #if DEBUG

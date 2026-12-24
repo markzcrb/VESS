@@ -144,6 +144,14 @@ struct AddDrinkSheet: View {
             }
         }
         .onAppear {
+            guard PushDemo.opensMoreDrinks, embedded, !isPrewarm, !PushDemo.openedMoreDrinks else { return }
+            PushDemo.openedMoreDrinks = true
+            Task {
+                await PushDemo.wait(1)
+                showMore = true
+            }
+        }
+        .onAppear {
             guard PushDemo.isOn, embedded, !PushDemo.startedDrink else { return }
             PushDemo.startedDrink = true
             Task {

@@ -22,6 +22,44 @@ enum PushDemo {
     /// the page can be sampled with no UI test attached.
     static var opensDrinksDay: Bool { ProcessInfo.processInfo.arguments.contains("-openDrinksDay") }
     static var openedDrinksDay = false
+
+    /// `-openMoreDrinks`: opens Add on Drink and pushes Drinks (More…).
+    static var opensMoreDrinks: Bool { ProcessInfo.processInfo.arguments.contains("-openMoreDrinks") }
+    static var openedMoreDrinks = false
+}
+
+/// Card-row captures: arguments that open a screen or fill a search field.
+enum CaptureFlags {
+    /// `-captureQuery <text>`: the Add sheet's food search and Add
+    /// ingredient start with this query.
+    static var query: String {
+        value(after: "-captureQuery") ?? ""
+    }
+
+    /// `-captureAddType <type>`: opens Add on that type (`supplements`).
+    static var addType: AddType? {
+        value(after: "-captureAddType").flatMap(AddType.init(rawValue:))
+    }
+
+    /// `-captureNutritionRoute favourites|myFoods`: Nutrition › that screen.
+    static var nutritionRoute: NutritionRoute? {
+        switch value(after: "-captureNutritionRoute") {
+        case "favourites": .favourites
+        case "myFoods": .myFoods
+        default: nil
+        }
+    }
+
+    /// `-captureAddIngredient`: Add ingredient over the app.
+    static var opensAddIngredient: Bool { ProcessInfo.processInfo.arguments.contains("-captureAddIngredient") }
+    /// `-captureAddToSlot`: Plan's Add to dinner over the app.
+    static var opensAddToSlot: Bool { ProcessInfo.processInfo.arguments.contains("-captureAddToSlot") }
+
+    private static func value(after flag: String) -> String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
 }
 
 /// `-headerTrace`: every sheet header appends its title and its top edge

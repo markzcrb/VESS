@@ -238,6 +238,21 @@ struct RootTabView: View {
             try? await Task.sleep(for: .seconds(3))
             requestAdd(.food)
         }
+        // Captures: `-captureAddType <type>` opens Add on that type.
+        .task {
+            guard let type = CaptureFlags.addType else { return }
+            try? await Task.sleep(for: .seconds(3))
+            requestAdd(type)
+        }
+        // `-captureAddIngredient`, `-captureAddToSlot`: those screens over the app.
+        .sheet(isPresented: .constant(CaptureFlags.opensAddIngredient)) {
+            AddIngredientSheet { _ in }
+                .vessRootActions(rootActions)
+        }
+        .fullScreenCover(isPresented: .constant(CaptureFlags.opensAddToSlot)) {
+            NavigationStack { AddToSlotView(day: AppClock.now, meal: .dinner) }
+                .vessRootActions(rootActions)
+        }
         // Captures: `-captureAddDrink` opens Add on Drink.
         .task {
             guard ProcessInfo.processInfo.arguments.contains("-captureAddDrink") else { return }

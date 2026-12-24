@@ -209,6 +209,8 @@ struct ProfileView: View {
         case "nutritionPrefs": path.append(ProfileRoute.nutrition)
         case "cycle": path.append(CaptureScreen.cycle)
         case "recipe": path.append(CaptureScreen.recipe)
+        case "supplements": path.append(ProfileRoute.supplements)
+        case "habits": path.append(ProfileRoute.habits)
         default: break
         }
     }
