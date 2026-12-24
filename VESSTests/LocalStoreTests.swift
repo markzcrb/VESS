@@ -33,6 +33,31 @@ struct LocalStoreTests {
         #expect(store.foodEntries(on: yesterday, calendar: TestClock.utc).isEmpty)
     }
 
+    @Test("Items logged at the same time keep one order: by name, then ID, whatever the insert order")
+    func sameTimeEntriesOrder() throws {
+        let now = try TestClock.date(2026, 3, 10, 12, 30)
+        let user = UUID()
+        func entry(_ name: String, id: UUID = UUID(), at date: Date) -> FoodLogEntry {
+            FoodLogEntry(id: id, userID: user, foodID: nil, foodName: name, mealType: .lunch, quantity: 1,
+                         servingUnit: .serving, nutrition: .zero, loggedAt: date)
+        }
+        let earlier = entry("Salmon poke", at: now.addingTimeInterval(-60))
+        let rice = entry("brown rice", at: now)
+        let edamame = entry("Edamame", at: now)
+        let twinA = entry("Apple", id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000001")), at: now)
+        let twinB = entry("Apple", id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000002")), at: now)
+        let expected = [earlier.id, twinA.id, twinB.id, rice.id, edamame.id]
+
+        // Time first, then a case-insensitive name, then the ID.
+        #expect([edamame, twinB, rice, earlier, twinA].sorted(by: FoodLogEntry.isOrderedBefore).map(\.id) == expected)
+
+        for order in [[edamame, twinB, rice, earlier, twinA], [twinA, earlier, rice, twinB, edamame]] {
+            let store = try LocalStore.inMemory()
+            for item in order { try store.add(item) }
+            #expect(store.foodEntries(on: now, calendar: TestClock.utc).map(\.id) == expected)
+        }
+    }
+
     @Test("A day's entry count matches its entries, without fetching them, and follows a delete")
     func foodEntryCount() throws {
         let store = try LocalStore.inMemory()

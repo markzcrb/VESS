@@ -90,6 +90,20 @@ nonisolated extension FoodLogEntry {
     }
 }
 
+nonisolated extension FoodLogEntry {
+    /// The order a day's entries are shown in: by time; items logged at
+    /// the same time by name, then by ID, so they never swap places
+    /// between reads or launches.
+    static func isOrderedBefore(_ lhs: FoodLogEntry, _ rhs: FoodLogEntry) -> Bool {
+        if lhs.loggedAt != rhs.loggedAt { return lhs.loggedAt < rhs.loggedAt }
+        switch lhs.foodName.localizedStandardCompare(rhs.foodName) {
+        case .orderedAscending: return true
+        case .orderedDescending: return false
+        case .orderedSame: return lhs.id.uuidString < rhs.id.uuidString
+        }
+    }
+}
+
 /// Meal slots. Custom slots can be added later by replacing this enum with
 /// a struct that keeps these four as built-in values.
 nonisolated enum MealType: String, Codable, CaseIterable, Sendable {

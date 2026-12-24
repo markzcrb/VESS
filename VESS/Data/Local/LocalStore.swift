@@ -128,11 +128,12 @@ final class LocalStore {
         #endif
         let descriptor = FetchDescriptor<StoredFoodLogEntry>(
             predicate: #Predicate { $0.loggedAt >= start && $0.loggedAt < end },
-            // The ID breaks ties (items logged together), so the order is
-            // the same on every read and after an Undo.
-            sortBy: [SortDescriptor(\.loggedAt), SortDescriptor(\.id)]
+            sortBy: [SortDescriptor(\.loggedAt)]
         )
+        // Items logged together sort by name, then ID, in memory: the same
+        // order on every read, after an Undo and between launches.
         return fetchDecoded(descriptor, as: FoodLogEntry.self) { $0.payload }
+            .sorted(by: FoodLogEntry.isOrderedBefore)
     }
 
     func foodEntries(on day: Date, calendar: Calendar) -> [FoodLogEntry] {
