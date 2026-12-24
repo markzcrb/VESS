@@ -40,6 +40,9 @@ struct StrengthShareSheet: View {
                             preview
                                 .scaleEffect(scale)
                                 .frame(height: previewHeight * scale)
+                                // Hidden until the options and caption are measured,
+                                // so the card doesn't show one frame at the wrong scale.
+                                .opacity(optionsHeight > 0 && captionHeight > 0 ? 1 : 0)
                             Text("Transparent leaves out the background, so you can place the stats and logo on your own photo.")
                                 .vessTextStyle(.caption)
                                 .foregroundStyle(VESSColor.secondaryText)
@@ -118,14 +121,16 @@ struct StrengthShareSheet: View {
                 .buttonStyle(.vessSecondary)
                 .disabled(image == nil || isSaving)
                 .accessibilityIdentifier("strength.share.save")
-            if let saveMessage {
-                saveMessage
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("strength.share.saved")
-            }
+            // Its line is always kept, so the dock (and the card's scale
+            // above it) doesn't change when the outcome appears.
+            (saveMessage ?? Text(verbatim: " "))
+                .vessTextStyle(.bodyS)
+                .foregroundStyle(VESSColor.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .opacity(saveMessage == nil ? 0 : 1)
+                .accessibilityHidden(saveMessage == nil)
+                .accessibilityIdentifier("strength.share.saved")
         }
     }
 
