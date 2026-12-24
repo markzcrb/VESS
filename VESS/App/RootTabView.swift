@@ -39,6 +39,12 @@ struct RootTabView: View {
     @State private var demoScreenShown = false
     @State private var shareDemoShown = false
     @State private var summaryDemoShown = false
+    /// `-captureDateSheet date|time`: which picker sheet to show for captures.
+    private static var captureDateSheet: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-captureDateSheet"), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
     #endif
     @State private var didResumeStrength = false
     @Environment(StrengthSessionEngine.self) private var strength
@@ -231,6 +237,20 @@ struct RootTabView: View {
             guard ProcessInfo.processInfo.arguments.contains("-captureAdd") else { return }
             try? await Task.sleep(for: .seconds(3))
             requestAdd(.food)
+        }
+        // Captures: `-captureAddDrink` opens Add on Drink.
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-captureAddDrink") else { return }
+            try? await Task.sleep(for: .seconds(3))
+            requestAdd(.drink)
+        }
+        // Captures: `-captureDateSheet date|time`, the date or time sheet over the app.
+        .sheet(isPresented: .constant(Self.captureDateSheet != nil)) {
+            if Self.captureDateSheet == "time" {
+                VESSDateSheet(title: "Reminder time", value: AppClock.now, components: .hourAndMinute) { _ in }
+            } else {
+                VESSDateSheet(title: "Sober since", value: AppClock.now, components: .date, range: .distantPast ... AppClock.now) { _ in }
+            }
         }
         .sheet(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureCoachSettings"))) {
             CoachSettingsSheet()
