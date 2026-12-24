@@ -127,7 +127,7 @@ struct VESSIconButton: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 // Grows with text, but stops before it crowds a title.
                 .frame(width: min(size, VESSSize.iconButton * 1.4), height: min(size, VESSSize.iconButton * 1.4))
-                .modifier(VESSIconButtonSurface(variant: variant, isFilled: isFilled))
+                .modifier(VESSIconButtonSurface(variant: variant, isFilled: isFilled, shape: Circle()))
                 .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
                 .contentShape(Rectangle())
         }
@@ -139,28 +139,80 @@ struct VESSIconButton: View {
     }
 }
 
-/// The icon button's circle: raised with a hairline (or filled), or glass.
-private struct VESSIconButtonSurface: ViewModifier {
+/// The icon button's circle, and `VESSCapsuleButton`'s capsule: raised
+/// with a hairline (or filled), or glass. One surface for both shapes, so
+/// the two buttons always match.
+struct VESSIconButtonSurface<S: InsettableShape>: ViewModifier {
     let variant: VESSIconButton.Variant
-    let isFilled: Bool
+    var isFilled = false
+    let shape: S
 
     func body(content: Content) -> some View {
         switch variant {
         case .standard:
             content
-                .background(Circle().fill(isFilled ? VESSColor.accentFill : VESSColor.fill))
-                .overlay(Circle().strokeBorder(VESSColor.divider))
+                .background(shape.fill(isFilled ? VESSColor.accentFill : VESSColor.fill))
+                .overlay(shape.strokeBorder(VESSColor.divider))
         case .plain:
             content
         case .glass:
             if #available(iOS 26, *) {
-                content.glassEffect(.regular.interactive(), in: Circle())
+                content.glassEffect(.regular.interactive(), in: shape)
             } else {
                 content
-                    .background(.ultraThinMaterial, in: Circle())
-                    .overlay(Circle().strokeBorder(VESSColor.divider))
+                    .background(.ultraThinMaterial, in: shape)
+                    .overlay(shape.strokeBorder(VESSColor.divider))
             }
         }
+    }
+}
+
+/// A text action on the icon button's surface: "Restore", "Share", "Done",
+/// "Add". The same fill, hairline (or glass) and pressed state as the round
+/// ✕ beside it, a sentence-case semibold label in primary ink, 40 pt tall
+/// (`.small`: 32 pt, for a row) inside a 44 pt hit area. Like the icon
+/// button, it stops growing at accessibility sizes, with the Large Content
+/// Viewer instead. A destructive role keeps the critical colour; disabled
+/// is dimmed.
+///
+/// In a toolbar, hide the item's shared glass background
+/// (`.vessSharedBackgroundHidden()`) so it isn't drawn twice.
+struct VESSCapsuleButton: View {
+    enum Size {
+        case regular, small
+    }
+
+    let title: LocalizedStringResource
+    var size: Size = .regular
+    var role: ButtonRole?
+    var variant: VESSIconButton.Variant = .standard
+    let action: () -> Void
+
+    @Environment(\.isEnabled) private var isEnabled
+    @ScaledMetric(relativeTo: .body) private var height = VESSSize.iconButton
+    @ScaledMetric(relativeTo: .body) private var smallHeight = VESSSize.capsuleButtonSmall
+
+    var body: some View {
+        // Grows with text, but stops before it crowds a title (as the circle).
+        let visualHeight = size == .small
+            ? min(smallHeight, VESSSize.capsuleButtonSmall * 1.4)
+            : min(height, VESSSize.iconButton * 1.4)
+        Button(role: role, action: action) {
+            Text(title)
+                .vessTextStyle(size == .small ? .bodyS : .bodyMStrong)
+                .fontWeight(.semibold)
+                .foregroundStyle(role == .destructive ? VESSColor.criticalText : VESSColor.text)
+                .lineLimit(1)
+                .padding(.horizontal, size == .small ? VESSSpacing.sm : VESSSpacing.md)
+                .frame(minWidth: visualHeight, minHeight: visualHeight)
+                .modifier(VESSIconButtonSurface(variant: variant, shape: Capsule()))
+                .opacity(isEnabled ? 1 : 0.4)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityShowsLargeContentViewer { Text(title) }
     }
 }
 
@@ -263,6 +315,10 @@ private struct VESSIconButtonSamples: View {
                     HStack(spacing: VESSSpacing.sm) {
                         VESSIconButton(systemImage: "plus", label: "Add") {}
                         VESSIconButton(systemImage: "checkmark", label: "Added", isFilled: true) {}
+                        VESSCapsuleButton(title: "Restore") {}
+                        VESSCapsuleButton(title: "Restore") {}.disabled(true)
+                        VESSCapsuleButton(title: "Add", size: .small) {}
+                        VESSCapsuleButton(title: "Delete", size: .small, role: .destructive) {}
                     }
                     .padding(.bottom, VESSSpacing.md)
                     ForEach(foods, id: \.self) { food in

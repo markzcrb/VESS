@@ -50,6 +50,8 @@ enum VESSSize {
     /// MetricRow and StatusRow.
     static let rowHeight: CGFloat = 56
     static let iconButton: CGFloat = 40
+    /// `VESSCapsuleButton`'s small size, inside a row (its hit area stays 44).
+    static let capsuleButtonSmall: CGFloat = 32
     /// The monogram in an empty state (Coach).
     static let emptyStateMark: CGFloat = 48
     /// The symbol's circle at the top of a confirmation sheet.

@@ -459,6 +459,13 @@ struct DesignSystemGallery: View {
                 VESSIconButton(systemImage: "checkmark", label: "Added", isFilled: true) {}
                 VESSIconButton(systemImage: "xmark", label: "Close", variant: .glass) {}
             }
+            // The text capsule on the same surface: header actions and row "Add".
+            HStack(spacing: VESSSpacing.sm) {
+                VESSCapsuleButton(title: "Restore") {}
+                VESSCapsuleButton(title: "Share", variant: .glass) {}
+                VESSCapsuleButton(title: "Add", size: .small) {}
+                VESSCapsuleButton(title: "Add", size: .small) {}.disabled(true)
+            }
         }
     }
 
