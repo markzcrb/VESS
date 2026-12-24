@@ -4,6 +4,9 @@
     "" : {
 
     },
+    "Opens the time picker" : {
+      "comment" : "VoiceOver hint on a Time row (drinks, workouts): tapping opens the time sheet."
+    },
     "—" : {
 
     },

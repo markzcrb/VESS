@@ -854,6 +854,7 @@ struct DrinkTimeRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityHint("Opens the time picker")
         .accessibilityIdentifier(identifier)
         .vessHairlineBottom()
         .sheet(isPresented: $isExpanded) {
