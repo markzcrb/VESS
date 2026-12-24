@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Picks an exercise for W01 (Add exercise, and the menu's Replace): a
 /// search field over the library and the user's own exercises, grouped by
-/// muscle group in hairline lists.
+/// muscle group in card rows.
 struct StrengthExercisePicker: View {
     let title: LocalizedStringResource
     let onPick: (StrengthExercise) -> Void
@@ -34,7 +34,7 @@ struct StrengthExercisePicker: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     ForEach(groups, id: \.group) { section in
-                        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                             VESSSectionHeader(title: section.group.title)
                             VESSRowGroup {
                                 ForEach(section.exercises) { exercise in
@@ -67,8 +67,10 @@ struct StrengthExercisePicker: View {
                                     }
                                 }
                             }
-                            .vessHairlineBottom()
                         }
+                        // Each exercise its own card, the header over them in
+                        // sentence case (settings-rows.png); on the sheet's surface.
+                        .vessRowStyle(.cards, onCardSurface: true)
                     }
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
