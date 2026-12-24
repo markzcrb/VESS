@@ -6,10 +6,12 @@ import SwiftUI
 /// `animation` moves the pill; today's screens use `VESSMotion.selection`.
 /// Overhaul proposal (opt-in, no screen uses it yet): `VESSMotion.fade`.
 /// The pill still slides, on the fade's easeInOut curve; it does not cross-fade.
+/// `identifier` gives each segment its own accessibility identifier (UI tests).
 struct VESSSegmented<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, title: LocalizedStringResource)]
     var animation: Animation = VESSMotion.selection
+    var identifier: ((Value) -> String)?
 
     @Namespace private var namespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -44,6 +46,7 @@ struct VESSSegmented<Value: Hashable>: View {
                 .buttonStyle(.plain)
                 .accessibilityShowsLargeContentViewer { Text(option.title) }
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityIdentifier(identifier?(option.value) ?? "")
             }
         }
         .padding(3)

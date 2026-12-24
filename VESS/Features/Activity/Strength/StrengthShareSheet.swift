@@ -2,8 +2,9 @@ import Photos
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Share workout (Figma R08): the card, With background or Transparent, the
-/// system share sheet and Save image (Photos, add-only). The image is made
+/// Share workout (Figma R08): With background or Transparent over the card,
+/// centred, and the system share sheet and Save image docked at the bottom
+/// (Photos, add-only). The image is made
 /// on the iPhone and only leaves it if the user shares it; nothing is
 /// uploaded. The exported card is always dark; the sheet follows the
 /// Appearance setting.
@@ -19,54 +20,45 @@ struct StrengthShareSheet: View {
     @State private var saveMessage: Text?
     @State private var showDenied = false
     @State private var isSaving = false
+    /// The options' and the caption's heights, to fit the card between them.
+    @State private var optionsHeight: CGFloat = 0
+    @State private var captionHeight: CGFloat = 0
+
+    /// The preview shrinks at most this far to fit; below that it scrolls.
+    private static let minimumPreviewScale: CGFloat = 0.75
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: VESSSpacing.lg) {
-                    preview
-                    if dynamicTypeSize.isAccessibilitySize {
-                        // Chips break mid-word at these sizes: one option per row.
-                        VStack(spacing: 0) {
-                            VESSOptionRow(title: "With background", isSelected: !isTransparent) { isTransparent = false }
-                                .accessibilityIdentifier("strength.share.background")
-                            VESSOptionRow(title: "Transparent", isSelected: isTransparent) { isTransparent = true }
-                                .accessibilityIdentifier("strength.share.transparent")
-                        }
-                    } else {
-                        HStack(spacing: VESSSpacing.xs) {
-                            VESSChip(title: "With background", isSelected: !isTransparent) { isTransparent = false }
-                                .accessibilityIdentifier("strength.share.background")
-                            VESSChip(title: "Transparent", isSelected: isTransparent) { isTransparent = true }
-                                .accessibilityIdentifier("strength.share.transparent")
-                        }
-                    }
-                    Text("Transparent leaves out the background, so you can place the stats and logo on your own photo.")
-                        .vessTextStyle(.caption)
-                        .foregroundStyle(VESSColor.secondaryText)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                    VStack(spacing: VESSSpacing.sm) {
-                        shareButton
-                        Button("Save image", action: save)
-                            .buttonStyle(.vessSecondary)
-                            .disabled(image == nil || isSaving)
-                            .accessibilityIdentifier("strength.share.save")
-                        if let saveMessage {
-                            saveMessage
-                                .vessTextStyle(.bodyS)
+            GeometryReader { proxy in
+                ScrollView {
+                    VStack(spacing: VESSSpacing.lg) {
+                        options
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { optionsHeight = $0 }
+                        // The card and its caption, centred in the room left.
+                        VStack(spacing: VESSSpacing.lg) {
+                            let scale = previewScale(fitting: proxy.size.height)
+                            preview
+                                .scaleEffect(scale)
+                                .frame(height: previewHeight * scale)
+                            Text("Transparent leaves out the background, so you can place the stats and logo on your own photo.")
+                                .vessTextStyle(.caption)
                                 .foregroundStyle(VESSColor.secondaryText)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityIdentifier("strength.share.saved")
+                                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { captionHeight = $0 }
                         }
+                        .frame(maxHeight: .infinity)
                     }
+                    .padding(.horizontal, VESSSpacing.screenInset)
+                    .padding(.vertical, VESSSpacing.xs)
+                    // At least the room between the header and the actions,
+                    // so the card sits centred in it; taller content scrolls.
+                    .frame(minHeight: proxy.size.height)
                 }
-                .padding(.horizontal, VESSSpacing.screenInset)
-                .padding(.top, VESSSpacing.xs)
-                .padding(.bottom, VESSSpacing.huge)
+                .scrollBounceBehavior(.basedOnSize)
             }
             .background(VESSColor.card)
+            .vessBottomAction { actions }
             .vessSheetHeader("Share workout", leading: .close { dismiss() })
         }
         .task(id: isTransparent) {
@@ -84,6 +76,57 @@ struct StrengthShareSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(VESSRadius.sheet)
+    }
+
+    /// The preview's height at full size: the card, and the backdrop's
+    /// inset around it when transparent.
+    private var previewHeight: CGFloat {
+        StrengthShareCard.size.height + (isTransparent ? 2 * VESSSpacing.xs : 0)
+    }
+
+    /// Shrinks the preview so the options, card and caption fit the room
+    /// between the header and the actions, never below `minimumPreviewScale`.
+    private func previewScale(fitting height: CGFloat) -> CGFloat {
+        let room = height - optionsHeight - captionHeight - 2 * VESSSpacing.lg - 2 * VESSSpacing.xs
+        return min(1, max(Self.minimumPreviewScale, room / previewHeight))
+    }
+
+    /// With background or Transparent: a segmented control; at
+    /// accessibility sizes one option per row, as the segments' labels
+    /// stop growing there.
+    @ViewBuilder
+    private var options: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 0) {
+                VESSOptionRow(title: "With background", isSelected: !isTransparent) { isTransparent = false }
+                    .accessibilityIdentifier("strength.share.background")
+                VESSOptionRow(title: "Transparent", isSelected: isTransparent) { isTransparent = true }
+                    .accessibilityIdentifier("strength.share.transparent")
+            }
+        } else {
+            VESSSegmented(selection: $isTransparent,
+                          options: [(false, "With background"), (true, "Transparent")],
+                          identifier: { $0 ? "strength.share.transparent" : "strength.share.background" })
+        }
+    }
+
+    /// Share and Save image, docked; the save outcome under them.
+    private var actions: some View {
+        VStack(spacing: VESSSpacing.sm) {
+            shareButton
+            Button("Save image", action: save)
+                .buttonStyle(.vessSecondary)
+                .disabled(image == nil || isSaving)
+                .accessibilityIdentifier("strength.share.save")
+            if let saveMessage {
+                saveMessage
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("strength.share.saved")
+            }
+        }
     }
 
     /// The card as it will be exported: dark, at a fixed text size. Transparent
