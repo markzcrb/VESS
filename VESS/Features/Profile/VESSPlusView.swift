@@ -90,12 +90,22 @@ struct VESSPlusView: View {
     /// subscriber and not at accessibility sizes (it would push the plans
     /// off the screen).
     private var showsHero: Bool { colorScheme == .dark && !isSubscribed && pinsButton }
+    /// Without a trial (and not subscribed), what UMEVA+ adds sits between
+    /// the headline and the plans, so the first screen isn't empty; it's
+    /// then not repeated below the fold.
+    private var showsIncludedOnTop: Bool { !showsTrial && !isSubscribed }
 
     var body: some View {
         NavigationStack {
             PlusScroll(showsHero: showsHero, close: { dismiss() }, restore: AnyView(restoreButton)) {
                 if showsTrial, let trial = trial(plan) {
                     trialHeader(trial)
+                } else if showsIncludedOnTop {
+                    // Closer than the page's gap, so the plans fit on an SE.
+                    VStack(alignment: .leading, spacing: VESSSpacing.md) {
+                        header
+                        included(compact: true)
+                    }
                 } else {
                     header
                 }
@@ -105,14 +115,18 @@ struct VESSPlusView: View {
                 // What's included, on the paywall itself (3.1.2), and the
                 // terms: a section gap apart, as on other screens.
                 VStack(alignment: .leading, spacing: VESSSpacing.section) {
-                    VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
-                        VESSSectionHeader(title: "Everything in Free, plus")
-                        VStack(spacing: VESSRowCard.gap) {
-                            included
-                            compareRow
+                    if showsIncludedOnTop {
+                        compareRow.vessRowStyle(.cards)
+                    } else {
+                        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                            VESSSectionHeader(title: "Everything in Free, plus")
+                            VStack(spacing: VESSRowCard.gap) {
+                                included()
+                                compareRow
+                            }
                         }
+                        .vessRowStyle(.cards)
                     }
-                    .vessRowStyle(.cards)
                     terms
                 }
                 // The page's section gap below the plans (the stack above keeps its own).
@@ -203,11 +217,12 @@ struct VESSPlusView: View {
     /// "Everything in Free, plus" and the plan's daily limits, from the
     /// shared plan table (the same values the server's `entitlement`
     /// returns for UMEVA+): photo and menu estimates "Up to 30 a day".
-    /// One card, with the radius and fill of the card rows below it.
-    private var included: some View {
+    /// One card, with the radius and fill of the card rows below it;
+    /// `compact` (above the plans, without a trial) packs it tighter.
+    private func included(compact: Bool = false) -> some View {
         let plus = UMEVAPlusLimits.plus
         let inset = dynamicTypeSize.isAccessibilitySize ? VESSRowCard.accessibilityInset : VESSRowCard.iconInset
-        return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+        return VStack(alignment: .leading, spacing: compact ? VESSSpacing.xxs : VESSSpacing.sm) {
             includedRow(Text("Photo and menu estimates · \(PlusLimitCopy.upTo(plus.photoEstimates))"))
             includedRow(Text("Coach questions · \(PlusLimitCopy.perDay(plus.coachQuestions))"))
             includedRow(Text("AI Chef recipes · \(PlusLimitCopy.perDay(plus.chefRecipes))"))
@@ -216,7 +231,7 @@ struct VESSPlusView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, inset)
         .padding(.trailing, dynamicTypeSize.isAccessibilitySize ? inset : VESSRowCard.chevronInset)
-        .padding(.vertical, VESSSpacing.md)
+        .padding(.vertical, compact ? VESSSpacing.sm : VESSSpacing.md)
         .vessRowCardBackground()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("plus.included")
