@@ -34,8 +34,9 @@ struct VESSFeatureRow: View {
 }
 
 /// PlanCard (P02): the plan's caps name with an optional pill ("Save 52 %"),
-/// the price, the period or trial line ("per year", "7 days free, then
-/// 39,99 € a year") and a secondary price line; a check
+/// the price with a small period suffix ("39,99 € /year"), the billing line
+/// ("Billed yearly", "7 days free, then billed yearly") and a secondary
+/// price line; a check
 /// on the chosen card's corner. Both cards have the same structure: the
 /// pill's place and the secondary line are reserved when a card has none,
 /// and the name is measured against every plan's name (`peerTitles`), so
@@ -47,6 +48,9 @@ struct VESSPlanCard: View {
     /// Every card's title in the row, this one's included.
     var peerTitles: [LocalizedStringResource] = []
     let price: Text
+    /// Small, after the price: "/year". Give it a spoken label ("per year").
+    var suffix: Text?
+    /// The billing line under the price.
     let period: Text
     var secondary: Text?
     /// The pill's text; shown when `showsBadge`, otherwise only its place.
@@ -64,11 +68,17 @@ struct VESSPlanCard: View {
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 labelRow
                 VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                    price
-                        .vessTextStyle(.displayM)
-                        .foregroundStyle(VESSColor.text)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                    HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xxs) {
+                        price
+                            .vessTextStyle(.displayM)
+                            .foregroundStyle(VESSColor.text)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        suffix?
+                            .vessTextStyle(.bodyS)
+                            .foregroundStyle(VESSColor.secondaryText)
+                            .fixedSize()
+                    }
                     period
                         .vessTextStyle(.bodyS)
                         .foregroundStyle(VESSColor.text)
@@ -157,10 +167,10 @@ struct VESSPlanCard: View {
                        detail: Text(verbatim: "\(UMEVAPlusLimits.plus.coachQuestions) questions a day, with charts from your own data"))
         HStack(spacing: VESSSpacing.sm) {
             VESSPlanCard(title: "Annual", peerTitles: ["Annual", "Monthly"], price: Text(verbatim: "39,99 €"),
-                         period: Text(verbatim: "7 days free, then 39,99 € a year"), secondary: Text(verbatim: "3,33 € a month"),
+                         suffix: Text(verbatim: "/year"), period: Text(verbatim: "7 days free, then billed yearly"), secondary: Text(verbatim: "3,33 € a month"),
                          badge: Text(verbatim: "Save 52 %"), showsBadge: true, isSelected: true) {}
             VESSPlanCard(title: "Monthly", peerTitles: ["Annual", "Monthly"], price: Text(verbatim: "6,99 €"),
-                         period: Text(verbatim: "3 days free, then 6,99 € a month"), badge: Text(verbatim: "Save 52 %"), isSelected: false) {}
+                         suffix: Text(verbatim: "/month"), period: Text(verbatim: "3 days free, then billed monthly"), badge: Text(verbatim: "Save 52 %"), isSelected: false) {}
         }
         .fixedSize(horizontal: false, vertical: true)
     }

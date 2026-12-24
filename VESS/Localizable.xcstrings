@@ -4,8 +4,38 @@
     "" : {
 
     },
+    "/month" : {
+
+    },
+    "/year" : {
+
+    },
+    "^[%lld day](inflect: true) free, then billed monthly" : {
+
+    },
+    "^[%lld day](inflect: true) free, then billed yearly" : {
+
+    },
+    "Billed monthly" : {
+
+    },
+    "Billed yearly" : {
+
+    },
+    "Everything in Free, plus" : {
+
+    },
+    "In ^[%lld day](inflect: true)" : {
+
+    },
+    "No payment now" : {
+
+    },
     "Opens the time picker" : {
       "comment" : "VoiceOver hint on a Time row (drinks, workouts): tapping opens the time sheet."
+    },
+    "Start your free trial" : {
+
     },
     "—" : {
 

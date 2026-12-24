@@ -40,10 +40,30 @@ struct PlusPlanCopy: Equatable {
         }
     }
 
-    /// Under the card's price: the trial, else "per year".
+    /// Under the card's price: "7 days free, then billed yearly", or
+    /// "Billed yearly" without a trial.
     var periodLine: String {
-        trialLine ?? (billing == .yearly ? String(localized: "per year") : String(localized: "per month"))
+        switch (billing, trial) {
+        case (.yearly, let trial?): Self.inflected("^[\(trial.days) day](inflect: true) free, then billed yearly")
+        case (.yearly, nil): String(localized: "Billed yearly")
+        case (.monthly, let trial?): Self.inflected("^[\(trial.days) day](inflect: true) free, then billed monthly")
+        case (.monthly, nil): String(localized: "Billed monthly")
+        }
     }
+
+    /// After the card's price: "/year".
+    var priceSuffix: String {
+        billing == .yearly ? String(localized: "/year") : String(localized: "/month")
+    }
+
+    /// The suffix as VoiceOver reads it: "per year".
+    var spokenPriceSuffix: String {
+        billing == .yearly ? String(localized: "per year") : String(localized: "per month")
+    }
+
+    /// The plain line under the button: "7 days free, then 39,99 € a year",
+    /// or without a trial "Billed yearly. Cancel any time in Settings.".
+    var summaryLine: String { trialLine ?? billingLine }
 
     /// "Start free trial", or without one "Subscribe for 39,99 €/year"
     /// (the price as StoreKit formats it).
