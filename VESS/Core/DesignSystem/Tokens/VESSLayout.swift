@@ -141,7 +141,7 @@ enum VESSSetTable {
     static let setBadge: CGFloat = fieldHeight
     static let weightColumn: CGFloat = 72
     static let repsColumn: CGFloat = 64
-    static let checkSize: CGFloat = 36
+    static let checkSize: CGFloat = fieldHeight
     /// The card's inner inset beside the rows.
     static let cardInset: CGFloat = VESSSpacing.sm
 }
