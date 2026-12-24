@@ -23,6 +23,9 @@ struct VESSNumberWithUnit: View {
     let numbers: [String]
     var style: VESSTextStyle = .displayS
     var numberColor: Color = VESSColor.text
+    /// `false` keeps number and unit on one line at accessibility sizes,
+    /// shrinking to fit instead (a headline the caller already caps).
+    var stacksAtAccessibilitySizes = true
 
     @ScaledMetric private var numberSize: CGFloat
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -32,11 +35,13 @@ struct VESSNumberWithUnit: View {
     /// The smallest a unit gets: the caption size.
     static let unitMinimumSize: CGFloat = VESSTextStyle.caption.spec.size
 
-    init(_ text: String, numbers: [String], style: VESSTextStyle = .displayS, numberColor: Color = VESSColor.text) {
+    init(_ text: String, numbers: [String], style: VESSTextStyle = .displayS, numberColor: Color = VESSColor.text,
+         stacksAtAccessibilitySizes: Bool = true) {
         self.text = text
         self.numbers = numbers
         self.style = style
         self.numberColor = numberColor
+        self.stacksAtAccessibilitySizes = stacksAtAccessibilitySizes
         _numberSize = ScaledMetric(wrappedValue: style.spec.size, relativeTo: style.spec.relativeTo)
     }
 
@@ -53,14 +58,18 @@ struct VESSNumberWithUnit: View {
     var body: some View {
         let runs = Self.runs(of: text, numbers: numbers)
         Group {
-            if dynamicTypeSize.isAccessibilitySize && runs.filter(\.isNumber).count == 1 {
+            if stacksAtAccessibilitySizes && dynamicTypeSize.isAccessibilitySize && runs.filter(\.isNumber).count == 1 {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(stackedLines(runs).enumerated()), id: \.offset) { _, line in
                         Text(attributed([line]))
                     }
                 }
+            } else if stacksAtAccessibilitySizes {
+                Text(attributed(runs))
             } else {
                 Text(attributed(runs))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
             }
         }
         .fixedSize(horizontal: false, vertical: true)

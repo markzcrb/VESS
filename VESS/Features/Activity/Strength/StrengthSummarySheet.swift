@@ -151,10 +151,11 @@ private struct StrengthSummaryHeaderCard: View {
         }
     }
 
-    /// "52 min", the number large and the unit smaller.
+    /// "52 min", the number large and the unit smaller, on one line at every size.
     private var duration: some View {
         let phrase = StrengthDisplay.duration(summary.duration)
-        return VESSNumberWithUnit(phrase, numbers: phrase.matches(of: /\d+/).map { String($0.output) }, style: .displayL)
+        return VESSNumberWithUnit(phrase, numbers: phrase.matches(of: /\d+/).map { String($0.output) }, style: .displayL,
+                                  stacksAtAccessibilitySizes: false)
             // Capped like W01's numbers, so at AX5 the tiles still start on the first screen.
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .frame(maxWidth: .infinity, alignment: .leading)
