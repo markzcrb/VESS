@@ -77,9 +77,11 @@ struct AddToSlotView: View {
                                     subtitle: MealSuggestions.reason(candidate, day: day, pantry: store.inventory, now: now, calendar: calendar).text,
                                     subtitleLineLimit: 2
                                 ) {
-                                    Text("\(VESSFormat.calories(candidate.nutrition.calories))\u{00A0}kcal")
-                                        .vessTextStyle(.bodyM)
-                                        .foregroundStyle(VESSColor.secondaryText)
+                                    // The diary's value: "72" large, "kcal" small;
+                                    // under the name at accessibility sizes.
+                                    let calories = VESSFormat.calories(candidate.nutrition.calories)
+                                    VESSNumberWithUnit(String(localized: "\(calories)\u{00A0}kcal"), numbers: [calories],
+                                                       style: .rowCardValue, stacksAtAccessibilitySizes: false)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -87,12 +89,15 @@ struct AddToSlotView: View {
                             .accessibilityIdentifier("addToSlot.\(candidate.name)")
                         }
                     }
-                    .vessHairlineBottom()
+                    // Each meal its own card, as in the diary.
+                    .vessRowStyle(.cards)
                 }
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
+            // "Search" in sentence case with the card rows, flush over its field.
+            .vessSentenceCaseHeaders()
         }
         .scrollDismissesKeyboard(.immediately)
         .vessScreenBackground()
