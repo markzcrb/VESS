@@ -298,33 +298,36 @@ struct DrinksDiarySection: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("nutrition.drinks.open")
 
-            if !logs.isEmpty {
-                VESSRowGroup {
-                    ForEach(groups) { group in
-                        row(for: group)
+            // Each drink and Caffeine on its own card (settings-rows.png).
+            VStack(spacing: VESSRowCard.gap) {
+                if !logs.isEmpty {
+                    VESSRowGroup {
+                        ForEach(groups) { group in
+                            row(for: group)
+                        }
                     }
+                    .vessListChanges(groups.map(\.id))
+                    .vessSwipeListTransition()
                 }
-                .vessListChanges(groups.map(\.id))
-                .vessHairlineBottom()
-                .vessSwipeListTransition()
-            }
 
-            // To the caffeine screen: the day's total against the limit.
-            NavigationLink {
-                CaffeineView(day: day)
-            } label: {
-                VESSListRow(
-                    // No icon at accessibility sizes: the value needs the width.
-                    systemImage: dynamicTypeSize.isAccessibilitySize ? nil : "cup.and.saucer",
-                    title: Text("Caffeine"),
-                    subtitle: logs.last(where: { $0.caffeineMilligrams > 0 }).map { Text("Last at \(VESSFormat.time($0.loggedAt))") },
-                    // No-break spaces: "36 of 400 mg" never splits.
-                    value: Text("\(VESSFormat.grams(caffeine))\u{00A0}of\u{00A0}\(VESSFormat.grams(caffeineLimit))\u{00A0}mg")
-                )
+                // To the caffeine screen: the day's total against the limit.
+                NavigationLink {
+                    CaffeineView(day: day)
+                } label: {
+                    VESSListRow(
+                        // No icon at accessibility sizes: the value needs the width.
+                        systemImage: dynamicTypeSize.isAccessibilitySize ? nil : "cup.and.saucer",
+                        title: Text("Caffeine"),
+                        subtitle: logs.last(where: { $0.caffeineMilligrams > 0 }).map { Text("Last at \(VESSFormat.time($0.loggedAt))") },
+                        // No-break spaces: "36 of 400 mg" never splits.
+                        value: Text("\(VESSFormat.grams(caffeine))\u{00A0}of\u{00A0}\(VESSFormat.grams(caffeineLimit))\u{00A0}mg")
+                    )
+                }
+                .buttonStyle(.plain)
+                .vessRowCardBackground()
+                .accessibilityIdentifier("nutrition.caffeine")
             }
-            .buttonStyle(.plain)
-            .vessHairlineBottom()
-            .accessibilityIdentifier("nutrition.caffeine")
+            .vessRowStyle(.cards)
 
             Button("Add drink", action: onAdd)
                 .buttonStyle(.vessSecondary)
