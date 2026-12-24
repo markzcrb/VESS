@@ -682,6 +682,8 @@ private struct PlusScroll<Top: View, Rest: View>: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.xl)
         }
+        // Captures only: start at the end of the page, below the fold.
+        .defaultScrollAnchor(Self.startsAtEnd ? .bottom : nil)
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, offset in
             scrolled = offset
         }
@@ -692,6 +694,15 @@ private struct PlusScroll<Top: View, Rest: View>: View {
         // Content scrolls under ✕ and Restore with the bar material. No
         // "UMEVA+" over the photo: it would sit on the figure.
         .vessSheetHeader("UMEVA+", leading: .close(close), trailing: restore, showsTitle: heroSpace == 0)
+    }
+
+    /// `-capturePaywallScrolled` (DEBUG only): screenshots of the page's end.
+    private static var startsAtEnd: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-capturePaywallScrolled")
+        #else
+        false
+        #endif
     }
 }
 
