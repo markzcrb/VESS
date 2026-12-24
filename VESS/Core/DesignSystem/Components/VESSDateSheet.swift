@@ -32,7 +32,10 @@ struct VESSDateRow: View {
     }
 }
 
-/// A small sheet with one date (calendar) or time (wheel) and Save.
+/// The picker sheet: a centred sentence-case title with ✕ on the trailing
+/// side, the native wheel (date or time) with its selection band, and a
+/// full-width Save docked at the bottom. The sheet is as tall as its
+/// content; at large text sizes the button grows and the wheel stays native.
 struct VESSDateSheet: View {
     let title: LocalizedStringResource
     let components: DatePickerComponents
@@ -41,6 +44,7 @@ struct VESSDateSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var value: Date
+    @State private var contentHeight: CGFloat = 0
 
     init(title: LocalizedStringResource, value: Date, components: DatePickerComponents,
          range: ClosedRange<Date> = .distantPast ... .distantFuture, onSave: @escaping (Date) -> Void) {
@@ -59,37 +63,41 @@ struct VESSDateSheet: View {
     }
 
     var body: some View {
-        // The header directly above the content (no navigation stack): at
-        // a small detent it sits under the grabber like the Add sheet's.
-        VStack(spacing: 0) {
-            VESSSheetHeader(title: title, leading: .close { dismiss() })
-            VStack(spacing: VESSSpacing.xl) {
-                if components == .date {
-                    DatePicker(String(localized: title), selection: $value, in: range, displayedComponents: .date)
-                        .datePickerStyle(.graphical)
-                        .labelsHidden()
-                } else {
-                    DatePicker(String(localized: title), selection: $value, in: range, displayedComponents: components)
-                        .datePickerStyle(.wheel)
-                        .labelsHidden()
-                }
-                Button("Save") {
-                    onSave(value)
-                    dismiss()
-                }
-                .buttonStyle(.vessPrimary)
-                .accessibilityIdentifier("dateSheet.save")
-            }
-            .tint(VESSColor.text)
-            .padding(VESSSpacing.screenInset)
-            .frame(maxHeight: .infinity, alignment: .top)
+        ScrollView {
+            content
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
-        .padding(.top, VESSSpacing.sm)
+        .scrollBounceBehavior(.basedOnSize)
         .background(VESSColor.card)
-        .presentationDetents(components == .date ? [.height(560)] : [.height(380)])
+        // Sized to the content; taller than the screen it stops at the
+        // large detent and scrolls.
+        .presentationDetents(contentHeight > 0 ? [.height(contentHeight)] : [.medium])
         .presentationDragIndicator(.visible)
         // A sheet's rows never inherit the card style of the page that opens it.
         .vessRowStyle(.hairline)
         .presentationCornerRadius(VESSRadius.sheet)
+    }
+
+    private var content: some View {
+        // The header directly above the wheel (no navigation stack), under
+        // the grabber like the Add sheet's.
+        VStack(spacing: 0) {
+            VESSSheetHeader.picker(title) { dismiss() }
+            DatePicker(String(localized: title), selection: $value, in: range, displayedComponents: components)
+                .datePickerStyle(.wheel)
+                .labelsHidden()
+                .tint(VESSColor.text)
+                .padding(.horizontal, VESSSpacing.screenInset)
+            Button("Save") {
+                onSave(value)
+                dismiss()
+            }
+            .buttonStyle(.vessPrimary)
+            .accessibilityIdentifier("dateSheet.save")
+            .padding(.horizontal, VESSSpacing.screenInset)
+            .padding(.top, VESSSpacing.lg)
+            .padding(.bottom, VESSSpacing.md)
+        }
+        .padding(.top, VESSSpacing.sm)
     }
 }

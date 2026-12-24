@@ -107,6 +107,18 @@ struct VESSSheetHeader: View {
     }
 }
 
+extension VESSSheetHeader {
+    /// The picker sheet's header (`VESSDateSheet`): the title centred in
+    /// sentence case and ✕ on the trailing side, nothing leading.
+    static func picker(_ title: LocalizedStringResource, onClose: @escaping () -> Void) -> VESSSheetHeader {
+        VESSSheetHeader(
+            title: title,
+            trailing: AnyView(VESSSheetCloseButton(action: onClose).accessibilityIdentifier("sheet.close")),
+            titleStyle: .bodyMStrong
+        )
+    }
+}
+
 extension View {
     /// Puts `VESSSheetHeader` above this scroll view (as a top inset, so
     /// content starts under it and scrolls under it with the material),
