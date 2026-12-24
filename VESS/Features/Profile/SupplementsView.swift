@@ -23,7 +23,8 @@ struct SupplementsView: View {
         let today = SupplementRules.today(supplements, logs: store.supplementLogs(on: AppClock.now, calendar: calendar),
                                           on: AppClock.now, calendar: calendar)
 
-        ProfilePage(title: "Supplements") {
+        // Each supplement its own card; the header the card-row header.
+        ProfilePage(title: "Supplements", rowStyle: .cards) {
             ProfileIntro(title: "A separate daily rhythm.", text: "Your own supplements and doses, kept apart from food. UMEVA never suggests one.")
 
             if supplements.isEmpty {
@@ -31,7 +32,7 @@ struct SupplementsView: View {
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.secondaryText)
             } else {
-                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                     VESSSectionHeader(title: "Daily")
                     VESSRowGroup {
                         ForEach(supplements) { supplement in
@@ -44,7 +45,6 @@ struct SupplementsView: View {
                             }
                         }
                     }
-                    .vessHairlineBottom()
                     ActivityFootnote(text: Text("Tap the circle once you've taken it today. Switch on to get a reminder at its time."))
                 }
                 .vessSwipeListTransition()
@@ -82,13 +82,13 @@ struct SupplementsView: View {
             // Not a button, so a swipe can start here (the row's tap edits).
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                 Text(supplement.name)
-                    .vessTextStyle(.bodyM)
+                    .vessTextStyle(.rowCardTitle)
                     .foregroundStyle(VESSColor.text)
                 supplement.summary
-                    .vessTextStyle(.bodyS)
+                    .vessTextStyle(.rowCardSubtitle)
                     .foregroundStyle(VESSColor.secondaryText)
                 state
-                    .vessTextStyle(.bodyS)
+                    .vessTextStyle(.rowCardSubtitle)
                     .foregroundStyle(takenAt == nil ? VESSColor.tertiaryText : VESSColor.secondaryText)
                     .accessibilityIdentifier("supplements.state.\(supplement.name)")
             }
@@ -112,7 +112,8 @@ struct SupplementsView: View {
             .accessibilityLabel(Text("Reminder for \(supplement.name)"))
         }
         .padding(.vertical, VESSSpacing.sm)
-        .frame(minHeight: VESSSize.rowHeight)
+        // A card row's insets and height, the circle where a row icon sits.
+        .vessRowCardInsets(hasSubtitle: true)
     }
 
     /// Taken now, or (tapped again) today's log removed: what the Add

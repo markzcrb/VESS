@@ -44,6 +44,9 @@ struct AddSupplementsContent: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .vessContentTop(VESSSpacing.md)
             .padding(.bottom, VESSSpacing.huge)
+            // Each supplement its own card (the Add sheet sits on the page
+            // background); every header the card-row header.
+            .vessRowStyle(.cards)
         }
         .scrollDismissesKeyboard(.immediately)
         .sheet(item: $editing) { request in
@@ -54,10 +57,10 @@ struct AddSupplementsContent: View {
 
     // MARK: Today
 
-    /// "TODAY · 2 OF 4 TAKEN", Edit, and the day's supplements.
+    /// "Today · 2 of 4 taken", Edit, and the day's supplements.
     @ViewBuilder
     private func todaySection(_ today: SupplementRules.Today) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             HStack(alignment: .firstTextBaseline) {
                 Group {
                     if today.dueCount == 0 {
@@ -68,8 +71,9 @@ struct AddSupplementsContent: View {
                         Text("That day · \(today.takenCount) of \(today.dueCount) taken")
                     }
                 }
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
+                // The card-row header, as VESSSectionHeader over cards.
+                .vessTextStyle(.sectionHeader)
+                .foregroundStyle(VESSColor.text)
                 .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: VESSSpacing.md)
                 if !store.supplements.isEmpty {
@@ -95,6 +99,7 @@ struct AddSupplementsContent: View {
                     .accessibilityLabel("Edit supplements")
                 }
             }
+            .padding(.horizontal, VESSRowCard.headerInset)
             if today.items.isEmpty {
                 Text(store.supplements.isEmpty ? "No supplements yet. Add one below." : "Nothing to take today.")
                     .vessTextStyle(.bodyM)
@@ -106,7 +111,6 @@ struct AddSupplementsContent: View {
                         todayRow(item)
                     }
                 }
-                .vessHairlineBottom()
             }
         }
     }
@@ -173,7 +177,7 @@ struct AddSupplementsContent: View {
     private func categoryList(_ mine: [Supplement]) -> some View {
         let presets = SupplementRules.presets(in: category, mine: mine)
         let own = SupplementRules.ownOnly(in: category, mine: mine)
-        return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+        return VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: category.title)
             VESSRowGroup {
                 ForEach(presets, id: \.preset.name) { item in
@@ -184,14 +188,13 @@ struct AddSupplementsContent: View {
                 }
                 addYourOwnRow
             }
-            .vessHairlineBottom()
         }
     }
 
     @ViewBuilder
     private func results(_ mine: [Supplement]) -> some View {
         let found = SupplementRules.search(query, mine: mine)
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Results")
             VESSRowGroup {
                 ForEach(found.mine) { supplement in
@@ -202,7 +205,6 @@ struct AddSupplementsContent: View {
                 }
                 addYourOwnRow
             }
-            .vessHairlineBottom()
         }
     }
 
