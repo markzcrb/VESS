@@ -40,15 +40,10 @@ struct PlusPlanCopy: Equatable {
         }
     }
 
-    /// Under the card's price: "7 days free, then billed yearly", or
-    /// "Billed yearly" without a trial.
+    /// Under the card's price: "Billed yearly", with or without a trial
+    /// (the trial's terms are in the timeline and under the button).
     var periodLine: String {
-        switch (billing, trial) {
-        case (.yearly, let trial?): Self.inflected("^[\(trial.days) day](inflect: true) free, then billed yearly")
-        case (.yearly, nil): String(localized: "Billed yearly")
-        case (.monthly, let trial?): Self.inflected("^[\(trial.days) day](inflect: true) free, then billed monthly")
-        case (.monthly, nil): String(localized: "Billed monthly")
-        }
+        billing == .yearly ? String(localized: "Billed yearly") : String(localized: "Billed monthly")
     }
 
     /// After the card's price: "/year".

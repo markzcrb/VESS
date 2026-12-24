@@ -10,12 +10,6 @@
     "/year" : {
 
     },
-    "^[%lld day](inflect: true) free, then billed monthly" : {
-
-    },
-    "^[%lld day](inflect: true) free, then billed yearly" : {
-
-    },
     "Billed monthly" : {
 
     },

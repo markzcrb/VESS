@@ -233,21 +233,19 @@ struct VESSPlusView: View {
             ? AnyLayout(VStackLayout(spacing: VESSSpacing.sm))
             : AnyLayout(HStackLayout(alignment: .top, spacing: VESSSpacing.sm))
         return layout {
-            // One structure in both: price, the trial (or period), a secondary line.
-            let titles: [LocalizedStringResource] = ["Annual", "Monthly"]
+            // One structure in both: price, the billing line, a secondary line.
             // Without both App Store prices: no per-month line, no badge.
             let extras = annualExtras
-            let badge = Text(verbatim: PlusPlanCopy.savingBadge(extras?.savingPercent ?? 0, locale: priceLocale))
             VESSPlanCard(
-                title: "Annual", peerTitles: titles, price: Text(verbatim: price(.annual)), suffix: suffix(.annual),
+                title: "Annual", price: Text(verbatim: price(.annual)), suffix: suffix(.annual),
                 period: Text(verbatim: copy(.annual).periodLine), secondary: extras.map { Text("\(monthlyEquivalent($0.perMonth)) a month") },
-                badge: badge, showsBadge: extras != nil,
+                badge: extras.map { Text(verbatim: PlusPlanCopy.savingBadge($0.savingPercent, locale: priceLocale)) },
                 isSelected: plan == .annual
             ) { select(.annual) }
             .accessibilityIdentifier("plus.plan.annual")
             VESSPlanCard(
-                title: "Monthly", peerTitles: titles, price: Text(verbatim: price(.monthly)), suffix: suffix(.monthly),
-                period: Text(verbatim: copy(.monthly).periodLine), badge: badge,
+                title: "Monthly", price: Text(verbatim: price(.monthly)), suffix: suffix(.monthly),
+                period: Text(verbatim: copy(.monthly).periodLine),
                 isSelected: plan == .monthly
             ) { select(.monthly) }
             .accessibilityIdentifier("plus.plan.monthly")

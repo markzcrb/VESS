@@ -60,7 +60,7 @@ struct PlusPricingTests {
         let trial = try #require(PlusPricing.trial(offerDays: 7, isEligible: true))
         let annual = PlusPlanCopy(billing: .yearly, price: "39,99 €", trial: trial)
         #expect(annual.trialLine == "7 days free, then 39,99 € a year")
-        #expect(annual.periodLine == "7 days free, then billed yearly")
+        #expect(annual.periodLine == "Billed yearly", "the trial is in the timeline and under the button")
         #expect(annual.summaryLine == "7 days free, then 39,99 € a year. Renews automatically.")
         #expect(annual.buttonTitle == "Start free trial")
         #expect(annual.billingLine == "Billed yearly after the trial. Cancel any time in Settings.")
@@ -68,7 +68,7 @@ struct PlusPricingTests {
 
         let monthly = PlusPlanCopy(billing: .monthly, price: "6,99 €", trial: PlusPricing.trial(offerDays: 3, isEligible: true))
         #expect(monthly.trialLine == "3 days free, then 6,99 € a month")
-        #expect(monthly.periodLine == "3 days free, then billed monthly")
+        #expect(monthly.periodLine == "Billed monthly")
         #expect(monthly.summaryLine == "3 days free, then 6,99 € a month. Renews automatically.")
         #expect(monthly.billingLine == "Billed monthly after the trial. Cancel any time in Settings.")
         #expect(PlusPlanCopy(billing: .monthly, price: "6,99 €", trial: PlusPricing.Trial(days: 1)).trialLine == "1 day free, then 6,99 € a month")
