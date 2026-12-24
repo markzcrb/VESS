@@ -262,6 +262,16 @@ struct RootTabView: View {
         }
         // `-captureNewTracker`: Sober's new tracker sheet; `-captureRecipeEditor`
         // (with `-recipesDemo`): the editor on the first own recipe.
+        // `-captureAddHabit`: Add a habit with its suggestions;
+        // `-captureAddExercise`: Strength's Add exercise list.
+        .sheet(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureAddHabit"))) {
+            AddHabitSheet(editing: nil)
+                .vessRootActions(rootActions)
+        }
+        .sheet(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureAddExercise"))) {
+            StrengthExercisePicker(title: "Add exercise") { _ in }
+                .vessRootActions(rootActions)
+        }
         .sheet(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureNewTracker"))) {
             NewTrackerSheet(tracker: nil, kind: .alcohol) { _ in }
                 .vessRootActions(rootActions)

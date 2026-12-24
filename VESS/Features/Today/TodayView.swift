@@ -188,6 +188,11 @@ struct TodayView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.bottom, VESSSpacing.huge)
         }
+        #if DEBUG
+        // `-captureTodayScrolled y`: Today scrolled to an anchor (0...1 down
+        // the content), so Meals and Hydration are in frame. For captures.
+        .defaultScrollAnchor(Self.captureScrollAnchor, for: .initialOffset)
+        #endif
         .vessScreenBackground(.fuel)
         // Pull down to read Apple Health again.
         .refreshable { await health.refresh(stepsTarget: profile.dailyStepsTarget) }
@@ -349,6 +354,15 @@ struct TodayView: View {
             showError = true
         }
     }
+
+    #if DEBUG
+    private static var captureScrollAnchor: UnitPoint? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-captureTodayScrolled"), index + 1 < arguments.count,
+              let y = Double(arguments[index + 1]) else { return nil }
+        return UnitPoint(x: 0.5, y: y)
+    }
+    #endif
 }
 
 #if DEBUG
