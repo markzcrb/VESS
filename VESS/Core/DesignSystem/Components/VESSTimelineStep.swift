@@ -34,7 +34,7 @@ struct VESSTimelineStep: View {
         .background(alignment: .topLeading) {
             if !isLast {
                 Rectangle()
-                    .fill(VESSColor.divider)
+                    .fill(VESSColor.borderStrong)
                     .frame(width: VESSSize.hairline)
                     .padding(.top, mark)
                     .frame(width: mark)
