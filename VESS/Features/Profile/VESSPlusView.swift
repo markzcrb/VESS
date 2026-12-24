@@ -93,7 +93,7 @@ struct VESSPlusView: View {
 
     var body: some View {
         NavigationStack {
-            PlusScroll(showsHero: showsHero) {
+            PlusScroll(showsHero: showsHero, close: { dismiss() }, restore: AnyView(restoreButton)) {
                 if showsTrial, let trial = trial(plan) {
                     trialHeader(trial)
                 } else {
@@ -129,8 +129,6 @@ struct VESSPlusView: View {
                         }
                 }
             }
-            // Content scrolls under ✕ and Restore with the bar material.
-            .vessSheetHeader("UMEVA+", leading: .close { dismiss() }, trailing: AnyView(restoreButton))
             .navigationDestination(isPresented: $showPrivacy) {
                 PrivacyView().vessSheetPush("Privacy", onClose: { dismiss() })
             }
@@ -644,6 +642,10 @@ struct VESSPlusView: View {
 /// layout starts a navigation update that never ends (the app hangs).
 private struct PlusScroll<Top: View, Rest: View>: View {
     let showsHero: Bool
+    /// The header's ✕ and Restore. The header lives here, not on the
+    /// paywall, so it can drop its title while the photo is on screen.
+    let close: () -> Void
+    let restore: AnyView
     @ViewBuilder let top: Top
     @ViewBuilder let rest: Rest
     /// Where the title block starts on the screen (in the window: the
@@ -699,6 +701,9 @@ private struct PlusScroll<Top: View, Rest: View>: View {
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: {
             visibleBottom = $0
         }
+        // Content scrolls under ✕ and Restore with the bar material. No
+        // "UMEVA+" over the photo: it would sit on the figure.
+        .vessSheetHeader("UMEVA+", leading: .close(close), trailing: restore, showsTitle: heroSpace == 0)
     }
 }
 

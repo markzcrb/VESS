@@ -29,6 +29,10 @@ struct VESSSheetHeader: View {
     /// proposal (opt-in, no sheet uses it yet): `.titleL`, the Title role
     /// for sheet titles in the design language.
     var titleStyle: VESSTextStyle = .labelCaps
+    /// `false` hides the title on screen while something behind the header
+    /// carries the page (the paywall's photo); it comes back with the bar
+    /// once content scrolls under it. VoiceOver always gets it.
+    var showsTitle = true
 
     /// How far the iPadOS window controls reach into the top-leading corner
     /// (zero on iPhone and wherever the header doesn't touch the corner).
@@ -38,7 +42,8 @@ struct VESSSheetHeader: View {
         ZStack {
             Text(title)
                 .vessTextStyle(titleStyle)
-                .foregroundStyle(VESSColor.text)
+                // Clear rather than hidden: VoiceOver still finds it.
+                .foregroundStyle(showsTitle || isScrolled ? VESSColor.text : .clear)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .accessibilityAddTraits(.isHeader)
@@ -124,8 +129,10 @@ extension View {
     /// content starts under it and scrolls under it with the material),
     /// and hides the navigation bar it replaces.
     func vessSheetHeader(_ title: LocalizedStringResource, leading: VESSSheetHeader.Leading,
-                         trailing: AnyView? = nil, titleStyle: VESSTextStyle = .labelCaps) -> some View {
-        modifier(VESSSheetHeaderModifier(title: title, leading: leading, trailing: trailing, titleStyle: titleStyle))
+                         trailing: AnyView? = nil, titleStyle: VESSTextStyle = .labelCaps,
+                         showsTitle: Bool = true) -> some View {
+        modifier(VESSSheetHeaderModifier(title: title, leading: leading, trailing: trailing, titleStyle: titleStyle,
+                                         showsTitle: showsTitle))
     }
 
     /// A screen pushed inside a sheet's NavigationStack: the sheet header
@@ -178,6 +185,7 @@ private struct VESSSheetHeaderModifier: ViewModifier {
     let leading: VESSSheetHeader.Leading
     let trailing: AnyView?
     let titleStyle: VESSTextStyle
+    let showsTitle: Bool
     @State private var isScrolled = false
 
     func body(content: Content) -> some View {
@@ -187,7 +195,7 @@ private struct VESSSheetHeaderModifier: ViewModifier {
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 VESSSheetHeader(title: title, leading: leading, isScrolled: isScrolled, trailing: trailing,
-                                titleStyle: titleStyle)
+                                titleStyle: titleStyle, showsTitle: showsTitle)
             }
             .toolbar(.hidden, for: .navigationBar)
     }
