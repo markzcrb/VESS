@@ -109,7 +109,7 @@ struct ProductCheckView: View {
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
             }
-            VESSTextLink(title: "How it's calculated") { showScore = true }
+            VESSCapsuleButton(title: "How it's calculated") { showScore = true }
                 .accessibilityIdentifier("productCheck.howCalculated")
         }
     }

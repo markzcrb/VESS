@@ -315,13 +315,10 @@ struct HowItsCalculatedLink: View {
             SourcesView(focus: anchor)
                 .vessSheetPush("Sources and methods", in: sheetPush)
         } label: {
-            Text("How it's calculated")
-                .vessTextStyle(.labelCapsLink)
-                .foregroundStyle(VESSColor.accent)
-                .frame(minHeight: VESSHitTarget.minimum, alignment: .leading)
-                .contentShape(Rectangle())
+            VESSCapsuleLabel(title: "How it's calculated")
         }
         .buttonStyle(.plain)
+        .accessibilityShowsLargeContentViewer { Text("How it's calculated") }
         .accessibilityIdentifier("howCalculated.\(anchor.rawValue)")
     }
 }
