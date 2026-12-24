@@ -4,7 +4,8 @@ import SwiftUI
 
 /// How rows in a `VESSRowGroup` or `VESSCardGroup` are drawn. Hairline by
 /// default; `.cards` puts each row on its own card (`settings-rows.png`) for
-/// settings, navigation, value, toggle and selection rows outside Today.
+/// settings, navigation, value, toggle and selection rows outside Today, and
+/// on Today for the Energy, Protein, Fibre, Hydration, Habits and Cycle rows.
 enum VESSRowStyle: Sendable {
     case hairline, cards
 }
@@ -118,8 +119,9 @@ extension View {
 // MARK: - Hairline list
 
 /// A list of rows separated by hairlines, set directly on the page: data
-/// tables, timelines and Today. Settings, navigation, value, toggle and
-/// selection rows outside Today are one card per row instead
+/// tables, timelines and the rest of Today. Settings, navigation, value,
+/// toggle and selection rows outside Today, and Today's metric, Habits and
+/// Cycle rows, are one card per row instead
 /// (`settings-rows.png`, Redesign/docs/design-overhaul/04-rows.md).
 struct VESSRowGroup<Content: View>: View {
     /// Leading inset of the separators, so they align with row text.

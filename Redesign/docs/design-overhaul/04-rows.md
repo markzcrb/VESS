@@ -1,6 +1,6 @@
 # Rows: which screens take the card row style
 
-Reference: `Redesign/References/components/settings-rows.png`. Each settings, navigation, value, toggle or selection row becomes its own card (8 pt apart, no hairlines). Data tables, timelines, status and metric rows, strength set rows and everything under Today stay hairline.
+Reference: `Redesign/References/components/settings-rows.png`. Each settings, navigation, value, toggle or selection row becomes its own card (8 pt apart, no hairlines). Data tables, timelines, status and metric rows, strength set rows and the rest of Today stay hairline. Exception (2026-12-24, Mark): on Today the Energy, Protein, Fibre and Hydration rows, the Habits row and the Cycle row are cards; their section headers stay tracked caps.
 
 Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGroup` (grep of `VESS/`, at 675c4f0). **Mixed** means the file has both kinds: only the groups named convert.
 
@@ -29,9 +29,9 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Add/AddSupplementsContent.swift | keep | Tap-to-log status rows and an in-sheet catalogue |
 | Add/MenuScanViews.swift | keep | Dish list and dish facts are data |
 | Coach/CoachView.swift | keep (sheet) | "What Coach sees" is a navigation row, but in a card-toned sheet |
-| Cycle/CycleView.swift | mixed | "Log today" value rows convert; recent and all cycles keep (data) |
+| Cycle/CycleView.swift | mixed | "Log today" value rows convert, and Today's Cycle row is a card (exception); recent and all cycles keep (data) |
 | Habits/AddHabitSheet.swift | keep | In-sheet suggestion picker, a table of one-tap items |
-| Habits/HabitsView.swift | keep | Today's habits are status rows |
+| Habits/HabitsView.swift | mixed | Today's Habits row on Today is a card (exception); the habit list keeps (status rows) |
 | Health/HealthComponents.swift | convert | "Apple Health isn't sharing … Check access" is a navigation row |
 | Health/HealthViews.swift | mixed | Sleep target setting row converts; Health hub status list, sleep stages and heart readings keep (status and metric) |
 | Insights/InsightsView.swift | convert | Explore rows are navigation rows |
@@ -79,7 +79,7 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Today/EnergyDetailView.swift | keep | Today is locked |
 | Today/FuelInfoSheet.swift | keep | Today is locked |
 | Today/FuelView.swift | keep | Today is locked |
-| Today/TodaySections.swift | keep | Today is locked |
+| Today/TodaySections.swift | mixed | Energy, Protein, Fibre and Hydration rows are cards (exception); the rest of Today keeps |
 
 ## Counts
 
