@@ -31,20 +31,23 @@ struct VESSHabitRow: View {
     var spokenWeek: Text?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.vessRowStyle) private var rowStyle
     @ScaledMetric(relativeTo: .caption) private var dotSize: CGFloat = 8
 
     var body: some View {
         let isStacked = dynamicTypeSize.isAccessibilitySize
+        // On a card (Habits): the card row's type, insets and height.
+        let isCard = rowStyle == .cards
 
         // At accessibility sizes the toggle stays beside the title.
         HStack(alignment: isStacked ? .top : .center, spacing: VESSSpacing.md) {
             toggle
             VStack(alignment: .leading, spacing: 2) {
                 title
-                    .vessTextStyle(.bodyM)
+                    .vessTextStyle(isCard ? .rowCardTitle : .bodyM)
                     .foregroundStyle(VESSColor.text)
                 subtitle
-                    .vessTextStyle(.bodyS)
+                    .vessTextStyle(isCard ? .rowCardSubtitle : .bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
                     .lineLimit(isStacked ? nil : 1)
                 if isStacked {
@@ -57,8 +60,9 @@ struct VESSHabitRow: View {
                 week
             }
         }
-        .padding(.vertical, VESSSpacing.md)
-        .frame(minHeight: VESSSize.rowHeight)
+        .padding(.vertical, isCard ? VESSSpacing.sm : VESSSpacing.md)
+        .frame(minHeight: isCard ? nil : VESSSize.rowHeight)
+        .vessRowCardInsets(hasSubtitle: true)
     }
 
     private var toggle: some View {

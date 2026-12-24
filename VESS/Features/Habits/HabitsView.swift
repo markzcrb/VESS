@@ -67,6 +67,8 @@ struct HabitsView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
+            // Every header in sentence case, with the card rows of today's list.
+            .vessSentenceCaseHeaders()
         }
         .vessSwipeActionsGroup()
         .vessScreenBackground(.fuel)
@@ -168,6 +170,8 @@ struct HabitsView: View {
 
     private func todayList(_ habits: [Habit], now: Date, log: HabitRules.Log) -> some View {
         HabitTodayList(habits: habits, now: now, log: log, onEdit: { showEdit = true }, swipesToDelete: true)
+            // Each habit its own card; the Add sheet's list stays hairline.
+            .vessRowStyle(.cards)
     }
 }
 
@@ -186,13 +190,14 @@ struct HabitTodayList: View {
     /// sideways swipe changes the type.
     var swipesToDelete = false
 
+    @Environment(\.vessRowStyle) private var rowStyle
     @State private var showError = false
 
     private let calendar = Calendar.current
 
     var body: some View {
         let listed = habits.filter { HabitRules.isListed($0, on: now, today: now, log: log, calendar: calendar) }
-        return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+        return VStack(alignment: .leading, spacing: rowStyle == .cards ? VESSRowCard.headerBelow : VESSSpacing.xxs) {
             if let onEdit {
                 VESSSectionHeader(title: "Today", actionTitle: "Edit", action: onEdit)
             } else {
