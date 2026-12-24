@@ -84,7 +84,7 @@ struct MyFoodsView: View {
 }
 
 /// One saved collection as a pushed screen: the editorial title and the
-/// count, then the hairline list of its foods (rows fade and rise in), or the
+/// count, then its foods as card rows (they fade and rise in), or the
 /// empty state with its action, as Pantry's.
 private struct SavedFoodsList<Row: View>: View {
     typealias Action = (title: LocalizedStringResource, route: FoodRoute?)
@@ -142,12 +142,13 @@ private struct SavedFoodsList<Row: View>: View {
                         }
                         .vessRowAppear(index: 0)
                         VStack(spacing: VESSSpacing.lg) {
+                            // Each food its own card, as in the diary.
                             VESSRowGroup(staggered: true) {
                                 ForEach(foods) { food in
                                     row(food) { open(.food(food)) }
                                 }
                             }
-                            .vessHairlineBottom()
+                            .vessRowStyle(.cards)
                             if let listAction {
                                 Button(listAction.title) { open(listAction.route) }
                                     .buttonStyle(.vessSecondary)
