@@ -319,10 +319,17 @@ struct DrinksDiarySection: View {
                         // No icon at accessibility sizes: the value needs the width.
                         systemImage: dynamicTypeSize.isAccessibilitySize ? nil : "cup.and.saucer",
                         title: Text("Caffeine"),
-                        subtitle: logs.last(where: { $0.caffeineMilligrams > 0 }).map { Text("Last at \(VESSFormat.time($0.loggedAt))") },
-                        // No-break spaces: "36 of 400 mg" never splits.
-                        value: Text("\(VESSFormat.grams(caffeine))\u{00A0}of\u{00A0}\(VESSFormat.grams(caffeineLimit))\u{00A0}mg")
-                    )
+                        subtitle: logs.last(where: { $0.caffeineMilligrams > 0 }).map { Text("Last at \(VESSFormat.time($0.loggedAt))") }
+                    ) {
+                        // No-break spaces: "36 of 400 mg" never splits; on
+                        // the narrower card at accessibility sizes it shrinks
+                        // to one line instead.
+                        Text("\(VESSFormat.grams(caffeine))\u{00A0}of\u{00A0}\(VESSFormat.grams(caffeineLimit))\u{00A0}mg")
+                            .vessTextStyle(.rowCardValue)
+                            .foregroundStyle(VESSColor.secondaryText)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                    }
                 }
                 .buttonStyle(.plain)
                 .vessRowCardBackground()
