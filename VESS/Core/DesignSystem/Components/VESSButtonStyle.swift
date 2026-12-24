@@ -188,6 +188,23 @@ struct VESSCapsuleButton: View {
     var variant: VESSIconButton.Variant = .standard
     let action: () -> Void
 
+    var body: some View {
+        Button(role: role, action: action) {
+            VESSCapsuleLabel(title: title, size: size, isDestructive: role == .destructive, variant: variant)
+        }
+        .buttonStyle(.plain)
+        .accessibilityShowsLargeContentViewer { Text(title) }
+    }
+}
+
+/// `VESSCapsuleButton`'s look, for a `NavigationLink` label (HabitsView's
+/// Sober). Add `.buttonStyle(.plain)` and the Large Content Viewer on the link.
+struct VESSCapsuleLabel: View {
+    let title: LocalizedStringResource
+    var size: VESSCapsuleButton.Size = .regular
+    var isDestructive = false
+    var variant: VESSIconButton.Variant = .standard
+
     @Environment(\.isEnabled) private var isEnabled
     @ScaledMetric(relativeTo: .body) private var height = VESSSize.iconButton
     @ScaledMetric(relativeTo: .body) private var smallHeight = VESSSize.capsuleButtonSmall
@@ -197,22 +214,18 @@ struct VESSCapsuleButton: View {
         let visualHeight = size == .small
             ? min(smallHeight, VESSSize.capsuleButtonSmall * 1.4)
             : min(height, VESSSize.iconButton * 1.4)
-        Button(role: role, action: action) {
-            Text(title)
-                .vessTextStyle(size == .small ? .bodyS : .bodyMStrong)
-                .fontWeight(.semibold)
-                .foregroundStyle(role == .destructive ? VESSColor.criticalText : VESSColor.text)
-                .lineLimit(1)
-                .padding(.horizontal, size == .small ? VESSSpacing.sm : VESSSpacing.md)
-                .frame(minWidth: visualHeight, minHeight: visualHeight)
-                .modifier(VESSIconButtonSurface(variant: variant, shape: Capsule()))
-                .opacity(isEnabled ? 1 : 0.4)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityShowsLargeContentViewer { Text(title) }
+        Text(title)
+            .vessTextStyle(size == .small ? .bodyS : .bodyMStrong)
+            .fontWeight(.semibold)
+            .foregroundStyle(isDestructive ? VESSColor.criticalText : VESSColor.text)
+            .lineLimit(1)
+            .padding(.horizontal, size == .small ? VESSSpacing.sm : VESSSpacing.md)
+            .frame(minWidth: visualHeight, minHeight: visualHeight)
+            .modifier(VESSIconButtonSurface(variant: variant, shape: Capsule()))
+            .opacity(isEnabled ? 1 : 0.4)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+            .contentShape(Rectangle())
     }
 }
 
