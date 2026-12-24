@@ -273,7 +273,7 @@ struct VESSPlusView: View {
                 if reminders.canRemind {
                     step("bell", inDays(reminderDay), Text("We remind you the trial is ending"))
                 } else {
-                    step("calendar", inDays(reminderDay), Text("Cancel anytime in Settings before day \(trial.days)"))
+                    step("calendar", inDays(reminderDay), Text("Cancel in Settings at least 24 hours before the trial ends"))
                 }
             }
             step("checkmark.seal", inDays(trial.days),

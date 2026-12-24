@@ -22,6 +22,9 @@
     "Billed yearly" : {
 
     },
+    "Cancel in Settings at least 24 hours before the trial ends" : {
+
+    },
     "^[%lld day](inflect: true) free, then %@ a year. Renews automatically." : {
 
     },
@@ -3473,9 +3476,6 @@
 
     },
     "Cancel" : {
-
-    },
-    "Cancel anytime in Settings before day %lld" : {
 
     },
     "Cannabis" : {
