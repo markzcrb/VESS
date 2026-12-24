@@ -143,13 +143,14 @@ struct AddDrinkSheet: View {
                 showToday = true
             }
         }
-        .onAppear {
+        // A task, so a sheet that goes before it fires (the prewarm) never
+        // uses it up.
+        .task {
             guard PushDemo.opensMoreDrinks, embedded, !isPrewarm, !PushDemo.openedMoreDrinks else { return }
+            await PushDemo.wait(2)
+            guard !Task.isCancelled else { return }
             PushDemo.openedMoreDrinks = true
-            Task {
-                await PushDemo.wait(1)
-                showMore = true
-            }
+            showMore = true
         }
         .onAppear {
             guard PushDemo.isOn, embedded, !PushDemo.startedDrink else { return }
