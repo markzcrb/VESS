@@ -423,32 +423,17 @@ struct VESSRowIcon: View {
     var weight: Font.Weight = .regular
 
     @ScaledMetric(relativeTo: .body) private var width = VESSSize.rowIcon
-    @Environment(\.vessRowStyle) private var rowStyle
 
     var body: some View {
+        // Card rows keep the outlined symbol, as hairline rows do.
         // Wide symbols such as "fish" scale down to the same column as the rest.
         (assetName.map { Image($0) } ?? Image(systemName: systemImage))
             .resizable()
             .scaledToFit()
-            // Card rows use the filled symbol where there is one ("bell.fill").
-            .modifier(CardRowSymbolFill(isActive: rowStyle == .cards))
             .fontWeight(weight)
             .foregroundStyle(tint)
             .frame(width: width, height: width)
             .accessibilityHidden(true)
-    }
-}
-
-/// `.fill` on a card row's icon; hairline icons are left untouched.
-private struct CardRowSymbolFill: ViewModifier {
-    let isActive: Bool
-
-    func body(content: Content) -> some View {
-        if isActive {
-            content.symbolVariant(.fill)
-        } else {
-            content
-        }
     }
 }
 
