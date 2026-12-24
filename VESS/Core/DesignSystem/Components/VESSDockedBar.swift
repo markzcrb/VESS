@@ -147,7 +147,9 @@ struct VESSStatTile: View {
                 caption
                     .vessTextStyle(.caption)
                     .foregroundStyle(VESSColor.secondaryText)
-                    .lineLimit(1)
+                    // Stacked, a long caption ("Bodyweight · 3 of 12 sets") wraps.
+                    .lineLimit(fits ? 1 : 2)
+                    .fixedSize(horizontal: false, vertical: !fits)
             }
         }
         .fixedSize(horizontal: fits, vertical: false)
