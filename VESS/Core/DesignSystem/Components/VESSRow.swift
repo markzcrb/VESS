@@ -613,6 +613,8 @@ struct VESSMetricRow: View {
             }
         }
         .frame(minHeight: VESSSize.rowHeight)
+        // A card's insets in the card row style (Today's breakdown).
+        .vessRowCardInsets(hasSubtitle: false)
         .accessibilityElement(children: .combine)
     }
 }

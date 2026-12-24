@@ -458,15 +458,18 @@ struct TodayHabitsRow: View {
         let status = HabitRules.status(habits, on: now, today: now, log: log, calendar: calendar)
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             VESSSectionHeader(title: "Habits")
-            Button {
-                action()
-            } label: {
-                VESSListRow(title: Text("\(status.done) of \(status.listed) today"), subtitle: HabitCopy.remaining(status, now: now, calendar: calendar))
-                    .contentShape(Rectangle())
+            // One card, as Today's metric rows; the header stays caps.
+            VESSRowGroup {
+                Button {
+                    action()
+                } label: {
+                    VESSListRow(title: Text("\(status.done) of \(status.listed) today"), subtitle: HabitCopy.remaining(status, now: now, calendar: calendar))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("today.habits")
             }
-            .buttonStyle(.plain)
-            .vessHairlineBottom()
-            .accessibilityIdentifier("today.habits")
+            .vessRowStyle(.cards)
         }
     }
 }

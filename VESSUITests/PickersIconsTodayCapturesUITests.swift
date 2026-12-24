@@ -48,6 +48,21 @@ final class PickersIconsTodayCapturesUITests: XCTestCase {
         }
     }
 
+    /// Today's Habits and Cycle rows, which show only with habits
+    /// (`-habitsDemo`) and cycle tracking on (`-cycleOn`).
+    @MainActor
+    func testTodayHabitsCycle() throws {
+        for look in Self.looks {
+            let app = launch(look, ["-habitsDemo", "-cycleOn"])
+            let cycle = app.buttons["today.cycle"].firstMatch
+            XCTAssertTrue(app.buttons["today.breakdown.fibre"].firstMatch.waitForExistence(timeout: 25))
+            for _ in 0..<12 where !cycle.exists || cycle.frame.maxY > app.frame.height * 0.75 { app.swipeUp(velocity: .slow) }
+            XCTAssertTrue(app.buttons["today.habits"].firstMatch.exists)
+            try shot("today-habits-cycle", look.name)
+            app.terminate()
+        }
+    }
+
     /// Add › Drink, the time row tapped: the inline wheel before, the sheet after.
     @MainActor
     func testDrinkTime() throws {

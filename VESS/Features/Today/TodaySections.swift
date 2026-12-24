@@ -289,7 +289,9 @@ struct TodayBreakdown: View {
                 .accessibilityHint("Opens Hydration")
                 .accessibilityIdentifier("today.breakdown.hydration")
             }
-            .vessHairlineBottom()
+            // Each metric its own card (Mark's call for these rows only;
+            // the rest of Today stays hairline).
+            .vessRowStyle(.cards)
             if hasLogged && !trends.isEmpty {
                 VESSLegendChip()
                     .accessibilityIdentifier("today.legend")

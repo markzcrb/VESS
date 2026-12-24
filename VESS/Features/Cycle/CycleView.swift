@@ -487,18 +487,21 @@ struct TodayCycleRow: View {
         let summary = CyclePrediction.summary(store.cycleDays, today: now, calendar: .current)
         VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             VESSSectionHeader(title: "Cycle", actionTitle: onLog == nil ? nil : "Log", action: onLog)
-            Button {
-                action()
-            } label: {
-                VESSListRow(
-                    title: summary.cycleDay.map { Text("Cycle day \($0)") } ?? Text("Cycle"),
-                    subtitle: CycleCopy.nextText(summary)
-                )
-                .contentShape(Rectangle())
+            // One card, as Today's metric rows; the header stays caps.
+            VESSRowGroup {
+                Button {
+                    action()
+                } label: {
+                    VESSListRow(
+                        title: summary.cycleDay.map { Text("Cycle day \($0)") } ?? Text("Cycle"),
+                        subtitle: CycleCopy.nextText(summary)
+                    )
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("today.cycle")
             }
-            .buttonStyle(.plain)
-            .vessHairlineBottom()
-            .accessibilityIdentifier("today.cycle")
+            .vessRowStyle(.cards)
         }
     }
 }
