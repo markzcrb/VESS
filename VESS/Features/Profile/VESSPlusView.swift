@@ -52,6 +52,7 @@ struct VESSPlusView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(ReminderService.self) private var reminders
     @Environment(LocalStore.self) private var store
     @Environment(\.vessOpenCoach) private var openCoach
@@ -85,26 +86,26 @@ struct VESSPlusView: View {
     /// The button, its text and links are pinned under the page except at
     /// accessibility sizes, where they'd fill the screen and end the page.
     private var pinsButton: Bool { !dynamicTypeSize.isAccessibilitySize }
+    /// The photo above the title: dark appearance only, not for a
+    /// subscriber and not at accessibility sizes (it would push the plans
+    /// off the screen).
+    private var showsHero: Bool { colorScheme == .dark && !isSubscribed && pinsButton }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: VESSSpacing.xl) {
-                    if showsTrial, let trial = trial(plan) {
-                        trialHeader(trial)
-                    } else {
-                        header
-                    }
-                    plans
-                    if !pinsButton { action }
-                    // What's included, on the paywall itself (3.1.2).
-                    included
-                    compareRow
-                    terms
+            PlusScroll(showsHero: showsHero) {
+                if showsTrial, let trial = trial(plan) {
+                    trialHeader(trial)
+                } else {
+                    header
                 }
-                .padding(.horizontal, VESSSpacing.md)
-                .padding(.top, VESSSpacing.xs)
-                .padding(.bottom, VESSSpacing.xl)
+                plans
+            } rest: {
+                if !pinsButton { action }
+                // What's included, on the paywall itself (3.1.2).
+                included
+                compareRow
+                terms
             }
             .background(VESSColor.background)
             // An inset, so the bar's height is reserved: the cards and the
@@ -624,6 +625,53 @@ struct VESSPlusView: View {
                 message = String(localized: "Restore didn't go through. Try again in a moment.")
             }
             await refreshEntitlement()
+        }
+    }
+}
+
+/// The paywall's scroll view, with the photo above the title. Its own view,
+/// so measuring the scroll view never updates `VESSPlusView`: that one reads
+/// `dismiss` and declares a push, and on iOS 18 any update of it during
+/// layout starts a navigation update that never ends (the app hangs).
+private struct PlusScroll<Top: View, Rest: View>: View {
+    let showsHero: Bool
+    @ViewBuilder let top: Top
+    @ViewBuilder let rest: Rest
+    /// Where the title block starts on the screen (in the window: the
+    /// paywall is always a full-screen cover), and how far the page is
+    /// scrolled: together, where it starts at rest. The photo reaches up
+    /// from there to the screen's top edge, under the status bar and header.
+    @State private var screenTop: CGFloat = 0
+    @State private var scrolled: CGFloat = 0
+    private var restTop: CGFloat { max(0, screenTop + scrolled) }
+
+    /// The room the photo takes above the title.
+    private var heroSpace: CGFloat { showsHero ? VESSHero.maxSpace : 0 }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+                VStack(alignment: .leading, spacing: VESSSpacing.xl) { top }
+                    .padding(.top, heroSpace)
+                    // Full width, up under the status bar and the header,
+                    // fading out under the title.
+                    .background(alignment: .top) {
+                        if heroSpace > 0 {
+                            VESSHeroImage(name: "PaywallHero",
+                                          height: restTop + heroSpace + VESSHero.titleOverlap)
+                                .padding(.horizontal, -VESSSpacing.md)
+                                .offset(y: -restTop)
+                        }
+                    }
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { screenTop = $0 }
+                rest
+            }
+            .padding(.horizontal, VESSSpacing.md)
+            .padding(.top, VESSSpacing.xs)
+            .padding(.bottom, VESSSpacing.xl)
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, offset in
+            scrolled = offset
         }
     }
 }

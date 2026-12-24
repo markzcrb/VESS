@@ -74,6 +74,16 @@ enum VESSSize {
     static let keyboardDoneBar: CGFloat = 36
 }
 
+/// The photo at the top of a page (`VESSHeroImage`), such as the paywall's.
+enum VESSHero {
+    /// The most room the photo takes above the title, under the header.
+    static let maxSpace: CGFloat = 160
+    /// How far the photo runs under the title before it has faded out.
+    static let titleOverlap: CGFloat = 48
+    /// The share of the photo's height, from the bottom, that fades into the canvas.
+    static let fadeFraction: CGFloat = 0.45
+}
+
 /// Card rows (`.vessRowStyle(.cards)`, `settings-rows.png`): one card per
 /// row, no hairlines. Heights scale with Dynamic Type; insets are from the
 /// card's edge.
