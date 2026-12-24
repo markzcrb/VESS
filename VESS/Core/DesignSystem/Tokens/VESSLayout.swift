@@ -134,11 +134,11 @@ enum VESSRowCard {
 /// inside an exercise card on a 362 pt screen. PREVIOUS takes what is left.
 enum VESSSetTable {
     static let rowHeight: CGFloat = 48
-    /// Input pills and the ✓ button.
-    static let cellHeight: CGFloat = 36
-    static let setColumn: CGFloat = 36
-    /// The round badge with the set number.
-    static let setBadge: CGFloat = 28
+    /// The weight and reps fields: outlined, a full hit target tall.
+    static let fieldHeight: CGFloat = VESSHitTarget.minimum
+    static let setColumn: CGFloat = fieldHeight
+    /// The outlined circle with the set number, as tall as the fields.
+    static let setBadge: CGFloat = fieldHeight
     static let weightColumn: CGFloat = 72
     static let repsColumn: CGFloat = 64
     static let checkSize: CGFloat = 36

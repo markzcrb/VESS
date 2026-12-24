@@ -210,8 +210,8 @@ private struct StrengthSetHeader: View {
     }
 }
 
-/// One set: number (or W) in a round badge, Previous, weight and reps pills and ✓. Done sets
-/// sit on a green tint; a new best gets its pill underneath. Swipe left to
+/// One set: number (or W) in an outlined circle, Previous, outlined weight and reps
+/// fields and ✓. Done sets drop the outlines and sit on a green tint; a new best gets its pill underneath. Swipe left to
 /// delete, long-press to toggle warm-up.
 private struct StrengthSetRow: View {
     let set: SetEntry
@@ -302,7 +302,7 @@ private struct StrengthSetRow: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(width: VESSSetTable.setBadge, height: VESSSetTable.setBadge)
-            .background(Circle().fill(set.isDone ? Color.clear : VESSColor.fill))
+            .overlay { if !set.isDone { Circle().strokeBorder(VESSColor.divider, lineWidth: VESSSize.hairline) } }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(setName)
@@ -400,7 +400,7 @@ private struct StrengthNumberField: View {
 
     @State private var text = ""
     @FocusState private var isFocused: Bool
-    @ScaledMetric(relativeTo: .title3) private var height = VESSSetTable.cellHeight
+    @ScaledMetric(relativeTo: .title3) private var height = VESSSetTable.fieldHeight
 
     var body: some View {
         let shape = Capsule()
@@ -422,10 +422,15 @@ private struct StrengthNumberField: View {
             }
             .padding(.horizontal, VESSSpacing.xxs)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(isDone && !isFocused ? Color.clear : VESSColor.fill, in: shape)
-            .overlay { if isFocused { shape.strokeBorder(VESSColor.borderStrong, lineWidth: 1) } }
-            // The 36 pt box inside a 44 pt target.
-            .padding(.vertical, max(0, (VESSHitTarget.minimum - height) / 2))
+            // Open: a hairline outline, no fill; done: neither (the row's
+            // tint is the state); focused: the stronger outline.
+            .overlay {
+                if isFocused {
+                    shape.strokeBorder(VESSColor.borderStrong, lineWidth: VESSSize.hairline)
+                } else if !isDone {
+                    shape.strokeBorder(VESSColor.divider, lineWidth: VESSSize.hairline)
+                }
+            }
             .contentShape(Rectangle())
             .onTapGesture { isFocused = true }
             .accessibilityValue(text.isEmpty ? Text(verbatim: placeholderIsValue ? placeholder : "") : Text(verbatim: text))
