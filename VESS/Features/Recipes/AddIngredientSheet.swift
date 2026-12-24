@@ -311,7 +311,8 @@ struct AddIngredientSheet: View {
                     resultRow(IngredientChoice(kind: .pantry(item, match)), subtitle: pantrySubtitle(item, match: match), pantryItem: match == nil ? item : nil)
                 }
             }
-            .vessHairlineBottom()
+            // Each result its own card, as the Add sheet's food search.
+            .vessRowStyle(.cards)
             if productsFailed && source == .all && trimmed.count >= 3 {
                 Text("Open Food Facts can't be reached right now, so only generic foods and your pantry are shown.")
                     .vessTextStyle(.caption)
@@ -341,15 +342,19 @@ struct AddIngredientSheet: View {
         if showsMore { showMoreRow("Show more products") { moreBrands = true } }
     }
 
+    /// A link between the cards, not a card: no card behind it, its text
+    /// where a header's would be.
     private func showMoreRow(_ title: LocalizedStringResource, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .vessTextStyle(.labelCapsLink)
                 .foregroundStyle(VESSColor.accent)
                 .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum, alignment: .leading)
+                .padding(.leading, VESSRowCard.headerInset)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .containerValue(\.vessDrawsOwnRowCard, true)
     }
 
     private func pantryItems(_ query: String) -> [InventoryItem] {
@@ -377,11 +382,11 @@ struct AddIngredientSheet: View {
             layout {
                 VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                     Text(choice.name)
-                        .vessTextStyle(.bodyM)
+                        .vessTextStyle(.rowCardTitle)
                         .foregroundStyle(VESSColor.text)
                         .fixedSize(horizontal: false, vertical: true)
                     subtitle
-                        .vessTextStyle(.bodyS)
+                        .vessTextStyle(.rowCardSubtitle)
                         .foregroundStyle(VESSColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                     if let pantryItem {
@@ -400,14 +405,16 @@ struct AddIngredientSheet: View {
                 }
                 if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: VESSSpacing.sm) }
                 if let per100 = choice.per100 {
-                    Text("\(VESSFormat.calories(per100.calories))\u{00A0}kcal")
-                        .vessTextStyle(.bodyM)
-                        .foregroundStyle(VESSColor.secondaryText)
-                        .monospacedDigit()
+                    // The diary's value: "72" large, "kcal" small.
+                    let calories = VESSFormat.calories(per100.calories)
+                    VESSNumberWithUnit(String(localized: "\(calories)\u{00A0}kcal"), numbers: [calories],
+                                       style: .rowCardValue, stacksAtAccessibilitySizes: false)
+                        .layoutPriority(1)
                 }
             }
             .padding(.vertical, VESSSpacing.sm)
-            .frame(maxWidth: .infinity, minHeight: VESSSize.rowHeight, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .vessRowCardInsets(hasSubtitle: true)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
