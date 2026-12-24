@@ -61,9 +61,22 @@ struct PlusPlanCopy: Equatable {
         billing == .yearly ? String(localized: "per year") : String(localized: "per month")
     }
 
-    /// The plain line under the button: "7 days free, then 39,99 € a year",
-    /// or without a trial "Billed yearly. Cancel any time in Settings.".
-    var summaryLine: String { trialLine ?? billingLine }
+    /// The plain line under the button, with the full price per period and
+    /// that it renews (App Review 3.1.2, next to the button):
+    /// "7 days free, then 39,99 € a year. Renews automatically.", or without
+    /// a trial "39,99 € a year. Renews automatically.".
+    var summaryLine: String {
+        switch (billing, trial) {
+        case (.yearly, let trial?):
+            Self.inflected("^[\(trial.days) day](inflect: true) free, then \(price) a year. Renews automatically.")
+        case (.yearly, nil):
+            String(localized: "\(price) a year. Renews automatically.")
+        case (.monthly, let trial?):
+            Self.inflected("^[\(trial.days) day](inflect: true) free, then \(price) a month. Renews automatically.")
+        case (.monthly, nil):
+            String(localized: "\(price) a month. Renews automatically.")
+        }
+    }
 
     /// "Start free trial", or without one "Subscribe for 39,99 €/year"
     /// (the price as StoreKit formats it).
