@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Finish (W01): the session just saved (`StrengthSessionEngine.finish()`),
-/// in numbers. The name and date, four tiles, the exercises with their best
-/// sets (new bests tagged) and the energy estimate. It takes W01's place; Done closes it,
+/// in numbers. The name and date, the duration, two tiles, the exercises
+/// with their best sets (new bests tagged) and the energy estimate. It takes W01's place; Done closes it,
 /// Share makes the card, the trash deletes the saved session.
 struct StrengthSummarySheet: View {
     let summary: WorkoutSummary
@@ -42,7 +42,7 @@ struct StrengthSummarySheet: View {
 
                     if let kilocalories = StrengthActivity.estimatedKilocalories(duration: summary.duration,
                                                                                  weightKilograms: store.profile?.weightKilograms) {
-                        StrengthSummaryEnergyCard(kilocalories: kilocalories) { showInfo = true }
+                        StrengthSummaryEnergySection(kilocalories: kilocalories) { showInfo = true }
                     }
 
                     // Step 4: "Save as template" goes here, above Done.
@@ -115,8 +115,9 @@ struct StrengthSummarySheet: View {
 // MARK: - Header card
 
 /// "Strength workout" (or the session's own name, such as "Upper body"),
-/// the date line "Thursday, 10 Dec · 3:39 PM", and four tiles: duration,
-/// start time, volume and sets. Two columns; one at accessibility sizes.
+/// the date line "Thursday, 10 Dec · 3:39 PM", the duration as the one
+/// headline number, and two tiles: volume and sets. Side by side; one
+/// column at accessibility sizes.
 private struct StrengthSummaryHeaderCard: View {
     let summary: WorkoutSummary
     let display: StrengthDisplay
@@ -138,15 +139,27 @@ private struct StrengthSummaryHeaderCard: View {
                 }
                 .accessibilityElement(children: .combine)
 
+                duration
+
                 Grid(alignment: .topLeading, horizontalSpacing: VESSSpacing.xs, verticalSpacing: VESSSpacing.xs) {
                     if dynamicTypeSize.isAccessibilitySize {
                         ForEach(tiles) { tile in GridRow { tile } }
                     } else {
                         GridRow { tiles[0]; tiles[1] }
-                        GridRow { tiles[2]; tiles[3] }
                     }
                 }
         }
+    }
+
+    /// "52 min", the number large and the unit smaller.
+    private var duration: some View {
+        let phrase = StrengthDisplay.duration(summary.duration)
+        return VESSNumberWithUnit(phrase, numbers: phrase.matches(of: /\d+/).map { String($0.output) }, style: .displayL)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Duration"))
+            .accessibilityValue(Text(verbatim: phrase))
+            .accessibilityIdentifier("strength.summary.duration")
     }
 
     /// A session started without a name is called "Strength": it reads
@@ -159,8 +172,6 @@ private struct StrengthSummaryHeaderCard: View {
 
     private var tiles: [StrengthSummaryTile] {
         [
-            StrengthSummaryTile(id: "duration", label: "Duration", value: StrengthDisplay.duration(summary.duration)),
-            StrengthSummaryTile(id: "start", label: "Start", value: VESSFormat.time(summary.date)),
             summary.isBodyweightOnlyWithoutWeight
                 ? StrengthSummaryTile(id: "volume", label: "Volume", value: "—", caption: "Bodyweight")
                 : StrengthSummaryTile(id: "volume", label: "Volume", value: display.volume(summary.totalVolumeKg)),
@@ -171,7 +182,7 @@ private struct StrengthSummaryHeaderCard: View {
     }
 }
 
-/// One of the four tiles: its own card, a caps label over a large rounded
+/// One of the two tiles: its own card, a caps label over a large rounded
 /// value (as W01's tiles and hero clock).
 private struct StrengthSummaryTile: View, Identifiable {
     let id: String
@@ -209,36 +220,50 @@ private struct StrengthSummaryTile: View, Identifiable {
 
 // MARK: - Energy
 
+/// The "Energy" header with "How we count" on its right, over the card
 /// "≈ 310 kcal · Estimate", from the same estimate as Activity. Only with a
-/// body weight; the info button says how it's counted.
-private struct StrengthSummaryEnergyCard: View {
+/// body weight.
+private struct StrengthSummaryEnergySection: View {
     let kilocalories: Double
     let showInfo: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        VESSCard {
-            HStack(alignment: .center, spacing: VESSSpacing.md) {
-                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                    Text("Energy")
-                        .vessTextStyle(.labelCaps)
-                        .foregroundStyle(VESSColor.secondaryText)
-                    Text(verbatim: "≈\u{00A0}\(value)\u{00A0}" + String(localized: "kcal"))
-                        .vessTextStyle(.numberRow)
-                        .foregroundStyle(VESSColor.text)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Text("Estimate")
-                        .vessTextStyle(.bodyS)
-                        .foregroundStyle(VESSColor.secondaryText)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("Energy"))
-                .accessibilityValue(Text("About \(value) kilocalories, an estimate",
-                                         comment: "VoiceOver: the workout summary's energy estimate, such as About 310 kilocalories, an estimate."))
-                Spacer(minLength: 0)
-                VESSIconButton(systemImage: "info", label: "How we count", action: showInfo)
+        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            // At accessibility sizes the link goes under the title, as in
+            // VESSSectionHeader, so neither breaks mid-word.
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: VESSSpacing.md))
+            layout {
+                VESSSectionHeader(title: "Energy")
+                Button("How we count", action: showInfo)
+                    .buttonStyle(.vessQuiet)
+                    .layoutPriority(1)
                     .accessibilityIdentifier("strength.summary.energy.info")
             }
+            card
+        }
+    }
+
+    private var card: some View {
+        VESSCard {
+            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                Text(verbatim: "≈\u{00A0}\(value)\u{00A0}" + String(localized: "kcal"))
+                    .vessTextStyle(.numberRow)
+                    .foregroundStyle(VESSColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text("Estimate")
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(VESSColor.secondaryText)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Energy"))
+            .accessibilityValue(Text("About \(value) kilocalories, an estimate",
+                                     comment: "VoiceOver: the workout summary's energy estimate, such as About 310 kilocalories, an estimate."))
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityIdentifier("strength.summary.energy")
     }
