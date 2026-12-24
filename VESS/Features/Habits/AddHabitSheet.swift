@@ -106,6 +106,9 @@ struct AddHabitSheet: View {
                 // The pinned button's height plus spacing, so "Delete habit"
                 // scrolls fully clear of it at every text size.
                 .padding(.bottom, pinnedInset)
+                // The suggestions are cards, so every header on the sheet
+                // converts with them (rows and headers together).
+                .vessSentenceCaseHeaders()
             }
             .scrollDismissesKeyboard(.interactively)
             .background(VESSColor.card)
