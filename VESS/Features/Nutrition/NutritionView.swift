@@ -125,8 +125,8 @@ struct NutritionView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
-            // Meal and drink headers in sentence case; the logged items stay
-            // a hairline list.
+            // Meal and drink headers in sentence case; the logged items are
+            // card rows (MealDiarySection, DrinksDiarySection).
             .vessSentenceCaseHeaders()
         }
         #if DEBUG

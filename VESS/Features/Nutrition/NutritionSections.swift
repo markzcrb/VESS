@@ -159,7 +159,7 @@ struct DiaryTotals: View {
 
 // MARK: - Meal
 
-/// One meal: header, its items as a hairline list, then "Add to …". An
+/// One meal: header, its items as card rows, then "Add to …". An
 /// empty meal shows its usual time and what's left instead of items.
 struct MealDiarySection: View {
     let meal: MealType
@@ -185,13 +185,15 @@ struct MealDiarySection: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
+                // Each item its own card (settings-rows.png); a swipe
+                // reveals inside the card's shape.
                 VESSRowGroup {
                     ForEach(entries) { entry in
                         row(for: entry)
                     }
                 }
+                .vessRowStyle(.cards)
                 .vessListChanges(entries.map(\.id))
-                .vessHairlineBottom()
                 .vessSwipeListTransition()
             }
 
