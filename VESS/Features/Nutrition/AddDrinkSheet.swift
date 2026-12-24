@@ -803,14 +803,16 @@ enum DrinkTime {
     }
 }
 
-/// "Time · Now · 18:40 ›" (G01); opens a wheel to change it.
+/// "Time · Now · 18:40 ›" (G01); opens the time sheet (`VESSDateSheet`)
+/// to change it. The time changes only on Save.
 struct DrinkTimeRow: View {
     @Binding var time: Date
+    /// Whether the time sheet is shown (a caller may open it, as Add
+    /// workout's "Earlier today" does).
     @Binding var isExpanded: Bool
     let range: ClosedRange<Date>
     var identifier = "addDrink.time"
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -819,50 +821,44 @@ struct DrinkTimeRow: View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.xxs))
             : AnyLayout(HStackLayout(spacing: VESSSpacing.xs))
-        VStack(spacing: 0) {
-            Button {
-                withAnimation(reduceMotion ? nil : VESSMotion.selection) { isExpanded.toggle() }
-            } label: {
-                layout {
-                    Text("Time")
-                        .vessTextStyle(.bodyM)
-                        .foregroundStyle(VESSColor.text)
-                        .fixedSize()
-                    if !dynamicTypeSize.isAccessibilitySize {
-                        Spacer(minLength: VESSSpacing.sm)
-                    }
-                    Group {
-                        if abs(time.timeIntervalSince(AppClock.now)) < 60 {
-                            Text("Now · \(VESSFormat.time(time))")
-                        } else {
-                            Text(VESSFormat.time(time))
-                        }
-                    }
+        Button {
+            isExpanded = true
+        } label: {
+            layout {
+                Text("Time")
                     .vessTextStyle(.bodyM)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    if !dynamicTypeSize.isAccessibilitySize {
-                        Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(VESSColor.tertiaryText)
-                            .accessibilityHidden(true)
+                    .foregroundStyle(VESSColor.text)
+                    .fixedSize()
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Spacer(minLength: VESSSpacing.sm)
+                }
+                Group {
+                    if abs(time.timeIntervalSince(AppClock.now)) < 60 {
+                        Text("Now · \(VESSFormat.time(time))")
+                    } else {
+                        Text(VESSFormat.time(time))
                     }
                 }
-                .frame(maxWidth: .infinity, minHeight: VESSSize.rowHeight, alignment: .leading)
-                .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? VESSSpacing.sm : 0)
-                .contentShape(Rectangle())
+                .vessTextStyle(.bodyM)
+                .foregroundStyle(VESSColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(VESSColor.tertiaryText)
+                        .accessibilityHidden(true)
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(isExpanded ? "Hides the time picker" : "Shows the time picker")
-            .accessibilityIdentifier(identifier)
-            if isExpanded {
-                DatePicker("Time", selection: $time, in: range, displayedComponents: .hourAndMinute)
-                    .datePickerStyle(.wheel)
-                    .labelsHidden()
-                    .frame(maxWidth: .infinity)
-            }
+            .frame(maxWidth: .infinity, minHeight: VESSSize.rowHeight, alignment: .leading)
+            .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? VESSSpacing.sm : 0)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
         .vessHairlineBottom()
+        .sheet(isPresented: $isExpanded) {
+            VESSDateSheet(title: "Time", value: time, components: .hourAndMinute, range: range) { time = $0 }
+        }
     }
 }
 
