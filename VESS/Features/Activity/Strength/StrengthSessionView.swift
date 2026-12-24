@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// W01: the strength session in progress, as a full-height sheet. Minimize
-/// and Finish on top, the day and the running clock, three stat tiles, every
+/// and Finish on top, the day and title, Duration and Volume tiles, every
 /// exercise as a card, and a docked bar: the clock and Add exercise, or
 /// the rest with −15 s, +15 s and Skip (Add exercise then sits after the
 /// last card). Renders `StrengthSessionEngine` and calls it; the sheet closing (Minimize) keeps the session.
@@ -234,13 +234,13 @@ struct StrengthSessionView: View {
             VESSIconButton(systemImage: "chevron.down", label: "Minimize workout") { dismiss() }
                 .accessibilityIdentifier("strength.minimize")
             Spacer(minLength: 0)
-            // Nothing checked yet means nothing to save: a muted Discard (with
-            // its confirm sheet), so Add exercise stays the one primary action.
-            // From the first checked set on, Finish is primary, rest or not.
+            // Nothing checked yet means nothing to save: Discard (with its
+            // confirm sheet); from the first checked set on, Finish. Both a
+            // quiet outline, so Add exercise stays the one strong action.
             // The finished session too, so the label doesn't flip while W01 goes down.
             let canSave = (engine.session ?? finishedSession).map(StrengthRules.doneSetCount) ?? 0 > 0
             Button(canSave ? "Finish" : "Discard", action: finish)
-                .buttonStyle(VESSButtonStyle(variant: canSave ? .primary : .secondary))
+                .buttonStyle(.vessOutline)
                 .fixedSize()
                 .accessibilityIdentifier("strength.finish")
         }
@@ -253,21 +253,18 @@ struct StrengthSessionView: View {
 
     // MARK: Hero
 
-    /// "Wednesday · Upper body" over the running clock.
+    /// "Wednesday · Upper body", the screen's title line.
     private func hero(_ session: WorkoutSession) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            Text("\(Text(session.start, format: .dateTime.weekday(.wide))) · \(session.title)")
-                .vessTextStyle(.bodyS)
-                .foregroundStyle(VESSColor.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            StrengthWorkoutClock(start: session.start, style: .timerHero, minimumScaleFactor: 0.5)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        Text("\(Text(session.start, format: .dateTime.weekday(.wide))) · \(session.title)")
+            .vessTextStyle(.titleL)
+            .foregroundStyle(VESSColor.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    /// Volume of the done working sets, sets done of all, and exercises.
+    /// The running duration, and the volume of the done working sets with
+    /// the sets done of all under it.
     private func stats(_ session: WorkoutSession) -> some View {
         let sets = session.exercises.flatMap(\.sets)
         let done = StrengthRules.doneSetCount(session)
@@ -281,18 +278,24 @@ struct StrengthSessionView: View {
         let layout = isColumn
             ? AnyLayout(VStackLayout(spacing: VESSSpacing.xs))
             : AnyLayout(HStackLayout(spacing: VESSSpacing.xs))
+        let setsDone = Text("\(done) of \(sets.count) sets")
         return layout {
+            StrengthDurationTile(start: session.start, isInline: isColumn)
             if bodyweightOnly {
-                VESSStatTile(title: "Volume", value: Text(verbatim: "—"), caption: Text("Bodyweight")).inline(isColumn)
+                VESSStatTile(title: "Volume", value: Text(verbatim: "—"),
+                             spokenValue: Text("\(Text("Bodyweight")), \(setsDone)"),
+                             caption: Text("\(Text("Bodyweight")) · \(setsDone)"))
+                    .inline(isColumn)
             } else {
-                VESSStatTile(title: "Volume", value: Text(verbatim: display.volume(volume))).inline(isColumn)
+                let value = display.volume(volume)
+                VESSStatTile(title: "Volume", value: Text(verbatim: value),
+                             spokenValue: Text("\(Text(verbatim: value)), \(setsDone)"),
+                             caption: setsDone)
+                    .inline(isColumn)
             }
-            VESSStatTile(title: "Sets",
-                         value: Text("\(done) of \(sets.count)", comment: "W01: sets done of all the session's sets, such as 4 of 12."),
-                         spokenValue: Text("\(done) of \(sets.count) sets"))
-                .inline(isColumn)
-            VESSStatTile(title: "Exercises", value: Text(verbatim: "\(session.exercises.count)")).inline(isColumn)
         }
+        // One height for both tiles in a row.
+        .fixedSize(horizontal: false, vertical: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
@@ -450,7 +453,23 @@ struct StrengthSessionView: View {
     }
 }
 
-/// W01's running workout clock, in the hero and in the dock. It owns its
+/// W01's Duration tile: the running workout clock, on its own per-second
+/// timeline, so a tick redraws only this tile.
+private struct StrengthDurationTile: View {
+    let start: Date
+    let isInline: Bool
+
+    var body: some View {
+        TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
+            let elapsed = AppClock.now.timeIntervalSince(start)
+            VESSStatTile(title: "Duration", value: Text(verbatim: StrengthDisplay.clock(elapsed)),
+                         spokenValue: Text(verbatim: StrengthDisplay.spoken(elapsed)))
+                .inline(isInline)
+        }
+    }
+}
+
+/// W01's running workout clock, in the dock. It owns its
 /// per-second timeline, so a tick redraws only this text; the digits roll
 /// (`vessNumericText`, instant with Reduce Motion).
 struct StrengthWorkoutClock: View {

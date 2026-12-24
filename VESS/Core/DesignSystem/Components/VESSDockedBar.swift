@@ -102,7 +102,9 @@ struct VESSStatTile: View {
                 stacked
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Fills its row's height, so tiles in a row (`fixedSize` vertically)
+        // match when only one has a caption.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(VESSSpacing.sm)
         .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.card, style: .continuous))
         .accessibilityElement(children: .ignore)
@@ -184,7 +186,7 @@ private struct VESSStatTileStates: View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: VESSSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .top, spacing: VESSSpacing.xs))
-        return layout { tiles() }
+        return layout { tiles() }.fixedSize(horizontal: false, vertical: true)
     }
 }
 

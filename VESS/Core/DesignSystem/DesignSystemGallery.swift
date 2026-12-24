@@ -647,7 +647,7 @@ struct DesignSystemGallery: View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: VESSSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .top, spacing: VESSSpacing.xs))
-        return layout { tiles() }
+        return layout { tiles() }.fixedSize(horizontal: false, vertical: true)
     }
 
     /// VESSDockedBar: the workout clock, filling the width, and the rest
