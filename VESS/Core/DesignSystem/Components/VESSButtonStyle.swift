@@ -17,6 +17,9 @@ struct VESSButtonStyle: ButtonStyle {
         /// Full width on `criticalFill`: confirms that something is deleted or
         /// discarded. Only in a confirmation, never as a screen's main action.
         case destructive
+        /// Compact capsule with a hairline outline and no fill, primary text:
+        /// a quiet header action such as W01's Finish.
+        case outline
     }
 
     let variant: Variant
@@ -58,7 +61,7 @@ struct VESSButtonStyle: ButtonStyle {
         if !isEnabled && isFullWidth { return VESSColor.tertiaryText }
         return switch variant {
         case .primary: VESSColor.onAccent
-        case .secondary, .quick: VESSColor.text
+        case .secondary, .quick, .outline: VESSColor.text
         case .quiet: VESSColor.accent
         case .destructive: VESSColor.onActionFill
         }
@@ -77,6 +80,8 @@ struct VESSButtonStyle: ButtonStyle {
         case .secondary, .quick:
             Capsule().fill(VESSColor.fill)
                 .overlay(Capsule().strokeBorder(isBordered ? VESSColor.divider : .clear))
+        case .outline:
+            Capsule().strokeBorder(VESSColor.borderStrong, lineWidth: VESSSize.hairline)
         case .quiet:
             Color.clear
         }
@@ -89,6 +94,7 @@ extension ButtonStyle where Self == VESSButtonStyle {
     static var vessQuiet: VESSButtonStyle { VESSButtonStyle(variant: .quiet) }
     static var vessQuick: VESSButtonStyle { VESSButtonStyle(variant: .quick) }
     static var vessDestructive: VESSButtonStyle { VESSButtonStyle(variant: .destructive) }
+    static var vessOutline: VESSButtonStyle { VESSButtonStyle(variant: .outline) }
 }
 
 /// A round icon button: raised circle with a hairline, or filled (for example
@@ -208,6 +214,8 @@ private struct VESSButtonSamples: View {
                 Button("+250\u{00A0}ml") {}
                     .buttonStyle(VESSButtonStyle(variant: .quick, isBordered: isBordered))
                     .disabled(true)
+                Button("Finish") {}
+                    .buttonStyle(.vessOutline)
                 Spacer()
                 Button("Add to dinner") {}
                     .buttonStyle(VESSButtonStyle(variant: .quiet, isBordered: isBordered))
