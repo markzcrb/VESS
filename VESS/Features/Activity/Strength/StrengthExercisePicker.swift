@@ -62,6 +62,8 @@ struct StrengthExercisePicker: View {
                                                 .contentShape(Rectangle())
                                         }
                                         .buttonStyle(.plain)
+                                        // The glyph as far in from the card's edge as a chevron.
+                                        .padding(.trailing, VESSRowCard.chevronInset - (VESSHitTarget.minimum - VESSSize.rowIcon) / 2)
                                         .accessibilityLabel(Text("History for \(exercise.name)"))
                                         .accessibilityIdentifier("strength.picker.history.\(exercise.id)")
                                     }
