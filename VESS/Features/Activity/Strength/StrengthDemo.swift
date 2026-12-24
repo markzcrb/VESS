@@ -19,6 +19,26 @@ enum StrengthDemo {
     /// its demo session (`ShareCardContent.demo`).
     static var opensShare: Bool { ProcessInfo.processInfo.arguments.contains("-strengthShareDemo") }
 
+    /// `-strengthSummaryDemo`: the workout summary over the app, for
+    /// captures: "Upper body", 52 min, bench press a new best.
+    static var opensSummary: Bool { ProcessInfo.processInfo.arguments.contains("-strengthSummaryDemo") }
+
+    static func summary(now: Date) -> WorkoutSummary {
+        WorkoutSummary(sessionId: UUID(), title: "Upper body", date: now.addingTimeInterval(-52 * 60), duration: 52 * 60,
+                       totalVolumeKg: 2_016, setCount: 7, totalSetCount: 9,
+                       exercises: [
+                        .init(exerciseId: "bench-press", name: "Bench press", setCount: 3,
+                              bestSet: SetEntry(index: 1, weightKg: 72.5, reps: 9, isDone: true),
+                              bestEstimatedOneRepMax: 94.25, isNewBest: true),
+                        .init(exerciseId: "pull-up", name: "Pull-up", setCount: 2,
+                              bestSet: SetEntry(index: 0, reps: 10, isDone: true),
+                              bestEstimatedOneRepMax: nil, isNewBest: false),
+                        .init(exerciseId: "overhead-press", name: "Overhead press", setCount: 2,
+                              bestSet: SetEntry(index: 0, weightKg: 42.5, reps: 8, isDone: true),
+                              bestEstimatedOneRepMax: nil, isNewBest: false),
+                       ])
+    }
+
     /// `-strengthStatsDemo`: six months of finished sessions for W03 and W04
     /// (bench press e1RM rising from about 80 to 94 kg). `-strengthScreen w03`
     /// or `w04` opens that screen over the app, for captures.

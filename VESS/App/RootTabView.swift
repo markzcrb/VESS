@@ -38,6 +38,7 @@ struct RootTabView: View {
     #if DEBUG
     @State private var demoScreenShown = false
     @State private var shareDemoShown = false
+    @State private var summaryDemoShown = false
     #endif
     @State private var didResumeStrength = false
     @Environment(StrengthSessionEngine.self) private var strength
@@ -131,6 +132,7 @@ struct RootTabView: View {
             }
             if StrengthDemo.screen != nil { demoScreenShown = true }
             if StrengthDemo.opensShare { shareDemoShown = true }
+            if StrengthDemo.opensSummary { summaryDemoShown = true }
         }
         #endif
         .vessHaptic(.selection, trigger: selection)
@@ -141,6 +143,11 @@ struct RootTabView: View {
         // Captures and UI tests: R08 over the app (`-strengthShareDemo`).
         .sheet(isPresented: $shareDemoShown) {
             StrengthShareDemoSheet()
+                .vessRootActions(rootActions)
+        }
+        // Captures: the workout summary over the app (`-strengthSummaryDemo`).
+        .sheet(isPresented: $summaryDemoShown) {
+            StrengthSummarySheet(summary: StrengthDemo.summary(now: AppClock.now), display: StrengthDisplay(unit: nil))
                 .vessRootActions(rootActions)
         }
         // Captures: W03 or W04 over the app (`-strengthScreen w03|w04`).
