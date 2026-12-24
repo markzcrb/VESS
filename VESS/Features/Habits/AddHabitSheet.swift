@@ -236,16 +236,9 @@ struct AddHabitSheet: View {
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.secondaryText)
             } else {
-                Button {
+                VESSCapsuleButton(title: "Add", size: .small) {
                     addSuggestion(item)
-                } label: {
-                    Text("Add")
-                        .vessTextStyle(.bodyM)
-                        .foregroundStyle(VESSColor.accent)
-                        .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum, alignment: .trailing)
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
                 .accessibilityLabel(Text("Add \(item.name)"))
             }
         }
