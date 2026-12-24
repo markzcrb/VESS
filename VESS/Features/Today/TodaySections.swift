@@ -607,7 +607,10 @@ struct TodayHydration: View {
                         .accessibilityIdentifier("today.water.add250")
                 }
             }
-            .padding(.horizontal, VESSRowCard.iconInset)
+            // The card rows' insets: "+250 ml" lines up with the Meals
+            // cards' kcal above it.
+            .padding(.leading, dynamicTypeSize.isAccessibilitySize ? VESSRowCard.accessibilityInset : VESSRowCard.iconInset)
+            .padding(.trailing, dynamicTypeSize.isAccessibilitySize ? VESSRowCard.accessibilityInset : VESSRowCard.chevronInset)
             .padding(.vertical, VESSSpacing.md)
             .vessRowCardBackground()
         }
