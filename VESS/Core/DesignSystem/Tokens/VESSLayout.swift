@@ -163,6 +163,9 @@ enum VESSDock {
     static let ring: CGFloat = 40
     /// The ring's stroke: thicker than the 9.5 % rule, so it reads at 40 pt.
     static let ringInnerRadiusRatio: CGFloat = 0.85
+    /// The band above a docked button where the page scrolls out into the
+    /// canvas (the paywall), instead of a hard edge.
+    static let scrollFade: CGFloat = VESSSpacing.xl
 }
 
 /// `VESSSwipeActions` geometry (iOS 26 Notes: round buttons with a label

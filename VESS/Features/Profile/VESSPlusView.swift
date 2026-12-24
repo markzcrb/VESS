@@ -117,7 +117,16 @@ struct VESSPlusView: View {
                         .padding(.top, VESSSpacing.sm)
                         .padding(.bottom, VESSSpacing.xs)
                         .background(VESSColor.background.ignoresSafeArea(edges: .bottom))
-                        .overlay(alignment: .top) { VESSHairline().padding(.horizontal, VESSSpacing.md) }
+                        // The page fades out above the bar instead of a hard
+                        // edge that slices a row or a line in half.
+                        .overlay(alignment: .top) {
+                            LinearGradient(colors: [VESSColor.background.opacity(0), VESSColor.background],
+                                           startPoint: .top, endPoint: .bottom)
+                                .frame(height: VESSDock.scrollFade)
+                                .offset(y: -VESSDock.scrollFade)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        }
                 }
             }
             // Content scrolls under ✕ and Restore with the bar material.
