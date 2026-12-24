@@ -413,7 +413,7 @@ final class StrengthSessionUITests: XCTestCase {
             check("0.1", kg: "60", reps: "8")
             check("1.0", kg: nil, reps: "10")
             try shot("w01-exercises")
-            // Back to the top: the clock and the Volume · Sets · Exercises tiles.
+            // Back to the top: the Duration and Volume tiles.
 
             // One more set: the rest runs in the bar.
             reveal("0.2")

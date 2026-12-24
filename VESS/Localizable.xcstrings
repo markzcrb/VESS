@@ -5188,7 +5188,7 @@
 
     },
     "How we count" : {
-      "comment" : "Workout summary: the energy info button's VoiceOver label and the info sheet's title."
+      "comment" : "Workout summary: the link beside the Energy header that explains the estimate, and the title of that explanation sheet."
     },
     "How were my workouts this week?" : {
 
