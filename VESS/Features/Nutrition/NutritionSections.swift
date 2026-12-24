@@ -32,7 +32,7 @@ private struct DiaryHeader: View {
     private var titleText: some View {
         HStack(spacing: 2) {
             Text(title)
-                .vessTextStyle(sentenceCase ? .sectionHeader : .labelCaps)
+                .vessTextStyle(sentenceCase ? .titleL : .labelCaps)
             if isLink {
                 Image(systemName: "chevron.right")
                     .font(.caption2.weight(.semibold))
@@ -45,7 +45,7 @@ private struct DiaryHeader: View {
 
     private var detailText: some View {
         (detail ?? Text(verbatim: "—"))
-            .vessTextStyle(.bodyS)
+            .vessTextStyle(sentenceCase ? .bodyM : .bodyS)
             .foregroundStyle(VESSColor.secondaryText)
             .vessNumericTransition()
     }
@@ -210,10 +210,11 @@ struct MealDiarySection: View {
     private func row(for entry: FoodLogEntry) -> some View {
         VESSSwipeActions(onTap: { onEdit(entry) }, actions: [.delete { onDelete(entry) }]) {
             VESSRow(title: Text(entry.foodName), subtitle: subtitle(for: entry)) {
-                Text("\(VESSFormat.calories(entry.nutrition.calories))\u{00A0}kcal")
-                    .vessTextStyle(.bodyM)
-                    .monospacedDigit()
-                    .foregroundStyle(VESSColor.secondaryText)
+                // "72" in the row's value style, "kcal" smaller and secondary;
+                // under the name at accessibility sizes (VESSRow stacks it).
+                let calories = VESSFormat.calories(entry.nutrition.calories)
+                VESSNumberWithUnit(String(localized: "\(calories)\u{00A0}kcal"), numbers: [calories],
+                                   style: .rowCardValue, stacksAtAccessibilitySizes: false)
             }
         }
         .accessibilityHint(Text("Edit or delete"))
@@ -358,10 +359,10 @@ struct DrinksDiarySection: View {
                                      removesRow: group.logs.count == 1) { onDelete(group.latest) }
         return VESSSwipeActions(actions: [delete]) {
             VESSRow(title: Text(group.name), subtitle: subtitle(for: group)) {
-                Text(value(for: group))
-                    .vessTextStyle(.bodyM)
-                    .monospacedDigit()
-                    .foregroundStyle(VESSColor.secondaryText)
+                // The volume as the food rows' kcal: number large, unit small.
+                let volume = value(for: group)
+                VESSNumberWithUnit(volume.text, numbers: [volume.number], style: .rowCardValue,
+                                   stacksAtAccessibilitySizes: false)
             }
             // "6 glasses · 2,8 L" counts down when the last glass goes.
             .vessNumericTransition()
@@ -396,12 +397,16 @@ struct DrinksDiarySection: View {
         return time
     }
 
-    /// Always the volume: millilitres for one drink, litres for a group.
-    private func value(for group: DrinkGroup) -> String {
+    /// Always the volume: millilitres for one drink, litres for a group;
+    /// the phrase and its number.
+    private func value(for group: DrinkGroup) -> (text: String, number: String) {
         let volume = group.logs.reduce(0) { $0 + $1.volumeMilliliters }
-        return group.logs.count > 1
-            ? "\(VESSFormat.liters(fromMilliliters: volume))\u{00A0}L"
-            : "\(VESSFormat.milliliters(volume))\u{00A0}ml"
+        if group.logs.count > 1 {
+            let number = VESSFormat.liters(fromMilliliters: volume)
+            return ("\(number)\u{00A0}L", number)
+        }
+        let number = VESSFormat.milliliters(volume)
+        return ("\(number)\u{00A0}ml", number)
     }
 }
 
