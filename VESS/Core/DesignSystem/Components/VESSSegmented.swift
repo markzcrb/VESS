@@ -46,7 +46,7 @@ struct VESSSegmented<Value: Hashable>: View {
                 .buttonStyle(.plain)
                 .accessibilityShowsLargeContentViewer { Text(option.title) }
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
-                .accessibilityIdentifier(identifier?(option.value) ?? "")
+                .modifier(OptionalIdentifier(identifier: identifier?(option.value)))
             }
         }
         .padding(3)
@@ -92,3 +92,17 @@ private struct VESSSegmentedSample: View {
         .preferredColorScheme(.dark)
 }
 #endif
+
+/// Sets an identifier only when there is one, so a caller's identifier on
+/// the whole control isn't hidden by an empty one on each segment.
+private struct OptionalIdentifier: ViewModifier {
+    let identifier: String?
+
+    func body(content: Content) -> some View {
+        if let identifier {
+            content.accessibilityIdentifier(identifier)
+        } else {
+            content
+        }
+    }
+}
