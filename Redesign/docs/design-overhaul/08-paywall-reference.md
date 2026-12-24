@@ -42,4 +42,19 @@ replacement.
 
 ## After
 
-Filled in at the end of the round.
+Done (6e82551, 82ab55b, 05d8970): items 1–4 and 6–10. With a trial the first screen reads title →
+timeline (lock.open / bell or calendar / checkmark.seal) → plans → No payment now → button →
+"7 days free, then 39,99 € a year. Renews automatically." Plan cards show "39,99 € /year" and
+"Billed yearly". Below: "Everything in Free, plus" checklist, Compare as a card row, the full
+renewal terms, Terms, Privacy.
+
+Still different, for Mark:
+- The full renewal terms and Terms/Privacy now sit at the end of the scroll; the pinned line
+  carries price, period and auto-renewal.
+- Without reminder permission the middle step is a calendar with "Cancel anytime in Settings
+  before day 7" (existing copy; inaccurate against the 24-hour rule).
+- At AX5 the title and timeline take about 1.5 screens before the first plan card.
+- A subscriber's cards still show the trial wording (only reachable via the DEBUG flag).
+
+Compare images: `Redesign/Captures/paywall-reference/compare/trial-dark.png` (reference,
+before, after), `states.png`, `after-fix.png`.
