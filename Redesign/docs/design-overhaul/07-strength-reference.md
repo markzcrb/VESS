@@ -59,3 +59,20 @@ Before: `Redesign/Captures/strength-reference/before/`. Compare: `compare/{sessi
 3. Editing duration and start time on the summary (M6).
 4. Active / basal energy split (M4): it needs a second calculation (for example net MET, MET − 1), which changes the energy rule. We show one estimate until then.
 5. A second share card design, or an exercise list on the card (H4, H5).
+
+## After (to b8903d0)
+
+After: `Redesign/Captures/strength-reference/after/`. Compare: `compare/{session,summary,share}-after.png` (reference left, then Dark, Light, AX5).
+
+Done: S1 (44 pt outlined fields, set number and check), S2 (Duration and Volume tiles, "3 of 5 sets" caption), S3 (Finish and Discard as `.vessOutline`), M2/M3 (duration headline, capped at AX2; Start tile removed), M4 ("Energy" header with a "How we count" link; one estimate), H1–H3 (segmented control above a centred card, Share and Save image docked).
+
+Still different, on purpose:
+- W01 keeps its dock (clock or rest timer) instead of the reference's bottom panel; when not resting the time shows in the Duration tile and in the dock.
+- The summary keeps Done (the session is saved at Finish) and lists exercises as a hairline list.
+- The share card is scaled down on screen (to at least 75 %) so it fits between the options and the docked actions; the exported image is unchanged. At AX5 the page scrolls.
+- No muscle map, warm-up card, editing pencils, active/basal split, second card design or per-exercise card: see Decisions for Mark.
+
+Notes from the review:
+- W01's stat tiles are capped at AX3 and the summary headline at AX2, like W01's other numbers (the old hero clock was capped at AX2).
+- At AX1–AX3 the Duration tile may switch from one line to two once a session passes 1:00:00, because the inline layout is chosen by width.
+- The Coach footer is one caption line that also carries the quota; the legal review suggests a separate AI line in secondary ink that stays visible at accessibility sizes while typing.
