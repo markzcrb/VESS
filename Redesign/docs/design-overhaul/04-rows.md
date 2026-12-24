@@ -1,6 +1,6 @@
 # Rows: which screens take the card row style
 
-Reference: `Redesign/References/components/settings-rows.png`. Each settings, navigation, value, toggle or selection row becomes its own card (8 pt apart, no hairlines). Data tables, timelines, status and metric rows, strength set rows and the rest of Today stay hairline. Exception (2026-12-24, Mark): on Today the Energy, Protein, Fibre and Hydration rows, the Meals list, the Water block, the Habits row and the Cycle row are cards; their section headers stay tracked caps. Also cards (2026-12-24, Mark): the diary's logged foods and drinks with Caffeine, Add exercise and the Add a habit suggestions.
+Reference: `Redesign/References/components/settings-rows.png`. Each settings, navigation, value, toggle or selection row becomes its own card (8 pt apart, no hairlines). Data tables, timelines, status and metric rows, strength set rows and the rest of Today stay hairline. Exception (2026-12-24, Mark): on Today the Energy, Protein, Fibre and Hydration rows, the Meals list, the Water block, the Habits row and the Cycle row are cards; their section headers stay tracked caps. Also cards (2026-12-24, Mark): the diary's logged foods and drinks with Caffeine, Add exercise and the Add a habit suggestions; and, with the diary's hierarchy (name `rowCardTitle`, portion secondary, kcal `rowCardValue` with a small unit, under the name at accessibility sizes), the food search results and Recent, Favourites and My foods, the Drinks list and Today's drinks, supplements, Add ingredient, Add to slot, the Habits list and the workout summary's exercises. Caffeine, Hydration and Alcohol logs, recipe lists and Plan slots stay hairline.
 
 Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGroup` (grep of `VESS/`, at 675c4f0). **Mixed** means the file has both kinds: only the groups named convert.
 
@@ -24,33 +24,33 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Activity/Strength/StrengthExerciseDetailView.swift | keep | Records and history are data tables |
 | Activity/Strength/StrengthExercisePicker.swift | convert | Each exercise a card, muscle-group headers in sentence case (2026-12-24, Mark) |
 | Activity/Strength/StrengthStatsView.swift | keep | New bests list is data |
-| Activity/Strength/StrengthSummarySheet.swift | keep | Exercises with best sets are data |
+| Activity/Strength/StrengthSummarySheet.swift | convert | Each exercise a card on the sheet's card surface; Exercises and Energy headers in sentence case; How we count is a capsule under the energy card (2026-12-24, Mark) |
 | Activity/Strength/StrengthTemplateEditor.swift | keep | Strength exercise and set rows |
-| Add/AddSupplementsContent.swift | keep | Tap-to-log status rows and an in-sheet catalogue |
+| Add/AddSupplementsContent.swift | convert | Today's supplements and the catalogue are cards; every header in sentence case (2026-12-24, Mark) |
 | Add/MenuScanViews.swift | keep | Dish list and dish facts are data |
 | Coach/CoachView.swift | keep (sheet) | "What Coach sees" is a navigation row, but in a card-toned sheet |
 | Cycle/CycleView.swift | mixed | "Log today" value rows convert, and Today's Cycle row is a card (exception); recent and all cycles keep (data) |
 | Habits/AddHabitSheet.swift | convert | Suggestions are cards; every header on the sheet in sentence case (2026-12-24, Mark) |
-| Habits/HabitsView.swift | mixed | Today's Habits row on Today is a card (exception); the habit list keeps (status rows) |
+| Habits/HabitsView.swift | convert | Today's list on Habits is cards, headers in sentence case (2026-12-24, Mark); the same list in the Add sheet stays hairline; Edit habits unchanged; Today's Habits row is a card (exception) |
 | Health/HealthComponents.swift | convert | "Apple Health isn't sharing … Check access" is a navigation row |
 | Health/HealthViews.swift | mixed | Sleep target setting row converts; Health hub status list, sleep stages and heart readings keep (status and metric) |
 | Insights/InsightsView.swift | convert | Explore rows are navigation rows |
-| Nutrition/AddDrinkSheet.swift | keep | In-sheet drink picker |
+| Nutrition/AddDrinkSheet.swift | mixed | The Drinks list (More…) and Today's drinks are cards on the card surface, Drinks' headers in sentence case (2026-12-24, Mark); the Add drink form keeps |
 | Nutrition/AddFoodSheet.swift | keep | Macro entry form fields |
 | Nutrition/AlcoholView.swift | mixed | "Start an alcohol-free streak" link converts; what you logged and last 30 days keep (timeline and stats) |
 | Nutrition/CaffeineView.swift | keep | Day's caffeine log (timeline) |
 | Nutrition/CustomFoodForm.swift | keep | Barcode row inside a form |
 | Nutrition/FoodDetailView.swift | keep | Serving and facts table |
-| Nutrition/FoodSearchSheet.swift | mixed | "Other ways to add" navigation rows convert; search results keep |
+| Nutrition/FoodSearchSheet.swift | convert | "Other ways to add", the saved foods and the search results are cards; every header inset over them (2026-12-24, Mark) |
 | Nutrition/HydrationView.swift | keep | Breakdown, today's drinks and last days are data and timeline |
 | Nutrition/NutrientList.swift | keep | Nutrient table |
 | Nutrition/NutritionFactsList.swift | keep | Nutrition facts table |
 | Nutrition/NutritionSections.swift | convert | Logged foods, drinks and Caffeine are cards (2026-12-24, Mark) |
 | Nutrition/NutritionView.swift | convert | "Nutrients" is a navigation row |
-| Nutrition/SavedFoodsView.swift | keep | Content list with swipe actions, not settings |
+| Nutrition/SavedFoodsView.swift | convert | Favourites and My foods are cards (2026-12-24, Mark) |
 | Onboarding/AllSetView.swift | keep | Targets are metric rows |
 | Onboarding/OnboardingSteps.swift | keep | Onboarding is its own next phase |
-| Plan/AddToSlotView.swift | keep | Meal picker content list |
+| Plan/AddToSlotView.swift | convert | Meals are cards, Search header in sentence case (2026-12-24, Mark) |
 | Plan/GroceryViews.swift | keep | Grocery checklist and "Needed for" are data |
 | Plan/PantryView.swift | keep | Pantry items are content |
 | Plan/PlanTrainingSection.swift | keep | Training day cards and set rows |
@@ -66,10 +66,10 @@ Inventory of every file that uses `VESSListRow`, `VESSRowGroup` or `VESSCardGrou
 | Profile/SettingsViews.swift | mixed | Notifications, Appearance, Help and Privacy's toggles and export convert; Apple Health keeps (Status and Last sync are status rows, Read from Health is a non-tappable list) and Privacy's "what is stored where" facts keep (explanatory table) |
 | Profile/ShoppingLocationView.swift | convert | Country selection and value row |
 | Profile/SourcesView.swift | keep | Citations with long explanations (reference table) |
-| Profile/SupplementsView.swift | keep | Daily checklist: taken circle and reminder switch per supplement |
+| Profile/SupplementsView.swift | convert | Each supplement a card with its circle and switch (2026-12-24, Mark) |
 | Profile/WeightDetailView.swift | keep | Weighings are data |
 | Recipes/AIChefContent.swift | keep | Recipe results list |
-| Recipes/AddIngredientSheet.swift | keep | In-sheet search results |
+| Recipes/AddIngredientSheet.swift | convert | Results are cards; Show more links sit between them without a card (2026-12-24, Mark) |
 | Recipes/CreateWithAI.swift | mixed | Servings and option value rows convert; ingredients keep |
 | Recipes/MyRecipesContent.swift | keep | Recipe content list |
 | Recipes/RecipeEditorView.swift | mixed | Servings and Time value rows convert; ingredients keep |
@@ -126,7 +126,7 @@ Kept hairline:
 - Privacy's "what is stored where" facts: an explanatory table.
 - Heart and Stress (HealthViews): untouched pages; their Check access row stays hairline without an icon.
 - OnboardingSteps, AllSetView: onboarding is its own next phase.
-- SupplementsView: the Daily list is a checklist (taken circle, reminder switch), not settings.
+- SupplementsView: was kept as a checklist; converted 2026-12-24 (Mark).
 
 Icons added in this round: Nutrients and Nutrition facts `list.bullet.clipboard`, From Apple Health `bed.double` / `heart` / `face.smiling` / `brain.head.profile`, Sleep target `bed.double`, Check access `exclamationmark.circle` (card rows only), Cycle Note `doc.text`, Recipe editor Servings `person.2` and Time `clock`, Usual meal times `clock`. Existing icons kept: streak `calendar.badge.checkmark`, Strength statistics `chart.line.uptrend.xyaxis`, craving `bolt`, Explore `circle.dashed` / `wineglass`.
 
@@ -156,7 +156,7 @@ Kept hairline (facts, single values or forms):
 
 ### Icons
 
-Every navigation and value card row has a leading SF Symbol, filled in cards (`symbolVariant(.fill)`, secondary grey) and hidden at accessibility sizes. Toggles and selection options (System / Light / Dark, goal direction, country picker) have none. Symbols without a `.fill` variant show outlined.
+Every navigation and value card row has a leading SF Symbol, outlined as on hairline rows (secondary grey; the automatic `.fill` was dropped 2026-12-24, Mark) and hidden at accessibility sizes. Toggles and selection options (System / Light / Dark, goal direction, country picker) have none.
 
 | Screen | Row | Symbol |
 |---|---|---|
