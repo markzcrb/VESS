@@ -455,6 +455,9 @@ private struct CardRowSymbolFill: ViewModifier {
 // MARK: - Meal row
 
 /// A meal in the day: time, name and items, kcal. Planned meals are dimmed.
+/// Name and kcal as the diary's card rows (`rowCardTitle`, `rowCardValue`
+/// with a small unit); kcal sits beside the name only, so the items use the
+/// full width before they wrap.
 struct VESSMealRow: View {
     let time: Date
     let title: Text
@@ -470,14 +473,17 @@ struct VESSMealRow: View {
                 // Title, items, then "520 kcal · 07:45" (J04).
                 VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                     title
-                        .vessTextStyle(.bodyMStrong)
+                        .vessTextStyle(.rowCardTitle)
                         .foregroundStyle(VESSColor.text)
                     detail
                         .vessTextStyle(.bodyS)
                         .foregroundStyle(VESSColor.secondaryText)
-                    Text("\(calories)\u{00A0}kcal · \(time, format: .dateTime.hour().minute())")
-                        .vessTextStyle(.bodyS)
-                        .foregroundStyle(VESSColor.secondaryText)
+                    // The number large, "kcal · 07:45" in the unit's size
+                    // under it, so nothing shrinks or truncates.
+                    let clock = time.formatted(.dateTime.hour().minute())
+                    VESSNumberWithUnit(String(localized: "\(calories)\u{00A0}kcal · \(clock)"), numbers: [calories],
+                                       style: .rowCardValue)
+                        .padding(.top, VESSSpacing.xxs)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -495,8 +501,14 @@ struct VESSMealRow: View {
         .accessibilityLabel(Text("\(title), \(detail), \(calories)\u{00A0}kcal, \(time, format: .dateTime.hour().minute())"))
     }
 
+    /// "674 kcal": the number in the row value style, the unit small.
+    private var kilocalories: some View {
+        VESSNumberWithUnit(String(localized: "\(calories)\u{00A0}kcal"), numbers: [calories],
+                           style: .rowCardValue, stacksAtAccessibilitySizes: false)
+    }
+
     private var regular: some View {
-        HStack(alignment: .top, spacing: VESSSpacing.sm + 2) {
+        HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.sm + 2) {
             // A fixed column as wide as the widest time ("12:59 PM" or "23:59"),
             // so titles line up whatever the clock format.
             ZStack(alignment: .leading) {
@@ -507,22 +519,21 @@ struct VESSMealRow: View {
             }
             .vessTextStyle(.caption)
             VStack(alignment: .leading, spacing: 2) {
-                title
-                    .vessTextStyle(.bodyMStrong)
-                    .foregroundStyle(VESSColor.text)
+                // kcal beside the name only; the items below take the full width.
+                HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.sm) {
+                    title
+                        .vessTextStyle(.rowCardTitle)
+                        .foregroundStyle(VESSColor.text)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    kilocalories
+                        .layoutPriority(1)
+                }
                 detail
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .trailing, spacing: 0) {
-                Text(verbatim: calories)
-                    .vessTextStyle(.numberS)
-                    .foregroundStyle(VESSColor.text)
-                Text("kcal")
-                    .vessTextStyle(.caption)
-                    .foregroundStyle(VESSColor.tertiaryText)
-            }
         }
     }
 }
