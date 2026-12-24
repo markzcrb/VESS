@@ -486,11 +486,13 @@ private struct MoreDrinksView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("addDrink.new")
                 }
-                .vessHairlineBottom()
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .vessContentTop(VESSSpacing.md)
             .padding(.bottom, VESSSpacing.huge)
+            // Each drink its own card on the sheet's card surface; the
+            // headers take the card-row header.
+            .vessRowStyle(.cards, onCardSurface: true)
         }
         .vessSwipeActionsGroup()
         .background(VESSColor.card)
@@ -500,10 +502,9 @@ private struct MoreDrinksView: View {
     }
 
     private func group<Content: View>(_ title: LocalizedStringResource, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: title)
             VESSRowGroup { content() }
-                .vessHairlineBottom()
         }
     }
 
@@ -563,7 +564,8 @@ private struct DrinksDayView: View {
                             }
                         }
                         .vessListChanges(logs.map(\.id))
-                        .vessHairlineBottom()
+                        // Each drink its own card, as in the diary.
+                        .vessRowStyle(.cards, onCardSurface: true)
                     }
                     .vessSwipeListTransition()
                 }
@@ -880,6 +882,8 @@ struct DrinkLogRow: View {
     /// What the right-hand side shows: the volume (and share), or caffeine.
     var value: Value = .volume
 
+    @Environment(\.vessRowStyle) private var rowStyle
+
     var body: some View {
         // The standard row: the drink's icon, its name, the time (and what
         // it counts as, when that differs) under it, the amount on the right.
@@ -890,11 +894,18 @@ struct DrinkLogRow: View {
             VESSRowIcon(systemImage: log.drinkType.symbol,
                         tint: value == .caffeine ? VESSColor.carbs : VESSColor.water)
         } trailing: {
-            Text(trailing)
-                .vessTextStyle(.bodyM)
-                .foregroundStyle(VESSColor.secondaryText)
-                .monospacedDigit()
-                .fixedSize()
+            if rowStyle == .cards {
+                // On a card (Today's drinks): the diary's value, number
+                // large and the unit small.
+                VESSNumberWithUnit(trailing, numbers: [trailingNumber], style: .rowCardValue,
+                                   stacksAtAccessibilitySizes: false)
+            } else {
+                Text(trailing)
+                    .vessTextStyle(.bodyM)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .monospacedDigit()
+                    .fixedSize()
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(VESSFormat.time(log.loggedAt)), \(log.drinkName), \(trailing)\(detail.map { ", \($0)" } ?? "")"))
@@ -910,8 +921,13 @@ struct DrinkLogRow: View {
     /// Right-aligned on every row: "250 ml", or "95 mg" on Caffeine.
     private var trailing: String {
         value == .caffeine
-            ? String(localized: "\(VESSFormat.grams(log.caffeineMilligrams))\u{00A0}mg")
-            : String(localized: "\(VESSFormat.milliliters(log.volumeMilliliters))\u{00A0}ml")
+            ? String(localized: "\(trailingNumber)\u{00A0}mg")
+            : String(localized: "\(trailingNumber)\u{00A0}ml")
+    }
+
+    /// The number in `trailing`.
+    private var trailingNumber: String {
+        value == .caffeine ? VESSFormat.grams(log.caffeineMilligrams) : VESSFormat.milliliters(log.volumeMilliliters)
     }
 
     /// Only when it says something the amount doesn't: "counts as 24 ml"
