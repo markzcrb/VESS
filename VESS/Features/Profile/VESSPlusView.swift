@@ -440,6 +440,10 @@ struct VESSPlusView: View {
         if ProcessInfo.processInfo.arguments.contains("-plusTrialUsed") { introEligible = false }
         #endif
         await refreshEntitlement()
+        #if DEBUG
+        // Captures: the paywall as a subscriber sees it.
+        if ProcessInfo.processInfo.arguments.contains("-plusSubscribed") { isSubscribed = true }
+        #endif
     }
 
     private func refreshEntitlement() async {
