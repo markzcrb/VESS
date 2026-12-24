@@ -102,10 +102,21 @@ struct VESSPlusView: View {
                 plans
             } rest: {
                 if !pinsButton { action }
-                // What's included, on the paywall itself (3.1.2).
-                included
-                compareRow
-                terms
+                // What's included, on the paywall itself (3.1.2), and the
+                // terms: a section gap apart, as on other screens.
+                VStack(alignment: .leading, spacing: VESSSpacing.section) {
+                    VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                        VESSSectionHeader(title: "Everything in Free, plus")
+                        VStack(spacing: VESSRowCard.gap) {
+                            included
+                            compareRow
+                        }
+                    }
+                    .vessRowStyle(.cards)
+                    terms
+                }
+                // The page's section gap below the plans (the stack above keeps its own).
+                .padding(.top, VESSSpacing.section - VESSSpacing.xl)
             }
             .background(VESSColor.background)
             // An inset, so the bar's height is reserved: the cards and the
@@ -192,18 +203,21 @@ struct VESSPlusView: View {
     /// "Everything in Free, plus" and the plan's daily limits, from the
     /// shared plan table (the same values the server's `entitlement`
     /// returns for UMEVA+): photo and menu estimates "Up to 30 a day".
+    /// One card, with the radius and fill of the card rows below it.
     private var included: some View {
         let plus = UMEVAPlusLimits.plus
+        let inset = dynamicTypeSize.isAccessibilitySize ? VESSRowCard.accessibilityInset : VESSRowCard.iconInset
         return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            Text("Everything in Free, plus")
-                .vessTextStyle(.sectionHeader)
-                .foregroundStyle(VESSColor.text)
-                .accessibilityAddTraits(.isHeader)
             includedRow(Text("Photo and menu estimates · \(PlusLimitCopy.upTo(plus.photoEstimates))"))
             includedRow(Text("Coach questions · \(PlusLimitCopy.perDay(plus.coachQuestions))"))
             includedRow(Text("AI Chef recipes · \(PlusLimitCopy.perDay(plus.chefRecipes))"))
             includedRow(Text("Insights and Health patterns · all history"))
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, inset)
+        .padding(.trailing, dynamicTypeSize.isAccessibilitySize ? inset : VESSRowCard.chevronInset)
+        .padding(.vertical, VESSSpacing.md)
+        .vessRowCardBackground()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("plus.included")
     }
@@ -224,7 +238,6 @@ struct VESSPlusView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("plus.compare")
         }
-        .vessRowStyle(.cards)
     }
 
     /// Side by side; stacked at accessibility sizes.
@@ -362,7 +375,8 @@ struct VESSPlusView: View {
                 // Settings." and the renewal terms.
                 Text(verbatim: copy(plan).disclosure)
                     .vessTextStyle(.caption)
-                    .foregroundStyle(VESSColor.tertiaryText)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .lineSpacing(VESSSpacing.xxs / 2)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
