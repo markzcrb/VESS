@@ -28,9 +28,12 @@ struct NutritionView: View {
         // Today › Diary lands on the same day Today shows.
         .onChange(of: diaryRequests) { selectedDay = AppClock.now }
         #if DEBUG
-        // `-captureNutritionRoute favourites|myFoods`, for captures.
-        .onAppear {
-            if let route = CaptureFlags.nutritionRoute, path.isEmpty { path.append(route) }
+        // `-captureNutritionRoute favourites|myFoods`, for captures; after
+        // the seeded store has settled, as a tap on the chip would be.
+        .task {
+            guard let route = CaptureFlags.nutritionRoute, path.isEmpty else { return }
+            try? await Task.sleep(for: .seconds(2))
+            path.append(route)
         }
         #endif
     }
