@@ -53,7 +53,7 @@ struct ProfileView: View {
                             dataAndPrivacy
                             group("Notifications") { link(.notifications, icon: "bell", title: "Notifications") }
                             group("Appearance") {
-                                link(.settings, icon: "paintbrush", title: "Appearance", value: Text(appearance.title))
+                                link(.settings, icon: "circle.lefthalf.filled", title: "Appearance", value: Text(appearance.title))
                             }
                             group("Support") { link(.help, icon: "questionmark.circle", title: "Help") }
                             group("About") { link(.sources, icon: "book.closed", title: "Sources and methods") }

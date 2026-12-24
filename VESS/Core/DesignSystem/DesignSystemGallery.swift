@@ -588,7 +588,7 @@ struct DesignSystemGallery: View {
             VESSSectionHeader(title: "Appearance")
             VESSRowGroup {
                 VESSListRow(systemImage: "bell", title: Text(verbatim: "Notifications"))
-                VESSListRow(systemImage: "paintbrush", title: Text(verbatim: "Appearance"), value: Text(verbatim: "System"))
+                VESSListRow(systemImage: "circle.lefthalf.filled", title: Text(verbatim: "Appearance"), value: Text(verbatim: "System"))
                 VESSListRow(systemImage: "heart", title: Text(verbatim: "Health"), subtitle: Text(verbatim: "Sleep, heart, stress and body"))
                 ProfileToggleRow(systemImage: "calendar", title: Text(verbatim: "Cycle tracking"),
                                  subtitle: Text(verbatim: "Stays on this iPhone"), isOn: $rowToggle)
