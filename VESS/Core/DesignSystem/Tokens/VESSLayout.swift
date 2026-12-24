@@ -78,6 +78,9 @@ enum VESSSize {
 enum VESSHero {
     /// The most room the photo takes above the title, under the header.
     static let maxSpace: CGFloat = 160
+    /// Below this much room the photo is left out (iPhone SE): a sliver of
+    /// it would only crowd the header.
+    static let minSpace: CGFloat = 72
     /// How far the photo runs under the title before it has faded out.
     static let titleOverlap: CGFloat = 48
     /// The share of the photo's height, from the bottom, that fades into the canvas.

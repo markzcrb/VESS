@@ -653,14 +653,27 @@ private struct PlusScroll<Top: View, Rest: View>: View {
     @State private var screenTop: CGFloat = 0
     @State private var scrolled: CGFloat = 0
     private var restTop: CGFloat { max(0, screenTop + scrolled) }
+    /// Where the docked button's area starts on the screen, and the title
+    /// block's own height (title, timeline and plans, without the photo's
+    /// room).
+    @State private var visibleBottom: CGFloat = 0
+    @State private var topHeight: CGFloat = 0
 
-    /// The room the photo takes above the title.
-    private var heroSpace: CGFloat { showsHero ? VESSHero.maxSpace : 0 }
+    /// The room the photo takes above the title: what's left once the
+    /// title block and the fade above the button fit, at most
+    /// `VESSHero.maxSpace`; none below `VESSHero.minSpace`, so the block
+    /// always fits on one screen without scrolling.
+    private var heroSpace: CGFloat {
+        guard showsHero, visibleBottom > 0, topHeight > 0 else { return 0 }
+        let room = min(VESSHero.maxSpace, visibleBottom - VESSDock.scrollFade - restTop - topHeight)
+        return room >= VESSHero.minSpace ? room.rounded(.down) : 0
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                 VStack(alignment: .leading, spacing: VESSSpacing.xl) { top }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = $0 }
                     .padding(.top, heroSpace)
                     // Full width, up under the status bar and the header,
                     // fading out under the title.
@@ -681,6 +694,10 @@ private struct PlusScroll<Top: View, Rest: View>: View {
         }
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, offset in
             scrolled = offset
+        }
+        // The frame without its safe areas: it ends where the docked button's area starts.
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: {
+            visibleBottom = $0
         }
     }
 }
