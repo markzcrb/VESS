@@ -496,7 +496,7 @@ private struct IntakeChart: View {
 
 // MARK: - Meals
 
-/// The day's meals as a hairline list; each row opens the Nutrition diary.
+/// The day's meals, each on its own card; each row opens the Nutrition diary.
 struct TodayMeals: View {
     let entries: [FoodLogEntry]
     let onOpenDiary: () -> Void
@@ -521,7 +521,9 @@ struct TodayMeals: View {
                     .accessibilityHint("Opens Nutrition")
                 }
             }
-            .vessHairlineBottom()
+            // Each meal its own card, as the breakdown's metric rows; the
+            // header stays caps.
+            .vessRowStyle(.cards)
         }
     }
 }
@@ -563,44 +565,51 @@ struct TodayHydration: View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             VESSSectionHeader(title: "Hydration", actionTitle: "Add drink", titleAction: onOpen, action: onAddDrink)
                 .accessibilityIdentifier("today.hydration.open")
-            Button { onOpen?() } label: {
-                VESSMacroBar(
-                    name: "Water",
-                    value: VESSFormat.liters(fromMilliliters: hydration.consumedMilliliters),
-                    target: "/ \(VESSFormat.liters(fromMilliliters: hydration.targetMilliliters))\u{00A0}L",
-                    adding: hydration.fractionComplete,
-                    metric: .water
-                )
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(onOpen == nil)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Water")
-            .accessibilityValue(Text("\(VESSFormat.liters(fromMilliliters: hydration.consumedMilliliters)) of \(VESSFormat.liters(fromMilliliters: hydration.targetMilliliters)) liters"))
-            .accessibilityHint(onOpen == nil ? Text(verbatim: "") : Text("Opens Hydration"))
-            .accessibilityAddTraits(onOpen == nil ? [] : .isButton)
-            .accessibilityIdentifier("today.water.value")
-            lastDrinkLayout {
-                Group {
-                    if let lastDrink {
-                        Text("Last drink \(VESSFormat.time(lastDrink)).")
-                    } else {
-                        Text("No drinks logged yet.")
+            // The water bar and the last drink on one card, as the
+            // breakdown's rows; the header stays caps.
+            VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+                Button { onOpen?() } label: {
+                    VESSMacroBar(
+                        name: "Water",
+                        value: VESSFormat.liters(fromMilliliters: hydration.consumedMilliliters),
+                        target: "/ \(VESSFormat.liters(fromMilliliters: hydration.targetMilliliters))\u{00A0}L",
+                        adding: hydration.fractionComplete,
+                        metric: .water
+                    )
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(onOpen == nil)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Water")
+                .accessibilityValue(Text("\(VESSFormat.liters(fromMilliliters: hydration.consumedMilliliters)) of \(VESSFormat.liters(fromMilliliters: hydration.targetMilliliters)) liters"))
+                .accessibilityHint(onOpen == nil ? Text(verbatim: "") : Text("Opens Hydration"))
+                .accessibilityAddTraits(onOpen == nil ? [] : .isButton)
+                .accessibilityIdentifier("today.water.value")
+                lastDrinkLayout {
+                    Group {
+                        if let lastDrink {
+                            Text("Last drink \(VESSFormat.time(lastDrink)).")
+                        } else {
+                            Text("No drinks logged yet.")
+                        }
                     }
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer(minLength: 0)
+                    }
+                    Button("+250\u{00A0}ml", action: onAddWater)
+                        .buttonStyle(.vessQuick)
+                        .fixedSize()
+                        .accessibilityLabel("Add 250 milliliters of water")
+                        .accessibilityIdentifier("today.water.add250")
                 }
-                .vessTextStyle(.bodyS)
-                .foregroundStyle(VESSColor.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-                if !dynamicTypeSize.isAccessibilitySize {
-                    Spacer(minLength: 0)
-                }
-                Button("+250\u{00A0}ml", action: onAddWater)
-                    .buttonStyle(.vessQuick)
-                    .fixedSize()
-                    .accessibilityLabel("Add 250 milliliters of water")
-                    .accessibilityIdentifier("today.water.add250")
             }
+            .padding(.horizontal, VESSRowCard.iconInset)
+            .padding(.vertical, VESSSpacing.md)
+            .vessRowCardBackground()
         }
     }
 }
