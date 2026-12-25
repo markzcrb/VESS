@@ -234,8 +234,10 @@ private struct StrengthSummaryEnergySection: View {
     let showInfo: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+            // Inset like "Exercises" above it, which sits over card rows.
             VESSSectionHeader(title: "Energy")
+                .padding(.horizontal, VESSRowCard.headerInset)
             card
             VESSCapsuleButton(title: "How we count", action: showInfo)
                 .padding(.top, VESSSpacing.md)
