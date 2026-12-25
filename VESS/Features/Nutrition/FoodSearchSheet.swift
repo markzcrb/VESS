@@ -542,7 +542,10 @@ struct SavedFoodRowLabel: View {
     var appliesCardInsets = true
 
     var body: some View {
-        VESSRow(title: Text(verbatim: food.displayName), subtitle: subtitle, leading: { EmptyView() }, trailing: {
+        // A database result's description is what tells two "Salmon,
+        // sockeye" rows apart: two lines before it truncates.
+        VESSRow(title: Text(verbatim: food.displayName), subtitle: subtitle,
+                subtitleLineLimit: food.detail == nil ? 1 : 2, leading: { EmptyView() }, trailing: {
             if food.nutrition.canBeLogged {
                 // "72" in the row's value style, "kcal" smaller and secondary;
                 // under the name at accessibility sizes (VESSRow stacks it).
