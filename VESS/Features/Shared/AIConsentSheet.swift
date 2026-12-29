@@ -26,8 +26,9 @@ struct AIConsentSheet: View {
                 VESSFloatingSheetHeader(title: title)
 
                 VESSRowGroup {
-                    fact("What is sent", sent)
+                    // The recipient first, before the long list of what is sent.
                     fact("To whom", Text("\(AIProcessor.displayName), through UMEVA's server."))
+                    fact("What is sent", sent)
                     fact("Kept?", Text("UMEVA doesn't store it. \(AIProcessor.company) processes it under its API terms."))
                     fact("What stays here", Text("Your log, profile and history stay on this iPhone."))
                 }
@@ -43,6 +44,9 @@ struct AIConsentSheet: View {
             .vessMeasuresFloatingSheet($contentHeight)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // When the facts overflow, the indicator shows there is more.
+        .scrollIndicators(.visible)
+        .scrollIndicatorsFlash(onAppear: true)
         // Otherwise the note and both choices stay pinned below the facts,
         // so Allow and Don't allow are always in view.
         .modifier(PinnedActions(isPinned: !dynamicTypeSize.isAccessibilitySize) {
