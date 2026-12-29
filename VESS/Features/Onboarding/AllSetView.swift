@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// B03, once, right after onboarding: the targets that were set, then
-/// Open Today, or Connect Apple Health first (hidden once Health is
-/// connected or where there's no Health). R06's structure: a centred
+/// B03, once, right after onboarding, on the brand gradient: the targets
+/// that were set, then Open Today, or Connect Apple Health first (hidden
+/// once Health is connected or where there's no Health). R06's structure: a centred
 /// kicker, title and kcal hero, the targets as card rows, the note centred
 /// under them. No ring, no goal date: nothing UMEVA didn't calculate.
 struct AllSetView: View {
@@ -19,33 +19,35 @@ struct AllSetView: View {
 
     var body: some View {
         // The content scrolls; Open Today stays docked at the bottom, so it
-        // is on screen at every text size.
-        ScrollView {
-            VStack(alignment: .leading, spacing: VESSSpacing.xl) {
-                titleBlock
-                    .opacity(isRevealed ? 1 : 0)
-                if let energy {
-                    hero(kcal: energy)
+        // is on screen at every text size. A stack rather than a safe-area
+        // inset: the scroll view ends above the buttons and clips there, so
+        // the dock needs no background of its own over the gradient.
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+                    titleBlock
                         .opacity(isRevealed ? 1 : 0)
-                        .offset(y: isRevealed || reduceMotion ? 0 : VESSSpacing.xs)
-                        .animation(reveal(delay: VESSMotion.rowStagger), value: isRevealed)
+                    if let energy {
+                        hero(kcal: energy)
+                            .opacity(isRevealed ? 1 : 0)
+                            .offset(y: isRevealed || reduceMotion ? 0 : VESSSpacing.xs)
+                            .animation(reveal(delay: VESSMotion.rowStagger), value: isRevealed)
+                    }
+                    targets
                 }
-                targets
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, VESSSpacing.screenInset)
+                .padding(.top, VESSSpacing.huge)
+                .padding(.bottom, VESSSpacing.xl)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, VESSSpacing.screenInset)
-            .padding(.top, VESSSpacing.huge)
-            .padding(.bottom, VESSSpacing.xl)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+            .scrollBounceBehavior(.basedOnSize)
+
             actions
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.top, VESSSpacing.sm)
                 .padding(.bottom, VESSSpacing.md)
-                .background { BrandBackground() }
         }
-        .background { BrandBackground() }
+        .background { VESSBrandGradient().ignoresSafeArea() }
         .animation(reveal(delay: 0), value: isRevealed)
         .onAppear { isRevealed = true }
     }
