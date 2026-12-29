@@ -78,7 +78,10 @@ struct EnergyDetailView: View {
                         value: hasEnergy ? "\(Int((share * 100).rounded()))" : "—",
                         unit: hasEnergy ? "%" : nil,
                         label: "Energy",
-                        sublabel: Text("\(VESSFormat.calories(consumed)) of \(VESSFormat.calories(target))\u{00A0}kcal"),
+                        // Nothing logged: the target alone, not "0 of 2 400 kcal".
+                        sublabel: hasEnergy
+                            ? Text("\(VESSFormat.calories(consumed)) of \(VESSFormat.calories(target))\u{00A0}kcal")
+                            : Text("Nothing logged · \(VESSFormat.calories(target))\u{00A0}kcal target"),
                         progress: min(share, 1),
                         metric: .energy,
                         layout: .centered,
@@ -483,7 +486,7 @@ struct EnergyInfoSheet: View {
                     item("Energy vs. target", "What you've logged as a share of your daily target. The level compares it with the share expected by this time of day: optimal within 90–105\u{00A0}%.")
                     item("Meal regularity", "How close today's meals are to your usual times, from the last 14 days. A meal at its usual time scores 100\u{00A0}%; two hours away or more scores 0\u{00A0}%.")
                     item("Before noon", "The share of today's energy you logged before 12:00. It has no level: UMEVA doesn't judge when you eat.")
-                    item("Last 7 days", "The average covers days with at least one meal logged, not counting today, and needs three of them.")
+                    item("The daily average", "The average covers days with at least one meal logged, not counting today, and needs three of them.")
                     Text("Everything here comes from what you log. It describes your logging, not your health.")
                         .vessTextStyle(.bodyS)
                         .foregroundStyle(VESSColor.secondaryText)

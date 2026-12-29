@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "The daily average" : {
+
+    },
+    "Nothing logged · %@ kcal target" : {
+
+    },
     "7-day average · %@" : {
 
     },
