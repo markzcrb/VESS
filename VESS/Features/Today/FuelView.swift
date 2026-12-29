@@ -166,24 +166,24 @@ struct FuelView: View {
                     VESSTargetRow(systemImage: "flame", title: Text("Energy"), value: Text("\(VESSFormat.calories(summary.consumed.calories)) of \(VESSFormat.calories(summary.targets.calories))\u{00A0}kcal"),
                                   progress: Self.share(summary.consumed.calories, of: summary.targets.calories), tint: VESSMetricKind.energy.tint)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.vessPress)
                 NavigationLink(value: FuelRoute.macros) {
                     VESSTargetRow(systemImage: "fish", title: Text("Protein"), value: Text("\(VESSFormat.grams(summary.consumed.proteinGrams)) of \(VESSFormat.grams(summary.targets.proteinGrams))\u{00A0}g"),
                                   progress: Self.share(summary.consumed.proteinGrams, of: summary.targets.proteinGrams), tint: VESSMetricKind.protein.tint)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.vessPress)
                 // Fibre has a target but isn't part of Fuel. Neutral, as on
                 // Macros: there is no fibre hue.
                 NavigationLink(value: FuelRoute.macros) {
                     VESSTargetRow(systemImage: "leaf", title: Text("Fibre"), value: Text("\(VESSFormat.grams(summary.consumed.fiberGrams ?? 0)) of \(VESSFormat.grams(fiberTarget))\u{00A0}g"),
                                   progress: Self.share(summary.consumed.fiberGrams ?? 0, of: fiberTarget), tint: VESSMetricKind.fuel.tint)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.vessPress)
                 NavigationLink(value: HydrationRoute.hydration) {
                     VESSTargetRow(systemImage: "drop", title: Text("Hydration"), value: Text("\(VESSFormat.liters(fromMilliliters: summary.hydration.consumedMilliliters)) of \(VESSFormat.liters(fromMilliliters: summary.hydration.targetMilliliters))\u{00A0}L"),
                                   progress: Self.share(summary.hydration.consumedMilliliters, of: summary.hydration.targetMilliliters), tint: VESSMetricKind.water.tint)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.vessPress)
                 .accessibilityIdentifier("fuel.hydration")
             }
             // Each target its own card, as Today's breakdown; the header
