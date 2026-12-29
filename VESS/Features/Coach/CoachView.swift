@@ -815,6 +815,11 @@ struct AISignInSheet: View {
     @Environment(AccountStore.self) private var account
     @Environment(\.dismiss) private var dismiss
     @State private var contentHeight: CGFloat = 0
+    #if DEBUG
+    /// Captures (`-captureSheet code|codeError`): opens on the code step
+    /// with these digits typed, rejected or not.
+    var captureCode: (digits: String, rejected: Bool)?
+    #endif
 
     var body: some View {
         // A floating sheet: large leading title, one line, ✕, the form. The
@@ -829,7 +834,7 @@ struct AISignInSheet: View {
                         VESSSheetCloseButton { dismiss() }
                             .accessibilityIdentifier("signIn.close")
                     }
-                    AccountSignInForm()
+                    signInForm
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.top, VESSSpacing.xxl)
@@ -844,5 +849,18 @@ struct AISignInSheet: View {
             .onChange(of: account.isSignedIn) { _, signedIn in if signedIn { dismiss() } }
         }
         .vessFloatingSheet("signin", contentHeight: contentHeight)
+    }
+
+    @ViewBuilder
+    private var signInForm: some View {
+        #if DEBUG
+        if let captureCode {
+            AccountSignInForm(captureDigits: captureCode.digits, rejected: captureCode.rejected)
+        } else {
+            AccountSignInForm()
+        }
+        #else
+        AccountSignInForm()
+        #endif
     }
 }

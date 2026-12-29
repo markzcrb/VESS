@@ -109,6 +109,22 @@ struct AccountSignInForm: View {
     /// The last error came from asking for a code: its own message.
     @State private var sendFailed = false
     @State private var rawNonce = ""
+    /// The code boxes take focus when the code step appears.
+    private var focusesCode = true
+
+    init() {}
+
+    #if DEBUG
+    /// Captures (`-captureSheet code|codeError`): the code step with
+    /// `digits` typed, and with `rejected` as after a wrong code. Never
+    /// touches the network.
+    init(captureDigits digits: String, rejected: Bool) {
+        _step = State(initialValue: .code("you@example.com"))
+        _code = State(initialValue: digits)
+        _error = State(initialValue: rejected ? .authRejected("otp_expired") : nil)
+        focusesCode = !rejected
+    }
+    #endif
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.lg) {
@@ -130,7 +146,7 @@ struct AccountSignInForm: View {
                 case .email: emailStep
                 case .code(let address): codeStep(address)
                 }
-                if let error {
+                if let error, codeError == nil {
                     if sendFailed {
                         AccountErrorText(text: error.sendCodeMessage(appleAvailable: account.appleSignInEnabled))
                     } else {
@@ -165,10 +181,9 @@ struct AccountSignInForm: View {
                 .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-            VESSTextField("Code", text: $code)
-                .keyboardType(.numberPad)
-                .textContentType(.oneTimeCode)
-                .accessibilityIdentifier("account.code")
+            // A rejected code reads under the boxes; other errors stay below.
+            VESSCodeField("Verification code", code: $code, length: EmailCode.length,
+                          error: codeError, focusesOnAppear: focusesCode, fieldIdentifier: "account.code")
                 // Pasted or autofilled codes keep only their 6 digits; a new
                 // try clears the last message.
                 .onChange(of: code) { _, new in
@@ -198,6 +213,12 @@ struct AccountSignInForm: View {
             }
             .buttonStyle(.vessQuiet)
         }
+    }
+
+    /// The message for a code the server turned down, shown by the boxes.
+    private var codeError: LocalizedStringResource? {
+        guard case .code = step, !sendFailed, let error, error.isRejectedCode else { return nil }
+        return error.message
     }
 
     private var trimmedEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -318,6 +339,14 @@ extension BackendError {
                 ? "We couldn't send the code. Try again in a minute, or use Sign in with Apple."
                 : "We couldn't send the code. Try again in a minute."
         }
+    }
+
+    /// The server turned down the code itself (wrong or expired), as
+    /// opposed to too many tries or no connection.
+    var isRejectedCode: Bool {
+        // The same codes as `message`'s "That code didn't work."
+        guard case .authRejected(let code) = self else { return false }
+        return code.contains("otp") || code.contains("expired") || code.contains("invalid")
     }
 
     /// What the user reads.
