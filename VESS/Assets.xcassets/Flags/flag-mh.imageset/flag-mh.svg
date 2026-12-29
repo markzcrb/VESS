@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-mh" viewBox="0 0 640 480">
+<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-mh" width="40" height="30" viewBox="0 0 640 480">
   <path fill="#fff" d="M0 0h640v480H0z"/>
   <path fill="#dd7500" d="M0 0h640v101.8L0 464.6z"/>
   <path fill="#003893" d="M0 0h640v7.7L0 457zm0 472.3 640-276.5V480H0z"/>

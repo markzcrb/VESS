@@ -10,12 +10,12 @@ Assets in the app that UMEVA didn't make, with their licence. The in-app attribu
 | Version | v7.10.0 (tag commit a5c42303493da4afb43613011795c7910e115e0e, released 2026-12-25) |
 | Licence | MIT, Copyright (c) 2013 Panayiotis Lipiridis |
 | Added | 2026-12-29 |
-| Files | `flags/4x3/<code>.svg`, unmodified, as `VESS/Assets.xcassets/Flags/flag-<code>.imageset` (vector, single scale) |
+| Files | `flags/4x3/<code>.svg` as `VESS/Assets.xcassets/Flags/flag-<code>.imageset` (Preserve Vector Data, single scale). One change: the root `<svg>` gets `width="40" height="30"` (the viewBox and artwork are untouched), because without it the asset compiler rasterises each flag at 640×480 pt (1920×1440 px), about 12 MB in total |
 | Used by | `VESSFlag`: You › Where you shop (country row and picker), product check's Better swaps header |
 
-Only the codes `ShoppingLocation.countries()` can return are bundled: 255 flags, 1,679,766 bytes of SVG. flag-icons has no flag for AC, CQ, EA, EZ, QO and TA; those show `VESSFlag`'s neutral placeholder. To update, download a new release into an empty folder (run nothing from it), copy the same `flags/4x3` files and update this table.
+Only the codes `ShoppingLocation.countries()` can return are bundled: 255 flags, 1,685,631 bytes of SVG in the repo, about 744 KB in the compiled `Assets.car` (vector data plus a 120×90 px fallback each). flag-icons has no flag for AC, CQ, EA, EZ, QO and TA; those show `VESSFlag`'s neutral placeholder. To update, download a new release into an empty folder (run nothing from it), copy the same `flags/4x3` files, set the same root size and update this table.
 
-The SVGs are used as published; the rounded 5:4 shape, the inner border and the top highlight are drawn in SwiftUI (`VESSFlag`).
+Apart from that size, the SVGs are as published; the rounded 5:4 shape, the inner border and the top highlight are drawn in SwiftUI (`VESSFlag`).
 
 ### Licence text
 
