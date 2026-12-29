@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// B02, the first screen, shown only before onboarding: the plain launch
-/// colour, the wordmark exactly where the launch screen and B01 have it
+/// B02, the first screen, shown only before onboarding: the brand
+/// gradient (`VESSBrandGradient`), the wordmark exactly where the launch screen and B01 have it
 /// (192 pt, centred in the whole screen), one editorial line, Get started
 /// (onboarding) and "I already use UMEVA" (sign in first), and the Terms
 /// and Privacy Policy links. Where the content would reach the wordmark
@@ -44,7 +44,7 @@ struct WelcomeView: View {
                 .preference(key: WelcomeWordmarkCentredKey.self, value: false)
             }
         }
-        .background { BrandBackground() }
+        .background { VESSBrandGradient().ignoresSafeArea() }
     }
 
     /// The launch screen's and B01's wordmark colour, so the handoff from
@@ -75,9 +75,10 @@ struct WelcomeView: View {
                     .accessibilityIdentifier("onboarding.signIn")
             }
 
+            // Secondary, not tertiary: tertiary is under 4.5:1 on the gradient.
             Text(legalCaption)
                 .vessTextStyle(.caption)
-                .foregroundStyle(VESSColor.tertiaryText)
+                .foregroundStyle(VESSColor.secondaryText)
                 .tint(VESSColor.secondaryText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
