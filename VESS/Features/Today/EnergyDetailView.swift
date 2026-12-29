@@ -8,6 +8,7 @@ struct EnergyDetailView: View {
     @State private var day = AppClock.now
     @State private var showInfo = false
     @State private var showInsights = false
+    @State private var period = EnergyPeriod.week
     @Environment(\.vessPush) private var push
 
     private let calendar = Calendar.current
@@ -61,12 +62,12 @@ struct EnergyDetailView: View {
         let pace = allMainMeals ? 1 : max(summary.expectedPace, DaySummary.minimumPace)
         let regularity = MealRegularity.score(today: entries, history: history, calendar: calendar)
         let beforeNoon = IntakeAnalysis.beforeNoonShare(entries, extra: alcohol, calendar: calendar)
-        let weekStart = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: day)) ?? day
+        let weekStart = calendar.date(byAdding: .day, value: -(period.days - 1), to: calendar.startOfDay(for: day)) ?? day
         let weekEnd = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: day)) ?? clock
         let week = IntakeAnalysis.dailyTotals(
             store.foodEntries(from: weekStart, to: weekEnd),
             extra: store.hydrationLogs(from: weekStart, to: weekEnd).drinkEnergy,
-            endingOn: day, days: 7, calendar: calendar
+            endingOn: day, days: period.days, calendar: calendar
         )
 
         return ScrollView {
@@ -156,46 +157,57 @@ struct EnergyDetailView: View {
         }
     }
 
+    /// The last 7 or 30 days as a chart card: the average in the energy
+    /// hue, the days as bars (a day with nothing logged stays empty), the
+    /// target dashed. Scrubbing shows a day's total.
     private func lastSevenDays(week: [IntakeAnalysis.DayTotal], target: Double, isToday: Bool) -> some View {
         let summary = IntakeAnalysis.weekAverage(week, today: AppClock.now, calendar: calendar)
+        let points = week.map { VESSChartPoint(date: $0.day, value: $0.hasEntries ? $0.nutrition.calories : nil) }
+        let title = period == .week ? Text("Last 7 days") : Text("Last 30 days")
         return VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            VESSSectionHeader(title: "Last 7 days")
-            switch summary {
-            case .average(let calories, let days):
-                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                    VESSMetric(
-                        value: Text(VESSFormat.calories(calories)),
-                        context: Text("kcal average · \(Self.share(calories, target: target))"),
-                        style: .displayM,
-                        contextStyle: .bodyS
+            VESSSegmented(selection: $period, options: [
+                (value: .week, title: "Week"),
+                (value: .month, title: "Month"),
+            ], identifier: { "energy.period.\($0.rawValue)" })
+            VESSChartCard(
+                title: title,
+                hue: VESSColor.calories,
+                series: VESSChartSeries(points: points, style: .bars, xAxis: period == .week ? .weekdays : .dates,
+                                        target: target, axisLabel: VESSFormat.calories),
+                summary: Text("Energy, \(title)")
+            ) { selected in
+                if let selected, let value = selected.value {
+                    let isDayToday = calendar.isDate(selected.date, inSameDayAs: AppClock.now)
+                    return VESSChartHeadline(
+                        value: VESSFormat.calories(value), unit: String(localized: "kcal"),
+                        caption: isDayToday
+                            ? Text("Today so far")
+                            : Text(selected.date, format: .dateTime.weekday(.wide).day().month(.abbreviated))
                     )
-                    .foregroundStyle(VESSColor.text)
+                }
+                switch summary {
+                case .average(let calories, _):
+                    return VESSChartHeadline(value: VESSFormat.calories(calories), unit: String(localized: "kcal"),
+                                             caption: Text("average · \(Self.share(calories, target: target))"))
+                case .notEnough:
+                    return VESSChartHeadline(value: "—", unit: nil,
+                                             caption: Text("Not enough days yet. An average needs three days with meals logged, not counting today."))
+                }
+            }
+            .id(period)
+            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                if case .average(_, let days) = summary {
                     Text(isToday
                          ? "Based on ^[\(days) day](inflect: true) with meals logged, not counting today."
                          : "Based on ^[\(days) day](inflect: true) with meals logged.")
-                        .vessTextStyle(.bodyS)
-                        .foregroundStyle(VESSColor.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .accessibilityElement(children: .combine)
-            case .notEnough:
-                Text("Not enough days yet. An average needs three days with meals logged, not counting today.")
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(isToday
+                     ? "Dashed line is your \(VESSFormat.calories(target))\u{00A0}kcal target. Today is still in progress."
+                     : "Dashed line is your \(VESSFormat.calories(target))\u{00A0}kcal target.")
             }
-            VESSWeekBars(
-                bars: week.map { .init(day: $0.day, value: $0.nutrition.calories) },
-                target: target,
-                targetLabel: VESSFormat.calories(target),
-                tint: VESSColor.calories
-            )
-            Text(isToday
-                 ? "Dashed line is your \(VESSFormat.calories(target))\u{00A0}kcal target. Today is still in progress."
-                 : "Dashed line is your \(VESSFormat.calories(target))\u{00A0}kcal target.")
-                .vessTextStyle(.bodyS)
-                .foregroundStyle(VESSColor.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
+            .vessTextStyle(.bodyS)
+            .foregroundStyle(VESSColor.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -209,6 +221,13 @@ struct EnergyDetailView: View {
     private func percent(_ value: Double) -> String {
         value.formatted(.percent.precision(.fractionLength(0)))
     }
+}
+
+/// The Energy screen's "Last 7 days" period.
+enum EnergyPeriod: String, Hashable {
+    case week, month
+
+    var days: Int { self == .week ? 7 : 30 }
 }
 
 /// The running energy total through the day as a step line, the target as a
