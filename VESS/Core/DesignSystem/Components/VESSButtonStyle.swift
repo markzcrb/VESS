@@ -222,6 +222,10 @@ struct VESSCapsuleLabel: View {
             .padding(.horizontal, size == .small ? VESSSpacing.sm : VESSSpacing.md)
             .frame(minWidth: visualHeight, minHeight: visualHeight)
             .modifier(VESSIconButtonSurface(variant: variant, shape: Capsule()))
+            // A toolbar item proposes about a circle's width; without this
+            // the word collapses to its first letter ("Sober" as "S") or
+            // spills out of its capsule.
+            .fixedSize(horizontal: true, vertical: false)
             .opacity(isEnabled ? 1 : 0.4)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
