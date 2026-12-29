@@ -45,7 +45,7 @@ struct RootTabView: View {
         guard let index = arguments.firstIndex(of: "-captureDateSheet"), index + 1 < arguments.count else { return nil }
         return arguments[index + 1]
     }
-    /// `-captureSheet number|confirm|consent|signin`: a small floating sheet over Today.
+    /// `-captureSheet number|confirm|consent|signin|code|codeError`: a small floating sheet over Today.
     private static var captureSheet: String? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-captureSheet"), index + 1 < arguments.count else { return nil }
@@ -286,6 +286,12 @@ struct RootTabView: View {
                 AIConsentSheet(feature: .coach) {}
             case "signin":
                 AISignInSheet()
+            // The email code step: three digits typed, or a full code
+            // turned down. Set in place; nothing is sent.
+            case "code":
+                AISignInSheet(captureCode: ("482", false))
+            case "codeError":
+                AISignInSheet(captureCode: ("482915", true))
             default:
                 NumberEditSheet(title: "Calories", unit: "kcal", value: 2250, range: 1200...6000, step: 50) { _ in }
             }
