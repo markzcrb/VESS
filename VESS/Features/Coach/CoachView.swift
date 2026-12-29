@@ -57,10 +57,7 @@ struct CoachView: View {
                     }
 
                     if isSending {
-                        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                            CoachLabel()
-                            VESSChatBubble(side: .other) { CoachTypingIndicator() }
-                        }
+                        VESSChatBubble(side: .other) { CoachTypingIndicator() }
                         .transition(.opacity)
                         .accessibilityIdentifier("coach.thinking")
                     }
@@ -92,7 +89,7 @@ struct CoachView: View {
                 // A new answer is read from its start; a question goes to the bottom.
                 withAnimation(reduceMotion ? nil : VESSMotion.selection) {
                     if let last = messages.last, last.role == .assistant {
-                        // The first answer of a turn: from its COACH label.
+                        // The first answer of a turn: from the top of its group.
                         if let group = CoachMessageGroup.groups(messages, calendar: calendar).last, group.id == last.id {
                             proxy.scrollTo(group.scrollID, anchor: .top)
                         } else {
@@ -187,18 +184,11 @@ struct CoachView: View {
             }
         }
         VStack(alignment: .leading, spacing: VESSBubble.timeGap) {
-            if group.role == .assistant {
-                VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                    CoachLabel()
-                    messages
-                }
-            } else {
-                messages
-            }
+            messages
             groupTime(group)
         }
         .id(group.scrollID)
-        // A new turn fades in whole: label, bubbles and time.
+        // A new turn fades in whole: bubbles and time.
         .transition(.opacity)
     }
 
@@ -604,8 +594,7 @@ nonisolated struct CoachMessageGroup: Identifiable, Equatable, Sendable {
     static let maxGap: TimeInterval = 10 * 60
 
     var id: UUID { messages[0].id }
-    /// The whole group, label included, for `scrollTo` (its first message
-    /// keeps its own id).
+    /// The whole group, for `scrollTo` (its first message keeps its own id).
     var scrollID: String { "group-\(id.uuidString)" }
 
     /// Never empty: a group starts with a message. A new group starts at a
@@ -725,20 +714,6 @@ enum CoachPrompts {
             .init(metric: .weight, question: String(localized: "How's my weight trending?")),
             .init(metric: .supplements, question: String(localized: "Did I take my supplements?")),
         ]
-    }
-}
-
-/// "∿ COACH" above an answer.
-private struct CoachLabel: View {
-    var body: some View {
-        Label {
-            Text("Coach")
-        } icon: {
-            Image(systemName: "waveform.path.ecg")
-        }
-        .vessTextStyle(.labelCaps)
-        .foregroundStyle(VESSColor.secondaryText)
-        .accessibilityHidden(true)
     }
 }
 
