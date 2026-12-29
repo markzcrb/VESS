@@ -70,7 +70,8 @@ struct CaffeineView: View {
                 label: "Caffeine",
                 sublabel: Text("of \(VESSFormat.grams(limit))\u{00A0}mg \(isToday ? Text("today") : Text("that day"))"),
                 progress: min(CaffeineModel.limitShare(of: total, limit: limit), 1),
-                metric: .carbs
+                metric: .carbs,
+                day: day
             )
             if total > limit {
                 Text("\(VESSFormat.grams(total - limit))\u{00A0}mg above the \(VESSFormat.grams(limit))\u{00A0}mg daily limit.")

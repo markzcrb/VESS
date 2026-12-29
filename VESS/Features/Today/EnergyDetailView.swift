@@ -81,7 +81,8 @@ struct EnergyDetailView: View {
                         sublabel: Text("\(VESSFormat.calories(consumed)) of \(VESSFormat.calories(target))\u{00A0}kcal"),
                         progress: min(share, 1),
                         metric: .energy,
-                        layout: .centered
+                        layout: .centered,
+                        day: day
                     )
                     .frame(maxWidth: .infinity)
                 }

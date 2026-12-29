@@ -280,8 +280,11 @@ struct VESSScoreRing: View {
     var sublabelDetail: Text?
     var layout: Layout = .standard
     /// What the ring remembers its last value under; defaults to the
-    /// metric and label ("fuel.Fuel").
+    /// metric, label and day ("fuel.Fuel.2026-12-29").
     var animationID: String?
+    /// The day the ring shows (today when `nil`), so two days of the same
+    /// metric never share a remembered value.
+    var day: Date?
 
     /// `.standard`: value, caps label and caption (Today's hero ring keeps
     /// it). `.centered`, for screens whose title already names the ring
@@ -323,7 +326,15 @@ struct VESSScoreRing: View {
         .accessibilityValue(accessibilityValue)
     }
 
-    private var ringID: String { animationID ?? "\(metric).\(label.key)" }
+    private var ringID: String {
+        animationID ?? "\(metric).\(label.key).\(Self.dayKey(day ?? AppClock.now))"
+    }
+
+    /// The calendar day, independent of the time of day.
+    static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return "\(parts.year ?? 0)-\(parts.month ?? 0)-\(parts.day ?? 0)"
+    }
 
     private var isEmptyWithCaption: Bool { value == Self.empty && emptyCaption != nil }
 

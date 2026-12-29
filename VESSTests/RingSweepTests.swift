@@ -36,6 +36,17 @@ struct RingSweepTests {
         #expect(VESSRingMemory.last("test.other") == nil)
     }
 
+    @Test("A hero ring remembers each day separately")
+    func dayKey() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Bratislava") ?? .gmt
+        let morning = calendar.date(from: DateComponents(year: 2026, month: 12, day: 29, hour: 8)) ?? .now
+        let evening = calendar.date(from: DateComponents(year: 2026, month: 12, day: 29, hour: 22)) ?? .now
+        let nextDay = calendar.date(from: DateComponents(year: 2026, month: 12, day: 30, hour: 8)) ?? .now
+        #expect(VESSScoreRing.dayKey(morning, calendar: calendar) == VESSScoreRing.dayKey(evening, calendar: calendar))
+        #expect(VESSScoreRing.dayKey(morning, calendar: calendar) != VESSScoreRing.dayKey(nextDay, calendar: calendar))
+    }
+
     @Test("Only whole numbers in this locale's format count up")
     func countable() {
         #expect(VESSRingNumber.number(in: 78.formatted()) == 78)
