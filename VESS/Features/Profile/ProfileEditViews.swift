@@ -637,8 +637,9 @@ struct NumberEditSheet: View {
                     VESSIconButton(systemImage: "plus", label: "More", variant: .glass) { value = min(range.upperBound, value + step) }
                         .disabled(value >= range.upperBound)
                 }
+                // The value is read once, from its text; Less and More stay
+                // their own buttons.
                 .accessibilityElement(children: .contain)
-                .accessibilityValue(Text(verbatim: formatted))
 
                 Button("Save") {
                     onSave(value)
