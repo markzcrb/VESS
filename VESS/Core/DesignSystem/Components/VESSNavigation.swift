@@ -255,6 +255,20 @@ extension View {
         }
     }
 
+    /// A scroll view that ends above docked buttons fades out over the
+    /// last `VESSDock.scrollFade` (24 pt) instead of a hard edge. A mask, so
+    /// it works over any background, the brand gradient included.
+    func vessFadeAboveDock() -> some View {
+        mask {
+            VStack(spacing: 0) {
+                Rectangle()
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(height: VESSDock.scrollFade)
+            }
+            .ignoresSafeArea(edges: .top)
+        }
+    }
+
     /// The gap above a screen's first content: `standalone` on its own, the
     /// same 24 pt under the carousel's hairline for every Add sheet type.
     func vessContentTop(_ standalone: CGFloat) -> some View {

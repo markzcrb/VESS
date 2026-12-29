@@ -27,8 +27,9 @@ struct AllSetView: View {
     var body: some View {
         // The content scrolls; Open Today stays docked at the bottom, so it
         // is on screen at every text size. A stack rather than a safe-area
-        // inset: the scroll view ends above the buttons and clips there, so
-        // the dock needs no background of its own over the gradient.
+        // inset: the scroll view ends above the buttons and fades out there
+        // (a mask), so the dock needs no background of its own over the
+        // gradient.
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: VESSSpacing.xl) {
@@ -48,6 +49,7 @@ struct AllSetView: View {
                 .padding(.bottom, VESSSpacing.xl)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .vessFadeAboveDock()
 
             actions
                 .padding(.horizontal, VESSSpacing.screenInset)
