@@ -127,20 +127,24 @@ struct EnergyDetailView: View {
                     )
                 }
 
-                VStack(alignment: .leading, spacing: VESSSpacing.md) {
-                    // Beside the header when it fits, below it at large sizes.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline) {
-                            VESSSectionHeader(title: "Through the day").fixedSize()
-                            Spacer(minLength: VESSSpacing.md)
-                            nowLabel(now: now, isToday: isToday)
+                // The chart card's surface and title, as "Last 7 days" below;
+                // the plot stays a step line with meal icons.
+                VESSCard(padding: VESSSpacing.md) {
+                    VStack(alignment: .leading, spacing: VESSSpacing.md) {
+                        // Beside the title when it fits, below it at large sizes.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .firstTextBaseline) {
+                                throughTheDayTitle.fixedSize()
+                                Spacer(minLength: VESSSpacing.md)
+                                nowLabel(now: now, isToday: isToday)
+                            }
+                            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                                throughTheDayTitle
+                                nowLabel(now: now, isToday: isToday)
+                            }
                         }
-                        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                            VESSSectionHeader(title: "Through the day")
-                            nowLabel(now: now, isToday: isToday)
-                        }
+                        EnergyThroughDayChart(entries: entries, extra: alcohol, target: target, now: isToday ? now : nil, calendar: calendar)
                     }
-                    EnergyThroughDayChart(entries: entries, extra: alcohol, target: target, now: isToday ? now : nil, calendar: calendar)
                 }
 
                 lastSevenDays(week: week, target: target, isToday: isToday)
@@ -149,6 +153,14 @@ struct EnergyDetailView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.bottom, VESSSpacing.huge)
         }
+    }
+
+    /// Styled as a chart card's title (`VESSChartCard`).
+    private var throughTheDayTitle: some View {
+        Text("Through the day")
+            .vessTextStyle(.bodyMStrong)
+            .foregroundStyle(VESSColor.text)
+            .accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder
