@@ -361,6 +361,8 @@ struct VESSListRow<Trailing: View>: View {
     var systemImage: String?
     /// A custom template icon from the asset catalog, in place of `systemImage`.
     var iconAsset: String? = nil
+    /// A country's flag (`VESSFlag`) in the icon slot, in place of an icon.
+    var flagCode: String? = nil
     let title: Text
     var subtitle: Text?
     var value: Text?
@@ -385,7 +387,9 @@ struct VESSListRow<Trailing: View>: View {
             VESSRow(title: title, subtitle: subtitle, subtitleLineLimit: subtitleLineLimit, leading: {
                 // At accessibility sizes the icon goes, as in VESSStatusRow,
                 // so titles keep the width and never break mid-word.
-                if let iconAsset, !isStacked {
+                if let flagCode, !isStacked {
+                    VESSFlag(code: flagCode)
+                } else if let iconAsset, !isStacked {
                     VESSRowIcon(systemImage: "", assetName: iconAsset)
                 } else if let systemImage, !isStacked {
                     VESSRowIcon(systemImage: systemImage)
@@ -427,8 +431,8 @@ struct VESSListRow<Trailing: View>: View {
 }
 
 extension VESSListRow where Trailing == EmptyView {
-    init(systemImage: String? = nil, iconAsset: String? = nil, title: Text, subtitle: Text? = nil, value: Text? = nil, showsChevron: Bool = true, subtitleLineLimit: Int = 1, valueTruncates: Bool = false) {
-        self.init(systemImage: systemImage, iconAsset: iconAsset, title: title, subtitle: subtitle, value: value, showsChevron: showsChevron, subtitleLineLimit: subtitleLineLimit, valueTruncates: valueTruncates) { EmptyView() }
+    init(systemImage: String? = nil, iconAsset: String? = nil, flagCode: String? = nil, title: Text, subtitle: Text? = nil, value: Text? = nil, showsChevron: Bool = true, subtitleLineLimit: Int = 1, valueTruncates: Bool = false) {
+        self.init(systemImage: systemImage, iconAsset: iconAsset, flagCode: flagCode, title: title, subtitle: subtitle, value: value, showsChevron: showsChevron, subtitleLineLimit: subtitleLineLimit, valueTruncates: valueTruncates) { EmptyView() }
     }
 }
 

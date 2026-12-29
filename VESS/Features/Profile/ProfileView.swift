@@ -430,12 +430,16 @@ extension View {
 struct ProfileCheckRow: View {
     let title: Text
     var subtitle: Text?
+    /// A country's flag before the title (the country picker).
+    var flagCode: String?
     let isSelected: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            VESSRow(title: title, subtitle: subtitle, leading: { EmptyView() }, trailing: {
+            VESSRow(title: title, subtitle: subtitle, leading: {
+                if let flagCode { VESSFlag(code: flagCode) }
+            }, trailing: {
                 if isSelected {
                     Image(systemName: "checkmark")
                         .font(.body.weight(.semibold))

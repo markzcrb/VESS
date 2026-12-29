@@ -38,7 +38,7 @@ struct ShoppingLocationFields: View {
         VStack(alignment: .leading, spacing: VESSSpacing.lg) {
             VESSRowGroup {
                 Button { showsCountries = true } label: {
-                    VESSListRow(systemImage: "mappin.circle", title: Text("Country"),
+                    VESSListRow(systemImage: "mappin.circle", flagCode: countryCode, title: Text("Country"),
                                 value: countryCode.map { Text(verbatim: ShoppingLocation(countryCode: $0).countryName()) } ?? Text("Choose"))
                         .contentShape(Rectangle())
                 }
@@ -75,7 +75,7 @@ struct CountryPickerSheet: View {
                     VESSSearchField(prompt: "Search countries", text: $query)
                     LazyVStack(spacing: 0) {
                         ForEach(shown, id: \.code) { country in
-                            ProfileCheckRow(title: Text(verbatim: country.name), isSelected: selection == country.code) {
+                            ProfileCheckRow(title: Text(verbatim: country.name), flagCode: country.code, isSelected: selection == country.code) {
                                 selection = country.code
                                 dismiss()
                             }

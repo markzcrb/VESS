@@ -46,6 +46,7 @@ struct RootTabView: View {
         return arguments[index + 1]
     }
     /// `-captureSheet number|confirm|consent|signin|code|codeError`: a small floating sheet over Today.
+    /// With `-uiTesting` also `country` (Where you shop's country picker).
     private static var captureSheet: String? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-captureSheet"), index + 1 < arguments.count else { return nil }
@@ -292,6 +293,11 @@ struct RootTabView: View {
                 AISignInSheet(captureCode: ("482", false))
             case "codeError":
                 AISignInSheet(captureCode: ("482915", true))
+            case "country" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
+                // As ShoppingLocationFields presents it; the choice isn't saved.
+                CountryPickerSheet(selection: .constant(ShoppingLocation.current()?.countryCode))
+                    .vessRowStyle(.hairline)
+                    .vessSentenceCaseHeaders(false)
             default:
                 NumberEditSheet(title: "Calories", unit: "kcal", value: 2250, range: 1200...6000, step: 50) { _ in }
             }
