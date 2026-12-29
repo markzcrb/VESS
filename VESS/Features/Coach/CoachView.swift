@@ -860,12 +860,18 @@ struct AISignInSheet: View {
     @State private var contentHeight: CGFloat = 0
 
     var body: some View {
-        // A floating sheet: large leading title, one line, the form. The
+        // A floating sheet: large leading title, one line, ✕, the form. The
         // stack only hosts the keyboard's Done button; its bar is hidden.
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: VESSSpacing.xl) {
-                    VESSFloatingSheetHeader(title: title, message: text)
+                    // A visible way out besides the swipe: this sheet also
+                    // opens before a purchase and in onboarding.
+                    HStack(alignment: .top, spacing: VESSSpacing.sm) {
+                        VESSFloatingSheetHeader(title: title, message: text)
+                        VESSSheetCloseButton { dismiss() }
+                            .accessibilityIdentifier("signIn.close")
+                    }
                     AccountSignInForm()
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
