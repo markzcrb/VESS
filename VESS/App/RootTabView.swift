@@ -51,6 +51,8 @@ struct RootTabView: View {
         guard let index = arguments.firstIndex(of: "-captureSheet"), index + 1 < arguments.count else { return nil }
         return arguments[index + 1]
     }
+    /// A real binding, so the sheet's own ✕ and swipe can close it in checks.
+    @State private var captureSheetShown = Self.captureSheet != nil
     #endif
     @State private var didResumeStrength = false
     @Environment(StrengthSessionEngine.self) private var strength
@@ -274,7 +276,7 @@ struct RootTabView: View {
             }
         }
         // Captures: `-captureSheet <kind>`, one of the small floating sheets.
-        .sheet(isPresented: .constant(Self.captureSheet != nil)) {
+        .sheet(isPresented: $captureSheetShown) {
             switch Self.captureSheet {
             case "confirm":
                 VESSConfirmSheet(systemImage: "trash", title: "Discard this workout?",
