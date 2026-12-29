@@ -50,25 +50,6 @@ struct VESSAddTypeTile: View {
     }
 }
 
-extension View {
-    /// Groups the tiles' glass on iOS 26, so it is rendered together (one
-    /// sampling pass); spacing 0, so neighbouring tiles never blend. Before
-    /// iOS 26, unchanged.
-    func vessAddTypeTileGroup() -> some View {
-        modifier(AddTypeTileGroup())
-    }
-}
-
-private struct AddTypeTileGroup: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 26, *) {
-            GlassEffectContainer(spacing: 0) { content }
-        } else {
-            content
-        }
-    }
-}
-
 #Preview("Tiles") {
     HStack(spacing: VESSSpacing.sm) {
         VESSAddTypeTile(systemImage: "camera", hue: nil).scaleEffect(0.78)
