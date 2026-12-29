@@ -153,7 +153,7 @@ struct SexStep: View {
 
     var body: some View {
         QuestionScaffold(title: "Which sex should the estimate use?", subtitle: "Energy formulas differ by sex. Prefer not to say uses a value in between.") {
-            // One row of three; stacked option cards at accessibility sizes.
+            // One row of three; stacked option cards when the row doesn't fit.
             VESSOptionSegments(label: "Sex", selection: $draft.sex, options: Sex.allCases.map { ($0, $0.title) })
         }
     }
