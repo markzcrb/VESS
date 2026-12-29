@@ -90,15 +90,17 @@ struct NameStep: View {
                         // Return goes on, as Continue does (outsiders-1/2).
                         .submitLabel(.next)
                         .onSubmit(onSubmit)
-                        .vessTextStyle(.displayM)
+                        .vessTextStyle(.inputHero)
                         .foregroundStyle(VESSColor.text)
                         // Drawn, not a system placeholder: that one is under 4.5:1.
                         .background(alignment: .leading) {
                             if draft.name.isEmpty {
                                 Text("Your name")
-                                    .vessTextStyle(.displayM)
+                                    .vessTextStyle(.inputHero)
                                     .foregroundStyle(VESSColor.tertiaryText)
                                     .lineLimit(1)
+                                    // Shrinks rather than truncates at AX5.
+                                    .minimumScaleFactor(0.5)
                                     .accessibilityHidden(true)
                             }
                         }
@@ -139,7 +141,7 @@ struct AgeStep: View {
         QuestionScaffold(title: "How old are you?", subtitle: "Used to estimate your starting targets. You can change them anytime.") {
             VESSNumberField("Age", text: $draft.ageText, unit: "years",
                             spokenValue: Int(draft.ageText).map { String(localized: "\($0) years") },
-                            focusesOnAppear: true, onFocus: onFocus)
+                            style: .inputHero, focusesOnAppear: true, onFocus: onFocus)
                 .keyboardType(.numberPad)
                 .accessibilityIdentifier("onboarding.age")
         }
@@ -165,7 +167,7 @@ struct HeightStep: View {
         QuestionScaffold(title: "How tall are you?", subtitle: "Used to estimate your starting targets. You can change them anytime.") {
             VESSNumberField("Height", text: $draft.heightText, unit: "cm",
                             spokenValue: draft.heightText.isEmpty ? nil : String(localized: "\(draft.heightText)\u{00A0}cm"),
-                            focusesOnAppear: true, onFocus: onFocus)
+                            style: .inputHero, focusesOnAppear: true, onFocus: onFocus)
                 .keyboardType(.decimalPad)
                 .accessibilityIdentifier("onboarding.height")
         }
@@ -183,7 +185,7 @@ struct WeightStep: View {
         ) {
             VESSNumberField("Weight", text: $draft.weightText, unit: "kg",
                             spokenValue: draft.weightText.isEmpty ? nil : String(localized: "\(draft.weightText)\u{00A0}kg"),
-                            focusesOnAppear: true, onFocus: onFocus)
+                            style: .inputHero, focusesOnAppear: true, onFocus: onFocus)
                 .keyboardType(.decimalPad)
                 .accessibilityIdentifier("onboarding.weight")
         }

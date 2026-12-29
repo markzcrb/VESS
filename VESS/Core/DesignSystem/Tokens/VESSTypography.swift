@@ -36,6 +36,9 @@ enum VESSTextStyle: CaseIterable {
     case displayL
     /// Medium values, such as "1,840" on Today's intake.
     case displayM
+    /// The one big input on an onboarding question, such as the name or
+    /// "29" years (outsiders-1/2): SF Pro Bold, tabular.
+    case inputHero
     /// Greetings and sheet titles, such as "Good evening, Mark".
     case titleL
     /// A small floating sheet's large leading title, such as "Calories".
@@ -116,6 +119,7 @@ enum VESSTextStyle: CaseIterable {
         case .timerBar: Spec(size: 28, weight: .bold, trackingPercent: -1, lineHeight: nil, relativeTo: .title, rounded: true, numeric: true)
         case .displayL: Spec(size: 48, weight: .bold, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .displayM: Spec(size: 32, weight: .semibold, trackingPercent: -1.5, lineHeight: nil, relativeTo: .title, numeric: true)
+        case .inputHero: Spec(size: 40, weight: .bold, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .titleL: Spec(size: 22, weight: .semibold, trackingPercent: -0.5, lineHeight: nil, relativeTo: .title2)
         case .sheetTitle: Spec(size: 28, weight: .bold, trackingPercent: -1, lineHeight: nil, relativeTo: .title)
         case .numberRow: Spec(size: 19, weight: .semibold, trackingPercent: -0.5, lineHeight: nil, relativeTo: .title3, numeric: true)
