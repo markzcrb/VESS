@@ -498,10 +498,16 @@ private struct StrengthSetRow: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .foregroundStyle(set.isDone ? VESSColor.onAccent : VESSColor.tertiaryText)
                 .frame(width: VESSSetTable.checkSize, height: VESSSetTable.checkSize)
-                // Open: outlined like the fields beside it; done: filled.
-                .background(set.isDone ? VESSColor.statusOptimal : Color.clear, in: Circle())
+                // Open: outlined like the fields beside it; done: the fill
+                // springs out from the centre (Reduce Motion: fades in).
+                .background {
+                    Circle()
+                        .fill(VESSColor.statusOptimal)
+                        .scaleEffect(set.isDone || reduceMotion ? 1 : VESSMotion.checkFillScale)
+                        .opacity(set.isDone ? 1 : 0)
+                }
                 .overlay { if !set.isDone { Circle().strokeBorder(VESSColor.divider, lineWidth: VESSSize.hairline) } }
-                .animation(reduceMotion ? nil : VESSMotion.selection, value: set.isDone)
+                .animation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.checkFill, value: set.isDone)
                 .frame(width: VESSHitTarget.minimum, height: VESSHitTarget.minimum)
                 .contentShape(Circle())
         }

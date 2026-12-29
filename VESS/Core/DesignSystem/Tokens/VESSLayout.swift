@@ -351,6 +351,11 @@ enum VESSMotion {
     /// size. Reduce Motion: `reducedCrossfade`, opacity only.
     static let cardInsert = Animation.spring(response: 0.35, dampingFraction: 0.9)
     static let cardInsertScale: CGFloat = 0.96
+    /// W01's ✓ filling when a set is checked: the fill grows from
+    /// `checkFillScale` on a lively spring with a small overshoot.
+    /// Reduce Motion: `reducedCrossfade`, no growth.
+    static let checkFill = Animation.spring(response: 0.32, dampingFraction: 0.55)
+    static let checkFillScale: CGFloat = 0.4
     /// W01's dock swapping the workout clock for the rest and back: one
     /// spring for the cross-fade and the bar's width. Reduce Motion:
     /// `reducedCrossfade`.
