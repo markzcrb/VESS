@@ -133,7 +133,7 @@ struct VESSSweepRing: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown: Double
-    @State private var opacity: Double = 1
+    @State private var opacity: Double
 
     init(id: String, progress: Double, tint: Color, lineWidth: CGFloat, delay: Double = 0) {
         self.id = id
@@ -141,7 +141,11 @@ struct VESSSweepRing: View {
         self.tint = tint
         self.lineWidth = lineWidth
         self.delay = delay
-        _shown = State(initialValue: VESSRingMemory.last(id) ?? 0)
+        let last = VESSRingMemory.last(id)
+        _shown = State(initialValue: last ?? 0)
+        // A first appearance starts hidden, so the Reduce Motion fade has
+        // a frame at 0 to animate from; the sweep shows it at once.
+        _opacity = State(initialValue: last == nil ? 0 : 1)
     }
 
     var body: some View {
@@ -159,9 +163,12 @@ struct VESSSweepRing: View {
         let plan = VESSRingSweep.plan(last: VESSRingMemory.last(id), value: value,
                                       reduceMotion: reduceMotion, delay: delay)
         VESSRingMemory.remember(value, for: id)
-        if plan == .fade { opacity = 0 }
         withAnimation(plan.animation) { shown = value }
-        if plan == .fade { withAnimation(VESSMotion.fade) { opacity = 1 } }
+        if plan == .fade {
+            withAnimation(VESSMotion.fade) { opacity = 1 }
+        } else {
+            opacity = 1
+        }
     }
 }
 
