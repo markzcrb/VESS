@@ -11,54 +11,69 @@ struct AIConsentSheet: View {
     @Environment(AccountStore.self) private var account
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var contentHeight: CGFloat = 0
+    @State private var actionsHeight: CGFloat = 0
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: VESSSpacing.xl) {
-                    Text(title)
-                        .vessTextStyle(.editorialL)
-                        .foregroundStyle(VESSColor.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
+        // A floating sheet sized to its content: the large leading title,
+        // every fact about what is sent (none dropped for size), then the
+        // note and both choices. Taller than the screen it stops at the
+        // large detent and scrolls.
+        ScrollView {
+            VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+                VESSFloatingSheetHeader(title: title)
 
-                    VESSRowGroup {
-                        fact("What is sent", sent)
-                        fact("To whom", Text("\(AIProcessor.displayName), through UMEVA's server."))
-                        fact("Kept?", Text("UMEVA doesn't store it. \(AIProcessor.company) processes it under its API terms."))
-                        fact("What stays here", Text("Your log, profile and history stay on this iPhone."))
-                    }
-                    .vessHairlineBottom()
-
-                    // At accessibility sizes the buttons end the page, so
-                    // what is sent isn't squeezed above a tall pinned area.
-                    if dynamicTypeSize.isAccessibilitySize { actions }
+                VESSRowGroup {
+                    fact("What is sent", sent)
+                    fact("To whom", Text("\(AIProcessor.displayName), through UMEVA's server."))
+                    fact("Kept?", Text("UMEVA doesn't store it. \(AIProcessor.company) processes it under its API terms."))
+                    fact("What stays here", Text("Your log, profile and history stay on this iPhone."))
                 }
+                .vessHairlineBottom()
+
+                // At accessibility sizes the buttons end the page, so
+                // what is sent isn't squeezed above a tall pinned area.
+                if dynamicTypeSize.isAccessibilitySize { actions }
+            }
+            .padding(.horizontal, VESSSpacing.screenInset)
+            .padding(.top, VESSSpacing.xxl)
+            .padding(.bottom, VESSSpacing.md)
+            .vessMeasuresFloatingSheet($contentHeight)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        // Otherwise the note and both choices stay pinned below the facts,
+        // so Allow and Don't allow are always in view.
+        .modifier(PinnedActions(isPinned: !dynamicTypeSize.isAccessibilitySize) {
+            actions
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.top, VESSSpacing.md)
-                .padding(.bottom, VESSSpacing.xl)
-            }
-            .background(VESSColor.card)
-            .vessScrollEdgeEffect(.soft, for: .top)
-            // The footer and buttons sit on the sheet's background below a
-            // hairline; the rows scroll above them, never under.
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !dynamicTypeSize.isAccessibilitySize {
-                    actions
-                        .padding(.horizontal, VESSSpacing.screenInset)
-                        .padding(.top, VESSSpacing.md)
-                        .padding(.bottom, VESSSpacing.xs)
+                .padding(.bottom, VESSSpacing.xs)
+                .vessMeasuresFloatingSheet($actionsHeight)
+        })
+        .vessFloatingSheetBackground()
+        .vessFloatingSheet(contentHeight: contentHeight + (dynamicTypeSize.isAccessibilitySize ? 0 : actionsHeight))
+    }
+
+    /// The actions as a bar under the scroll: the system's scroll edge
+    /// effect on iOS 26, the card with a hairline before.
+    private struct PinnedActions<Bar: View>: ViewModifier {
+        let isPinned: Bool
+        @ViewBuilder let bar: Bar
+
+        func body(content: Content) -> some View {
+            if !isPinned {
+                content
+            } else if #available(iOS 26, *) {
+                content.safeAreaBar(edge: .bottom, spacing: 0) { bar }
+            } else {
+                content.safeAreaInset(edge: .bottom, spacing: 0) {
+                    bar
                         .frame(maxWidth: .infinity)
                         .background(VESSColor.card.ignoresSafeArea(edges: .bottom))
                         .overlay(alignment: .top) { VESSHairline() }
                 }
             }
-            .vessDetailTitle(navigationTitle)
         }
-        // A sheet's rows never inherit the card style of the page that opens it.
-        .vessRowStyle(.hairline)
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(VESSRadius.sheet)
     }
 
     /// The note, Allow and Don't allow.
@@ -84,17 +99,8 @@ struct AIConsentSheet: View {
             .buttonStyle(.vessPrimary)
             .accessibilityIdentifier("consent.allow")
             Button("Don't allow") { dismiss() }
-                .buttonStyle(.vessQuiet)
-                .frame(minHeight: VESSHitTarget.minimum)
+                .buttonStyle(.vessSecondary)
                 .accessibilityIdentifier("consent.notNow")
-        }
-    }
-
-    private var navigationTitle: LocalizedStringResource {
-        switch feature {
-        case .coach: "Coach"
-        case .photo: "Photo estimate"
-        case .chef: "AI Chef"
         }
     }
 
@@ -118,8 +124,9 @@ struct AIConsentSheet: View {
         }
     }
 
+    /// Every word of a fact shows: a disclosure never truncates.
     private func fact(_ title: LocalizedStringResource, _ detail: Text) -> some View {
-        VESSRow(title: Text(title), subtitle: detail, subtitleLineLimit: 6) { EmptyView() } trailing: { EmptyView() }
+        VESSRow(title: Text(title), subtitle: detail, subtitleLineLimit: 40) { EmptyView() } trailing: { EmptyView() }
             .accessibilityElement(children: .combine)
     }
 }

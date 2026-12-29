@@ -181,7 +181,6 @@ struct CreateWithAISheet: View {
             .sheet(isPresented: $picksMore) { PantryPicker(selection: $mustUse) }
             .sheet(isPresented: $editsServings) {
                 NumberEditSheet(title: "Servings", unit: "", value: Double(servings), range: 1...8, step: 1) { servings = Int($0) }
-                    .presentationDetents([.height(320)])
             }
             .fullScreenCover(item: $draft) { recipe in
                 AIRecipeReviewView(draft: recipe, summary: summary, onFinished: { dismiss() }, onSaved: { dismiss(); onSaved() }, onTryAnother: create)

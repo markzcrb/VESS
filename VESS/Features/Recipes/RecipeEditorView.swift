@@ -153,11 +153,9 @@ struct RecipeEditorView: View {
             }
             .sheet(isPresented: $editsServings) {
                 NumberEditSheet(title: "Servings", unit: "", value: Double(servings), range: 1...12, step: 1) { servings = Int($0) }
-                    .presentationDetents([.height(320)])
             }
             .sheet(isPresented: $editsTime) {
                 NumberEditSheet(title: "Time", unit: "min", value: Double(minutes), range: 5...240, step: 5) { minutes = Int($0) }
-                    .presentationDetents([.height(320)])
             }
             .fullScreenCover(isPresented: $takesPhoto) {
                 CameraPicker { data in

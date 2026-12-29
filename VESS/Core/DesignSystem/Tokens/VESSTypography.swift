@@ -38,6 +38,8 @@ enum VESSTextStyle: CaseIterable {
     case displayM
     /// Greetings and sheet titles, such as "Good evening, Mark".
     case titleL
+    /// A small floating sheet's large leading title, such as "Calories".
+    case sheetTitle
     /// Values in metric rows, such as "108 g".
     case numberRow
     /// Small values, such as "620" kcal or strip ring values.
@@ -115,6 +117,7 @@ enum VESSTextStyle: CaseIterable {
         case .displayL: Spec(size: 48, weight: .bold, trackingPercent: -2, lineHeight: nil, relativeTo: .largeTitle, numeric: true)
         case .displayM: Spec(size: 32, weight: .semibold, trackingPercent: -1.5, lineHeight: nil, relativeTo: .title, numeric: true)
         case .titleL: Spec(size: 22, weight: .semibold, trackingPercent: -0.5, lineHeight: nil, relativeTo: .title2)
+        case .sheetTitle: Spec(size: 28, weight: .bold, trackingPercent: -1, lineHeight: nil, relativeTo: .title)
         case .numberRow: Spec(size: 19, weight: .semibold, trackingPercent: -0.5, lineHeight: nil, relativeTo: .title3, numeric: true)
         case .numberS: Spec(size: 15, weight: .semibold, trackingPercent: -0.2, lineHeight: nil, relativeTo: .subheadline, numeric: true)
         case .bodyM: Spec(size: 16, weight: .regular, trackingPercent: -0.2, lineHeight: 22, relativeTo: .body)

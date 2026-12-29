@@ -605,6 +605,7 @@ struct NumberEditSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var value: Double
+    @State private var contentHeight: CGFloat = 0
 
     init(title: LocalizedStringResource, unit: String, value: Double, range: ClosedRange<Double>, step: Double, fractionDigits: Int = 0, grouping: Bool = true, onSave: @escaping (Double) -> Void) {
         self.title = title
@@ -618,18 +619,22 @@ struct NumberEditSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: VESSSpacing.xl) {
+        // A floating sheet: the title on the leading edge, the value between
+        // glass minus and plus, Save full width. Swipe down to close.
+        ScrollView {
+            VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+                VESSFloatingSheetHeader(title: title)
                 HStack {
-                    VESSIconButton(systemImage: "minus", label: "Less") { value = max(range.lowerBound, value - step) }
+                    VESSIconButton(systemImage: "minus", label: "Less", variant: .glass) { value = max(range.lowerBound, value - step) }
                         .disabled(value <= range.lowerBound)
                     Spacer()
                     Text(verbatim: unit.isEmpty ? formatted : "\(formatted) \(unit)")
                         .vessTextStyle(.displayM)
                         .foregroundStyle(VESSColor.text)
+                        .multilineTextAlignment(.center)
                         .vessNumericText(value: value)
                     Spacer()
-                    VESSIconButton(systemImage: "plus", label: "More") { value = min(range.upperBound, value + step) }
+                    VESSIconButton(systemImage: "plus", label: "More", variant: .glass) { value = min(range.upperBound, value + step) }
                         .disabled(value >= range.upperBound)
                 }
                 .accessibilityElement(children: .contain)
@@ -642,16 +647,14 @@ struct NumberEditSheet: View {
                 .buttonStyle(.vessPrimary)
                 .accessibilityIdentifier("numberEdit.save")
             }
-            .padding(VESSSpacing.screenInset)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .background(VESSColor.card)
-            .vessSheetHeader(title, leading: .close { dismiss() })
+            .padding(.horizontal, VESSSpacing.screenInset)
+            .padding(.top, VESSSpacing.xxl)
+            .padding(.bottom, VESSSpacing.md)
+            .vessMeasuresFloatingSheet($contentHeight)
         }
-        // A sheet's rows never inherit the card style of the page that opens it.
-        .vessRowStyle(.hairline)
-        .presentationDetents([.height(260)])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(VESSRadius.sheet)
+        .scrollBounceBehavior(.basedOnSize)
+        .vessFloatingSheetBackground()
+        .vessFloatingSheet(contentHeight: contentHeight)
     }
 
     private var formatted: String {

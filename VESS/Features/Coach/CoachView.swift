@@ -857,29 +857,29 @@ struct AISignInSheet: View {
     var text: LocalizedStringResource = "Only for Coach, photo estimates and AI Chef. Your log stays on this iPhone."
     @Environment(AccountStore.self) private var account
     @Environment(\.dismiss) private var dismiss
+    @State private var contentHeight: CGFloat = 0
 
     var body: some View {
+        // A floating sheet: large leading title, one line, the form. The
+        // stack only hosts the keyboard's Done button; its bar is hidden.
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: VESSSpacing.xl) {
-                    ProfileIntro(title: title, text: text)
+                    VESSFloatingSheetHeader(title: title, message: text)
                     AccountSignInForm()
                 }
-                .padding(VESSSpacing.screenInset)
+                .padding(.horizontal, VESSSpacing.screenInset)
+                .padding(.top, VESSSpacing.xxl)
+                .padding(.bottom, VESSSpacing.md)
+                .vessMeasuresFloatingSheet($contentHeight)
             }
+            .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
-            .background(VESSColor.card)
-            .vessDetailTitle("Sign in")
+            .vessFloatingSheetBackground()
+            .toolbar(.hidden, for: .navigationBar)
             .vessKeyboardDoneButton()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    VESSSheetCloseButton { dismiss() }
-                }
-                .vessSharedBackgroundHidden()
-            }
             .onChange(of: account.isSignedIn) { _, signedIn in if signedIn { dismiss() } }
         }
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(VESSRadius.sheet)
+        .vessFloatingSheet(contentHeight: contentHeight)
     }
 }

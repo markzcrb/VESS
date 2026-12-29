@@ -54,8 +54,6 @@ enum VESSSize {
     static let capsuleButtonSmall: CGFloat = 32
     /// The monogram in an empty state (Coach).
     static let emptyStateMark: CGFloat = 48
-    /// The symbol's circle at the top of a confirmation sheet.
-    static let confirmMark: CGFloat = 56
     static let addButton: CGFloat = 62
     static let rowIcon: CGFloat = 20
     /// The circle around a step's symbol in a timeline (the paywall's trial).

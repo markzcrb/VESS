@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A confirmation as a small bottom sheet: a symbol in a circle, a title, one
-/// calm line of context, the action and a way back. Replaces
+/// A confirmation as a small floating sheet: a symbol, a large leading title,
+/// one calm line of context, the action and a way back. Replaces
 /// `confirmationDialog`, which iOS may show as a popover without its cancel
 /// button. Swiping it down is the same as the way back.
 ///
@@ -35,50 +35,23 @@ struct VESSConfirmSheet: View {
     let onConfirm: () -> Void
     let onCancel: () -> Void
 
-    @ScaledMetric(relativeTo: .title2) private var markSize = VESSSize.confirmMark
     @State private var contentHeight: CGFloat = 0
 
     var body: some View {
         ScrollView {
             content
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+                .vessMeasuresFloatingSheet($contentHeight)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .vessFloatingSheetBackground()
         // Sized to the content; taller than the screen (AX5) it stops at
-        // the large detent and scrolls.
-        .presentationDetents(contentHeight > 0 ? [.height(contentHeight)] : [.medium])
-        .presentationDragIndicator(.visible)
-        // A sheet's rows never inherit the card style of the page that opens it.
-        .vessRowStyle(.hairline)
-        .presentationCornerRadius(VESSRadius.sheet)
-        // Glass on this sheet only (Mark's call; otherwise only the tab bar).
-        .presentationBackground {
-            Rectangle()
-                .fill(.thinMaterial)
-                .overlay(VESSColor.surfaceGlass)
-        }
+        // the large detent and scrolls. A floating glass sheet on iOS 26.
+        .vessFloatingSheet(contentHeight: contentHeight)
     }
 
     private var content: some View {
-        VStack(spacing: VESSSpacing.xl) {
-            VStack(spacing: VESSSpacing.md) {
-                Image(systemName: systemImage)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(VESSColor.text)
-                    .frame(width: min(markSize, VESSSize.confirmMark * 1.6), height: min(markSize, VESSSize.confirmMark * 1.6))
-                    .background(Circle().fill(VESSColor.fill))
-                    .overlay(Circle().strokeBorder(VESSColor.divider))
-                    .accessibilityHidden(true)
-                Text(title)
-                    .vessTextStyle(.titleL)
-                    .foregroundStyle(VESSColor.text)
-                    .accessibilityAddTraits(.isHeader)
-                Text(message)
-                    .vessTextStyle(.bodyM)
-                    .foregroundStyle(VESSColor.secondaryText)
-            }
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: VESSSpacing.xl) {
+            VESSFloatingSheetHeader(title: title, message: message, systemImage: systemImage)
 
             VStack(spacing: VESSSpacing.sm) {
                 Button(action: onConfirm) { Text(confirmTitle) }
