@@ -1,4 +1,3 @@
-import Charts
 import SwiftUI
 
 /// Which exercise W03 shows, for a push from W04.
@@ -20,7 +19,6 @@ struct StrengthExerciseDetailView: View {
     @Environment(LocalStore.self) private var store
     @State private var metric = ExerciseMetric.estimatedOneRepMax
     @State private var range = StrengthRange.threeMonths
-    @State private var selectedDate: Date?
     @State private var showInfo = false
 
     private let calendar = Calendar.current
@@ -37,7 +35,8 @@ struct StrengthExerciseDetailView: View {
                     metricChips
                     if let empty = series.empty, empty != .noSessionsInRange {
                         emptyText(empty)
-                    } else {
+                    } else if series.points.count < 2 {
+                        // Two sessions make a chart; the card's headline shows the value then.
                         valueBlock(series: series, display: display)
                     }
                 }
@@ -66,8 +65,6 @@ struct StrengthExerciseDetailView: View {
             }
         }
         .sheet(isPresented: $showInfo) { StrengthExerciseInfoSheet() }
-        .onChange(of: metric) { selectedDate = nil }
-        .onChange(of: range) { selectedDate = nil }
     }
 
     // MARK: Chips
@@ -104,14 +101,14 @@ struct StrengthExerciseDetailView: View {
     // MARK: Value
 
     private func valueBlock(series: StrengthExerciseSeries, display: StrengthDisplay) -> some View {
-        let shown = series.point(near: selectedDate) ?? series.points.last
+        let shown = series.points.last
         return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             if let shown {
                 VESSMetric(value: Text(verbatim: StrengthExerciseSeries.number(shown.valueKg, metric: metric, display: display)),
                            context: Text(display.unitTitle), style: .metricHero, contextStyle: .bodyM)
                     .foregroundStyle(VESSColor.text)
                     .vessNumericText(value: shown.valueKg)
-                Text(verbatim: caption(series: series, shown: shown, isScrubbing: selectedDate != nil, display: display))
+                Text(verbatim: caption(series: series, shown: shown, isScrubbing: false, display: display))
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -163,20 +160,44 @@ struct StrengthExerciseDetailView: View {
     private func chartBlock(series: StrengthExerciseSeries, display: StrengthDisplay) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             if series.points.count >= 2 {
-                StrengthProgressChart(
-                    points: series.points.map { $0.displayed(in: display.unit) },
-                    trend: series.trend.map { TrendLine(start: $0.start.displayed(in: display.unit), end: $0.end.displayed(in: display.unit)) },
-                    selectedDate: $selectedDate,
-                    summary: summary(series: series, display: display),
-                    selectionValue: { point in
-                        StrengthExerciseSeries.number(point.valueKg, metric: metric, display: display, isDisplayed: true)
-                            + VESSFormat.unitSpace + String(localized: display.unitTitle)
-                    },
-                    xFormat: range == .month || range == .threeMonths ? .dateTime.day().month(.abbreviated) : .dateTime.month(.abbreviated).year(.twoDigits)
-                )
-                .id("\(metric.rawValue).\(range.rawValue)")
+                chartCard(series: series, display: display)
+                    .id("\(metric.rawValue).\(range.rawValue)")
             }
             rangeChips
+        }
+    }
+
+    /// The progress as a chart card: the latest value in the activity hue
+    /// with its date and the change, the line with its points and the
+    /// dashed trend. Scrubbing shows a session's value and date.
+    private func chartCard(series: StrengthExerciseSeries, display: StrengthDisplay) -> some View {
+        let points = series.points.map { $0.displayed(in: display.unit) }
+        let chartPoints = points.map { VESSChartPoint(date: $0.date, value: $0.valueKg) }
+        let trend = series.trend.map { TrendLine(start: $0.start.displayed(in: display.unit), end: $0.end.displayed(in: display.unit)) }
+        let chartSeries = VESSChartSeries(
+            points: chartPoints,
+            style: .line,
+            xAxis: .dates,
+            showsPoints: true,
+            highlight: chartPoints.last,
+            trend: trend.map { (VESSChartPoint(date: $0.start.date, value: $0.start.valueKg), VESSChartPoint(date: $0.end.date, value: $0.end.valueKg)) }
+        )
+        return VESSChartCard(
+            title: Text(metric.title),
+            hue: VESSColor.activity,
+            series: chartSeries,
+            summary: Text(verbatim: summary(series: series, display: display)),
+            chartIdentifier: "strength.detail.chart"
+        ) { selected in
+            // The card plots the display unit; the caption looks the session up in kilograms.
+            let shown = selected.flatMap { point in points.firstIndex { $0.date == point.date } }.map { series.points[$0] }
+                ?? series.points.last
+            guard let shown else { return VESSChartHeadline(value: "—") }
+            return VESSChartHeadline(
+                value: StrengthExerciseSeries.number(shown.valueKg, metric: metric, display: display),
+                unit: String(localized: display.unitTitle),
+                caption: Text(verbatim: caption(series: series, shown: shown, isScrubbing: selected != nil, display: display))
+            )
         }
     }
 
@@ -300,12 +321,6 @@ struct StrengthExerciseSeries {
         }
     }
 
-    /// The point closest in time to `date`.
-    func point(near date: Date?) -> ProgressPoint? {
-        guard let date else { return nil }
-        return points.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
-    }
-
     /// A value without its unit, in the profile's unit. e1RM and volume are
     /// whole numbers; the heaviest weight keeps its half kilos.
     static func number(_ value: Double, metric: ExerciseMetric, display: StrengthDisplay, isDisplayed: Bool = false) -> String {
@@ -392,112 +407,6 @@ extension StrengthRange {
         case .sixMonths: String(localized: "\(change) in 6 months", comment: "W03: a change over the range, such as +9,5 kg in 6 months.")
         case .year: String(localized: "\(change) in 1 year", comment: "W03: a change over the range, such as +9,5 kg in 1 year.")
         case .all: String(localized: "\(change) across all sessions", comment: "W03: a change over every session, such as +9,5 kg across all sessions.")
-        }
-    }
-}
-
-// MARK: - Chart
-
-/// The line with its points, the dashed trend, the latest point highlighted;
-/// drag to scrub. One accessibility element with a text summary; adjusting it
-/// steps through the points.
-private struct StrengthProgressChart: View {
-    let points: [ProgressPoint]
-    let trend: TrendLine?
-    @Binding var selectedDate: Date?
-    let summary: String
-    let selectionValue: (ProgressPoint) -> String
-    let xFormat: Date.FormatStyle
-
-    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 220
-
-    var body: some View {
-        let selected = selectedPoint
-        let latest = points.last
-        let values = points.map(\.valueKg) + (trend.map { [$0.start.valueKg, $0.end.valueKg] } ?? [])
-        let low = values.min() ?? 0
-        let high = values.max() ?? 1
-        let pad = max((high - low) * 0.15, 1)
-
-        Chart {
-            ForEach(Array(points.enumerated()), id: \.offset) { _, point in
-                LineMark(x: .value("Date", point.date), y: .value("Value", point.valueKg), series: .value("Series", "value"))
-                    .foregroundStyle(VESSColor.activity)
-                    .lineStyle(StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
-                if point != latest {
-                    PointMark(x: .value("Date", point.date), y: .value("Value", point.valueKg))
-                        .foregroundStyle(VESSColor.activity)
-                        .symbolSize(24)
-                }
-            }
-            if let trend {
-                LineMark(x: .value("Date", trend.start.date), y: .value("Value", trend.start.valueKg), series: .value("Series", "trend"))
-                    .foregroundStyle(VESSColor.tertiaryText)
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
-                LineMark(x: .value("Date", trend.end.date), y: .value("Value", trend.end.valueKg), series: .value("Series", "trend"))
-                    .foregroundStyle(VESSColor.tertiaryText)
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
-            }
-            if let latest {
-                PointMark(x: .value("Date", latest.date), y: .value("Value", latest.valueKg))
-                    .foregroundStyle(VESSColor.statusOptimal)
-                    .symbolSize(70)
-            }
-            if let selected {
-                RuleMark(x: .value("Date", selected.date))
-                    .foregroundStyle(VESSColor.decorative)
-                    .lineStyle(StrokeStyle(lineWidth: 1))
-                PointMark(x: .value("Date", selected.date), y: .value("Value", selected.valueKg))
-                    .foregroundStyle(VESSColor.text)
-                    .symbolSize(70)
-            }
-        }
-        .chartXSelection(value: $selectedDate)
-        .chartYScale(domain: (low - pad)...(high + pad))
-        .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 3)) { _ in
-                AxisValueLabel(format: xFormat)
-                    .foregroundStyle(VESSColor.tertiaryText)
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
-                AxisGridLine().foregroundStyle(VESSColor.chartGuide)
-                AxisValueLabel {
-                    if let number = value.as(Double.self) {
-                        Text(verbatim: VESSFormat.number(number, fractionLength: 0...0))
-                            .vessTextStyle(.caption)
-                            .foregroundStyle(VESSColor.tertiaryText)
-                    }
-                }
-            }
-        }
-        .chartPlotStyle { plot in plot.modifier(LineDrawReveal()) }
-        .frame(height: height)
-        // Axis labels stop growing at the largest sizes, like the Energy chart.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .vessHaptic(.selection, trigger: selected?.date)
-        // Swift Charts exposes its marks as separate elements; one summary replaces them.
-        .accessibilityRepresentation {
-            Text(verbatim: summary)
-                .accessibilityValue(Text(verbatim: selected.map { "\(selectionValue($0)), \($0.date.formatted(.dateTime.day().month(.wide)))" } ?? ""))
-                .accessibilityAdjustableAction(adjust)
-                .accessibilityIdentifier("strength.detail.chart")
-        }
-    }
-
-    private var selectedPoint: ProgressPoint? {
-        guard let selectedDate else { return nil }
-        return points.min { abs($0.date.timeIntervalSince(selectedDate)) < abs($1.date.timeIntervalSince(selectedDate)) }
-    }
-
-    /// VoiceOver's swipe up and down moves through the sessions.
-    private func adjust(_ direction: AccessibilityAdjustmentDirection) {
-        let index = selectedPoint.flatMap { points.firstIndex(of: $0) } ?? (points.count - 1)
-        switch direction {
-        case .increment: selectedDate = points[min(index + 1, points.count - 1)].date
-        case .decrement: selectedDate = points[max(index - 1, 0)].date
-        @unknown default: break
         }
     }
 }
