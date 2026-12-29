@@ -152,6 +152,20 @@ enum VESSColor {
     static let atmosCycle = Color(.vessAtmosCycle)
     static let atmosAlcohol = Color(.vessAtmosAlcohol)
 
+    // MARK: Brand mesh (`VESSBrandGradient`)
+    // A colour exception Mark asked for (polish round, item 12): only behind
+    // onboarding welcome and All set, the paywall hero and the sign-in
+    // sheet. Light is a softened `gradient.png` (icy cyan edges, a coral
+    // blob left, a cyan blob lower right); Dark the same hues dimmed so the
+    // screen still reads dark. Bounded so `text` and `secondaryText` stay
+    // at 4.5:1 or more on every point of the mesh: Light no darker than
+    // relative luminance 0.72, Dark no brighter than 0.03.
+
+    static let brandMeshIce = Color(.brandMeshIce)
+    static let brandMeshMist = Color(.brandMeshMist)
+    static let brandMeshCoral = Color(.brandMeshCoral)
+    static let brandMeshCyan = Color(.brandMeshCyan)
+
     // MARK: Flags (`VESSFlag`)
     // The same in both modes: they belong to the flag, not the canvas.
 
