@@ -161,6 +161,13 @@ enum VESSSetTable {
     static let checkSize: CGFloat = fieldHeight
     /// The card's inner inset beside the rows.
     static let cardInset: CGFloat = VESSSpacing.sm
+    /// Everything in a row but PREVIOUS: the row's side padding, SET, the
+    /// gap before PREVIOUS, the weight and reps columns and ✓ with their gaps.
+    static let fixedColumnsWidth: CGFloat = 2 * VESSSpacing.xxs + setColumn + VESSSpacing.sm
+        + weightColumn + VESSSpacing.xs + repsColumn + VESSSpacing.xxs + VESSHitTarget.minimum
+    /// The caps headers tighten and shrink this far before the table stacks
+    /// (as at accessibility sizes) so PREVIOUS is never cut off.
+    static let headerMinimumScale: CGFloat = 0.85
 }
 
 /// The docked bar at the bottom of W01 (the workout clock or the rest).

@@ -19,6 +19,9 @@ struct StrengthExerciseBlock: View {
 
     @Environment(StrengthSessionEngine.self) private var engine
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The card's content width and PREVIOUS's natural width, for `stacksTable`.
+    @State private var contentWidth: CGFloat = 0
+    @State private var previousHeaderWidth: CGFloat = 0
 
     /// Rest times offered in the menu, in seconds.
     static let restOptions = [30, 45, 60, 90, 120, 150, 180, 240, 300]
@@ -33,7 +36,7 @@ struct StrengthExerciseBlock: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(spacing: 0) {
-                StrengthSetHeader(display: display)
+                StrengthSetHeader(display: display, stacks: stacksTable)
                 ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { offset, set in
                     StrengthSetRow(
                         set: set,
@@ -43,6 +46,7 @@ struct StrengthExerciseBlock: View {
                         display: display,
                         previous: engine.previous(setID: set.id, exerciseID: exercise.id),
                         isNewBest: engine.isNewBest(setID: set.id, exerciseID: exercise.id),
+                        stacks: stacksTable,
                         onCheck: onCheck
                     )
                 }
@@ -58,12 +62,30 @@ struct StrengthExerciseBlock: View {
             .accessibilityLabel(Text("Add set to \(exercise.exerciseName)"))
             .accessibilityIdentifier("strength.addSet.\(position)")
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
+        .background(alignment: .topLeading) {
+            StrengthSetHeader.label("Previous")
+                .fixedSize()
+                .hidden()
+                .accessibilityHidden(true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { previousHeaderWidth = $0 }
+        }
         .padding(.horizontal, VESSSetTable.cardInset)
         .padding(.top, VESSSpacing.md)
         .padding(.bottom, VESSSpacing.xxs)
         .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
         // A swiped set row slides under the card's edge, not past it.
         .clipShape(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+    }
+
+    /// The set table in two lines per set, as at accessibility sizes: also
+    /// from the size where PREVIOUS, tightened and shrunk as far as it may,
+    /// no longer fits the column the other columns leave it.
+    private var stacksTable: Bool {
+        guard !dynamicTypeSize.isAccessibilitySize else { return true }
+        guard contentWidth > 0 else { return false }
+        let room = contentWidth - VESSSetTable.fixedColumnsWidth
+        return previousHeaderWidth * VESSSetTable.headerMinimumScale > room
     }
 
     // MARK: Head
@@ -172,26 +194,26 @@ private struct AddSetLabelStyle: LabelStyle {
 /// SET · PREVIOUS · KG · REPS, in tracked caps over the columns.
 private struct StrengthSetHeader: View {
     let display: StrengthDisplay
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Two lines per set (`StrengthExerciseBlock.stacksTable`): no SET or PREVIOUS column.
+    let stacks: Bool
 
     var body: some View {
         Group {
-            if dynamicTypeSize.isAccessibilitySize {
+            if stacks {
                 HStack(spacing: VESSSpacing.xs) {
-                    label(display.unitTitle).frame(maxWidth: .infinity)
-                    label("Reps").frame(maxWidth: .infinity)
+                    Self.label(display.unitTitle).frame(maxWidth: .infinity)
+                    Self.label("Reps").frame(maxWidth: .infinity)
                     Color.clear.frame(width: VESSHitTarget.minimum, height: 0)
                 }
             } else {
                 HStack(spacing: 0) {
-                    label("Set").frame(width: VESSSetTable.setColumn, alignment: .leading)
-                    label("Previous")
+                    Self.label("Set").frame(width: VESSSetTable.setColumn, alignment: .leading)
+                    Self.label("Previous")
                         .padding(.leading, VESSSpacing.sm)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    label(display.unitTitle).frame(width: VESSSetTable.weightColumn)
+                    Self.label(display.unitTitle).frame(width: VESSSetTable.weightColumn)
                         .padding(.trailing, VESSSpacing.xs)
-                    label("Reps").frame(width: VESSSetTable.repsColumn)
+                    Self.label("Reps").frame(width: VESSSetTable.repsColumn)
                     Color.clear.frame(width: VESSHitTarget.minimum, height: 0)
                         .padding(.leading, VESSSpacing.xxs)
                 }
@@ -202,11 +224,14 @@ private struct StrengthSetHeader: View {
         .accessibilityHidden(true)
     }
 
-    private func label(_ title: LocalizedStringResource) -> some View {
+    /// Tightens, then shrinks to `headerMinimumScale`; past that the table stacks.
+    static func label(_ title: LocalizedStringResource) -> some View {
         Text(title)
             .vessTextStyle(.labelCapsS)
             .foregroundStyle(VESSColor.tertiaryText)
             .lineLimit(1)
+            .allowsTightening(true)
+            .minimumScaleFactor(VESSSetTable.headerMinimumScale)
     }
 }
 
@@ -222,12 +247,13 @@ private struct StrengthSetRow: View {
     let display: StrengthDisplay
     let previous: SetEntry?
     let isNewBest: Bool
+    /// Two lines: the number and Previous, then the fields and ✓.
+    let stacks: Bool
     let onCheck: (StrengthSessionEngine.SetCheck) -> Void
 
     @Environment(StrengthSessionEngine.self) private var engine
     @Environment(FoodLogUndo.self) private var undo
     @Environment(\.vessHaptics) private var haptics
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -260,7 +286,7 @@ private struct StrengthSetRow: View {
 
     @ViewBuilder
     private var row: some View {
-        if dynamicTypeSize.isAccessibilitySize {
+        if stacks {
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.sm) {
                     setCell
