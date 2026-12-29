@@ -57,9 +57,9 @@ struct VESSBrandGradient: View {
         /// also fades out there).
         case hero
         /// All set: centred text runs down the middle (title, the energy in
-        /// its arc, the note, the text button), so the blobs sit on the
-        /// side edges at the targets' height, mostly under the tiles' and
-        /// the Sleep row's own fills.
+        /// its arc, the note, the text button), so the blobs sit on the side
+        /// edges, from beside the arc's foot down behind the tiles and the Sleep
+        /// row (their own fills), and are field again before the note.
         case allSet
         /// The sign-in sheet, and welcome and All set at accessibility
         /// sizes: text and links from top to bottom, and the height changes
@@ -96,9 +96,10 @@ struct VESSBrandGradient: View {
                     .ice, .ice, .ice, .ice,
                 ])
             case .allSet:
-                Layout(columns: [0, 0.1, 0.5, 0.9, 1], rows: [0, 0.45, 0.6, 0.72, 1], tones: [
+                Layout(columns: [0, 0.08, 0.5, 0.92, 1], rows: [0, 0.3, 0.47, 0.62, 0.72, 1], tones: [
                     .ice, .ice, .ice, .ice, .ice,
                     .ice, .ice, .ice, .ice, .ice,
+                    .coral, .coral, .ice, .cyan, .cyan,
                     .coral, .coral, .mist, .cyan, .cyan,
                     .ice, .ice, .ice, .ice, .ice,
                     .ice, .ice, .ice, .ice, .ice,

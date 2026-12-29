@@ -268,6 +268,9 @@ enum VESSRing {
 enum VESSGauge {
     /// Degrees of the arc; the rest is the gap, centred at the bottom.
     static let sweep: Double = 240
+    /// All set's arc: smaller than the hero ring, so the page fits an
+    /// iPhone 17 without scrolling, still wide enough for "2 400 kcal".
+    static let allSetDiameter: CGFloat = 232
 
     /// The height the arc takes: down to its lowest point, the ends' caps.
     static func height(diameter: CGFloat, lineWidth: CGFloat) -> CGFloat {
