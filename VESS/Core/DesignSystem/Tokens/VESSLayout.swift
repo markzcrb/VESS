@@ -84,6 +84,18 @@ enum VESSSize {
     static let sheetSymbolMaxScale: CGFloat = 1.6
 }
 
+/// A country flag (`VESSFlag`): 5:4, corners 1/6 of its height, a border
+/// and top highlight 1/24 of its height (`flag-style.svg`).
+enum VESSFlagSize {
+    /// In a row's icon slot or beside a header: the row icon's 20 pt column.
+    static let small: CGFloat = VESSSize.rowIcon
+    /// Where it stops growing with Dynamic Type, so rows keep the width.
+    static let maxScale: CGFloat = 1.4
+    static let aspectRatio: CGFloat = 5.0 / 4.0
+    static let cornerFraction: CGFloat = 1.0 / 6.0
+    static let lineFraction: CGFloat = 1.0 / 24.0
+}
+
 /// The photo at the top of a page (`VESSHeroImage`), such as the paywall's.
 enum VESSHero {
     /// The most room the photo takes above the title, under the header.

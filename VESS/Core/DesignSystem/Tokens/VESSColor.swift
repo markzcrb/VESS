@@ -152,6 +152,14 @@ enum VESSColor {
     static let atmosCycle = Color(.vessAtmosCycle)
     static let atmosAlcohol = Color(.vessAtmosAlcohol)
 
+    // MARK: Flags (`VESSFlag`)
+    // The same in both modes: they belong to the flag, not the canvas.
+
+    /// The faint inner border that keeps a white or pale flag's edge.
+    static let flagBorder = Color.black.opacity(0.15)
+    /// The faint light along a flag's top inside edge.
+    static let flagHighlight = Color.white.opacity(0.2)
+
     // MARK: Tints, strokes, materials
 
     static let materialTabbar = Color(.vessMaterialTabbar)

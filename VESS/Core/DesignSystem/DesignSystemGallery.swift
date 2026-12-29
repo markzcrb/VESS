@@ -209,11 +209,19 @@ struct DesignSystemGallery: View {
     }
 
     private var tags: some View {
-        HStack(spacing: VESSSpacing.xs) {
-            VESSTag(text: Text("Recorded"), tone: .positive)
-            VESSTag(text: Text("Entered"))
-            VESSTag(text: Text("Missing"), tone: .warning)
-            VESSTag(text: Text("Use by Thu"), tone: .accent)
+        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            HStack(spacing: VESSSpacing.xs) {
+                VESSTag(text: Text("Recorded"), tone: .positive)
+                VESSTag(text: Text("Entered"))
+                VESSTag(text: Text("Missing"), tone: .warning)
+                VESSTag(text: Text("Use by Thu"), tone: .accent)
+            }
+            // Flags: a white-heavy one shows the border; QO has none (placeholder).
+            HStack(spacing: VESSSpacing.xs) {
+                VESSFlag(code: "CZ")
+                VESSFlag(code: "JP")
+                VESSFlag(code: "QO")
+            }
         }
     }
 
