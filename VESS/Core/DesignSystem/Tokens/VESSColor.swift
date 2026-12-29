@@ -158,8 +158,9 @@ enum VESSColor {
     // sheet. Light is a softened `gradient.png` (icy cyan edges, a coral
     // blob left, a cyan blob lower right); Dark the same hues dimmed so the
     // screen still reads dark. Bounded so `text` and `secondaryText` stay
-    // at 4.5:1 or more on every point of the mesh: Light no darker than
-    // relative luminance 0.72, Dark no brighter than 0.03.
+    // at 4.5:1 or more on every point of the mesh, and in Light also
+    // `warningText` and `accent` (sign-in errors and quiet links): Light no
+    // darker than relative luminance 0.81, Dark no brighter than 0.03.
 
     static let brandMeshIce = Color(.brandMeshIce)
     static let brandMeshMist = Color(.brandMeshMist)

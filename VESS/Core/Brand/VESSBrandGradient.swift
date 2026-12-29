@@ -7,9 +7,10 @@ import SwiftUI
 /// Static (nothing moves, so nothing to stop under Reduce Motion) and
 /// without grain. Decorative: hidden from VoiceOver.
 ///
-/// Text on it: `text` and `secondaryText` keep 4.5:1 or more in both
-/// modes (see `VESSColor.brandMesh…`); `tertiaryText` does not, so use
-/// `secondaryText` for small print on it. Buttons keep their own fills.
+/// Text on it: `text`, `secondaryText`, `warningText` and `accent` keep
+/// 4.5:1 or more in both modes (see `VESSColor.brandMesh…`);
+/// `tertiaryText` does not, so use `secondaryText` for small print on it.
+/// Buttons keep their own fills.
 struct VESSBrandGradient: View {
     var body: some View {
         MeshGradient(
