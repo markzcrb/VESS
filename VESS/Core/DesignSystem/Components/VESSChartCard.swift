@@ -3,7 +3,7 @@ import SwiftUI
 
 /// One value on a chart card. `value == nil` means no data (a day with
 /// nothing logged): it is drawn as a gap, never as zero.
-struct VESSChartPoint: Identifiable, Equatable {
+struct VESSChartPoint: Identifiable, Hashable {
     let date: Date
     let value: Double?
     var id: Date { date }
@@ -86,6 +86,87 @@ struct VESSChartSeries {
     }
 }
 
+/// Which charts have drawn in, keyed by identity and data, so a card
+/// recreated by a tab switch or a lazy scroll doesn't draw again. In
+/// memory only.
+enum VESSChartMemory {
+    private static var drawn: Set<String> = []
+
+    static func hasDrawn(_ id: String) -> Bool { drawn.contains(id) }
+
+    static func remember(_ id: String) { drawn.insert(id) }
+}
+
+/// What a chart card derives from its series: scales and line runs.
+/// Worked out once per series, not on every scrub move.
+struct VESSChartGeometry {
+    let xDomain: ClosedRange<Date>
+    let yDomain: ClosedRange<Double>
+    let segments: [[(date: Date, value: Double)]]
+    let valued: [VESSChartPoint]
+
+    init(_ series: VESSChartSeries, calendar: Calendar) {
+        segments = series.segments
+        valued = series.points.filter { $0.value != nil }
+        xDomain = Self.xDomain(series, calendar: calendar)
+        yDomain = Self.yDomain(series)
+    }
+
+    private static func xDomain(_ series: VESSChartSeries, calendar: Calendar) -> ClosedRange<Date> {
+        if let domain = series.xDomain { return domain }
+        let dates = series.points.map(\.date)
+        guard let first = dates.min(), let last = dates.max() else { return Date()...Date() }
+        guard series.style == .bars else { return first...max(last, first.addingTimeInterval(1)) }
+        // Whole bars from the first day to the end of the last, so empty
+        // days at either end keep their slot.
+        let start = calendar.dateInterval(of: series.barUnit, for: first)?.start ?? first
+        let end = calendar.dateInterval(of: series.barUnit, for: last)?.end ?? last
+        return start...end
+    }
+
+    private static func yDomain(_ series: VESSChartSeries) -> ClosedRange<Double> {
+        if let domain = series.yDomain { return domain }
+        let values = series.valued.map(\.value) + series.scatter.compactMap(\.value)
+            + [series.trend?.start.value, series.trend?.end.value].compactMap { $0 }
+        let high = max(values.max() ?? 1, series.target ?? 0)
+        if series.style == .line {
+            let low = min(values.min() ?? 0, series.target ?? .infinity)
+            let pad = max((high - low) * 0.15, 1)
+            return (low - pad)...(high + pad)
+        }
+        return 0...max(high * 1.15, 1)
+    }
+}
+
+/// Keeps a chart card's geometry until its series changes. Not observed.
+private final class VESSChartGeometryCache {
+    private var key: Key?
+    private var value: VESSChartGeometry?
+
+    private struct Key: Equatable {
+        let points: [VESSChartPoint]
+        let scatter: [VESSChartPoint]
+        let trend: [VESSChartPoint]
+        let target: Double?
+        let style: VESSChartSeries.Style
+        let barUnit: Calendar.Component
+        let xDomain: ClosedRange<Date>?
+        let yDomain: ClosedRange<Double>?
+    }
+
+    func geometry(for series: VESSChartSeries, calendar: Calendar) -> VESSChartGeometry {
+        let key = Key(points: series.points, scatter: series.scatter,
+                      trend: series.trend.map { [$0.start, $0.end] } ?? [], target: series.target,
+                      style: series.style, barUnit: series.barUnit,
+                      xDomain: series.xDomain, yDomain: series.yDomain)
+        if key == self.key, let value { return value }
+        let geometry = VESSChartGeometry(series, calendar: calendar)
+        self.key = key
+        value = geometry
+        return geometry
+    }
+}
+
 /// The big number at the top of a chart card and the line under it.
 struct VESSChartHeadline {
     var value: String
@@ -117,28 +198,50 @@ struct VESSChartCard<Accessory: View>: View {
 
     @ScaledMetric(relativeTo: .body) private var height: CGFloat = 180
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var rawSelection: Date?
+    /// The selected point: changes only when the nearest point does, so
+    /// scrubbing within one point doesn't rebuild the card.
+    @State private var selected: VESSChartPoint?
     @State private var shown = false
+    @State private var cache = VESSChartGeometryCache()
 
     private let calendar = Calendar.current
     private static var maxHeight: CGFloat { 240 }
 
+    /// The chart's identity and data: it draws in once per both.
+    private var drawKey: String { "\(chartIdentifier ?? "").\(series.points.hashValue)" }
+
+    /// Drawn in (now or by an earlier card with the same data).
+    private var isShown: Bool { shown || VESSChartMemory.hasDrawn(drawKey) }
+
+    /// The finger's position, reduced to the nearest point.
+    private var selection: Binding<Date?> {
+        Binding(get: { selected?.date }, set: { select($0) })
+    }
+
+    private func select(_ date: Date?) {
+        let point = date.flatMap { series.nearest(to: $0, calendar: calendar) }
+        if point != selected { selected = point }
+    }
+
     var body: some View {
-        let selected = rawSelection.flatMap { series.nearest(to: $0, calendar: calendar) }
+        let geometry = cache.geometry(for: series, calendar: calendar)
         VESSCard(padding: VESSSpacing.md) {
             VStack(alignment: .leading, spacing: VESSSpacing.md) {
                 header(headline(selected))
-                if series.valued.isEmpty {
+                if geometry.valued.isEmpty {
                     Text("No data for these days yet.")
                         .vessTextStyle(.bodyS)
                         .foregroundStyle(VESSColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    chart(selected: selected)
+                    chart(selected: selected, geometry: geometry)
                 }
             }
         }
-        .vessHaptic(.selection, trigger: selected?.date)
+        // New data (another period): no stale point stays selected.
+        .onChange(of: series.points) { selected = nil }
+        // Each new point under the finger; not when the finger lifts.
+        .vessHaptic(.selection, trigger: selected?.date) { _, new in new != nil }
     }
 
     // MARK: Header
@@ -188,8 +291,9 @@ struct VESSChartCard<Accessory: View>: View {
 
     // MARK: Chart
 
-    private func chart(selected: VESSChartPoint?) -> some View {
-        Chart {
+    private func chart(selected: VESSChartPoint?, geometry: VESSChartGeometry) -> some View {
+        let yDomain = geometry.yDomain
+        return Chart {
             if let target = series.target {
                 RuleMark(y: .value("Target", target))
                     .foregroundStyle(VESSColor.decorative)
@@ -197,7 +301,7 @@ struct VESSChartCard<Accessory: View>: View {
             }
             switch series.style {
             case .bars: bars(selected: selected)
-            case .line, .area: line(selected: selected)
+            case .line, .area: line(selected: selected, geometry: geometry)
             }
             ForEach(Array(series.scatter.enumerated()), id: \.offset) { _, point in
                 if let value = point.value {
@@ -242,7 +346,7 @@ struct VESSChartCard<Accessory: View>: View {
                 }
             }
         }
-        .chartXScale(domain: xDomain)
+        .chartXScale(domain: geometry.xDomain)
         .chartYScale(domain: yDomain)
         .chartXAxis { xAxis }
         .chartYAxis {
@@ -259,26 +363,28 @@ struct VESSChartCard<Accessory: View>: View {
                 }
             }
         }
-        .chartXSelection(value: $rawSelection)
+        .chartXSelection(value: selection)
         .chartPlotStyle { plot in
             plot
                 .mask(alignment: .leading) {
                     // Lines draw from the left; bars grow from the baseline
                     // (below). With Reduce Motion the chart only fades in.
                     Rectangle()
-                        .scaleEffect(x: series.style == .bars || reduceMotion || shown ? 1 : 0, anchor: .leading)
+                        .scaleEffect(x: series.style == .bars || reduceMotion || isShown ? 1 : 0, anchor: .leading)
                         .padding(.vertical, -VESSSpacing.huge)
                         // Room for a dot on the first or last value.
                         .padding(.horizontal, -VESSSpacing.sm)
                 }
-                .opacity(reduceMotion && !shown ? 0 : 1)
+                .opacity(reduceMotion && !isShown ? 0 : 1)
         }
         // Grows with text a little, but a plot taller than this only
         // pushes the numbers off screen at accessibility sizes.
         .frame(height: min(height, Self.maxHeight))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .onAppear {
+            guard !isShown else { return }
             withAnimation(reduceMotion ? VESSMotion.fade : VESSMotion.chart) { shown = true }
+            VESSChartMemory.remember(drawKey)
         }
         // Swift Charts exposes every mark; one summary replaces them, and
         // swiping up or down steps through the points.
@@ -297,7 +403,7 @@ struct VESSChartCard<Accessory: View>: View {
             if let value = point.value {
                 BarMark(
                     x: .value("Date", point.date, unit: series.barUnit),
-                    y: .value("Value", shown || reduceMotion ? value : 0),
+                    y: .value("Value", isShown || reduceMotion ? value : 0),
                     width: .ratio(0.72)
                 )
                 .foregroundStyle(gradient)
@@ -308,10 +414,10 @@ struct VESSChartCard<Accessory: View>: View {
     }
 
     @ChartContentBuilder
-    private func line(selected: VESSChartPoint?) -> some ChartContent {
+    private func line(selected: VESSChartPoint?, geometry: VESSChartGeometry) -> some ChartContent {
         let fill = LinearGradient(colors: [hue.opacity(0.32), hue.opacity(0.02)], startPoint: .top, endPoint: .bottom)
-        let floor = yDomain.lowerBound
-        ForEach(Array(series.segments.enumerated()), id: \.offset) { index, segment in
+        let floor = geometry.yDomain.lowerBound
+        ForEach(Array(geometry.segments.enumerated()), id: \.offset) { index, segment in
             ForEach(segment, id: \.date) { point in
                 LineMark(x: .value("Date", point.date), y: .value("Value", point.value), series: .value("Segment", index))
                     .foregroundStyle(hue)
@@ -366,33 +472,6 @@ struct VESSChartCard<Accessory: View>: View {
         }
     }
 
-    // MARK: Scales
-
-    private var xDomain: ClosedRange<Date> {
-        if let domain = series.xDomain { return domain }
-        let dates = series.points.map(\.date)
-        guard let first = dates.min(), let last = dates.max() else { return Date()...Date() }
-        guard series.style == .bars else { return first...max(last, first.addingTimeInterval(1)) }
-        // Whole bars from the first day to the end of the last, so empty
-        // days at either end keep their slot.
-        let start = calendar.dateInterval(of: series.barUnit, for: first)?.start ?? first
-        let end = calendar.dateInterval(of: series.barUnit, for: last)?.end ?? last
-        return start...end
-    }
-
-    private var yDomain: ClosedRange<Double> {
-        if let domain = series.yDomain { return domain }
-        let values = series.valued.map(\.value) + series.scatter.compactMap(\.value)
-            + [series.trend?.start.value, series.trend?.end.value].compactMap { $0 }
-        let high = max(values.max() ?? 1, series.target ?? 0)
-        if series.style == .line {
-            let low = min(values.min() ?? 0, series.target ?? .infinity)
-            let pad = max((high - low) * 0.15, 1)
-            return (low - pad)...(high + pad)
-        }
-        return 0...max(high * 1.15, 1)
-    }
-
     // MARK: VoiceOver
 
     private func spoken(_ point: VESSChartPoint) -> Text {
@@ -403,16 +482,16 @@ struct VESSChartCard<Accessory: View>: View {
     }
 
     private func adjust(_ direction: AccessibilityAdjustmentDirection) {
-        let valued = series.points.filter { $0.value != nil }
+        let valued = cache.geometry(for: series, calendar: calendar).valued
         guard !valued.isEmpty else { return }
-        let current = rawSelection.flatMap { series.nearest(to: $0, calendar: calendar) }.flatMap { valued.firstIndex(of: $0) }
+        let current = selected.flatMap { valued.firstIndex(of: $0) }
         let index: Int
         switch direction {
         case .increment: index = current.map { min($0 + 1, valued.count - 1) } ?? valued.count - 1
         case .decrement: index = current.map { max($0 - 1, 0) } ?? valued.count - 1
         @unknown default: return
         }
-        rawSelection = valued[index].date
+        select(valued[index].date)
     }
 }
 
