@@ -163,26 +163,38 @@ struct FuelView: View {
             VESSSectionHeader(title: "Today against your targets")
             VESSRowGroup {
                 NavigationLink(value: FuelRoute.energy) {
-                    VESSListRow(title: Text("Energy"), value: Text("\(VESSFormat.calories(summary.consumed.calories)) of \(VESSFormat.calories(summary.targets.calories))\u{00A0}kcal"))
+                    VESSTargetRow(systemImage: "flame", title: Text("Energy"), value: Text("\(VESSFormat.calories(summary.consumed.calories)) of \(VESSFormat.calories(summary.targets.calories))\u{00A0}kcal"),
+                                  progress: Self.share(summary.consumed.calories, of: summary.targets.calories), tint: VESSMetricKind.energy.tint)
                 }
                 .buttonStyle(.plain)
                 NavigationLink(value: FuelRoute.macros) {
-                    VESSListRow(title: Text("Protein"), value: Text("\(VESSFormat.grams(summary.consumed.proteinGrams)) of \(VESSFormat.grams(summary.targets.proteinGrams))\u{00A0}g"))
+                    VESSTargetRow(systemImage: "fish", title: Text("Protein"), value: Text("\(VESSFormat.grams(summary.consumed.proteinGrams)) of \(VESSFormat.grams(summary.targets.proteinGrams))\u{00A0}g"),
+                                  progress: Self.share(summary.consumed.proteinGrams, of: summary.targets.proteinGrams), tint: VESSMetricKind.protein.tint)
                 }
                 .buttonStyle(.plain)
-                // Fibre has a target but isn't part of Fuel.
+                // Fibre has a target but isn't part of Fuel. Neutral, as on
+                // Macros: there is no fibre hue.
                 NavigationLink(value: FuelRoute.macros) {
-                    VESSListRow(title: Text("Fibre"), value: Text("\(VESSFormat.grams(summary.consumed.fiberGrams ?? 0)) of \(VESSFormat.grams(fiberTarget))\u{00A0}g"))
+                    VESSTargetRow(systemImage: "leaf", title: Text("Fibre"), value: Text("\(VESSFormat.grams(summary.consumed.fiberGrams ?? 0)) of \(VESSFormat.grams(fiberTarget))\u{00A0}g"),
+                                  progress: Self.share(summary.consumed.fiberGrams ?? 0, of: fiberTarget), tint: VESSMetricKind.fuel.tint)
                 }
                 .buttonStyle(.plain)
                 NavigationLink(value: HydrationRoute.hydration) {
-                    VESSListRow(title: Text("Hydration"), value: Text("\(VESSFormat.liters(fromMilliliters: summary.hydration.consumedMilliliters)) of \(VESSFormat.liters(fromMilliliters: summary.hydration.targetMilliliters))\u{00A0}L"))
+                    VESSTargetRow(systemImage: "drop", title: Text("Hydration"), value: Text("\(VESSFormat.liters(fromMilliliters: summary.hydration.consumedMilliliters)) of \(VESSFormat.liters(fromMilliliters: summary.hydration.targetMilliliters))\u{00A0}L"),
+                                  progress: Self.share(summary.hydration.consumedMilliliters, of: summary.hydration.targetMilliliters), tint: VESSMetricKind.water.tint)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("fuel.hydration")
             }
-            .vessHairlineBottom()
+            // Each target its own card, as Today's breakdown; the header
+            // stays caps.
+            .vessRowStyle(.cards)
         }
+    }
+
+    /// Share of a target for a row's bar; nothing without a target.
+    private static func share(_ value: Double, of target: Double) -> Double {
+        target > 0 ? value / target : 0
     }
 
     /// The rules in words, from `FuelScore`'s own weights and limits.
