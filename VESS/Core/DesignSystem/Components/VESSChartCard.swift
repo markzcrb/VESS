@@ -246,7 +246,9 @@ struct VESSChartCard<Accessory: View>: View {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
                 AxisGridLine().foregroundStyle(VESSColor.chartGuide)
                 AxisValueLabel {
-                    if let number = value.as(Double.self) {
+                    // A line's floor isn't zero: its label would sit on the
+                    // date labels, so only the grid line shows there.
+                    if let number = value.as(Double.self), series.style != .line || number > yDomain.lowerBound {
                         Text(verbatim: series.axisLabel(number))
                             .vessTextStyle(.caption)
                             .foregroundStyle(VESSColor.tertiaryText)
