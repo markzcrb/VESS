@@ -19,6 +19,11 @@ struct StrengthExerciseBlock: View {
 
     @Environment(StrengthSessionEngine.self) private var engine
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Shown with its set table or as the summary only. Chosen when the card
+    /// first shows (finished exercises summarised), then only by a tap, so
+    /// checking the last set never folds the table away under the finger.
+    @State private var expandedChoice: Bool?
     /// The card's content width and PREVIOUS's natural width, for `stacksTable`.
     @State private var contentWidth: CGFloat = 0
     @State private var previousHeaderWidth: CGFloat = 0
@@ -29,6 +34,89 @@ struct StrengthExerciseBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             head
+            summary
+            if isExpanded {
+                details
+                    .transition(reduceMotion
+                        ? .opacity.animation(VESSMotion.reducedCrossfade)
+                        : .opacity.combined(with: .scale(scale: VESSMotion.cardInsertScale, anchor: .top)))
+            }
+        }
+        .onAppear { if expandedChoice == nil { expandedChoice = isExpanded } }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
+        .background(alignment: .topLeading) {
+            StrengthSetHeader.label("Previous")
+                .fixedSize()
+                .hidden()
+                .accessibilityHidden(true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { previousHeaderWidth = $0 }
+        }
+        .padding(.horizontal, VESSSetTable.cardInset)
+        .padding(.top, VESSSpacing.md)
+        // Expanded, "Add set" brings its own room.
+        .padding(.bottom, isExpanded ? VESSSpacing.xxs : VESSSpacing.md)
+        .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+        // A swiped set row slides under the card's edge, not past it; the
+        // table folding away stays inside it.
+        .clipShape(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+    }
+
+    private var isExpanded: Bool {
+        expandedChoice ?? !(exercise.sets.allSatisfy(\.isDone) && !exercise.sets.isEmpty)
+    }
+
+    /// The card's spring morph (its height and the table's fade-in);
+    /// Reduce Motion: the table cross-fades and the card resizes at once.
+    private func toggleExpanded() {
+        let expand = !isExpanded
+        if reduceMotion {
+            expandedChoice = expand
+        } else {
+            withAnimation(VESSMotion.spring) { expandedChoice = expand }
+        }
+    }
+
+    // MARK: Summary
+
+    /// "2 of 3 sets · best 72,5 kg × 9" and the chevron, over one segment
+    /// per set. A tap anywhere on it folds or unfolds the card.
+    private var summary: some View {
+        let done = exercise.sets.filter(\.isDone).count
+        let best = StrengthRules.bestSet(of: exercise, bodyWeightKg: engine.bodyWeightKg).flatMap(display.load)
+        return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            HStack(spacing: VESSSpacing.xs) {
+                summaryText(done: done, best: best)
+                Spacer(minLength: 0)
+                disclosure
+            }
+            .contentShape(Rectangle())
+            .onTapGesture(perform: toggleExpanded)
+            if !exercise.sets.isEmpty {
+                VESSSegmentBar(segments: exercise.sets.map(\.isDone), hue: VESSColor.activity)
+            }
+        }
+        .padding(.leading, VESSSpacing.xxs)
+    }
+
+    private func summaryText(done: Int, best: String?) -> some View {
+        Group {
+                if let best {
+                    Text("\(done) of \(exercise.sets.count) sets · best \(best)",
+                         comment: "W01: an exercise card's summary: sets done of all, and the best done set, such as 2 of 3 sets · best 72,5 kg × 9.")
+                } else {
+                    Text("\(done) of \(exercise.sets.count) sets")
+                }
+            }
+        .vessTextStyle(.bodyS)
+        .foregroundStyle(VESSColor.secondaryText)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Details
+
+    /// The note, the set table and "Add set": what folds away.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             if let note = exercise.note {
                 Text(verbatim: note)
                     .vessTextStyle(.bodyS)
@@ -62,20 +150,6 @@ struct StrengthExerciseBlock: View {
             .accessibilityLabel(Text("Add set to \(exercise.exerciseName)"))
             .accessibilityIdentifier("strength.addSet.\(position)")
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
-        .background(alignment: .topLeading) {
-            StrengthSetHeader.label("Previous")
-                .fixedSize()
-                .hidden()
-                .accessibilityHidden(true)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { previousHeaderWidth = $0 }
-        }
-        .padding(.horizontal, VESSSetTable.cardInset)
-        .padding(.top, VESSSpacing.md)
-        .padding(.bottom, VESSSpacing.xxs)
-        .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
-        // A swiped set row slides under the card's edge, not past it.
-        .clipShape(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
     }
 
     /// The set table in two lines per set, as at accessibility sizes: also
@@ -112,12 +186,33 @@ struct StrengthExerciseBlock: View {
         }
     }
 
+    // A tap on the name folds the card too; VoiceOver uses the chevron.
     private var name: some View {
         Text(verbatim: exercise.exerciseName)
             .vessTextStyle(.titleL)
             .foregroundStyle(VESSColor.text)
             .fixedSize(horizontal: false, vertical: true)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: toggleExpanded)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Shows or hides the set table; points down when folded.
+    private var disclosure: some View {
+        Button(action: toggleExpanded) {
+            Image(systemName: "chevron.down")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(VESSColor.secondaryText)
+                .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isExpanded
+            ? Text("Hide sets of \(exercise.exerciseName)")
+            : Text("Show sets of \(exercise.exerciseName)"))
+        .accessibilityIdentifier("strength.toggle.\(position)")
     }
 
     @ViewBuilder

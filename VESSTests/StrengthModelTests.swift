@@ -41,6 +41,20 @@ struct StrengthModelTests {
         #expect(SetEntry(index: 0, weightKg: nil, reps: 10, isDone: true).volumeKg(bodyWeightKg: nil) == 0)
     }
 
+    @Test("The best set is the done working set with the highest e1RM, warm-ups and open sets left out")
+    func bestSet() {
+        var exercise = WorkoutExercise(exercise: bench)
+        exercise.sets = [
+            SetEntry(index: 0, weightKg: 100, reps: 10, isDone: true, isWarmup: true),
+            SetEntry(index: 1, weightKg: 72.5, reps: 8, isDone: true),
+            SetEntry(index: 2, weightKg: 72.5, reps: 9, isDone: true),
+            SetEntry(index: 3, weightKg: 90, reps: 8),
+        ]
+        #expect(StrengthRules.bestSet(of: exercise, bodyWeightKg: nil)?.index == 2)
+        exercise.sets = exercise.sets.map { var set = $0; set.isDone = false; return set }
+        #expect(StrengthRules.bestSet(of: exercise, bodyWeightKg: nil) == nil)
+    }
+
     @Test("Pounds are a display unit; kilograms are stored")
     func units() {
         #expect(WeightUnit.pounds.display(fromKilograms: 100).isApproximately(220.462, tolerance: 0.001))

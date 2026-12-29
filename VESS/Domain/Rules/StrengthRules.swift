@@ -62,6 +62,14 @@ nonisolated enum StrengthRules {
         session.exercises.reduce(0) { $0 + $1.sets.filter(\.isDone).count }
     }
 
+    /// The best done working set: highest e1RM, else (bodyweight) the most
+    /// reps; `nil` before one is done. The summary's and W01's card's.
+    static func bestSet(of exercise: WorkoutExercise, bodyWeightKg: Double?) -> SetEntry? {
+        let e1RM = { (set: SetEntry) in estimatedOneRepMax(set, bodyWeightKg: bodyWeightKg) }
+        return exercise.sets.filter { $0.isDone && !$0.isWarmup }
+            .max { (e1RM($0) ?? 0, $0.reps) < (e1RM($1) ?? 0, $1.reps) }
+    }
+
     /// Working sets (warm-ups left out), done or not: the summary's "of y".
     static func workingSetCount(_ session: WorkoutSession) -> Int {
         session.exercises.reduce(0) { $0 + $1.sets.filter { !$0.isWarmup }.count }
@@ -80,8 +88,7 @@ nonisolated enum StrengthRules {
             guard !done.isEmpty else { return nil }
             let working = done.filter { !$0.isWarmup }
             guard !working.isEmpty else { return nil }
-            // The best set: highest e1RM, else (bodyweight) the most reps.
-            let best = working.max { (e1RM($0) ?? 0, $0.reps) < (e1RM($1) ?? 0, $1.reps) }
+            let best = bestSet(of: exercise, bodyWeightKg: bodyWeightKg)
             let historyBest = history.filter(\.isFinished)
                 .flatMap { $0.exercises.filter { $0.exerciseId == exercise.exerciseId }.flatMap(\.sets) }
                 .compactMap(e1RM).max()

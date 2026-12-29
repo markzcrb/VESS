@@ -1682,6 +1682,39 @@
         }
       }
     },
+    "%lld of %lld sets · best %@" : {
+      "comment" : "W01: an exercise card's summary: sets done of all, and the best done set, such as 2 of 3 sets · best 72,5 kg × 9.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$#@sets@ · best %3$@"
+          },
+          "substitutions" : {
+            "sets" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg set"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sets"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld taken" : {
       "localizations" : {
         "en" : {
@@ -5152,6 +5185,9 @@
     "Hide" : {
 
     },
+    "Hide sets of %@" : {
+      "comment" : "VoiceOver: the chevron that folds an exercise card's set table in W01, such as Hide sets of Bench press."
+    },
     "Hides BMI and anything about losing weight. Stored on this iPhone; Coach is told, so it never suggests losing weight." : {
 
     },
@@ -8026,6 +8062,9 @@
     },
     "Show recipes that don't fit" : {
 
+    },
+    "Show sets of %@" : {
+      "comment" : "VoiceOver: the chevron that shows an exercise card's set table in W01, such as Show sets of Bench press."
     },
     "Show why" : {
 
