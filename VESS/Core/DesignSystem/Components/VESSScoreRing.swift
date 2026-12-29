@@ -184,6 +184,9 @@ struct VESSRingNumber: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var count: Double
     @State private var start: Double
+    /// The value on screen mid-count, so an interrupted count-up continues
+    /// from it instead of snapping to the previous target.
+    @State private var displayed: DisplayedNumber
 
     init(id: String, text: String, delay: Double = 0) {
         self.id = id
@@ -192,12 +195,13 @@ struct VESSRingNumber: View {
         let last = VESSRingMemory.last(Self.key(id)) ?? 0
         _count = State(initialValue: last)
         _start = State(initialValue: last)
+        _displayed = State(initialValue: DisplayedNumber(value: last))
     }
 
     var body: some View {
         Group {
             if let target = Self.number(in: text) {
-                CountingText(number: count, from: start, to: Double(target))
+                CountingText(number: count, from: start, to: Double(target), displayed: displayed)
             } else {
                 Text(verbatim: text)
                     .contentTransition(.numericText())
@@ -215,7 +219,7 @@ struct VESSRingNumber: View {
         let plan = VESSRingSweep.plan(last: VESSRingMemory.last(Self.key(id)), value: target,
                                       reduceMotion: reduceMotion, delay: delay)
         VESSRingMemory.remember(target, for: Self.key(id))
-        start = count
+        start = displayed.value
         withAnimation(plan.animation) { count = target }
     }
 
@@ -228,12 +232,20 @@ struct VESSRingNumber: View {
     }
 }
 
+/// The number a `CountingText` last drew. Not observed: written while
+/// drawing, read only when a new target arrives.
+private final class DisplayedNumber {
+    var value: Double
+    init(value: Double) { self.value = value }
+}
+
 /// A whole number interpolated frame by frame. The spring's slight
 /// overshoot moves the ring, never the number past its value.
 private struct CountingText: View, Animatable {
     var number: Double
     let from: Double
     let to: Double
+    let displayed: DisplayedNumber
 
     var animatableData: Double {
         get { number }
@@ -242,7 +254,8 @@ private struct CountingText: View, Animatable {
 
     var body: some View {
         let clamped = from <= to ? min(max(number, from), to) : max(min(number, from), to)
-        Text(verbatim: Int(clamped.rounded()).formatted())
+        displayed.value = clamped
+        return Text(verbatim: Int(clamped.rounded()).formatted())
     }
 }
 
