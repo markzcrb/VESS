@@ -106,8 +106,9 @@ struct AccountSignInForm: View {
     @State private var code = ""
     @State private var isWorking = false
     @State private var error: BackendError?
-    /// The last error came from asking for a code: its own message.
-    @State private var sendFailed = false
+    /// Which action the last error came from: asking for a code has its
+    /// own message, and only a code check's rejection reads by the boxes.
+    @State private var errorSource: ErrorSource = .other
     @State private var rawNonce = ""
     /// The code boxes take focus when the code step appears.
     private var focusesCode = true
@@ -122,6 +123,7 @@ struct AccountSignInForm: View {
         _step = State(initialValue: .code("you@example.com"))
         _code = State(initialValue: digits)
         _error = State(initialValue: rejected ? .authRejected("otp_expired") : nil)
+        _errorSource = State(initialValue: .verify)
         focusesCode = !rejected
     }
     #endif
@@ -149,7 +151,7 @@ struct AccountSignInForm: View {
                 case .code(let address): codeStep(address)
                 }
                 if let error, codeError == nil {
-                    if sendFailed {
+                    if errorSource == .send {
                         AccountErrorText(text: error.sendCodeMessage(appleAvailable: account.appleSignInEnabled))
                     } else {
                         AccountErrorText(error: error)
@@ -219,7 +221,7 @@ struct AccountSignInForm: View {
 
     /// The message for a code the server turned down, shown by the boxes.
     private var codeError: LocalizedStringResource? {
-        guard case .code = step, !sendFailed, let error, error.isRejectedCode else { return nil }
+        guard case .code = step, errorSource == .verify, let error, error.isRejectedCode else { return nil }
         return error.message
     }
 
@@ -236,7 +238,7 @@ struct AccountSignInForm: View {
     private func sendCode() {
         guard isValidEmail, !isWorking else { return }
         let address = trimmedEmail
-        run(isSend: true) {
+        run(.send) {
             try await account.requestEmailCode(address)
             step = step.afterSend(to: address, succeeded: true)
         }
@@ -244,7 +246,7 @@ struct AccountSignInForm: View {
 
     private func verify() {
         guard case .code(let address) = step, EmailCode.isComplete(code) else { return }
-        run { try await account.verifyEmailCode(code, email: address) }
+        run(.verify) { try await account.verifyEmailCode(code, email: address) }
     }
 
     // MARK: Sign in with Apple
@@ -264,13 +266,17 @@ struct AccountSignInForm: View {
                   let token = String(data: tokenData, encoding: .utf8)
             else {
                 error = .invalidResponse
+                errorSource = .other
                 return
             }
             let nonce = rawNonce
             run { try await account.signInWithApple(idToken: token, rawNonce: nonce) }
         case .failure(let failure):
             // Cancelling isn't an error.
-            if (failure as? ASAuthorizationError)?.code != .canceled { error = .authRejected("apple") }
+            if (failure as? ASAuthorizationError)?.code != .canceled {
+                error = .authRejected("apple")
+                errorSource = .other
+            }
         }
     }
 
@@ -280,18 +286,20 @@ struct AccountSignInForm: View {
         return String((0..<length).map { _ in characters[Int.random(in: 0..<characters.count, using: &generator)] })
     }
 
-    private func run(isSend: Bool = false, _ work: @escaping () async throws -> Void) {
+    private enum ErrorSource { case send, verify, other }
+
+    private func run(_ source: ErrorSource = .other, _ work: @escaping () async throws -> Void) {
         // The keyboard goes, so the answer (or the message) is in view.
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         isWorking = true
         error = nil
-        sendFailed = false
+        errorSource = .other
         Task {
             do {
                 try await work()
             } catch {
                 self.error = BackendError.from(error)
-                sendFailed = isSend
+                errorSource = source
             }
             isWorking = false
         }
