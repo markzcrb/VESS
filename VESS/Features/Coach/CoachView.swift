@@ -809,6 +809,7 @@ struct CoachContextView: View {
 }
 
 /// Coach and photos ask for an account in place; closes once signed in.
+/// On the brand gradient (`VESSBrandGradient`), in the system's sheet shape.
 struct AISignInSheet: View {
     var title: LocalizedStringResource = "An account for AI features."
     var text: LocalizedStringResource = "Only for Coach, photo estimates and AI Chef. Your log stays on this iPhone."
@@ -843,12 +844,11 @@ struct AISignInSheet: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
-            .vessFloatingSheetBackground()
             .toolbar(.hidden, for: .navigationBar)
             .vessKeyboardDoneButton()
             .onChange(of: account.isSignedIn) { _, signedIn in if signedIn { dismiss() } }
         }
-        .vessFloatingSheet("signin", contentHeight: contentHeight)
+        .vessFloatingSheet("signin", contentHeight: contentHeight, brandBackground: true)
     }
 
     @ViewBuilder

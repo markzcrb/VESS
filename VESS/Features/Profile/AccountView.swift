@@ -137,9 +137,11 @@ struct AccountSignInForm: View {
                         .frame(height: VESSHitTarget.control)
                         .clipShape(Capsule())
                         .accessibilityIdentifier("account.apple")
+                    // Secondary, not tertiary: it also sits on the sign-in
+                    // sheet's brand gradient, where tertiary is under 4.5:1.
                     Text("or with a code by email")
                         .vessTextStyle(.labelCaps)
-                        .foregroundStyle(VESSColor.tertiaryText)
+                        .foregroundStyle(VESSColor.secondaryText)
                         .frame(maxWidth: .infinity)
                 }
                 switch step {

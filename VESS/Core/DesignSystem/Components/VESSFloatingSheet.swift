@@ -16,8 +16,11 @@ extension View {
     /// (0 until measured). `kind` names the sheet: it opens at the height
     /// this kind last measured, so it doesn't open at medium and then jump.
     /// Never measured yet, the content stays hidden until it is.
-    func vessFloatingSheet(_ kind: String, contentHeight: CGFloat) -> some View {
-        modifier(VESSFloatingSheetPresentation(kind: kind, contentHeight: contentHeight))
+    /// `brandBackground` fills the sheet with `VESSBrandGradient` instead
+    /// (sign-in only), clipped to the system's sheet shape; the content
+    /// then skips `vessFloatingSheetBackground()`.
+    func vessFloatingSheet(_ kind: String, contentHeight: CGFloat, brandBackground: Bool = false) -> some View {
+        modifier(VESSFloatingSheetPresentation(kind: kind, contentHeight: contentHeight, brandBackground: brandBackground))
     }
 
     /// Reports the content's height to `height`, for `vessFloatingSheet`.
@@ -35,6 +38,7 @@ extension View {
 private struct VESSFloatingSheetPresentation: ViewModifier {
     let kind: String
     let contentHeight: CGFloat
+    let brandBackground: Bool
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -54,6 +58,7 @@ private struct VESSFloatingSheetPresentation: ViewModifier {
         if #available(iOS 26, *) {
             measuring
                 .presentationDetents(detents)
+                .modifier(BrandSheetBackground(isOn: brandBackground, otherwise: nil))
                 // A sheet's rows never inherit the card style of the page that opens it.
                 .vessRowStyle(.hairline)
         } else {
@@ -61,8 +66,25 @@ private struct VESSFloatingSheetPresentation: ViewModifier {
                 .presentationDetents(detents)
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(VESSRadius.sheet)
-                .presentationBackground(VESSColor.card)
+                .modifier(BrandSheetBackground(isOn: brandBackground, otherwise: VESSColor.card))
                 .vessRowStyle(.hairline)
+        }
+    }
+}
+
+/// The brand gradient as the sheet's background, else `otherwise` (none:
+/// the system's own).
+private struct BrandSheetBackground: ViewModifier {
+    let isOn: Bool
+    let otherwise: Color?
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content.presentationBackground { VESSBrandGradient() }
+        } else if let otherwise {
+            content.presentationBackground(otherwise)
+        } else {
+            content
         }
     }
 }
