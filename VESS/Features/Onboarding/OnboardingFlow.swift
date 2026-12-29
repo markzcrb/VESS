@@ -69,6 +69,10 @@ struct OnboardingFlow: View {
     /// The Age, Height or Weight field is being edited: Continue keeps
     /// room for the keyboard's Done bar below it.
     @State private var editsNumber = false
+    /// The keyboard's frame has changed with the Done bar shown: keyboard
+    /// avoidance now makes room for the bar itself, so the reserve below
+    /// would only double it (Continue floated a bar's height above Done).
+    @State private var keyboardHasDoneBar = false
     /// The step whose content is scrolled under the header (hairline shown).
     @State private var scrolledStep: OnboardingStep?
     /// The Apple Health step's request is open.
@@ -176,8 +180,11 @@ struct OnboardingFlow: View {
         // Continue on iOS 27.2 (keyboard avoidance settled short of the late
         // bar). The scroll view is already this short when the keyboard
         // scrolls the field into view, so the field ends above Continue.
+        // Only until the keyboard's frame includes the bar; from then on
+        // avoidance alone puts Continue right above Done, as Name's sits
+        // right above its keyboard.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if step.asksNumber && editsNumber {
+            if step.asksNumber && editsNumber && !keyboardHasDoneBar {
                 Color.clear
                     .frame(height: VESSSize.keyboardDoneBar + VESSSpacing.xs)
                     .accessibilityHidden(true)
@@ -215,6 +222,23 @@ struct OnboardingFlow: View {
                     if !NumberPadFocus.shared.editsNumberField {
                         editsNumber = false
                     }
+                }
+            }
+        }
+        // Once the keyboard is fully down, the next number pad starts with
+        // the reserve again. (keyboardDidHide, in order with the show that
+        // follows it, unlike the late hide above.)
+        .onChange(of: NumberPadFocus.shared.isKeyboardShown) { _, shown in
+            if !shown { keyboardHasDoneBar = false }
+        }
+        .task {
+            // The Done bar is added once the number pad is up (NumberPadFocus),
+            // and the keyboard's frame then grows by it. A change while the bar
+            // is shown means avoidance has the bar; until then (and if no such
+            // change comes) the reserve keeps Done clear of Continue.
+            for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillChangeFrameNotification) {
+                if NumberPadFocus.shared.isNumberPad && !keyboardHasDoneBar {
+                    keyboardHasDoneBar = true
                 }
             }
         }
