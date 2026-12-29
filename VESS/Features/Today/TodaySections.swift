@@ -522,7 +522,8 @@ struct TodayMeals: View {
                             time: mealEntries.map(\.loggedAt).min() ?? AppClock.now,
                             title: Text(meal.title),
                             detail: Text(Self.itemList(mealEntries.map(\.foodName))),
-                            calories: VESSFormat.calories(mealEntries.totalNutrition.calories)
+                            calories: VESSFormat.calories(mealEntries.totalNutrition.calories),
+                            systemImage: meal.symbol
                         )
                     }
                     .buttonStyle(.plain)

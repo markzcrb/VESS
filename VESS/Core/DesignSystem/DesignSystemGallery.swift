@@ -182,9 +182,9 @@ struct DesignSystemGallery: View {
         VStack(spacing: 0) {
             VESSSectionHeader(title: "Meals", actionTitle: "Diary", action: {})
             VESSRowGroup {
-                VESSMealRow(time: time(7, 45), title: Text(verbatim: "Breakfast"), detail: Text(verbatim: "Greek yogurt, oats, blueberries"), calories: "520")
-                VESSMealRow(time: time(16, 10), title: Text(verbatim: "Snack"), detail: Text(verbatim: "Skyr, pumpkin seeds, apple"), calories: "210")
-                VESSMealRow(time: time(19, 30), title: Text(verbatim: "Dinner · planned"), detail: Text(verbatim: "Miso-glazed cod, bok choy, rice"), calories: "620", isPlanned: true)
+                VESSMealRow(time: time(7, 45), title: Text(verbatim: "Breakfast"), detail: Text(verbatim: "Greek yogurt, oats, blueberries"), calories: "520", systemImage: "sunrise")
+                VESSMealRow(time: time(16, 10), title: Text(verbatim: "Snack"), detail: Text(verbatim: "Skyr, pumpkin seeds, apple"), calories: "210", systemImage: "leaf")
+                VESSMealRow(time: time(19, 30), title: Text(verbatim: "Dinner · planned"), detail: Text(verbatim: "Miso-glazed cod, bok choy, rice"), calories: "620", systemImage: "moon", isPlanned: true)
                 VESSListRow(systemImage: "calendar", title: Text(verbatim: "Plan ready · 2,350\u{00A0}kcal"), subtitle: Text(verbatim: "Overnight oats · Tuna niçoise · Prawn curry"))
             }
         }

@@ -461,15 +461,18 @@ struct VESSRowIcon: View {
 
 // MARK: - Meal row
 
-/// A meal in the day: time, name and items, kcal. Planned meals are dimmed.
-/// Name and kcal as the diary's card rows (`rowCardTitle`, `rowCardValue`
-/// with a small unit); kcal sits beside the name only, so the items use the
-/// full width before they wrap.
+/// A meal in the day: a tile with the meal's symbol, name, "time · items",
+/// and kcal. Planned meals are dimmed. Name and kcal follow the diary's
+/// hierarchy (name, portion, kcal with a small unit), a step larger on
+/// Today; kcal sits beside the name only, so the second line uses the full
+/// width before it wraps.
 struct VESSMealRow: View {
     let time: Date
     let title: Text
     let detail: Text
     let calories: String
+    /// The meal's outlined SF Symbol in the leading tile (`MealType.symbol`).
+    var systemImage: String?
     var isPlanned = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -477,7 +480,8 @@ struct VESSMealRow: View {
     var body: some View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
-                // Title, items, then "520 kcal · 07:45" (J04).
+                // Title, items, then "520 kcal · 07:45" (J04). The tile goes,
+                // as row icons do, so the text keeps the width.
                 VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                     title
                         .vessTextStyle(.rowCardTitle)
@@ -493,11 +497,12 @@ struct VESSMealRow: View {
                         .padding(.top, VESSSpacing.xxs)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, VESSSpacing.sm + 2)
             } else {
                 regular
+                    .padding(.vertical, VESSSpacing.md)
             }
         }
-        .padding(.vertical, VESSSpacing.sm + 2)
         .opacity(isPlanned ? 0.5 : 1)
         .contentShape(Rectangle())
         // A card's insets in the card row style (Today's Meals).
@@ -508,36 +513,32 @@ struct VESSMealRow: View {
         .accessibilityLabel(Text("\(title), \(detail), \(calories)\u{00A0}kcal, \(time, format: .dateTime.hour().minute())"))
     }
 
-    /// "674 kcal": the number in the row value style, the unit small.
+    /// "674 kcal": the number large, the unit small.
     private var kilocalories: some View {
         VESSNumberWithUnit(String(localized: "\(calories)\u{00A0}kcal"), numbers: [calories],
-                           style: .rowCardValue, stacksAtAccessibilitySizes: false)
+                           style: .mealRowValue, stacksAtAccessibilitySizes: false)
     }
 
     private var regular: some View {
-        HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.sm + 2) {
-            // A fixed column as wide as the widest time ("12:59 PM" or "23:59"),
-            // so titles line up whatever the clock format.
-            ZStack(alignment: .leading) {
-                Text(Self.widestTime, format: .dateTime.hour().minute())
-                    .hidden()
-                Text(time, format: .dateTime.hour().minute())
-                    .foregroundStyle(VESSColor.tertiaryText)
+        HStack(alignment: .center, spacing: VESSSpacing.sm + 2) {
+            if let systemImage {
+                VESSMealTile(systemImage: systemImage)
             }
-            .vessTextStyle(.caption)
-            VStack(alignment: .leading, spacing: 2) {
-                // kcal beside the name only; the items below take the full width.
+            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                 HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.sm) {
                     title
-                        .vessTextStyle(.rowCardTitle)
+                        .vessTextStyle(.mealRowTitle)
                         .foregroundStyle(VESSColor.text)
+                        .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     kilocalories
                         .layoutPriority(1)
                 }
-                detail
+                // "7:45 AM · Greek yogurt, oats, blueberries"
+                Text("\(Text(time, format: .dateTime.hour().minute())) · \(detail)")
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
+                    .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -545,11 +546,24 @@ struct VESSMealRow: View {
     }
 }
 
-extension VESSMealRow {
-    /// 12:58, the widest hour and minutes in both 12- and 24-hour clocks.
-    fileprivate static let widestTime: Date = {
-        Calendar.current.date(bySettingHour: 12, minute: 58, second: 0, of: Date(timeIntervalSinceReferenceDate: 0)) ?? .now
-    }()
+/// A meal's symbol, outlined, in a neutral rounded-square tile (Today's
+/// Meals). Greyscale: colour is data.
+struct VESSMealTile: View {
+    let systemImage: String
+
+    @ScaledMetric(relativeTo: .body) private var side = VESSSize.mealTile
+    @ScaledMetric(relativeTo: .body) private var symbol = VESSSize.mealTileSymbol
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .resizable()
+            .scaledToFit()
+            .foregroundStyle(VESSColor.secondaryText)
+            .frame(width: symbol, height: symbol)
+            .frame(width: side, height: side)
+            .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.thumbnail, style: .continuous))
+            .accessibilityHidden(true)
+    }
 }
 
 // MARK: - Metric rows

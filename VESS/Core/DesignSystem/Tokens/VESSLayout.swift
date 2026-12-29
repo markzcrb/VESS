@@ -56,6 +56,9 @@ enum VESSSize {
     static let emptyStateMark: CGFloat = 48
     static let addButton: CGFloat = 62
     static let rowIcon: CGFloat = 20
+    /// The rounded-square tile before a meal on Today, and its symbol.
+    static let mealTile: CGFloat = 44
+    static let mealTileSymbol: CGFloat = 20
     /// The circle around a step's symbol in a timeline (the paywall's trial).
     static let timelineMark: CGFloat = 28
     /// Hairline strokes in charts, such as a resting-rate line.
