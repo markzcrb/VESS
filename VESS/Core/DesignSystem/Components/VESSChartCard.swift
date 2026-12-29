@@ -121,6 +121,7 @@ struct VESSChartCard<Accessory: View>: View {
     @State private var shown = false
 
     private let calendar = Calendar.current
+    private static var maxHeight: CGFloat { 240 }
 
     var body: some View {
         let selected = rawSelection.flatMap { series.nearest(to: $0, calendar: calendar) }
@@ -272,7 +273,9 @@ struct VESSChartCard<Accessory: View>: View {
                 }
                 .opacity(reduceMotion && !shown ? 0 : 1)
         }
-        .frame(height: height)
+        // Grows with text a little, but a plot taller than this only
+        // pushes the numbers off screen at accessibility sizes.
+        .frame(height: min(height, Self.maxHeight))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .onAppear {
             withAnimation(reduceMotion ? VESSMotion.fade : VESSMotion.chart) { shown = true }
