@@ -188,11 +188,11 @@ struct AccountSignInForm: View {
             // A rejected code reads under the boxes; other errors stay below.
             VESSCodeField("Verification code", code: $code, length: EmailCode.length,
                           error: codeError, focusesOnAppear: focusesCode, fieldIdentifier: "account.code")
-                // Pasted or autofilled codes keep only their 6 digits; a new
-                // try clears the last message.
-                .onChange(of: code) { _, new in
-                    let normalized = EmailCode.normalized(new)
-                    if normalized != new { code = normalized }
+                // The field keeps only digits, at most 6 (a paste or autofill
+                // too), and after a rejection starts over on the next keypress;
+                // trimming here as well would undo that. A new try clears the
+                // last message.
+                .onChange(of: code) { _, _ in
                     error = nil
                 }
             Button(action: verify) {

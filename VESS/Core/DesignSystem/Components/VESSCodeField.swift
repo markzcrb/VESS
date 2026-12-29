@@ -24,6 +24,9 @@ struct VESSCodeField: View {
 
     @FocusState private var isFocused: Bool
     @State private var rejections = 0
+    /// Set by a rejection: the next keypress, paste or autofill starts a new
+    /// code instead of being cut off by the full boxes.
+    @State private var startsOver = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .title) private var scaledBoxHeight = VESSCodeBox.height
 
@@ -86,6 +89,7 @@ struct VESSCodeField: View {
         .onChange(of: error != nil) { _, rejected in
             guard rejected else { return }
             rejections += 1
+            startsOver = true
             if let error { AccessibilityNotification.Announcement(String(localized: error)).post() }
         }
         .task {
@@ -105,8 +109,13 @@ struct VESSCodeField: View {
             .tint(.clear)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // Digits only, never more than the boxes: a pasted "123 456" fills them.
-            .onChange(of: code) { _, new in
-                let digits = String(new.filter { $0.isASCII && $0.isNumber }.prefix(length))
+            // After a rejection the old digits stay in view until the next
+            // keypress, paste or autofill, which starts a new code.
+            .onChange(of: code) { old, new in
+                let added = startsOver && new.count > old.count && new.hasPrefix(old)
+                startsOver = false
+                let typed = added ? String(new.dropFirst(old.count)) : new
+                let digits = String(typed.filter { $0.isASCII && $0.isNumber }.prefix(length))
                 if digits != new { code = digits }
             }
             .accessibilityLabel(Text(title))
