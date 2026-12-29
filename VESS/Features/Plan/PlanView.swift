@@ -193,7 +193,10 @@ struct PlanView: View {
                     if showMonth {
                         select(fromMonth: day)
                     } else {
-                        selectedDay = day
+                        // The marker slides to the day (fades with Reduce Motion).
+                        withAnimation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.planDaySlide) {
+                            selectedDay = day
+                        }
                         scrollTarget = day
                     }
                 } onSwipe: { change in

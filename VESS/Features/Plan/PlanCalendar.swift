@@ -80,6 +80,9 @@ struct PlanCalendarGrid: View {
     let onSwipe: (Int) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The selected day's marker, one per page: it slides between that
+    /// page's days and leaves with its page.
+    @Namespace private var selectionSpace
 
     /// How far a new page (and Plan's segments) slides in.
     static let pageShift: CGFloat = 28
@@ -155,7 +158,8 @@ struct PlanCalendarGrid: View {
             isToday: day.isToday,
             isMuted: !inMonth,
             showsWeekday: month == nil,
-            spokenStatus: day.spokenStatus
+            spokenStatus: day.spokenStatus,
+            selectionGroup: reduceMotion ? nil : .init(namespace: selectionSpace, id: page)
         ) {
             onSelect(day.date)
         }

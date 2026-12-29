@@ -267,6 +267,8 @@ enum VESSMotion {
     static let insightBrighten = Animation.easeInOut(duration: 0.6).delay(0.9)
     /// Segmented pills, tabs, chips and switches.
     static let selection = Animation.snappy(duration: 0.25)
+    /// Plan's selected-day marker sliding to a newly picked day.
+    static let planDaySlide = Animation.spring(response: 0.38, dampingFraction: 0.8)
     /// The Undo toast after logging.
     static let toast = Animation.spring(response: 0.38, dampingFraction: 0.86)
     /// How long every Undo toast stays ("Added …", "Deleted …").

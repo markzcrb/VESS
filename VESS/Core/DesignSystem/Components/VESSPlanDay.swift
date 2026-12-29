@@ -19,7 +19,16 @@ struct VESSPlanDay: View {
     var showsWeekday = true
     /// Spoken after the date: "2 of 3 meals planned".
     var spokenStatus: Text?
+    /// Shared by the days of one strip or grid page, so the selected marker
+    /// is one view that slides to a newly picked day; `nil` (Reduce
+    /// Motion) lets it fade instead.
+    var selectionGroup: SelectionGroup?
     let action: () -> Void
+
+    struct SelectionGroup {
+        let namespace: Namespace.ID
+        let id: AnyHashable
+    }
 
     @ScaledMetric(relativeTo: .body) private var scaledSize: CGFloat = 44
 
@@ -89,7 +98,12 @@ struct VESSPlanDay: View {
     @ViewBuilder
     private var selectionShape: some View {
         if isSelected {
-            Capsule().fill(VESSColor.accentFill)
+            if let selectionGroup {
+                Capsule().fill(VESSColor.accentFill)
+                    .matchedGeometryEffect(id: selectionGroup.id, in: selectionGroup.namespace)
+            } else {
+                Capsule().fill(VESSColor.accentFill)
+            }
         } else if isToday {
             Capsule().strokeBorder(VESSColor.text, lineWidth: 1.5)
         }
