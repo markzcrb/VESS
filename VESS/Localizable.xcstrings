@@ -1,112 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "The daily average" : {
-
-    },
-    "Nothing logged · %@ kcal target" : {
-
-    },
-    "7-day average · %@" : {
-
-    },
-    "about %@ mg" : {
-
-    },
-    "Estimate at %@, from drinks logged so far" : {
-
-    },
-    "Estimated caffeine in your system: about %@ mg at 22:00" : {
-
-    },
-    "Estimated caffeine in your system: about %@ mg now, about %@ mg at 22:00" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated caffeine in your system: about %1$@ mg now, about %2$@ mg at 22:00"
-          }
-        }
-      }
-    },
-    "Estimate · %@" : {
-
-    },
-    "" : {
-
-    },
-    "%" : {
-
-    },
-    "/month" : {
-
-    },
-    "/year" : {
-
-    },
-    "average · %@" : {
-
-    },
-    "Billed monthly" : {
-
-    },
-    "Billed yearly" : {
-
-    },
-    "bpm" : {
-
-    },
-    "Cancel in Settings at least 24 hours before the trial ends" : {
-
-    },
-    "^[%lld day](inflect: true) free, then %@ a year. Renews automatically." : {
-
-    },
-    "^[%lld day](inflect: true) free, then %@ a month. Renews automatically." : {
-
-    },
-    "%@ a year. Renews automatically." : {
-
-    },
-    "%@ a month. Renews automatically." : {
-
-    },
-    "Energy, %@" : {
-
-    },
-    "Estimate at %@" : {
-
-    },
-    "Everything in Free, plus" : {
-
-    },
-    "In ^[%lld day](inflect: true)" : {
-
-    },
-    "Latest · %@" : {
-
-    },
-    "ms" : {
-
-    },
-    "No payment now" : {
-
-    },
-    "Opens the time picker" : {
-      "comment" : "VoiceOver hint on a Time row (drinks, workouts): tapping opens the time sheet."
-    },
-    "Start your free trial" : {
-
-    },
-    "steps" : {
-
-    },
-    "taken" : {
-
-    },
-    "Today so far" : {
-
-    },
     "—" : {
 
     },
@@ -117,6 +11,15 @@
 
     },
     ", partial: some foods have no data" : {
+
+    },
+    "/month" : {
+
+    },
+    "/year" : {
+
+    },
+    "%" : {
 
     },
     "% of the EU reference value for adults (NRV)." : {
@@ -531,10 +434,16 @@
     "%@ a month. Renews automatically unless you cancel at least 24 hours before the month ends." : {
 
     },
+    "%@ a month. Renews automatically." : {
+
+    },
     "%@ a year starts, unless you cancel" : {
 
     },
     "%@ a year. Renews automatically unless you cancel at least 24 hours before the year ends." : {
+
+    },
+    "%@ a year. Renews automatically." : {
 
     },
     "%@ above" : {
@@ -1342,6 +1251,9 @@
     "%lld %% of what's left today" : {
 
     },
+    "%lld × %@" : {
+      "comment" : "Workout share card: an exercise's done sets and its name, such as 3 × Bench press."
+    },
     "%lld a day" : {
 
     },
@@ -1536,32 +1448,6 @@
         }
       }
     },
-    "%lld more exercises" : {
-      "comment" : "Workout share card: the exercises not listed, such as 3 more exercises.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld more exercise"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld more exercises"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld × %@" : {
-      "comment" : "Workout share card: an exercise's done sets and its name, such as 3 × Bench press."
-    },
     "%lld minutes" : {
       "comment" : "VoiceOver: a difference in minutes, such as 4 minutes.",
       "localizations" : {
@@ -1578,6 +1464,29 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more exercises" : {
+      "comment" : "Workout share card: the exercises not listed, such as 3 more exercises.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more exercise"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more exercises"
                 }
               }
             }
@@ -2166,6 +2075,9 @@
         }
       }
     },
+    "^[%lld day](inflect: true) free, then %@ a month. Renews automatically." : {
+
+    },
     "^[%lld day](inflect: true) free, then %@ a year" : {
       "localizations" : {
         "en" : {
@@ -2175,6 +2087,9 @@
           }
         }
       }
+    },
+    "^[%lld day](inflect: true) free, then %@ a year. Renews automatically." : {
+
     },
     "^[%lld day](inflect: true) with a drink in the last 7, and %lld without." : {
       "localizations" : {
@@ -2406,16 +2321,6 @@
         }
       }
     },
-    "≈ %@ mg in your system at %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "≈ %1$@ mg in your system at %2$@"
-          }
-        }
-      }
-    },
     "0–1,000 g" : {
 
     },
@@ -2473,6 +2378,9 @@
     "7-day average" : {
 
     },
+    "7-day average · %@" : {
+
+    },
     "8 to 14 digits" : {
 
     },
@@ -2484,9 +2392,6 @@
     },
     "15 seconds more" : {
       "comment" : "VoiceOver, W02: the +15 s button."
-    },
-    "22:00" : {
-
     },
     "30 days" : {
 
@@ -2684,7 +2589,7 @@
         }
       }
     },
-    "about %@ mg at 22:00" : {
+    "about %@ mg" : {
 
     },
     "About %@ more than your usual %@." : {
@@ -3164,6 +3069,12 @@
     "Always check labels yourself. Recipe allergen tags come from the ingredients and can miss cross-contamination." : {
 
     },
+    "Always dark" : {
+
+    },
+    "Always light" : {
+
+    },
     "Am I getting enough fibre?" : {
 
     },
@@ -3322,6 +3233,9 @@
     "At home: %@" : {
 
     },
+    "average · %@" : {
+
+    },
     "Average %@" : {
 
     },
@@ -3425,10 +3339,16 @@
     "Better swaps are part of UMEVA+" : {
 
     },
+    "Billed monthly" : {
+
+    },
     "Billed monthly after the trial. Cancel any time in Settings." : {
 
     },
     "Billed monthly. Cancel any time in Settings." : {
+
+    },
+    "Billed yearly" : {
 
     },
     "Billed yearly after the trial. Cancel any time in Settings." : {
@@ -3489,6 +3409,9 @@
 
     },
     "Bottle" : {
+
+    },
+    "bpm" : {
 
     },
     "Brand" : {
@@ -3586,6 +3509,9 @@
 
     },
     "Cancel" : {
+
+    },
+    "Cancel in Settings at least 24 hours before the trial ends" : {
 
     },
     "Cannabis" : {
@@ -4345,6 +4271,9 @@
     "Edit tracker" : {
 
     },
+    "Edit your name" : {
+
+    },
     "Edit, or delete" : {
 
     },
@@ -4449,6 +4378,9 @@
     "Energy vs. target" : {
 
     },
+    "Energy, %@" : {
+
+    },
     "Energy, protein and water are estimated from your answers. You can change your targets anytime." : {
 
     },
@@ -4488,7 +4420,16 @@
     "Estimate" : {
 
     },
+    "Estimate · %@" : {
+
+    },
     "estimate · %@ confidence" : {
+
+    },
+    "Estimate at %@" : {
+
+    },
+    "Estimate at %@, from drinks logged so far" : {
 
     },
     "Estimated" : {
@@ -4499,6 +4440,19 @@
     },
     "Estimated 1RM uses the Epley formula: weight × (1 + reps ÷ 30). It's an estimate from your sets, not a tested maximum." : {
       "comment" : "W03 footnote."
+    },
+    "Estimated caffeine in your system: about %@ mg at 22:00" : {
+
+    },
+    "Estimated caffeine in your system: about %@ mg now, about %@ mg at 22:00" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated caffeine in your system: about %1$@ mg now, about %2$@ mg at 22:00"
+          }
+        }
+      }
     },
     "Estimated from %@ a week before %@. You can change it in the tracker." : {
       "localizations" : {
@@ -4566,6 +4520,9 @@
 
     },
     "Everything here comes from what you log. It describes your logging, not your health." : {
+
+    },
+    "Everything in Free, plus" : {
 
     },
     "Everything is in your pantry" : {
@@ -4755,10 +4712,16 @@
     "Flexitarian" : {
 
     },
+    "Floor" : {
+
+    },
     "Flow" : {
 
     },
     "Folate (B9)" : {
+
+    },
+    "Follows your iPhone" : {
 
     },
     "Food" : {
@@ -5447,6 +5410,9 @@
     "In %lld days" : {
 
     },
+    "In ^[%lld day](inflect: true)" : {
+
+    },
     "In 3 days" : {
 
     },
@@ -5598,9 +5564,6 @@
 
     },
     "kcal active energy · estimate" : {
-
-    },
-    "kcal average · %@" : {
 
     },
     "kcal vs your target" : {
@@ -5778,6 +5741,9 @@
 
     },
     "Later this week" : {
+
+    },
+    "Latest · %@" : {
 
     },
     "Latte" : {
@@ -6345,6 +6311,9 @@
     "Moves to %@." : {
 
     },
+    "ms" : {
+
+    },
     "Mug" : {
 
     },
@@ -6585,6 +6554,9 @@
     "no overexposure risk listed (EFSA)" : {
 
     },
+    "No payment now" : {
+
+    },
     "No photo yet" : {
 
     },
@@ -6795,6 +6767,9 @@
     "Nothing logged" : {
 
     },
+    "Nothing logged · %@ kcal target" : {
+
+    },
     "Nothing logged for %@ yet. Add it when you're ready." : {
 
     },
@@ -6893,9 +6868,6 @@
 
     },
     "Now · %@" : {
-
-    },
-    "Now about %@ mg; " : {
 
     },
     "nut-free" : {
@@ -7148,6 +7120,9 @@
     "Opens the rest timer." : {
       "comment" : "VoiceOver hint, W01 rest bar: tapping it opens the full rest timer."
     },
+    "Opens the time picker" : {
+      "comment" : "VoiceOver hint on a Time row (drinks, workouts): tapping opens the time sheet."
+    },
     "Opens the training week" : {
       "comment" : "VoiceOver hint on a planned training card: opens the week editor."
     },
@@ -7324,9 +7299,6 @@
 
     },
     "Photo and menu estimates use AI." : {
-
-    },
-    "Photo estimate" : {
 
     },
     "Photo estimates" : {
@@ -7966,10 +7938,16 @@
     "See UMEVA+" : {
 
     },
+    "Segment" : {
+
+    },
     "Select %@" : {
 
     },
     "Select all that apply, or continue if none do." : {
+
+    },
+    "Selected" : {
 
     },
     "Selenium" : {
@@ -8415,6 +8393,9 @@
     "Start tracking" : {
 
     },
+    "Start your free trial" : {
+
+    },
     "Started %@" : {
 
     },
@@ -8454,6 +8435,9 @@
           }
         }
       }
+    },
+    "steps" : {
+
     },
     "Steps" : {
 
@@ -8686,6 +8670,9 @@
     "Take supplements" : {
 
     },
+    "taken" : {
+
+    },
     "Taken" : {
 
     },
@@ -8882,6 +8869,9 @@
 
     },
     "The context behind your targets." : {
+
+    },
+    "The daily average" : {
 
     },
     "The dashed line" : {
@@ -9084,6 +9074,9 @@
     "Today against your targets" : {
 
     },
+    "Today so far" : {
+
+    },
     "Today vs. a typical %@" : {
 
     },
@@ -9183,9 +9176,6 @@
 
     },
     "Tree nuts" : {
-
-    },
-    "Trend" : {
 
     },
     "Try again" : {
