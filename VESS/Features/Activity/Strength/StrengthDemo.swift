@@ -15,6 +15,10 @@ import OSLog
 enum StrengthDemo {
     static var opensRest: Bool { ProcessInfo.processInfo.arguments.contains("-strengthRestDemo") }
 
+    /// `-strengthFoldDemo`: W01's first exercise card shows folded (its
+    /// summary only), for captures.
+    static var foldsFirstCard: Bool { ProcessInfo.processInfo.arguments.contains("-strengthFoldDemo") }
+
     /// `-strengthShareDemo`: R08's Share workout sheet over the app, with
     /// its demo session (`ShareCardContent.demo`).
     static var opensShare: Bool { ProcessInfo.processInfo.arguments.contains("-strengthShareDemo") }

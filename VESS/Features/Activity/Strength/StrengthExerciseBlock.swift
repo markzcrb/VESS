@@ -42,7 +42,12 @@ struct StrengthExerciseBlock: View {
                         : .opacity.combined(with: .scale(scale: VESSMotion.cardInsertScale, anchor: .top)))
             }
         }
-        .onAppear { if expandedChoice == nil { expandedChoice = isExpanded } }
+        .onAppear {
+            if expandedChoice == nil { expandedChoice = isExpanded }
+            #if DEBUG
+            if StrengthDemo.foldsFirstCard, position == 0 { expandedChoice = false }
+            #endif
+        }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
         .background(alignment: .topLeading) {
             StrengthSetHeader.label("Previous")
