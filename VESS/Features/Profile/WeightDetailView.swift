@@ -77,23 +77,56 @@ struct WeightDetailView: View {
                     .foregroundStyle(VESSColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                WeightTrendChart(weighings: weighings, line: line,
-                                 start: WeightTrend.start(of: period, now: now, calendar: calendar), end: now)
+                trendCard(weighings: weighings, line: line, change: change, now: now)
+                    .id(period)
                 legend
-                changeText(change)
-                    .vessTextStyle(.bodyM)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("weight.change")
             }
         }
+    }
+
+    /// The 7-day average as a line over the weighings. The headline is the
+    /// latest average with the change over the period; scrubbing shows the
+    /// average on that day.
+    private func trendCard(weighings: [BodyMassSample], line: [TimedValue], change: Double?, now: Date) -> some View {
+        let series = VESSChartSeries(
+            points: line.map { VESSChartPoint(date: $0.date, value: $0.value) },
+            style: .line,
+            xAxis: .dates,
+            xDomain: WeightTrend.start(of: period, now: now, calendar: calendar)...now,
+            yDomain: Self.yDomain(weighings.map(\.kilograms) + line.map(\.value)),
+            interpolation: .monotone,
+            scatter: weighings.map { VESSChartPoint(date: $0.measuredAt, value: $0.kilograms) },
+            axisLabel: VESSFormat.quantity
+        )
+        return VESSChartCard(
+            title: Text("7-day average"),
+            hue: VESSColor.text,
+            series: series,
+            summary: changeText(change)
+        ) { selected in
+            let kilograms = selected?.value ?? line.last?.value ?? weighings.last?.kilograms ?? 0
+            return VESSChartHeadline(
+                value: VESSFormat.quantity(kilograms),
+                unit: String(localized: "kg"),
+                caption: selected.map { Text($0.date, format: .dateTime.weekday(.wide).day().month(.abbreviated)) }
+                    ?? changeText(change)
+            )
+        }
+        .accessibilityIdentifier("weight.change")
+    }
+
+    /// Whole kilos around the values, half a kilo of room on each side.
+    private static func yDomain(_ values: [Double]) -> ClosedRange<Double> {
+        let low = ((values.min() ?? 0) - 0.5).rounded(.down)
+        let high = ((values.max() ?? 0) + 0.5).rounded(.up)
+        return low...max(high, low + 1)
     }
 
     /// "Weighings" as a dot, "7-day average" as a line.
     private var legend: some View {
         HStack(spacing: VESSSpacing.md) {
             HStack(spacing: VESSSpacing.xs) {
-                Circle().fill(VESSColor.secondaryText).frame(width: 6, height: 6)
+                Circle().fill(VESSColor.tertiaryText).frame(width: 6, height: 6)
                 Text("Weighings")
             }
             HStack(spacing: VESSSpacing.xs) {
@@ -112,58 +145,5 @@ struct WeightDetailView: View {
         if abs(change) < 0.05 { return Text("\(period.days)-day trend: no change") }
         let value = change.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)))
         return Text("\(period.days)-day trend: \(value)\u{00A0}kg")
-    }
-}
-
-/// Weighings as dots and the trend as a line over the period. Decorative
-/// for VoiceOver; the screen states the change.
-private struct WeightTrendChart: View {
-    let weighings: [BodyMassSample]
-    let line: [TimedValue]
-    let start: Date
-    let end: Date
-
-    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 180
-
-    var body: some View {
-        let values = weighings.map(\.kilograms) + line.map(\.value)
-        let low = ((values.min() ?? 0) - 0.5).rounded(.down)
-        let high = ((values.max() ?? 0) + 0.5).rounded(.up)
-        Chart {
-            // By position: two sources can share a timestamp.
-            ForEach(Array(weighings.enumerated()), id: \.offset) { _, sample in
-                PointMark(x: .value("Day", sample.measuredAt), y: .value("Weight", sample.kilograms))
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .symbolSize(24)
-            }
-            ForEach(Array(line.enumerated()), id: \.offset) { _, point in
-                LineMark(x: .value("Day", point.date), y: .value("Trend", point.value))
-                    .foregroundStyle(VESSColor.text)
-                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.monotone)
-            }
-        }
-        .chartXScale(domain: start...end)
-        .chartYScale(domain: low...high)
-        .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated))
-                    .foregroundStyle(VESSColor.tertiaryText)
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine().foregroundStyle(VESSColor.chartGuide)
-                AxisValueLabel {
-                    if let kg = value.as(Double.self) {
-                        Text(verbatim: VESSFormat.quantity(kg))
-                            .vessTextStyle(.caption)
-                            .foregroundStyle(VESSColor.tertiaryText)
-                    }
-                }
-            }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
     }
 }
