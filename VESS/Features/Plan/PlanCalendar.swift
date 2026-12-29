@@ -131,7 +131,11 @@ struct PlanCalendarGrid: View {
                 .gesture(
                     DragGesture(minimumDistance: 24)
                         .updating($dragX) { value, state, _ in
-                            guard !reduceMotion, abs(value.translation.width) > abs(value.translation.height) else { return }
+                            // Turned vertical: the page goes back under the finger.
+                            guard !reduceMotion, abs(value.translation.width) > abs(value.translation.height) else {
+                                state = 0
+                                return
+                            }
                             state = value.translation.width
                         }
                         .onEnded { value in
