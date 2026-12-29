@@ -551,9 +551,12 @@ struct PlanView: View {
                     Text(day.date, format: .dateTime.weekday(.wide).day().month(.abbreviated))
                 }
             }
-            .vessTextStyle(.labelCaps)
+            // Over card rows: the card header (sentence case, inset past
+            // the cards' edge), as on the other card-row pages.
+            .vessTextStyle(.sectionHeader)
             // The day picked in the strip stands out.
             .foregroundStyle(isSelected ? VESSColor.text : VESSColor.secondaryText)
+            .padding(.horizontal, VESSRowCard.headerInset)
             .accessibilityAddTraits(.isHeader)
 
             VESSRowGroup {
@@ -580,17 +583,19 @@ struct PlanView: View {
                     }
                 }
             }
-            .vessHairlineBottom()
+            // Meal slots are card rows, like Grocery list and Pantry above.
+            .vessRowStyle(.cards)
         }
         .id(day.date)
     }
 
-    /// "Nothing logged", "Nothing planned yet": at the header's leading edge.
+    /// "Nothing logged", "Nothing planned yet": one card row, text only.
     private func emptyRow(_ text: Text) -> some View {
         text
             .vessTextStyle(.bodyM)
             .foregroundStyle(VESSColor.secondaryText)
             .frame(maxWidth: .infinity, minHeight: VESSSize.rowHeight, alignment: .leading)
+            .vessRowCardInsets(hasSubtitle: false)
             .contentShape(Rectangle())
     }
 
