@@ -3206,6 +3206,9 @@
     "Arrows compare today with the median of your last four same weekdays, up to the same time. Within 10 % counts as about usual." : {
 
     },
+    "Artwork by others that UMEVA uses, with its licence." : {
+
+    },
     "As in WHO's AUDIT guidelines. Grams = ml × % alcohol × 0.789 (the density of ethanol); 7 kcal per gram." : {
 
     },
@@ -3818,6 +3821,9 @@
 
     },
     "Country" : {
+
+    },
+    "Country flags" : {
 
     },
     "counts as %@ ml" : {
@@ -4695,6 +4701,9 @@
 
     },
     "Fits your diet: %@. " : {
+
+    },
+    "flag-icons by Panayiotis Lipiridis, under the MIT License. The full licence is below." : {
 
     },
     "Flash off" : {
@@ -5777,6 +5786,9 @@
       "comment" : "W04 headline."
     },
     "Library" : {
+
+    },
+    "Licences" : {
 
     },
     "Light" : {

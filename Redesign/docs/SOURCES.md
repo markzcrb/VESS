@@ -92,6 +92,14 @@ Coach, photo and menu estimates and AI Chef use Anthropic's Claude. Estimates ca
 | Anthropic Claude | https://www.anthropic.com/claude | `AIConsent`, `CoachClient`, `FoodPhotoClient`, `ChefDraft` |
 | Anthropic's privacy policy | https://www.anthropic.com/legal/privacy | — |
 
+## Licences
+
+Artwork by others that UMEVA uses, with its licence. Shown after the sections, outside `SourcesCatalog` (not a source of numbers), with the full licence text; details in `THIRD-PARTY.md`.
+
+| Item | Source | Code |
+|---|---|---|
+| Country flags: flag-icons by Panayiotis Lipiridis, MIT License (full text shown) | https://github.com/lipis/flag-icons (v7.10.0), licence https://github.com/lipis/flag-icons/blob/v7.10.0/LICENSE | `VESSFlag`, `ThirdPartyLicence.flagIcons`, `Assets.xcassets/Flags` |
+
 ## Not used (don't add)
 
 Harris-Benedict, Katch-McArdle, EFSA water reference values and any other source not named above: the code doesn't use them.

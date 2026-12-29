@@ -276,6 +276,7 @@ struct SourcesView: View {
                         .vessHairlineBottom()
                     }
                 }
+                licences
                 Text("UMEVA is not a medical device and doesn't diagnose or treat. Talk to a doctor.")
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
@@ -285,6 +286,33 @@ struct SourcesView: View {
             .onAppear {
                 if let focus { proxy.scrollTo(focus, anchor: .top) }
             }
+        }
+    }
+
+    /// Artwork by others and its licence, in full where the licence asks
+    /// for it (`Redesign/docs/THIRD-PARTY.md`). Not a source of numbers, so
+    /// outside `SourcesCatalog`.
+    private var licences: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VESSSectionHeader(title: "Licences")
+                .accessibilityIdentifier("sources.licences")
+            Text("Artwork by others that UMEVA uses, with its licence.")
+                .vessTextStyle(.bodyS)
+                .foregroundStyle(VESSColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            VESSRowGroup {
+                row(SourceItem(title: "Country flags",
+                               detail: "flag-icons by Panayiotis Lipiridis, under the MIT License. The full licence is below.",
+                               url: ThirdPartyLicence.flagIconsURL))
+            }
+            .vessHairlineBottom()
+            // The licence's own words, untranslated.
+            Text(verbatim: ThirdPartyLicence.flagIcons)
+                .vessTextStyle(.bodyS)
+                .foregroundStyle(VESSColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+                .accessibilityIdentifier("sources.licence.flagIcons")
         }
     }
 
@@ -302,6 +330,37 @@ struct SourcesView: View {
                 .accessibilityElement(children: .combine)
         }
     }
+}
+
+/// Licences that must ship with the app (MIT: the copyright and permission
+/// notice). Verbatim from the source; `Redesign/docs/THIRD-PARTY.md` has the
+/// version.
+enum ThirdPartyLicence {
+    static let flagIconsURL = URL(string: "https://github.com/lipis/flag-icons/blob/v7.10.0/LICENSE")
+
+    static let flagIcons = """
+The MIT License (MIT)
+
+Copyright (c) 2013 Panayiotis Lipiridis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+"""
 }
 
 /// "How it's calculated": opens Sources and methods at `anchor`.
