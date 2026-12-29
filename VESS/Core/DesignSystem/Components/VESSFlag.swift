@@ -44,8 +44,15 @@ struct VESSFlag: View {
 
     private var assetName: String? {
         let name = "flag-\(code.lowercased())"
-        return UIImage(named: name) == nil ? nil : name
+        if let known = Self.assetExists[name] { return known ? name : nil }
+        let exists = UIImage(named: name) != nil
+        Self.assetExists[name] = exists
+        return exists ? name : nil
     }
+
+    /// Whether a flag asset exists, looked up once per code: the country
+    /// picker redraws ~250 rows while scrolling and searching.
+    private static var assetExists: [String: Bool] = [:]
 }
 
 #if DEBUG
