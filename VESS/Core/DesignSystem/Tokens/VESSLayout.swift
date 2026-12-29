@@ -264,6 +264,19 @@ enum VESSRing {
     static let minimumVisibleProgress: Double = 0.002
 }
 
+/// An open gauge arc (`VESSGaugeArc`), such as All set's daily energy.
+enum VESSGauge {
+    /// Degrees of the arc; the rest is the gap, centred at the bottom.
+    static let sweep: Double = 240
+
+    /// The height the arc takes: down to its lowest point, the ends' caps.
+    static func height(diameter: CGFloat, lineWidth: CGFloat) -> CGFloat {
+        let radius = diameter / 2 - lineWidth / 2
+        let halfGap = (360 - sweep) / 2 * .pi / 180
+        return diameter / 2 + radius * cos(halfGap) + lineWidth / 2
+    }
+}
+
 /// Motion tokens (`Redesign/docs/MOTION.md`). Callers pass `nil` instead
 /// when Reduce Motion is on.
 /// Timings from Redesign/docs/MOTION.md. With Reduce Motion, every one of
@@ -287,6 +300,10 @@ enum VESSMotion {
     static let rowStagger: Double = 0.04
     static let rowAppear = Animation.easeOut(duration: 0.35)
     static let rowRise: CGFloat = 6
+    /// A one-time reveal's cards (All set's targets), after its hero has
+    /// begun to sweep: `revealDelay` in, then this far apart.
+    static let revealStagger: Double = 0.06
+    static let revealDelay: Double = 0.35
     /// Lines draw left to right; bars grow from the baseline, 20 ms apart.
     static let chart = Animation.easeOut(duration: 0.6)
     static let barStagger: Double = 0.02

@@ -4,7 +4,9 @@ import SwiftUI
 /// that were set, then Open Today, or Connect Apple Health first (hidden
 /// once Health is connected or where there's no Health). R06's structure: a centred
 /// kicker, title and kcal hero, the targets as card rows, the note centred
-/// under them. No ring, no goal date: nothing UMEVA didn't calculate.
+/// under them. The hero sits in an open arc that sweeps in once per
+/// appearance (all-set-target-ready.png); the arc is the target itself, not
+/// progress. No macro shares, no goal date: nothing UMEVA didn't calculate.
 struct AllSetView: View {
     let profile: UserProfile
     /// Restored from the user's iCloud: "Welcome back" and the targets.
@@ -14,8 +16,13 @@ struct AllSetView: View {
     let onConnectHealth: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The reveal on first appear: title, then the energy hero, then the rows.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The reveal on each appearance: title, then the energy hero (the arc
+    /// sweeps, the number counts up), then the rows.
     @State private var isRevealed = false
+    /// The arc's sweep, 0...1, and the kcal the hero shows while counting.
+    @State private var gaugeProgress: Double = 0
+    @State private var shownKcal: Double = 0
 
     var body: some View {
         // The content scrolls; Open Today stays docked at the bottom, so it
@@ -49,7 +56,20 @@ struct AllSetView: View {
         }
         .background { VESSBrandGradient().ignoresSafeArea() }
         .animation(reveal(delay: 0), value: isRevealed)
-        .onAppear { isRevealed = true }
+        .onAppear {
+            isRevealed = true
+            // The arc animates on its own spring (below); the number counts
+            // with VESSNumberWithUnit's numeric text. Reduce Motion: both
+            // are simply there, and the hero fades in.
+            gaugeProgress = 1
+            shownKcal = energy ?? 0
+        }
+        // Once per appearance: back to the start for the next one.
+        .onDisappear {
+            isRevealed = false
+            gaugeProgress = 0
+            shownKcal = 0
+        }
     }
 
     private var titleBlock: some View {
@@ -73,14 +93,39 @@ struct AllSetView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Daily energy, the one big number.
+    /// Daily energy, the one big number, inside the open arc. From larger
+    /// text sizes on the number would crowd the arc, so it stands alone.
+    @ViewBuilder
     private func hero(kcal: Double) -> some View {
+        if dynamicTypeSize >= .xxxLarge {
+            heroText(kcal: kcal)
+        } else {
+            let diameter = VESSSize.heroRing
+            let lineWidth = VESSRing.lineWidth(diameter: diameter)
+            ZStack {
+                VESSGaugeArc(progress: gaugeProgress, tint: VESSMetricKind.fuel.tint, lineWidth: lineWidth)
+                    .animation(reduceMotion ? nil : VESSMotion.ringSweep, value: gaugeProgress)
+                heroText(kcal: kcal)
+                    // The inner circle, less 16 pt.
+                    .frame(maxWidth: diameter - 2 * lineWidth - VESSSpacing.md)
+            }
+            .frame(width: diameter, height: diameter)
+            // Only as tall as the arc: its open bottom takes no extra room.
+            .frame(height: VESSGauge.height(diameter: diameter, lineWidth: lineWidth), alignment: .top)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func heroText(kcal: Double) -> some View {
         let number = VESSFormat.calories(kcal)
+        let shown = VESSFormat.calories(shownKcal)
         return VStack(alignment: .center, spacing: VESSSpacing.xxs) {
             Text("Daily energy")
                 .vessTextStyle(.labelCaps)
                 .foregroundStyle(VESSColor.secondaryText)
-            VESSNumberWithUnit(String(localized: "\(number)\u{00A0}kcal"), number: number, style: .display)
+            VESSNumberWithUnit(String(localized: "\(shown)\u{00A0}kcal"), number: shown, style: .display)
+                // The target, never a number mid-count.
+                .accessibilityLabel(Text(verbatim: String(localized: "\(number)\u{00A0}kcal")))
             // A restored profile's targets may have been set by hand.
             if !isWelcomeBack {
                 Text("Estimated target")
@@ -111,7 +156,7 @@ struct AllSetView: View {
                         .accessibilityElement(children: .combine)
                         .vessRowCardBackground()
                         .modifier(RowReveal(isRevealed: isRevealed, reduceMotion: reduceMotion,
-                                            animation: reveal(delay: rowDelay(index))))
+                                            animation: reveal(delay: rowDelay(index + 1))))
                         .containerValue(\.vessDrawsOwnRowCard, true)
                     }
                 }
@@ -128,7 +173,7 @@ struct AllSetView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, VESSSpacing.xs)
                 .opacity(isRevealed ? 1 : 0)
-                .animation(reveal(delay: rowDelay(rows.count)), value: isRevealed)
+                .animation(reveal(delay: rowDelay(rows.count + 1)), value: isRevealed)
         }
     }
 
@@ -152,9 +197,10 @@ struct AllSetView: View {
         reduceMotion ? VESSMotion.fade : VESSMotion.spring.delay(delay)
     }
 
-    /// After the hero, 40 ms apart, never more than eight steps in.
+    /// Once the arc is under way, `revealStagger` apart (header, rows,
+    /// note), never more than eight steps in.
     private func rowDelay(_ index: Int) -> Double {
-        VESSMotion.rowStagger * Double(2 + min(index, 7))
+        VESSMotion.revealDelay + VESSMotion.revealStagger * Double(min(index, 7))
     }
 
     // MARK: Values
