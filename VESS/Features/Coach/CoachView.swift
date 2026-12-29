@@ -275,7 +275,7 @@ struct CoachView: View {
                 .transition(.opacity)
             }
             if account.isSignedIn {
-                HStack(alignment: .bottom, spacing: VESSSpacing.sm) {
+                VESSChatComposer(canSend: !trimmed(draft).isEmpty && !isSending, sendIdentifier: "coach.send", send: { ask(draft) }) {
                     TextField("Ask Coach", text: $draft, prompt: Text("Ask Coach").foregroundStyle(VESSColor.tertiaryText), axis: .vertical)
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.text)
@@ -293,30 +293,8 @@ struct CoachView: View {
                             draft = String(text.dropLast())
                             ask(draft)
                         }
-                        .padding(.horizontal, VESSSpacing.md)
-                        .padding(.vertical, VESSSpacing.sm)
-                        .frame(minHeight: VESSHitTarget.control)
                         .accessibilityIdentifier("coach.input")
-                    Button { ask(draft) } label: {
-                        Image(systemName: "arrow.up")
-                            .font(.body.weight(.semibold))
-                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                            .foregroundStyle(VESSColor.onAccent)
-                            .frame(width: 36, height: 36)
-                            .background(VESSColor.accentFill, in: Circle())
-                            .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(trimmed(draft).isEmpty || isSending)
-                    .opacity(trimmed(draft).isEmpty || isSending ? 0.4 : 1)
-                    .accessibilityLabel("Send")
-                    .accessibilityIdentifier("coach.send")
-                    .padding(.trailing, VESSSpacing.xxs)
-                    .padding(.bottom, VESSSpacing.xxs)
                 }
-                .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.sheet, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: VESSRadius.sheet, style: .continuous).strokeBorder(VESSColor.divider))
             } else {
                 Button("Sign in to ask Coach") { showSignIn = true }
                     .buttonStyle(.vessPrimary)

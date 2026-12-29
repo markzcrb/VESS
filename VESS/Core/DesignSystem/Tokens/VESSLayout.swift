@@ -539,3 +539,14 @@ enum VESSBubble {
     /// Between a group's last bubble and its time.
     static let timeGap: CGFloat = VESSSpacing.xxs
 }
+
+/// The chat composer (`VESSChatComposer`, `References/polish-round/chat-composer.jpg`).
+enum VESSComposer {
+    /// A one-line composer: a capsule about twice a text field's height.
+    static let minHeight: CGFloat = 56
+    /// The round send button.
+    static let sendButton: CGFloat = VESSSize.iconButton
+    /// From the composer's edge to the send button's 44 pt hit area, so
+    /// the 40 pt circle sits 8 pt in, centred on one line.
+    static let buttonInset: CGFloat = (minHeight - VESSHitTarget.minimum) / 2
+}
