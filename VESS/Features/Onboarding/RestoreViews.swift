@@ -31,24 +31,35 @@ struct NothingToRestoreView: View {
             .padding(.top, VESSSpacing.huge)
         } bottom: {
             VStack(spacing: VESSSpacing.xs) {
+                // Pinned instead at accessibility sizes.
+                primaryButton
+                    .brandActionSlot(accessibility: false)
                 if canUseHealth {
-                    Button(action: onHealth) {
-                        Text(isReadingHealth ? "Reading Apple Health…" : "Restore from Apple Health")
-                    }
-                    .buttonStyle(.vessPrimary)
-                    .disabled(isReadingHealth)
-                    .accessibilityIdentifier("restore.health")
                     Button("Set up again", action: onSetUpAgain)
                         .buttonStyle(.brandText)
                         .accessibilityIdentifier("restore.setUpAgain")
-                } else {
-                    Button("Set up again", action: onSetUpAgain)
-                        .buttonStyle(.vessPrimary)
-                        .accessibilityIdentifier("restore.setUpAgain")
                 }
             }
+        } pinned: {
+            primaryButton
         }
         .background { BrandBackground() }
+    }
+
+    @ViewBuilder
+    private var primaryButton: some View {
+        if canUseHealth {
+            Button(action: onHealth) {
+                Text(isReadingHealth ? "Reading Apple Health…" : "Restore from Apple Health")
+            }
+            .buttonStyle(.vessPrimary)
+            .disabled(isReadingHealth)
+            .accessibilityIdentifier("restore.health")
+        } else {
+            Button("Set up again", action: onSetUpAgain)
+                .buttonStyle(.vessPrimary)
+                .accessibilityIdentifier("restore.setUpAgain")
+        }
     }
 }
 

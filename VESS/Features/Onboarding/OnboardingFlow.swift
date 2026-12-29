@@ -141,11 +141,19 @@ struct OnboardingFlow: View {
             // left a ghost of the previous step and blocked taps.)
             ZStack {
                 ScrollView {
-                    stepContent
-                        .environment(\.onboardingStepPosition, position)
-                        .padding(.horizontal, VESSSpacing.screenInset)
-                        .padding(.top, VESSSpacing.xl - VESSSpacing.sm)
-                        .padding(.bottom, VESSSpacing.xl)
+                    VStack(spacing: VESSSpacing.xl) {
+                        stepContent
+                            .environment(\.onboardingStepPosition, position)
+                        // At accessibility sizes Skip scrolls with the step;
+                        // only Continue stays pinned.
+                        if step == .shop {
+                            skipButton
+                                .brandActionSlot(accessibility: true)
+                        }
+                    }
+                    .padding(.horizontal, VESSSpacing.screenInset)
+                    .padding(.top, VESSSpacing.xl - VESSSpacing.sm)
+                    .padding(.bottom, VESSSpacing.xl)
                 }
                 // Dragging closes the keyboard right away: while the keyboard follows
                 // the finger, the Done bar rides over the docked Continue.
@@ -334,11 +342,8 @@ struct OnboardingFlow: View {
                 }
                 .buttonStyle(.vessPrimary)
                 .accessibilityIdentifier("onboarding.continue")
-                Button("Skip") {
-                    if let next = step.next { go(to: next) }
-                }
-                .buttonStyle(.brandText)
-                .accessibilityIdentifier("onboarding.skip")
+                skipButton
+                    .brandActionSlot(accessibility: false)
             }
         } else {
             Button("Continue") {
@@ -348,6 +353,14 @@ struct OnboardingFlow: View {
             .disabled(!draft.isComplete(step))
             .accessibilityIdentifier("onboarding.continue")
         }
+    }
+
+    private var skipButton: some View {
+        Button("Skip") {
+            if let next = step.next { go(to: next) }
+        }
+        .buttonStyle(.brandText)
+        .accessibilityIdentifier("onboarding.skip")
     }
 
     private var stepTransition: AnyTransition {

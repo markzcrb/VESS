@@ -30,11 +30,31 @@ extension ButtonStyle where Self == BrandTextButtonStyle {
 
 /// A brand screen's layout: fills the screen as designed, and scrolls at
 /// large text sizes instead of truncating, so the buttons stay reachable.
-struct BrandScreenLayout<Top: View, Bottom: View>: View {
+/// At accessibility sizes `pinned` (the primary button) stays at the
+/// bottom below the scrolling page, which fades out above it; the rest
+/// scrolls (see `brandActionSlot`). At other sizes `pinned` isn't shown.
+struct BrandScreenLayout<Top: View, Bottom: View, Pinned: View>: View {
     @ViewBuilder var top: Top
     @ViewBuilder var bottom: Bottom
+    @ViewBuilder var pinned: Pinned
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        if dynamicTypeSize.isAccessibilitySize, Pinned.self != EmptyView.self {
+            VStack(spacing: 0) {
+                page.vessFadeAboveDock()
+                pinned
+                    .padding(.horizontal, VESSSpacing.screenInset)
+                    .padding(.top, VESSSpacing.sm)
+                    .padding(.bottom, VESSSpacing.md)
+            }
+        } else {
+            page
+        }
+    }
+
+    private var page: some View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
@@ -47,6 +67,35 @@ struct BrandScreenLayout<Top: View, Bottom: View>: View {
                 .frame(minHeight: proxy.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
+extension BrandScreenLayout where Pinned == EmptyView {
+    init(@ViewBuilder top: () -> Top, @ViewBuilder bottom: () -> Bottom) {
+        self.init(top: top, bottom: bottom, pinned: { EmptyView() })
+    }
+}
+
+extension View {
+    /// Onboarding's rule for its buttons at accessibility sizes: only the
+    /// primary stays pinned to the bottom, and a secondary action ("I
+    /// already use UMEVA", "Skip") scrolls with the content. At other sizes
+    /// the layout stays as designed. An action that moves is placed in both
+    /// spots: `accessibility: true` on the copy for accessibility sizes,
+    /// `false` on the other; each shows only at its sizes.
+    func brandActionSlot(accessibility: Bool) -> some View {
+        modifier(BrandActionSlot(accessibility: accessibility))
+    }
+}
+
+private struct BrandActionSlot: ViewModifier {
+    let accessibility: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        if dynamicTypeSize.isAccessibilitySize == accessibility {
+            content
         }
     }
 }

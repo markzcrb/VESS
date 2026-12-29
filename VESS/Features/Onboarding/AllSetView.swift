@@ -93,6 +93,10 @@ struct AllSetView: View {
                     .animation(reveal(delay: VESSMotion.rowStagger), value: isRevealed)
             }
             targets
+            // At accessibility sizes it scrolls with the page; only Open
+            // Today stays pinned.
+            connectHealthButton
+                .brandActionSlot(accessibility: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, VESSSpacing.screenInset)
@@ -256,11 +260,17 @@ struct AllSetView: View {
             Button("Open Today", action: onOpenToday)
                 .buttonStyle(.vessPrimary)
                 .accessibilityIdentifier("allSet.openToday")
-            if showsConnectHealth {
-                Button("Connect Apple Health first", action: onConnectHealth)
-                    .buttonStyle(.brandText)
-                    .accessibilityIdentifier("allSet.connectHealth")
-            }
+            connectHealthButton
+                .brandActionSlot(accessibility: false)
+        }
+    }
+
+    @ViewBuilder
+    private var connectHealthButton: some View {
+        if showsConnectHealth {
+            Button("Connect Apple Health first", action: onConnectHealth)
+                .buttonStyle(.brandText)
+                .accessibilityIdentifier("allSet.connectHealth")
         }
     }
 

@@ -20,7 +20,10 @@ struct WelcomeView: View {
             let wordmarkHeight = LaunchSplash.wordmarkWidth * UMEVAWordmarkShape.viewBox.height / UMEVAWordmarkShape.viewBox.width
             // The launch screen's centre, in this view's (safe-area) space.
             let centreY = (screen.size.height + screen.safeAreaInsets.top + screen.safeAreaInsets.bottom) / 2 - screen.safeAreaInsets.top
-            let fits = screen.size.height - contentHeight - (centreY + wordmarkHeight / 2) >= VESSSpacing.xl
+            // At accessibility sizes always the scrolling layout, with Get
+            // started pinned below it.
+            let fits = !dynamicTypeSize.isAccessibilitySize
+                && screen.size.height - contentHeight - (centreY + wordmarkHeight / 2) >= VESSSpacing.xl
             if fits {
                 ZStack(alignment: .bottom) {
                     UMEVAWordmark(width: LaunchSplash.wordmarkWidth)
@@ -41,6 +44,8 @@ struct WelcomeView: View {
                 } bottom: {
                     content
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+                } pinned: {
+                    startButton
                 }
                 .preference(key: WelcomeWordmarkCentredKey.self, value: false)
             }
@@ -73,9 +78,9 @@ struct WelcomeView: View {
             .fixedSize(horizontal: false, vertical: true)
 
             VStack(spacing: VESSSpacing.xs) {
-                Button("Get started", action: onStart)
-                    .buttonStyle(.vessPrimary)
-                    .accessibilityIdentifier("onboarding.getStarted")
+                // Pinned instead at accessibility sizes.
+                startButton
+                    .brandActionSlot(accessibility: false)
                 Button("I already use UMEVA", action: onSignIn)
                     .buttonStyle(.brandText)
                     .accessibilityIdentifier("onboarding.signIn")
@@ -90,6 +95,12 @@ struct WelcomeView: View {
                 .frame(maxWidth: .infinity)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var startButton: some View {
+        Button("Get started", action: onStart)
+            .buttonStyle(.vessPrimary)
+            .accessibilityIdentifier("onboarding.getStarted")
     }
 
     /// The sentence with its two links, which come from `LegalLinks`.
