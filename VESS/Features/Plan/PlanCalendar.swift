@@ -62,8 +62,8 @@ extension WeekPlan.Day {
 /// Rows are keyed by their first day, so the selected week's row is the same
 /// view in both: expanding keeps it and unfolds the other weeks around it,
 /// collapsing folds them back. Seven equal columns at every text size (the
-/// days cap their own text). A horizontal swipe pages, and each page (a new
-/// `page`) slides in from the side it's on.
+/// days cap their own text). A horizontal swipe drags the page and pages,
+/// and each page (a new `page`) slides in from the side it's on.
 struct PlanCalendarGrid: View {
     /// The week shown as a strip.
     let week: [WeekPlan.Day]
@@ -83,6 +83,11 @@ struct PlanCalendarGrid: View {
     /// The selected day's marker, one per page: it slides between that
     /// page's days and leaves with its page.
     @Namespace private var selectionSpace
+    /// How far the page follows the finger; back to 0 when the drag ends
+    /// or is cancelled (a vertical scroll took over).
+    @GestureState(resetTransaction: Transaction(animation: VESSMotion.planPage)) private var dragX: CGFloat = 0
+    /// The calendar's width: a page slides in by all of it.
+    @State private var width: CGFloat = 0
 
     /// How far a new page (and Plan's segments) slides in.
     static let pageShift: CGFloat = 28
@@ -104,20 +109,30 @@ struct PlanCalendarGrid: View {
                             .transition(.opacity)
                         }
                     }
+                    .offset(x: dragX)
                     .id(page)
                     .transition(pageTransition)
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
                 // Rows show only inside the calendar's growing height, so the
                 // weeks unfold instead of fading in over what's below; wide
                 // enough sideways for a page's slide.
                 .mask { Rectangle().padding(.horizontal, -VESSSpacing.xxl) }
                 .contentShape(Rectangle())
+                // The page follows the finger (not with Reduce Motion) and
+                // pages past 50 pt or on a flick; else it settles back.
                 .gesture(
                     DragGesture(minimumDistance: 24)
+                        .updating($dragX) { value, state, _ in
+                            guard !reduceMotion, abs(value.translation.width) > abs(value.translation.height) else { return }
+                            state = value.translation.width
+                        }
                         .onEnded { value in
                             let dx = value.translation.width
-                            guard abs(dx) > 50, abs(dx) > abs(value.translation.height) else { return }
-                            onSwipe(dx < 0 ? 1 : -1)
+                            let flick = value.predictedEndTranslation.width
+                            guard abs(dx) > abs(value.translation.height),
+                                  abs(dx) > 50 || abs(flick) > width / 2 else { return }
+                            onSwipe((abs(dx) > 50 ? dx : flick) < 0 ? 1 : -1)
                         }
                 )
                 .accessibilityElement(children: .contain)
@@ -138,11 +153,12 @@ struct PlanCalendarGrid: View {
         return stride(from: 0, to: days.count, by: 7).map { Array(days[$0..<min($0 + 7, days.count)]) }
     }
 
-    /// A small slide plus a fade towards the direction of travel; a
-    /// crossfade with Reduce Motion.
+    /// A slide by the calendar's width plus a fade towards the direction
+    /// of travel, so a swiped page carries on off the side; a crossfade
+    /// with Reduce Motion.
     private var pageTransition: AnyTransition {
         guard !reduceMotion, direction != 0 else { return .opacity }
-        let shift = Self.pageShift * direction
+        let shift = max(width, Self.pageShift) * direction
         return .asymmetric(
             insertion: .offset(x: shift).combined(with: .opacity),
             removal: .offset(x: -shift).combined(with: .opacity)

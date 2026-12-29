@@ -457,7 +457,7 @@ struct PlanView: View {
     }
 
     private var pageAnimation: Animation {
-        reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.selection
+        reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.planPage
     }
 
     /// The title follows its page; opening or closing the month crossfades it.

@@ -269,6 +269,9 @@ enum VESSMotion {
     static let selection = Animation.snappy(duration: 0.25)
     /// Plan's selected-day marker sliding to a newly picked day.
     static let planDaySlide = Animation.spring(response: 0.38, dampingFraction: 0.8)
+    /// A Plan calendar page (week or month) sliding in, and a dragged page
+    /// settling back when the swipe was too short.
+    static let planPage = Animation.spring(response: 0.42, dampingFraction: 0.9)
     /// The Undo toast after logging.
     static let toast = Animation.spring(response: 0.38, dampingFraction: 0.86)
     /// How long every Undo toast stays ("Added …", "Deleted …").
