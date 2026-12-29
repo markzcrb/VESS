@@ -271,7 +271,7 @@ struct PlanView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("plan.pantry")
             }
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
 
             Group {
                 if showMonth {
