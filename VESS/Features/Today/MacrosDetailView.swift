@@ -167,23 +167,20 @@ private struct MacroRings: View {
     let calories: Double
     let isAverage: Bool
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
-
     var body: some View {
         let diameter = VESSSize.heroRing
         let width = VESSRing.lineWidth(diameter: diameter)
         let gap = width + 6
 
         ZStack {
-            ring(protein, VESSColor.protein, diameter: diameter, width: width)
-            ring(carbs, VESSColor.carbs, diameter: diameter - gap * 2, width: width)
-            ring(fat, VESSColor.fat, diameter: diameter - gap * 4, width: width)
+            // Outer first, `VESSMotion.ringStagger` apart.
+            ring("protein", protein, VESSColor.protein, diameter: diameter, width: width, order: 0)
+            ring("carbs", carbs, VESSColor.carbs, diameter: diameter - gap * 2, width: width, order: 1)
+            ring("fat", fat, VESSColor.fat, diameter: diameter - gap * 4, width: width, order: 2)
             VStack(spacing: VESSSpacing.xxs) {
-                Text(VESSFormat.calories(calories))
+                VESSRingNumber(id: id("energy"), text: VESSFormat.calories(calories))
                     .vessTextStyle(.displayM)
                     .foregroundStyle(VESSColor.text)
-                    .contentTransition(.numericText())
                 Text(isAverage ? "kcal a day" : "kcal")
                     .vessTextStyle(.labelCaps)
                     .foregroundStyle(VESSColor.secondaryText)
@@ -191,16 +188,19 @@ private struct MacroRings: View {
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .frame(width: diameter, height: diameter)
-        .onAppear { withAnimation(reduceMotion ? nil : VESSMotion.ringSweep) { shown = true } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Macros")
         .accessibilityValue(Text("Protein \(percent(protein)), carbs \(percent(carbs)), fat \(percent(fat)) of target. \(VESSFormat.calories(calories))\u{00A0}kcal."))
     }
 
-    private func ring(_ value: Double, _ tint: Color, diameter: CGFloat, width: CGFloat) -> some View {
-        VESSRingShape(progress: shown ? value : 0, tint: tint, lineWidth: width)
+    private func ring(_ name: String, _ value: Double, _ tint: Color, diameter: CGFloat, width: CGFloat, order: Int) -> some View {
+        VESSSweepRing(id: id(name), progress: value, tint: tint, lineWidth: width,
+                      delay: Double(order) * VESSMotion.ringStagger)
             .frame(width: diameter, height: diameter)
     }
+
+    /// The day's rings and the week's averages are remembered apart.
+    private func id(_ name: String) -> String { "macros.\(isAverage ? "average" : "day").\(name)" }
 
     private func percent(_ value: Double) -> String {
         value.formatted(.percent.precision(.fractionLength(0)))

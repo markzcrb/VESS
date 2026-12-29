@@ -345,21 +345,23 @@ private struct HabitWeekStrip: View {
     let calendar: Calendar
 
     @ScaledMetric(relativeTo: .body) private var scaledDiameter: CGFloat = 46
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
 
     private var diameter: CGFloat { min(scaledDiameter, 48) }
 
     var body: some View {
         let todayStart = calendar.startOfDay(for: today)
         HStack(spacing: 0) {
-            ForEach(HabitRules.week(containing: today, calendar: calendar), id: \.self) { day in
+            let week = HabitRules.week(containing: today, calendar: calendar)
+            ForEach(week, id: \.self) { day in
                 let status = HabitRules.status(habits, on: day, today: today, log: log, calendar: calendar)
                 let isFuture = day > todayStart
                 VStack(spacing: VESSSpacing.xs) {
                     ZStack {
-                        VESSRingShape(progress: shown ? (status.share ?? 0) : 0, tint: VESSColor.text,
-                                      lineWidth: VESSRing.lineWidth(diameter: diameter, innerRadiusRatio: 0.88))
+                        // Leading day first, `VESSMotion.ringStagger` apart.
+                        VESSSweepRing(id: "habits.week.\(day.timeIntervalSinceReferenceDate)", progress: status.share ?? 0,
+                                      tint: VESSColor.text,
+                                      lineWidth: VESSRing.lineWidth(diameter: diameter, innerRadiusRatio: 0.88),
+                                      delay: Double(week.firstIndex(of: day) ?? 0) * VESSMotion.ringStagger)
                         Text(day, format: .dateTime.day())
                             .vessTextStyle(.numberS)
                             .monospacedDigit()
@@ -377,7 +379,6 @@ private struct HabitWeekStrip: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .onAppear { withAnimation(reduceMotion ? nil : VESSMotion.ringSweep) { shown = true } }
     }
 }
 

@@ -87,7 +87,8 @@ struct TodayMetricStrip: View {
                     ForEach(readings) { reading in
                         Button { onOpen(reading.ring) } label: {
                             VESSMetricStripItem(value: reading.value, label: reading.ring.shortTitle, progress: reading.progress,
-                                                metric: reading.ring.metric, spokenValue: reading.spoken, band: reading.band)
+                                                metric: reading.ring.metric, spokenValue: reading.spoken, band: reading.band,
+                                                sweepDelay: sweepDelay(for: reading))
                                 .opacity(dimsHealth && reading.ring.isHealth ? 0.5 : 1)
                                 .contentShape(Rectangle())
                         }
@@ -116,6 +117,13 @@ struct TodayMetricStrip: View {
             // Back to the start each time Today opens.
             .onAppear { position.scrollTo(edge: .leading) }
         }
+    }
+}
+
+extension TodayMetricStrip {
+    /// Leading ring first, `VESSMotion.ringStagger` apart.
+    private func sweepDelay(for reading: TodayRingReading) -> Double {
+        Double(readings.firstIndex { $0.id == reading.id } ?? 0) * VESSMotion.ringStagger
     }
 }
 
