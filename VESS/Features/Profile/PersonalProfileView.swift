@@ -130,7 +130,7 @@ struct PersonalProfileView: View {
         VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Personal")
             VESSRowGroup {
-                menuRow(systemImage: "person.crop.square", title: "Sex", subtitle: "Used only to estimate energy needs", value: Text(profile.sex.title), id: "profile.sex") {
+                menuRow(systemImage: "person.crop.square", title: "Sex", subtitle: "Used only to estimate energy needs", subtitleLineLimit: 3, value: Text(profile.sex.title), id: "profile.sex") {
                     ForEach(Sex.allCases, id: \.self) { sex in
                         Button { update { $0.sex = sex } } label: { Text(sex.title) }
                     }
@@ -209,11 +209,12 @@ struct PersonalProfileView: View {
         .accessibilityIdentifier("profile.\(field.rawValue)")
     }
 
-    private func menuRow<Items: View>(systemImage: String, title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil, value: Text, id: String, @ViewBuilder items: () -> Items) -> some View {
+    private func menuRow<Items: View>(systemImage: String, title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil, subtitleLineLimit: Int = 1, value: Text, id: String, @ViewBuilder items: () -> Items) -> some View {
         Menu {
             items()
         } label: {
-            VESSListRow(systemImage: systemImage, title: Text(title), subtitle: subtitle.map { Text($0) }, value: value)
+            // A subtitle may wrap (Sex) instead of ending in "…".
+            VESSListRow(systemImage: systemImage, title: Text(title), subtitle: subtitle.map { Text($0) }, value: value, subtitleLineLimit: subtitleLineLimit)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
