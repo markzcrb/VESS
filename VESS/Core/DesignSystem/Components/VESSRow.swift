@@ -79,6 +79,24 @@ private struct VESSRowCardBackground: ViewModifier {
     }
 }
 
+/// A card row whose `VESSPressStyle` button is held down shrinks as one
+/// piece, card included (`VESSMotion.press`). Reduce Motion: no scale; the
+/// style still dims the row.
+private struct VESSRowCardPress: ViewModifier {
+    @State private var isPressed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.vessPressScaledByCard, true)
+            .onPreferenceChange(VESSPressedKey.self) { pressed in
+                isPressed = pressed
+            }
+            .scaleEffect(isPressed && !reduceMotion ? VESSMotion.pressedScale : 1)
+            .animation(reduceMotion ? nil : VESSMotion.press, value: isPressed)
+    }
+}
+
 /// A card row's insets and minimum height (56, or 72 with a subtitle), both
 /// scaled with Dynamic Type. At accessibility sizes the text sets the height
 /// (a scaled 56 would leave a one-line card mostly empty). Only in the card
@@ -161,7 +179,7 @@ struct VESSRowGroup<Content: View>: View {
         if subview.containerValues.vessDrawsOwnRowCard {
             subview
         } else {
-            subview.vessRowCardBackground()
+            subview.vessRowCardBackground().modifier(VESSRowCardPress())
         }
     }
 

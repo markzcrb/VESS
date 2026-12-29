@@ -44,9 +44,9 @@ struct VESSButtonStyle: ButtonStyle {
             .background { background }
             .contentShape(Capsule())
             // Disabled is drawn (raised fill, tertiary text), not faded.
-            .opacity(isEnabled && configuration.isPressed ? 0.7 : (isEnabled || isFullWidth ? 1 : 0.4))
-            .scaleEffect(configuration.isPressed && !reduceMotion && variant != .quiet ? 0.97 : 1)
-            .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: configuration.isPressed)
+            .opacity(isEnabled && configuration.isPressed ? VESSMotion.pressedOpacity : (isEnabled || isFullWidth ? 1 : 0.4))
+            .scaleEffect(configuration.isPressed && !reduceMotion && variant != .quiet ? VESSMotion.pressedScale : 1)
+            .animation(reduceMotion ? nil : VESSMotion.press, value: configuration.isPressed)
     }
 
     private var isFullWidth: Bool {
@@ -97,6 +97,47 @@ extension ButtonStyle where Self == VESSButtonStyle {
     static var vessOutline: VESSButtonStyle { VESSButtonStyle(variant: .outline) }
 }
 
+/// Press feedback for anything tappable that isn't a capsule button: card
+/// rows, cards and the icon and capsule buttons. While pressed it dims and
+/// shrinks a little (`VESSMotion.press`); Reduce Motion: dim only.
+///
+/// Inside a card `VESSRowGroup`, the group draws the card, so the group
+/// shrinks the whole card (the style tells it through `VESSPressedKey`)
+/// and the style only dims.
+///
+///     NavigationLink(value: route) { VESSListRow(…) }
+///         .buttonStyle(.vessPress)
+struct VESSPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.vessPressScaledByCard) private var isScaledByCard
+
+    func makeBody(configuration: Configuration) -> some View {
+        let isPressed = configuration.isPressed
+        configuration.label
+            .opacity(isPressed ? VESSMotion.pressedOpacity : 1)
+            .scaleEffect(isPressed && !reduceMotion && !isScaledByCard ? VESSMotion.pressedScale : 1)
+            .animation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.press, value: isPressed)
+            .preference(key: VESSPressedKey.self, value: isPressed)
+    }
+}
+
+extension ButtonStyle where Self == VESSPressStyle {
+    static var vessPress: VESSPressStyle { VESSPressStyle() }
+}
+
+extension EnvironmentValues {
+    /// Set by a card `VESSRowGroup`: it shrinks the pressed card itself.
+    @Entry var vessPressScaledByCard = false
+}
+
+/// A `VESSPressStyle` button inside is held down.
+struct VESSPressedKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
+    }
+}
+
 /// A round icon button: raised circle with a hairline, or filled (for example
 /// an "added" checkmark). 40 pt visual inside a 44 pt hit area.
 ///
@@ -131,7 +172,7 @@ struct VESSIconButton: View {
                 .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .modifier(VESSIconButtonPress(variant: variant))
         .accessibilityLabel(Text(label))
         .accessibilityShowsLargeContentViewer {
             Label { Text(label) } icon: { Image(systemName: systemImage) }
@@ -167,6 +208,25 @@ struct VESSIconButtonSurface<S: InsettableShape>: ViewModifier {
     }
 }
 
+/// The icon and capsule buttons' pressed state: `VESSPressStyle`, except on
+/// glass, whose interactive glass already answers the touch. On a card row
+/// (a food row's "+") the button shrinks alone, never the card around it.
+private struct VESSIconButtonPress: ViewModifier {
+    let variant: VESSIconButton.Variant
+
+    func body(content: Content) -> some View {
+        Group {
+            if variant == .glass {
+                content.buttonStyle(.plain)
+            } else {
+                content.buttonStyle(.vessPress)
+            }
+        }
+        .environment(\.vessPressScaledByCard, false)
+        .transformPreference(VESSPressedKey.self) { $0 = false }
+    }
+}
+
 /// A text action on the icon button's surface: "Restore", "Share", "Done",
 /// "Add". The same fill, hairline (or glass) and pressed state as the round
 /// ✕ beside it, a sentence-case semibold label in primary ink, 40 pt tall
@@ -192,7 +252,7 @@ struct VESSCapsuleButton: View {
         Button(role: role, action: action) {
             VESSCapsuleLabel(title: title, size: size, isDestructive: role == .destructive, variant: variant)
         }
-        .buttonStyle(.plain)
+        .modifier(VESSIconButtonPress(variant: variant))
         .accessibilityShowsLargeContentViewer { Text(title) }
     }
 }

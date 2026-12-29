@@ -27,7 +27,7 @@ struct VESSOptionRow: View {
                 hairline
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.vessPress)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .vessHaptic(.selection, trigger: isSelected)
     }
@@ -162,7 +162,7 @@ struct VESSOptionSegments<Value: Hashable>: View {
                 .contentShape(shape)
                 .animation(reduceMotion ? nil : VESSMotion.fade, value: isSelected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.vessPress)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .vessHaptic(.selection, trigger: isSelected)
     }

@@ -85,7 +85,7 @@ struct VESSStatCard<Chart: View>: View {
                 card
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.vessPress)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityValue(chartSummary ?? Text(verbatim: ""))

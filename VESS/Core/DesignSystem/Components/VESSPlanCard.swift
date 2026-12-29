@@ -102,7 +102,7 @@ struct VESSPlanCard: View {
             .overlay(alignment: .top) { pill }
             .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.vessPress)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .vessHaptic(.selection, trigger: isSelected)
