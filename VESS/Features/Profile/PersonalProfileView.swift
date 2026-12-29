@@ -8,7 +8,6 @@ import SwiftUI
 struct PersonalProfileView: View {
     @Environment(LocalStore.self) private var store
     @Environment(AccountStore.self) private var account
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private enum Field: String, Identifiable {
         case height, year
@@ -28,7 +27,6 @@ struct PersonalProfileView: View {
         if let profile = store.profile {
             ProfilePage(title: "Profile", rowStyle: .cards) {
                 top(profile)
-                nameRow
                 personal(profile)
                 accountSection
             }
@@ -63,7 +61,8 @@ struct PersonalProfileView: View {
 
     private func top(_ profile: UserProfile) -> some View {
         VStack(spacing: VESSSpacing.md) {
-            ProfileAvatar(name: name, size: 88)
+            ProfileAvatar(name: name, size: VESSSize.profileHeaderAvatar)
+            nameField
             HStack(spacing: VESSSpacing.lg) {
                 PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
                     Text(photo.image == nil ? "Add photo" : "Change photo")
@@ -89,33 +88,34 @@ struct PersonalProfileView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// The name as a row, like the rows below it.
-    private var nameRow: some View {
-        VESSRowGroup {
-            VESSRow(title: Text("Name"), leading: {
-                // Hidden at accessibility sizes, like VESSListRow's icons.
-                if !dynamicTypeSize.isAccessibilitySize { VESSRowIcon(systemImage: "person") }
-            }, trailing: {
-                TextField("Name", text: Binding(get: { name }, set: { name = InputLimits.clamp($0, to: InputLimits.itemName) }), prompt: Text("Your name"))
-                    // At accessibility sizes the field sits under the title.
-                    .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
-                    .vessTextStyle(.bodyM)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .textContentType(.givenName)
-                    .textInputAutocapitalization(.words)
-                    .autocorrectionDisabled()
-                    .submitLabel(.done)
-                    .focused($nameFocused)
-                    .accessibilityLabel(Text("Name"))
-                    .accessibilityIdentifier("profile.name")
-                    // Saved on Return and on leaving, not per keystroke: each
-                    // save also writes the iCloud mirror.
-                    .onSubmit(saveName)
-            })
-            // The whole row focuses the field, not only its text.
-            .onTapGesture { nameFocused = true }
-        }
-        .vessHairlineBottom()
+    /// The name, large and bold under the avatar: tap it to edit in place.
+    /// It replaces the separate Name row; VoiceOver reads it as the "Name"
+    /// text field.
+    private var nameField: some View {
+        TextField("Name", text: Binding(get: { name }, set: { name = InputLimits.clamp($0, to: InputLimits.itemName) }), prompt: Text("Your name"), axis: .vertical)
+            .vessTextStyle(.sheetTitle)
+            .foregroundStyle(VESSColor.text)
+            .multilineTextAlignment(.center)
+            .lineLimit(1...3)
+            .textContentType(.givenName)
+            .textInputAutocapitalization(.words)
+            .autocorrectionDisabled()
+            .submitLabel(.done)
+            .focused($nameFocused)
+            .frame(minHeight: VESSHitTarget.minimum)
+            .accessibilityLabel(Text("Name"))
+            .accessibilityHint(Text("Edit your name"))
+            .accessibilityIdentifier("profile.name")
+            // A vertical field takes Return as a new line: treat it as Done.
+            // Saved on Done and on leaving, not per keystroke: each save
+            // also writes the iCloud mirror.
+            .onChange(of: name) { _, new in
+                guard new.contains("\n") else { return }
+                name = new.replacingOccurrences(of: "\n", with: "")
+                nameFocused = false
+                saveName()
+            }
+            .onSubmit(saveName)
     }
 
     private func saveName() {

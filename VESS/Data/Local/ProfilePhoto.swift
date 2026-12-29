@@ -73,7 +73,7 @@ struct ProfileAvatar: View {
                     .scaledToFill()
             } else if let letter = name.first {
                 Text(verbatim: String(letter).uppercased())
-                    .vessTextStyle(size > 60 ? .displayM : .titleL)
+                    .vessTextStyle(size > 100 ? .displayL : size > 60 ? .displayM : .titleL)
                     .foregroundStyle(VESSColor.text)
             } else {
                 Image(systemName: "person.fill")
@@ -84,7 +84,12 @@ struct ProfileAvatar: View {
         // Kept inside the circle at accessibility sizes.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(width: size, height: size)
-        .background(VESSColor.fill)
+        // A soft vertical sheen over the neutral fill (lighter at the top),
+        // greyscale in both modes: colour stays for data.
+        .background {
+            VESSColor.fill
+                .overlay(LinearGradient(colors: [.white.opacity(0.16), .black.opacity(0.12)], startPoint: .top, endPoint: .bottom))
+        }
         .clipShape(Circle())
         .overlay(Circle().strokeBorder(VESSColor.divider))
         .accessibilityHidden(true)
