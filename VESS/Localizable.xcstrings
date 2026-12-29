@@ -4,16 +4,25 @@
     "" : {
 
     },
+    "%" : {
+
+    },
     "/month" : {
 
     },
     "/year" : {
 
     },
+    "average · %@" : {
+
+    },
     "Billed monthly" : {
 
     },
     "Billed yearly" : {
+
+    },
+    "bpm" : {
 
     },
     "Cancel in Settings at least 24 hours before the trial ends" : {
@@ -31,19 +40,46 @@
     "%@ a month. Renews automatically." : {
 
     },
+    "Energy, %@" : {
+
+    },
+    "Estimate at %@" : {
+
+    },
+    "Estimated caffeine in your system through the day, %@about %@ mg at 22:00" : {
+
+    },
     "Everything in Free, plus" : {
 
     },
     "In ^[%lld day](inflect: true)" : {
 
     },
+    "Latest · %@" : {
+
+    },
+    "ms" : {
+
+    },
     "No payment now" : {
+
+    },
+    "now about %@ mg, " : {
 
     },
     "Opens the time picker" : {
       "comment" : "VoiceOver hint on a Time row (drinks, workouts): tapping opens the time sheet."
     },
     "Start your free trial" : {
+
+    },
+    "steps" : {
+
+    },
+    "taken" : {
+
+    },
+    "Today so far" : {
 
     },
     "—" : {
