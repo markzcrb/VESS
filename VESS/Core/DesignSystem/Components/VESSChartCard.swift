@@ -172,6 +172,9 @@ struct VESSChartHeadline {
     var value: String
     var unit: String?
     var caption: Text?
+    /// What VoiceOver reads for the value and unit together, when the
+    /// shown form doesn't speak well ("≈ 45 mg" → "about 45 mg").
+    var spokenValue: String?
 }
 
 /// A chart in a card (polish round, `chart-card.jpg`): a title, a large
@@ -271,6 +274,8 @@ struct VESSChartCard<Accessory: View>: View {
                             .foregroundStyle(VESSColor.secondaryText)
                     }
                 }
+                .accessibilityElement(children: .combine)
+                .modifier(SpokenValue(value: headline.spokenValue))
                 if let caption = headline.caption {
                     caption
                         .vessTextStyle(.bodyS)
@@ -476,7 +481,8 @@ struct VESSChartCard<Accessory: View>: View {
 
     private func spoken(_ point: VESSChartPoint) -> Text {
         let headline = headline(point)
-        let value = [headline.value, headline.unit].compactMap { $0 }.joined(separator: VESSFormat.unitSpace)
+        let value = headline.spokenValue
+            ?? [headline.value, headline.unit].compactMap { $0 }.joined(separator: VESSFormat.unitSpace)
         if let caption = headline.caption { return Text("\(value), \(caption)") }
         return Text(verbatim: value)
     }
@@ -492,6 +498,19 @@ struct VESSChartCard<Accessory: View>: View {
         @unknown default: return
         }
         select(valued[index].date)
+    }
+}
+
+/// Replaces the headline's spoken value when it has one.
+private struct SpokenValue: ViewModifier {
+    let value: String?
+
+    func body(content: Content) -> some View {
+        if let value {
+            content.accessibilityLabel(Text(verbatim: value))
+        } else {
+            content
+        }
     }
 }
 

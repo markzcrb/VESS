@@ -108,20 +108,32 @@ struct CaffeineView: View {
                 title: Text("In your system"),
                 hue: VESSColor.carbs,
                 series: series,
-                summary: Text("Estimated caffeine in your system through the day, \(Text(now.map { "now about \(VESSFormat.grams(CaffeineModel.remaining(logs, at: $0)))\u{00A0}mg, " } ?? ""))about \(VESSFormat.grams(atEvening))\u{00A0}mg at 22:00")
+                summary: summary(logs: logs, now: now, atEvening: atEvening)
             ) { selected in
                 if let selected, let value = selected.value {
                     return VESSChartHeadline(value: "≈\u{00A0}\(VESSFormat.grams(value))", unit: String(localized: "mg"),
-                                             caption: Text("Estimate at \(VESSFormat.time(selected.date))"))
+                                             caption: Text("Estimate at \(VESSFormat.time(selected.date))"),
+                                             spokenValue: String(localized: "about \(VESSFormat.grams(value)) mg"))
                 }
+                // Today the 22:00 estimate still grows with every drink logged.
                 return VESSChartHeadline(value: "≈\u{00A0}\(VESSFormat.grams(atEvening))", unit: String(localized: "mg"),
-                                         caption: Text("Estimate at \(VESSFormat.time(evening))"))
+                                         caption: now == nil ? Text("Estimate at \(VESSFormat.time(evening))")
+                                             : Text("Estimate at \(VESSFormat.time(evening)), from drinks logged so far"),
+                                         spokenValue: String(localized: "about \(VESSFormat.grams(atEvening)) mg"))
             }
             Text("An estimate: caffeine halves about every \(VESSFormat.quantity(CaffeineModel.halfLifeHours)) hours, and this differs from person to person.")
                 .vessTextStyle(.caption)
                 .foregroundStyle(VESSColor.tertiaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// The chart for VoiceOver, as one full sentence: with now on today.
+    private func summary(logs: [HydrationLog], now: Date?, atEvening: Double) -> Text {
+        let evening = VESSFormat.grams(atEvening)
+        guard let now else { return Text("Estimated caffeine in your system: about \(evening) mg at 22:00") }
+        let current = VESSFormat.grams(CaffeineModel.remaining(logs, at: now))
+        return Text("Estimated caffeine in your system: about \(current) mg now, about \(evening) mg at 22:00")
     }
 
     /// One tap logs a typical serving now (noon for an earlier day).

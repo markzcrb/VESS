@@ -1,6 +1,25 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "about %@ mg" : {
+
+    },
+    "Estimate at %@, from drinks logged so far" : {
+
+    },
+    "Estimated caffeine in your system: about %@ mg at 22:00" : {
+
+    },
+    "Estimated caffeine in your system: about %@ mg now, about %@ mg at 22:00" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated caffeine in your system: about %1$@ mg now, about %2$@ mg at 22:00"
+          }
+        }
+      }
+    },
     "Estimate · %@" : {
 
     },
@@ -49,9 +68,6 @@
     "Estimate at %@" : {
 
     },
-    "Estimated caffeine in your system through the day, %@about %@ mg at 22:00" : {
-
-    },
     "Everything in Free, plus" : {
 
     },
@@ -65,9 +81,6 @@
 
     },
     "No payment now" : {
-
-    },
-    "now about %@ mg, " : {
 
     },
     "Opens the time picker" : {
@@ -4477,9 +4490,6 @@
     },
     "Estimated 1RM uses the Epley formula: weight × (1 + reps ÷ 30). It's an estimate from your sets, not a tested maximum." : {
       "comment" : "W03 footnote."
-    },
-    "Estimated caffeine in your system through the day" : {
-
     },
     "Estimated from %@ a week before %@. You can change it in the tracker." : {
       "localizations" : {
