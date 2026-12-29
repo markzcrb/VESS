@@ -70,6 +70,8 @@ print("Release check passed: no launch arguments or DEBUG-only screens outside "
 # Xcode's DerivedData is used. No Release build found: the check says so.
 BINARY_STRINGS = [b"-siteCaptures", b"-strengthDemo", b"-strengthRestDemo", b"-strengthStatsDemo", b"-strengthScreen", b"-strengthUnit", b"-strengthStatsScroll", b"-strengthPlanDemo", b"-planTraining", b"-strengthShareDemo", b"-pushDemo", b"-headerTrace", b"-swipeDemo", b"-swipeTrace", b"-planSegmentDemo", b"-planWeekOffset", b"-openDrinksDay",
                   b"-launchTiming",
+                  # Polish round capture switches.
+                  b"-captureSheet", b"-captureRoute", b"-strengthFoldDemo", b"-planMonth",
                   # The swipe clip's frame and event logs.
                   b"swipe-frames.txt", b"swipe-events.txt", b"swipe-trace.txt", b"SWIPE-TRACE-BEGIN"]
 
