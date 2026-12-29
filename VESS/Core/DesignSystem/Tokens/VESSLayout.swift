@@ -66,6 +66,8 @@ enum VESSSize {
     /// Thinner than a 1 pt data line, so the data reads first.
     static let guideLine: CGFloat = 0.5
     static let guideDash: [CGFloat] = [2, 3]
+    /// A dot in a chart's legend ("Weighings").
+    static let legendDot: CGFloat = 6
     /// The avatar in You's profile row.
     static let profileAvatar: CGFloat = 70
     /// Where it stops growing with Dynamic Type (1.3×), so the name keeps the width.

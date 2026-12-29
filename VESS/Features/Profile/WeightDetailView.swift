@@ -108,7 +108,7 @@ struct WeightDetailView: View {
             return VESSChartHeadline(
                 value: VESSFormat.quantity(kilograms),
                 unit: String(localized: "kg"),
-                caption: selected.map { Text($0.date, format: .dateTime.weekday(.wide).day().month(.abbreviated)) }
+                caption: selected.map { Text("7-day average · \(Text($0.date, format: .dateTime.weekday(.wide).day().month(.abbreviated)))") }
                     ?? changeText(change)
             )
         }
@@ -126,7 +126,7 @@ struct WeightDetailView: View {
     private var legend: some View {
         HStack(spacing: VESSSpacing.md) {
             HStack(spacing: VESSSpacing.xs) {
-                Circle().fill(VESSColor.tertiaryText).frame(width: 6, height: 6)
+                Circle().fill(VESSColor.tertiaryText).frame(width: VESSSize.legendDot, height: VESSSize.legendDot)
                 Text("Weighings")
             }
             HStack(spacing: VESSSpacing.xs) {
@@ -143,7 +143,8 @@ struct WeightDetailView: View {
     private func changeText(_ change: Double?) -> Text {
         guard let change else { return Text("A trend appears once there are weighings on two different days in this period.") }
         if abs(change) < 0.05 { return Text("\(period.days)-day trend: no change") }
-        let value = change.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)))
+        // The true minus sign, as on Strength.
+        let value = (change > 0 ? "+" : "\u{2212}") + VESSFormat.number(abs(change), fractionLength: 1...1)
         return Text("\(period.days)-day trend: \(value)\u{00A0}kg")
     }
 }
