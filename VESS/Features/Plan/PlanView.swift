@@ -113,6 +113,12 @@ struct PlanView: View {
         if let offset = PlanDemo.weekOffset, weekOffset == 0 {
             changeWeek(by: offset)
         }
+        // `-planMonth`: the month grid open on the selected day's month.
+        if PlanDemo.opensMonth, !PlanDemo.openedMonth {
+            PlanDemo.openedMonth = true
+            monthOffset = calendar.dateComponents([.month], from: monthStart(AppClock.now), to: monthStart(selectedDay)).month ?? 0
+            showMonth = true
+        }
         guard PlanDemo.isSegmentDemo, !PlanDemo.played else { return }
         PlanDemo.played = true
         // `-planGrocery40`: a long list, 40 items added by hand, to measure.
@@ -815,7 +821,10 @@ enum PlanDemo {
     }()
     /// `-planTraining`: Plan › Week, scrolled to Training this week.
     static let scrollsToTraining = ProcessInfo.processInfo.arguments.contains("-planTraining")
-    static var isOn: Bool { isSegmentDemo || weekOffset != nil || scrollsToTraining }
+    /// `-planMonth`: Plan › Week with the month grid open.
+    static let opensMonth = ProcessInfo.processInfo.arguments.contains("-planMonth")
+    static var openedMonth = false
+    static var isOn: Bool { isSegmentDemo || weekOffset != nil || scrollsToTraining || opensMonth }
     static var played = false
 }
 #endif
