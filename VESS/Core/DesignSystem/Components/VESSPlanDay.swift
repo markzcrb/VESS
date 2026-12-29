@@ -4,8 +4,8 @@ import SwiftUI
 ///
 /// - State: Default, Selected (filled), Today (a ring, only when not
 ///   selected: Selected wins), Muted (outside the month).
-/// - Dot: filled when all main meals are planned or eaten, hollow for some,
-///   none for nothing. Neutral colours only, never a metric hue.
+/// - Dot: filled when all main meals are planned or eaten, half-filled for
+///   some, none for nothing. Neutral colours only, never a metric hue.
 /// - With `showsWeekday` (the week strip) the selected day is a tall pill;
 ///   without it (the month grid) a circle.
 struct VESSPlanDay: View {
@@ -79,17 +79,42 @@ struct VESSPlanDay: View {
         return isMuted ? VESSColor.tertiaryText : VESSColor.text
     }
 
-    @ViewBuilder
     private var dotView: some View {
-        let color = isSelected ? VESSColor.onAccent : VESSColor.secondaryText
-        Group {
-            switch dot {
-            case .all: Circle().fill(color)
-            case .some: Circle().strokeBorder(color, lineWidth: 1)
-            case .none: Color.clear
+        DotMark(dot: dot, color: isSelected ? VESSColor.onAccent : VESSColor.text)
+    }
+
+    /// The meal marker under a day, also drawn in the calendar's legend:
+    /// a full dot for all main meals, a half-filled one for some. Primary
+    /// ink, so it reads in Light and Dark; it keeps its height when empty.
+    struct DotMark: View {
+        let dot: Dot
+        var color: Color = VESSColor.text
+
+        @ScaledMetric(relativeTo: .caption) private var scaledSize: CGFloat = 7
+        /// Grows a little with the text, never past the legend's line.
+        private var size: CGFloat { min(scaledSize, 11) }
+
+        var body: some View {
+            Group {
+                switch dot {
+                case .all:
+                    Circle().fill(color)
+                case .some:
+                    Circle()
+                        .strokeBorder(color, lineWidth: 1.25)
+                        .background {
+                            // The left half filled.
+                            Circle().fill(color).mask(alignment: .leading) {
+                                Rectangle().frame(width: size / 2)
+                            }
+                        }
+                case .none:
+                    Color.clear
+                }
             }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
         }
-        .frame(width: 5, height: 5)
     }
 
     /// One capsule for both, so the strip's pill reshapes into the grid's

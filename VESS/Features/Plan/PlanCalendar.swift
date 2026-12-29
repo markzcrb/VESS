@@ -226,11 +226,11 @@ struct PlanCalendarGrid: View {
     @ViewBuilder
     private var legendItems: some View {
         HStack(spacing: VESSSpacing.xs) {
-            Circle().fill(VESSColor.secondaryText).frame(width: 5, height: 5)
+            VESSPlanDay.DotMark(dot: .all)
             Text("All main meals")
         }
         HStack(spacing: VESSSpacing.xs) {
-            Circle().strokeBorder(VESSColor.secondaryText, lineWidth: 1).frame(width: 5, height: 5)
+            VESSPlanDay.DotMark(dot: .some)
             Text("Some")
         }
         HStack(spacing: VESSSpacing.xs) {
