@@ -1,30 +1,247 @@
 import SwiftUI
 
-/// A ring: track plus progress arc. Flat caps, starting at 12 o'clock,
-/// clockwise. Decorative for VoiceOver; the parent speaks the value.
-struct VESSRingShape: View {
+/// A ring: track plus progress arc. Round caps, starting at 12 o'clock,
+/// clockwise, with a subtle same-hue gradient along the arc (softer at the
+/// start, the full hue at the leading end). Values above 1 draw a full
+/// ring whose end cap overlaps the start, so it still reads as complete.
+/// Decorative for VoiceOver; the parent speaks the value.
+struct VESSRingShape: View, Animatable {
     /// Progress toward the target, 0...1. Values above 1 draw a full ring.
-    let progress: Double
+    var progress: Double
     let tint: Color
     let lineWidth: CGFloat
+    /// Off where the track is drawn once below a fading arc.
+    var showsTrack = true
+
+    /// Interpolated frame by frame, so the gradient follows the sweep.
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
 
     var body: some View {
+        let shown = min(max(progress, 0), 1)
+        let start = tint.opacity(VESSRing.gradientStartOpacity)
         ZStack {
-            Circle()
-                .inset(by: lineWidth / 2)
-                .stroke(VESSColor.chartTrack, lineWidth: lineWidth)
-            Circle()
-                .inset(by: lineWidth / 2)
-                .trim(from: 0, to: min(max(progress, 0), 1))
-                .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
-                .rotationEffect(.degrees(-90))
+            if showsTrack {
+                Circle()
+                    .inset(by: lineWidth / 2)
+                    .stroke(VESSColor.chartTrack, lineWidth: lineWidth)
+            }
+            if shown > 0 {
+                // One stroke, so the translucent start never doubles up
+                // where the round caps overlap the arc.
+                Circle()
+                    .inset(by: lineWidth / 2)
+                    .trim(from: 0, to: shown)
+                    .stroke(gradient(start: start, shown: shown),
+                            style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                if shown >= 1 {
+                    // A full ring: the end cap lies over the start.
+                    RingCap(angle: .zero, lineWidth: lineWidth)
+                        .fill(tint)
+                }
+            }
         }
+        .rotationEffect(.degrees(-90))
         .accessibilityHidden(true)
     }
 }
 
+extension VESSRingShape {
+    /// A full turn: the start hue to the full hue along the arc; the gap
+    /// after it stays the full hue for the end cap, then turns back to the
+    /// start hue for the start cap (which sits just before 0°).
+    private func gradient(start: Color, shown: Double) -> AngularGradient {
+        let middle = (shown + 1) / 2
+        return AngularGradient(stops: [
+            .init(color: start, location: 0),
+            .init(color: tint, location: shown),
+            .init(color: tint, location: middle),
+            .init(color: start, location: min(middle + 0.0001, 1)),
+            .init(color: start, location: 1),
+        ], center: .center)
+    }
+}
+
+/// A round cap: a disc of the stroke's width centred on the ring's
+/// centre line at `angle` (0° at 3 o'clock, clockwise).
+private struct RingCap: Shape {
+    let angle: Angle
+    let lineWidth: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let radius = min(rect.width, rect.height) / 2 - lineWidth / 2
+        let centre = CGPoint(x: rect.midX + radius * cos(angle.radians),
+                             y: rect.midY + radius * sin(angle.radians))
+        return Path(ellipseIn: CGRect(x: centre.x - lineWidth / 2, y: centre.y - lineWidth / 2,
+                                      width: lineWidth, height: lineWidth))
+    }
+}
+
+/// What each ring and ring number last showed, keyed by a stable id, so a
+/// ring sweeps once per new value: not again on a tab switch, when the lazy
+/// strip recreates an item, or when a detail screen is pushed again with
+/// the same data. In memory only; a fresh launch sweeps from zero.
+enum VESSRingMemory {
+    private static var values: [String: Double] = [:]
+
+    static func last(_ id: String) -> Double? { values[id] }
+
+    static func remember(_ value: Double, for id: String) { values[id] = value }
+
+    #if DEBUG
+    static func reset() { values = [:] }
+    #endif
+}
+
+/// How a ring (or its number) moves from `from` to `to` when it appears or
+/// its data changes: nothing when the value was already shown, the sweep
+/// spring from zero (delayed for the stagger) on new data, and a fade
+/// instead of a sweep with Reduce Motion.
+enum VESSRingSweep: Equatable {
+    case none
+    case sweep(delay: Double)
+    case change
+    case fade
+
+    static func plan(last: Double?, value: Double, reduceMotion: Bool, delay: Double = 0) -> VESSRingSweep {
+        guard last != value else { return .none }
+        if reduceMotion { return last == nil ? .fade : .none }
+        return last == nil ? .sweep(delay: delay) : .change
+    }
+
+    /// The animation for the value itself (`nil`: set it instantly).
+    var animation: Animation? {
+        switch self {
+        case .sweep(let delay): VESSMotion.ringSweep.delay(delay)
+        case .change: VESSMotion.ringSweep
+        case .none, .fade: nil
+        }
+    }
+}
+
+/// A ring that remembers what it showed (`VESSRingMemory`) and sweeps only
+/// for new data. `delay` staggers rings in a row or nested rings, outer
+/// (or leading) first, `VESSMotion.ringStagger` apart.
+struct VESSSweepRing: View {
+    let id: String
+    let progress: Double
+    let tint: Color
+    let lineWidth: CGFloat
+    var delay: Double = 0
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown: Double
+    @State private var opacity: Double = 1
+
+    init(id: String, progress: Double, tint: Color, lineWidth: CGFloat, delay: Double = 0) {
+        self.id = id
+        self.progress = progress
+        self.tint = tint
+        self.lineWidth = lineWidth
+        self.delay = delay
+        _shown = State(initialValue: VESSRingMemory.last(id) ?? 0)
+    }
+
+    var body: some View {
+        ZStack {
+            // The track stays put while the arc fades in (Reduce Motion).
+            VESSRingShape(progress: 0, tint: tint, lineWidth: lineWidth)
+            VESSRingShape(progress: shown, tint: tint, lineWidth: lineWidth, showsTrack: false)
+                .opacity(opacity)
+        }
+        .onAppear { move(to: progress) }
+        .onChange(of: progress) { _, new in move(to: new) }
+    }
+
+    private func move(to value: Double) {
+        let plan = VESSRingSweep.plan(last: VESSRingMemory.last(id), value: value,
+                                      reduceMotion: reduceMotion, delay: delay)
+        VESSRingMemory.remember(value, for: id)
+        if plan == .fade { opacity = 0 }
+        withAnimation(plan.animation) { shown = value }
+        if plan == .fade { withAnimation(VESSMotion.fade) { opacity = 1 } }
+    }
+}
+
+/// A ring's number that counts up with the sweep (same spring and delay)
+/// when it is a whole number in this locale's format ("78", "6,420");
+/// anything else ("—", "7h 20m", "1.8") is shown as is. Style it from
+/// outside like a `Text`.
+struct VESSRingNumber: View {
+    let id: String
+    let text: String
+    var delay: Double = 0
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var count: Double
+    @State private var start: Double
+
+    init(id: String, text: String, delay: Double = 0) {
+        self.id = id
+        self.text = text
+        self.delay = delay
+        let last = VESSRingMemory.last(Self.key(id)) ?? 0
+        _count = State(initialValue: last)
+        _start = State(initialValue: last)
+    }
+
+    var body: some View {
+        Group {
+            if let target = Self.number(in: text) {
+                CountingText(number: count, from: start, to: Double(target))
+            } else {
+                Text(verbatim: text)
+                    .contentTransition(.numericText())
+                    .animation(reduceMotion ? nil : VESSMotion.ringSweep, value: text)
+            }
+        }
+        .monospacedDigit()
+        .onAppear { move(to: text) }
+        .onChange(of: text) { _, new in move(to: new) }
+    }
+
+    private func move(to text: String) {
+        guard let target = Self.number(in: text).map(Double.init) else { return }
+        // Reduce Motion: the number is shown at once (the ring fades).
+        let plan = VESSRingSweep.plan(last: VESSRingMemory.last(Self.key(id)), value: target,
+                                      reduceMotion: reduceMotion, delay: delay)
+        VESSRingMemory.remember(target, for: Self.key(id))
+        start = count
+        withAnimation(plan.animation) { count = target }
+    }
+
+    private static func key(_ id: String) -> String { id + "#number" }
+
+    /// The whole number `text` shows in this locale's format, else `nil`.
+    static func number(in text: String) -> Int? {
+        guard let number = try? Int(text, format: .number), number.formatted() == text else { return nil }
+        return number
+    }
+}
+
+/// A whole number interpolated frame by frame. The spring's slight
+/// overshoot moves the ring, never the number past its value.
+private struct CountingText: View, Animatable {
+    var number: Double
+    let from: Double
+    let to: Double
+
+    var animatableData: Double {
+        get { number }
+        set { number = newValue }
+    }
+
+    var body: some View {
+        let clamped = from <= to ? min(max(number, from), to) : max(min(number, from), to)
+        Text(verbatim: Int(clamped.rounded()).formatted())
+    }
+}
+
 /// The hero ring, such as Fuel on Today: value, caps label and a caption.
-/// The arc sweeps in on first appear (instant with Reduce Motion).
+/// The arc sweeps in and the number counts up with it once per new value
+/// (`VESSSweepRing`); with Reduce Motion the arc fades in.
 struct VESSScoreRing: View {
     /// "78", "6,420" or "—".
     let value: String
@@ -42,6 +259,9 @@ struct VESSScoreRing: View {
     /// sublabel after " · " when both fit inside the ring, else under it.
     var sublabelDetail: Text?
     var layout: Layout = .standard
+    /// What the ring remembers its last value under; defaults to the
+    /// metric and label ("fuel.Fuel").
+    var animationID: String?
 
     /// `.standard`: value, caps label and caption (Today's hero ring keeps
     /// it). `.centered`, for screens whose title already names the ring
@@ -50,10 +270,7 @@ struct VESSScoreRing: View {
     /// caption no wider than the circle's chord at its lower edge, less 16 pt.
     enum Layout { case standard, centered }
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var shown: Double = 0
-    @State private var hasCounted = false
     /// Height of the value and caption group (`.centered`), for the chord.
     @State private var groupHeight: CGFloat = 0
 
@@ -81,12 +298,12 @@ struct VESSScoreRing: View {
                     .accessibilityHidden(true)
             }
         }
-        .onAppear { animate(to: progress, with: VESSMotion.ringSweep) }
-        .onChange(of: progress) { _, new in animate(to: new, with: VESSMotion.ringChange) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
         .accessibilityValue(accessibilityValue)
     }
+
+    private var ringID: String { animationID ?? "\(metric).\(label.key)" }
 
     private var isEmptyWithCaption: Bool { value == Self.empty && emptyCaption != nil }
 
@@ -147,7 +364,7 @@ struct VESSScoreRing: View {
 
     private var ring: some View {
         ZStack {
-            VESSRingShape(progress: shown, tint: metric.tint, lineWidth: VESSRing.lineWidth(diameter: diameter))
+            VESSSweepRing(id: ringID, progress: progress, tint: metric.tint, lineWidth: VESSRing.lineWidth(diameter: diameter))
             VStack(spacing: VESSSpacing.xxs) {
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     if value == Self.empty {
@@ -157,10 +374,9 @@ struct VESSScoreRing: View {
                             .fontWeight(.ultraLight)
                             .foregroundStyle(VESSColor.secondaryText)
                     } else {
-                        // Rolls up from 0 in the sweep's 0.8 s transaction.
-                        Text(verbatim: hasCounted || reduceMotion ? value : Self.zero(for: value))
+                        // Counts up with the sweep.
+                        VESSRingNumber(id: ringID, text: value)
                             .vessTextStyle(value.count > 3 ? .displayL : .displayHero)
-                            .contentTransition(.numericText(countsDown: false))
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                     }
@@ -189,22 +405,8 @@ struct VESSScoreRing: View {
         .frame(width: diameter, height: diameter)
     }
 
-    private func animate(to value: Double, with animation: Animation) {
-        withAnimation(reduceMotion ? nil : animation) {
-            shown = value
-            hasCounted = true
-        }
-    }
-
-    /// "0" before the count for whole numbers in this locale's format
-    /// ("78", "6,420"); anything else ("—") is shown from the start.
     /// The value before there is one.
     private static let empty = "—"
-
-    private static func zero(for text: String) -> String {
-        guard let number = try? Int(text, format: .number), number.formatted() == text else { return text }
-        return 0.formatted()
-    }
 }
 
 /// A small ring with its value inside and a caption below, for Today's
@@ -220,17 +422,23 @@ struct VESSMetricStripItem: View {
     var spokenValue: Text?
     /// A range marked on the track, 0…1 (BMI's 18.5–25 band).
     var band: ClosedRange<Double>? = nil
+    /// Seconds before the first sweep: rings in a row start
+    /// `VESSMotion.ringStagger` apart, leading first.
+    var sweepDelay: Double = 0
+    /// What the ring remembers its last value under; defaults to the
+    /// metric and label.
+    var animationID: String?
 
     @ScaledMetric(relativeTo: .body) private var scaledDiameter = VESSSize.stripRing
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var shown: Double = 0
 
     /// Capped so five rings always fit the width.
     private var diameter: CGFloat { min(scaledDiameter, 64) }
     /// The ring beside "Fuel · 78" at accessibility sizes (J03, J04),
     /// large enough for two digits inside the stroke.
     private static let stackedDiameter: CGFloat = 44
+
+    private var ringID: String { animationID ?? "strip.\(metric).\(label.key)" }
 
     var body: some View {
         // At accessibility sizes: a small ring beside "Fuel · 78" (J04).
@@ -241,7 +449,7 @@ struct VESSMetricStripItem: View {
         layout {
             ZStack {
                 let lineWidth = VESSRing.lineWidth(diameter: diameter, innerRadiusRatio: 0.88)
-                VESSRingShape(progress: shown, tint: metric.tint, lineWidth: lineWidth)
+                VESSSweepRing(id: ringID, progress: progress, tint: metric.tint, lineWidth: lineWidth, delay: sweepDelay)
                 if let band {
                     // Under the value: a faint segment of the track.
                     Circle()
@@ -251,11 +459,9 @@ struct VESSMetricStripItem: View {
                         .rotationEffect(.degrees(-90))
                         .accessibilityHidden(true)
                 }
-                Text(verbatim: value)
+                VESSRingNumber(id: ringID, text: value, delay: sweepDelay)
                     .vessTextStyle(.numberS)
                     .foregroundStyle(VESSColor.text)
-                    .contentTransition(.numericText())
-                    .animation(reduceMotion ? nil : VESSMotion.ringChange, value: value)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .padding(.horizontal, VESSSpacing.xxs)
@@ -274,9 +480,6 @@ struct VESSMetricStripItem: View {
                     .lineLimit(1)
             }
         }
-        // Sweeps in once; later changes spring between values.
-        .onAppear { withAnimation(reduceMotion ? nil : VESSMotion.ringSweep) { shown = progress } }
-        .onChange(of: progress) { _, new in withAnimation(reduceMotion ? nil : VESSMotion.ringChange) { shown = new } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
         .accessibilityValue(spokenValue ?? Text(verbatim: value))

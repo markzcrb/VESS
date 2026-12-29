@@ -224,6 +224,10 @@ enum VESSRing {
     static func lineWidth(diameter: CGFloat, innerRadiusRatio: CGFloat = 0.905) -> CGFloat {
         diameter / 2 * (1 - innerRadiusRatio)
     }
+
+    /// The arc's start, as a share of its hue: the gradient runs from this
+    /// to the full hue at the leading end.
+    static let gradientStartOpacity: Double = 0.7
 }
 
 /// Motion tokens (`Redesign/docs/MOTION.md`). Callers pass `nil` instead
@@ -238,8 +242,11 @@ enum VESSMotion {
     /// The one fade: opacity cross-fades. Under Reduce Motion, callers swap
     /// movement for this (it is not applied automatically).
     static let fade = Animation.easeInOut(duration: 0.25)
-    /// Rings sweep from 0, and hero numbers count up with them.
-    static let ringSweep = Animation.easeOut(duration: 0.8)
+    /// Rings sweep from 0 (and between values), and their numbers count
+    /// with them: a slow spring with at most a slight overshoot.
+    static let ringSweep = Animation.spring(response: 0.9, dampingFraction: 0.75)
+    /// Rings in a row or nested start this far apart, outer or leading first.
+    static let ringStagger: Double = 0.12
     /// A ring moving between two values after it's on screen.
     static let ringChange = Animation.spring(response: 0.5, dampingFraction: 0.85)
     /// Metric and status rows fade and rise `rowRise`, 40 ms apart.
