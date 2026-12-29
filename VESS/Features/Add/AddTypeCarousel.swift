@@ -154,6 +154,9 @@ struct AddTypeCarousel: View {
                     land(on: index)
                 })
                 .scrollIndicators(.hidden)
+                // The centre circle's glass edge and shadow reach past the
+                // tile; the carousel spans the sheet, so nothing else shows.
+                .scrollClipDisabled()
                 // (width − tile) / 2 on both sides, so the first and last tiles
                 // can sit in the centre too.
                 .contentMargins(.horizontal, margin, for: .scrollContent)
@@ -184,6 +187,9 @@ struct AddTypeCarousel: View {
                         .init(color: .black, location: 0.88),
                         .init(color: .clear, location: 1),
                     ], startPoint: .leading, endPoint: .trailing)
+                    // Taller than the carousel, so the fade only works
+                    // sideways and the circles' glass edge isn't cut.
+                    .padding(.vertical, -VESSSpacing.md)
                 }
                 .onChange(of: scrollRequest) { _, request in
                     guard let request else { return }
