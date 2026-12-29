@@ -21,6 +21,24 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Appearance's row: what the choice does.
+    var subtitle: LocalizedStringResource {
+        switch self {
+        case .system: "Follows your iPhone"
+        case .light: "Always light"
+        case .dark: "Always dark"
+        }
+    }
+
+    /// Appearance's row icon.
+    var symbol: String {
+        switch self {
+        case .system: "circle.lefthalf.filled"
+        case .light: "sun.max"
+        case .dark: "moon"
+        }
+    }
+
     /// `nil` lets the system decide.
     var colorScheme: ColorScheme? {
         switch self {

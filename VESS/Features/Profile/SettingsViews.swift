@@ -351,7 +351,7 @@ struct SettingsView: View {
                 VESSSectionHeader(title: "Appearance")
                 VESSRowGroup {
                     ForEach(AppAppearance.allCases, id: \.self) { option in
-                        ProfileCheckRow(title: Text(option.title), isSelected: appearance == option) { appearance = option }
+                        AppearanceRow(option: option, isSelected: appearance == option) { appearance = option }
                     }
                 }
                 .vessHairlineBottom()
@@ -394,6 +394,48 @@ struct SettingsView: View {
                 .vessHairlineBottom()
             }
         }
+    }
+}
+
+/// An Appearance choice: its icon, name and what it does, a radio mark.
+private struct AppearanceRow: View {
+    let option: AppAppearance
+    let isSelected: Bool
+    let action: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var markSize: CGFloat = 22
+
+    var body: some View {
+        Button(action: action) {
+            VESSRow(title: Text(option.title), subtitle: Text(option.subtitle), subtitleLineLimit: 2, leading: {
+                // Hidden at accessibility sizes, like VESSListRow's icons.
+                if !dynamicTypeSize.isAccessibilitySize { VESSRowIcon(systemImage: option.symbol) }
+            }, trailing: {
+                radio
+            // Centred on title and subtitle; at accessibility sizes the
+            // mark stays on the title's line instead of moving below.
+            }, keepsTrailingOnTitleLine: dynamicTypeSize.isAccessibilitySize)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
+    }
+
+    /// An empty ring, or a filled one with a dot: primary ink, not a hue.
+    private var radio: some View {
+        let size = min(markSize, 22 * 1.4)
+        return ZStack {
+            Circle()
+                .strokeBorder(isSelected ? VESSColor.text : VESSColor.borderStrong, lineWidth: 1.5)
+            if isSelected {
+                Circle().fill(VESSColor.text)
+                Circle().fill(VESSColor.card).frame(width: size * 0.36, height: size * 0.36)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
