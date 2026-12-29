@@ -58,6 +58,26 @@ struct LocalStoreTests {
         }
     }
 
+    @Test("Drinks logged at the same time read A to Z, oldest first and newest first")
+    func sameTimeDrinksOrder() throws {
+        let now = try TestClock.date(2026, 3, 10, 12, 30)
+        let user = UUID()
+        func drink(_ name: String, at date: Date) -> HydrationLog {
+            HydrationLog(id: UUID(), userID: user, drinkID: nil, drinkName: name, drinkType: .water,
+                         volumeMilliliters: 250, hydrationContributionPercent: 100, calories: 0,
+                         sugarGrams: 0, caffeineMilligrams: 0, loggedAt: date)
+        }
+        let earlier = drink("Tea", at: now.addingTimeInterval(-60))
+        let water = drink("water", at: now)
+        let coffee = drink("Coffee", at: now)
+        let store = try LocalStore.inMemory()
+        for item in [water, earlier, coffee] { try store.add(item) }
+
+        let day = store.hydrationLogs(on: now, calendar: TestClock.utc)
+        #expect(day.map(\.drinkName) == ["Tea", "Coffee", "water"])
+        #expect(day.sorted(by: HydrationLog.isNewerFirst).map(\.drinkName) == ["Coffee", "water", "Tea"])
+    }
+
     @Test("A day's entry count matches its entries, without fetching them, and follows a delete")
     func foodEntryCount() throws {
         let store = try LocalStore.inMemory()

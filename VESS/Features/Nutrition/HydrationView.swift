@@ -229,7 +229,7 @@ struct HydrationView: View {
                 .vessNumericTransition()
             HydrationTimeline(logs: logs, now: now, calendar: calendar)
             VESSRowGroup {
-                ForEach(logs.reversed()) { log in
+                ForEach(logs.sorted(by: HydrationLog.isNewerFirst)) { log in
                     VESSSwipeActions(onTap: { editing = log }, actions: [.delete { delete(log) }]) {
                         DrinkLogRow(log: log)
                     }

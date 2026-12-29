@@ -555,7 +555,7 @@ private struct DrinksDayView: View {
                     VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                         HydrationTimeline(logs: logs, now: isToday ? AppClock.now : nil, calendar: calendar)
                         VESSRowGroup {
-                            ForEach(logs.sorted { $0.loggedAt > $1.loggedAt }) { log in
+                            ForEach(logs.sorted(by: HydrationLog.isNewerFirst)) { log in
                                 VESSSwipeActions(background: VESSColor.card, onTap: { editing = log }, actions: [.delete { delete(log) }]) {
                                     DrinkLogRow(log: log)
                                 }

@@ -42,7 +42,7 @@ struct CaffeineView: View {
                     VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                         VESSSectionHeader(title: isToday ? "Today's caffeine" : "That day's caffeine")
                         VESSRowGroup {
-                            ForEach(dayLogs.sorted { $0.loggedAt > $1.loggedAt }) { log in
+                            ForEach(dayLogs.sorted(by: HydrationLog.isNewerFirst)) { log in
                                 DrinkLogRow(log: log, value: .caffeine)
                             }
                         }

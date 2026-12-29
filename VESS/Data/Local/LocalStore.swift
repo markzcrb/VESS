@@ -273,7 +273,12 @@ final class LocalStore {
         let entries = foodEntries(from: start, to: now.addingTimeInterval(60))
         var seen = Set<UUID>()
         var foods: [Food] = []
-        for entry in entries.reversed() {
+        // Newest first; items logged at the same time stay A to Z (a plain
+        // reverse of the day order would list them Z to A).
+        let newestFirst = entries.sorted { lhs, rhs in
+            lhs.loggedAt != rhs.loggedAt ? lhs.loggedAt > rhs.loggedAt : FoodLogEntry.isOrderedBefore(lhs, rhs)
+        }
+        for entry in newestFirst {
             guard let id = entry.foodID, seen.insert(id).inserted, let food = food(id: id) else { continue }
             foods.append(food)
             if foods.count == limit { break }
@@ -296,11 +301,12 @@ final class LocalStore {
         #endif
         let descriptor = FetchDescriptor<StoredHydrationLog>(
             predicate: #Predicate { $0.loggedAt >= start && $0.loggedAt < end },
-            // The ID breaks ties (items logged together), so the order is
-            // the same on every read and after an Undo.
-            sortBy: [SortDescriptor(\.loggedAt), SortDescriptor(\.id)]
+            sortBy: [SortDescriptor(\.loggedAt)]
         )
+        // Drinks logged together sort by name, then ID, in memory: the same
+        // order on every read, after an Undo and between launches.
         return fetchDecoded(descriptor, as: HydrationLog.self) { $0.payload }
+            .sorted(by: HydrationLog.isOrderedBefore)
     }
 
     func hydrationLogs(on day: Date, calendar: Calendar) -> [HydrationLog] {

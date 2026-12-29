@@ -71,6 +71,21 @@ struct FoodStoreTests {
         #expect(store.recentFoods(now: now).map(\.name) == ["Banana", "Oats"])
     }
 
+    @Test("Recent foods logged at the same time read A to Z")
+    func recentsSameTime() throws {
+        let store = try LocalStore.inMemory()
+        let now = try TestClock.date(2026, 3, 10, 18)
+        let user = UUID()
+        let time = now.addingTimeInterval(-600)
+        for name in ["Yoghurt", "Apple", "Muesli"] {
+            let food = customFood(name)
+            try store.save(food)
+            try store.add(FoodLogEntry(userID: user, food: food, quantity: 1, mealType: .breakfast, loggedAt: time))
+        }
+
+        #expect(store.recentFoods(now: now).map(\.name) == ["Apple", "Muesli", "Yoghurt"])
+    }
+
     @Test("Updating an entry replaces it; a missing entry is an error")
     func updateEntry() throws {
         let store = try LocalStore.inMemory()

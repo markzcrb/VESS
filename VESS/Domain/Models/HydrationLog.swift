@@ -120,3 +120,22 @@ nonisolated struct HydrationProgress: Hashable, Sendable {
         targetMilliliters > 0 && consumedMilliliters >= targetMilliliters
     }
 }
+
+nonisolated extension HydrationLog {
+    /// The order a day's drinks are shown in: by time; drinks logged at the
+    /// same time by name (A to Z), then by ID, so they never swap places.
+    static func isOrderedBefore(_ lhs: HydrationLog, _ rhs: HydrationLog) -> Bool {
+        if lhs.loggedAt != rhs.loggedAt { return lhs.loggedAt < rhs.loggedAt }
+        switch lhs.drinkName.localizedStandardCompare(rhs.drinkName) {
+        case .orderedAscending: return true
+        case .orderedDescending: return false
+        case .orderedSame: return lhs.id.uuidString < rhs.id.uuidString
+        }
+    }
+
+    /// Newest first, for the logs listed under a day: drinks logged at the
+    /// same time still read A to Z.
+    static func isNewerFirst(_ lhs: HydrationLog, _ rhs: HydrationLog) -> Bool {
+        lhs.loggedAt != rhs.loggedAt ? lhs.loggedAt > rhs.loggedAt : isOrderedBefore(lhs, rhs)
+    }
+}

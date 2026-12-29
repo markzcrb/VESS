@@ -27,7 +27,7 @@ struct AlcoholView: View {
         let week = AlcoholRules.period(logs, days: 7, endingOn: now, calendar: calendar)
         let month = AlcoholRules.period(logs, days: 30, endingOn: now, calendar: calendar)
         let weekStart = week.days.first?.day ?? start
-        let weekLogs = AlcoholRules.alcoholic(logs).filter { $0.loggedAt >= weekStart }.sorted { $0.loggedAt > $1.loggedAt }
+        let weekLogs = AlcoholRules.alcoholic(logs).filter { $0.loggedAt >= weekStart }.sorted(by: HydrationLog.isNewerFirst)
         let pregnant = store.profile?.pregnant ?? false
 
         ScrollView {
