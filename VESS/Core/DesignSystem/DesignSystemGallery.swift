@@ -21,6 +21,7 @@ struct DesignSystemGallery: View {
     @State private var collection = 0
     @State private var weight = "78.4"
     @State private var age = "29"
+    @State private var code = "482"
     @State private var allergies: Set<Allergen> = [.nuts]
     @State private var goal: WellnessGoal? = .maintainWeight
     @State private var showsConfirm = false
@@ -222,6 +223,7 @@ struct DesignSystemGallery: View {
                 .keyboardType(.decimalPad)
             VESSNumberField("Age", text: $age, unit: "years", spokenValue: "\(age) years")
                 .keyboardType(.numberPad)
+            VESSCodeField("Verification code", code: $code, length: 6, focusesOnAppear: false)
             VESSChipFlow {
                 ForEach(Allergen.allCases, id: \.self) { allergen in
                     VESSChip(title: allergen.title, isSelected: allergies.contains(allergen)) {

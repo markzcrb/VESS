@@ -550,3 +550,40 @@ enum VESSComposer {
     /// the 40 pt circle sits 8 pt in, centred on one line.
     static let buttonInset: CGFloat = (minHeight - VESSHitTarget.minimum) / 2
 }
+
+/// The one-time code boxes (`VESSCodeField`, polish round 14): six boxes
+/// across the 362 pt content width, each taking an equal share.
+enum VESSCodeBox {
+    /// Between two boxes.
+    static let gap: CGFloat = VESSSpacing.xs
+    /// A box's height at the default size; it grows with Dynamic Type up
+    /// to `maxHeight`, and the digit stops growing at AX2 (shrinking
+    /// before it would clip), so six still fit across at AX5.
+    static let height: CGFloat = 56
+    static let maxHeight: CGFloat = 76
+    static let digitMinimumScale: CGFloat = 0.6
+    static let radius: CGFloat = VESSRadius.thumbnail
+    /// The outline: idle, and on the active box or a rejected code.
+    static let stroke: CGFloat = 1
+    static let activeStroke: CGFloat = 1.5
+    /// The caret in the active box: its width and its height as a share
+    /// of the box's.
+    static let caretWidth: CGFloat = 2
+    static let caretHeightRatio: CGFloat = 0.42
+    /// A typed digit arrives from this scale, this far below its place.
+    static let digitScaleFrom: CGFloat = 0.5
+    static let digitRise: CGFloat = 8
+    /// How far the row swings each way when a code is rejected.
+    static let shakeDistance: CGFloat = 8
+}
+
+extension VESSMotion {
+    /// A typed digit springing into its box: a lively spring with a small
+    /// overshoot. Reduce Motion: `reducedCrossfade`, opacity only.
+    static let codeDigit = Animation.spring(response: 0.3, dampingFraction: 0.6)
+    /// The caret's blink: on and off over this long each. Reduce Motion:
+    /// a steady caret.
+    static let codeCaretBlink = Animation.easeInOut(duration: 0.5)
+    /// One swing of the rejected-code shake (four swings, then settle).
+    static let codeShakeStep: TimeInterval = 0.07
+}
