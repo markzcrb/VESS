@@ -34,8 +34,10 @@ struct CoachChartSeries {
             return .init(request: request, points: days.map { day in (day, totals?.first { $0.day == day }?.value) },
                          target: profile.map { Double($0.dailyStepsTarget) }, style: .bars)
         case .energy:
+            // A day counts with food, or a drink with energy: water alone is a gap, not 0 kcal.
             let points = days.map { day -> (Date, Double?) in
-                guard entries[day] != nil || drinks[day] != nil else { return (day, nil) }
+                let drinkEnergy = drinks[day]?.contains { $0.energyCalories > 0 } == true
+                guard entries[day] != nil || drinkEnergy else { return (day, nil) }
                 let food = entries[day]?.map(\.nutrition).total.calories ?? 0
                 return (day, food + (drinks[day] ?? []).reduce(0) { $0 + $1.energyCalories })
             }
@@ -48,7 +50,10 @@ struct CoachChartSeries {
             return .init(request: request, points: days.map { day in (day, drinks[day].map { $0.reduce(0) { $0 + $1.hydrationMilliliters } }) },
                          target: profile?.waterTargetMilliliters, style: .bars)
         case .caffeine:
-            return .init(request: request, points: days.map { day in (day, drinks[day].map { _ in CaffeineModel.total(drinks[day] ?? [], on: day, calendar: calendar) }) },
+            // Only days with a caffeinated drink; the rest are gaps.
+            return .init(request: request, points: days.map { day in
+                (day, drinks[day]?.contains { $0.caffeineMilligrams > 0 } == true ? CaffeineModel.total(drinks[day] ?? [], on: day, calendar: calendar) : nil)
+            },
                          target: CaffeineModel.dailyLimit(for: profile), style: .bars)
         case .sleep:
             let nights = SleepRules.nights(health?.sleep ?? [], calendar: calendar)
@@ -57,7 +62,8 @@ struct CoachChartSeries {
         case .weight:
             let weights = profile.map { Self.weights(profile: $0, health: health, from: start, calendar: calendar) } ?? []
             return .init(request: request, points: days.map { day in (day, weights.last { calendar.isDate($0.measuredAt, inSameDayAs: day) }?.kilograms) },
-                         target: profile?.goalWeightKilograms, style: .line)
+                         // No goal weight during pregnancy (`WeightTrend.shows`).
+                         target: profile.flatMap { WeightTrend.shows(profile: $0) ? $0.goalWeightKilograms : nil }, style: .line)
         case .restingHeartRate:
             return .init(request: request, points: days.map { day in (day, health.flatMap { HeartRules.value(on: day, $0.restingHeartRate, calendar: calendar) }) },
                          target: nil, style: .line)
@@ -101,6 +107,15 @@ struct CoachChartSeries {
                 let due = summary.items.filter { SupplementRules.isScheduled($0.supplement, on: day, calendar: calendar) }
                 return (day, due.isEmpty ? nil : Double(due.filter { $0.takenAt != nil }.count))
             }, target: nil, style: .bars)
+        }
+    }
+
+    /// The level a stress point stands for (`stressValue` reversed).
+    static func stressLevel(_ value: Double) -> StressRules.Level {
+        switch value {
+        case ..<0.5: .calm
+        case ..<1.5: .elevated
+        default: .high
         }
     }
 
@@ -202,16 +217,42 @@ extension CoachChartRequest.Metric {
         case .restingHeartRate: (VESSFormat.number(value, fractionLength: 0...0), String(localized: "bpm"))
         case .hrv: (VESSFormat.number(value, fractionLength: 0...0), String(localized: "ms"))
         case .workouts: (VESSFormat.number(value, fractionLength: 0...0), String(localized: "min"))
-        case .stress:
-            switch value {
-            case ..<0.5: (String(localized: "Calm"), nil)
-            case ..<1.5: (String(localized: "Elevated"), nil)
-            default: (String(localized: "High"), nil)
-            }
+        case .stress: (String(localized: CoachChartSeries.stressLevel(value).title), nil)
         case .bmi: (VESSFormat.quantity(value), nil)
         case .habits: (VESSFormat.number(value, fractionLength: 0...0), String(localized: "%"))
         case .supplements: (VESSFormat.number(value, fractionLength: 0...0), String(localized: "taken"))
         }
+    }
+}
+
+/// The line under a Coach chart card's number.
+enum CoachChartCaption: Equatable {
+    /// Today's value, still growing.
+    case todaySoFar
+    /// The latest day with data, before today.
+    case latest(Date)
+    /// A day picked by scrubbing.
+    case day(Date)
+    /// Stress is an estimate, on any day.
+    case estimate(Date)
+
+    static func make(metric: CoachChartRequest.Metric, date: Date, isSelected: Bool, now: Date, calendar: Calendar) -> CoachChartCaption {
+        if metric == .stress { return .estimate(date) }
+        if calendar.isDate(date, inSameDayAs: now) { return .todaySoFar }
+        return isSelected ? .day(date) : .latest(date)
+    }
+
+    var text: Text {
+        switch self {
+        case .todaySoFar: Text("Today so far")
+        case .latest(let date): Text("Latest · \(Self.format(date))")
+        case .day(let date): Self.format(date)
+        case .estimate(let date): Text("Estimate · \(Self.format(date))")
+        }
+    }
+
+    private static func format(_ date: Date) -> Text {
+        Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
     }
 }
 
@@ -242,9 +283,9 @@ struct CoachChartCard: View {
         ) { selected in
             guard let point = selected ?? latest, let value = point.value else { return VESSChartHeadline(value: "—") }
             let headline = metric.headline(value)
-            let date = Text(point.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
-            return VESSChartHeadline(value: headline.value, unit: headline.unit,
-                                     caption: selected == nil ? Text("Latest · \(date)") : date)
+            let caption = CoachChartCaption.make(metric: metric, date: point.date, isSelected: selected != nil,
+                                                 now: AppClock.now, calendar: .current)
+            return VESSChartHeadline(value: headline.value, unit: headline.unit, caption: caption.text)
         } accessory: {
             Button(action: action) {
                 HStack(spacing: VESSSpacing.xxs) {
