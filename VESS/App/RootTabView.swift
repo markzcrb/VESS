@@ -46,7 +46,8 @@ struct RootTabView: View {
         return arguments[index + 1]
     }
     /// `-captureSheet number|confirm|consent|signin|code|codeError`: a small floating sheet over Today.
-    /// With `-uiTesting` also `country` (Where you shop's country picker).
+    /// With `-uiTesting` also `country` (Where you shop's country picker) and
+    /// `productCheck` (the demo product's check; `-captureProductCheckScrolled`).
     private static var captureSheet: String? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-captureSheet"), index + 1 < arguments.count else { return nil }
@@ -298,6 +299,8 @@ struct RootTabView: View {
                 CountryPickerSheet(selection: .constant(ShoppingLocation.current()?.countryCode))
                     .vessRowStyle(.hairline)
                     .vessSentenceCaseHeaders(false)
+            case "productCheck" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
+                ProductCheckCaptureSheet()
             default:
                 NumberEditSheet(title: "Calories", unit: "kcal", value: 2250, range: 1200...6000, step: 50) { _ in }
             }

@@ -37,6 +37,8 @@ struct VESSSectionHeader: View {
     /// Primary ink and a heavier weight, for a screen's lead section
     /// (You's My statistics). Opt-in; other headers stay secondary.
     var isProminent = false
+    /// A country's flag after the title ("Better swaps · Czechia").
+    var flagCode: String? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Over card rows: sentence case, bold, primary ink, inset past the
@@ -69,15 +71,15 @@ struct VESSSectionHeader: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(.isHeader)
             } else if isCardHeader {
-                Text(title)
+                flagged(Text(title)
                     .vessTextStyle(.sectionHeader)
                     .foregroundStyle(VESSColor.text)
-                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityAddTraits(.isHeader))
             } else {
-                Text(title)
+                flagged(Text(title)
                     .vessTextStyle(isProminent ? .labelCapsStrong : .labelCaps)
                     .foregroundStyle(isProminent ? VESSColor.text : VESSColor.secondaryText)
-                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityAddTraits(.isHeader))
             }
 
             if !dynamicTypeSize.isAccessibilitySize {
@@ -111,6 +113,20 @@ struct VESSSectionHeader: View {
     }
 
     private var isCardHeader: Bool { rowStyle == .cards || sentenceCaseHeaders }
+
+    /// The title, with the flag after it when there is one. The title's
+    /// baseline still lines up with the action's.
+    @ViewBuilder
+    private func flagged(_ title: some View) -> some View {
+        if let flagCode {
+            HStack(spacing: VESSSpacing.xs) {
+                title
+                VESSFlag(code: flagCode)
+            }
+        } else {
+            title
+        }
+    }
 }
 
 /// A compact add action for section headers, such as adding to a meal.

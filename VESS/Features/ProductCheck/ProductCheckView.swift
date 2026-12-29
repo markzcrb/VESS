@@ -58,6 +58,9 @@ struct ProductCheckView: View {
             .padding(.top, VESSSpacing.xl)
             .padding(.bottom, VESSSpacing.xl)
         }
+        #if DEBUG
+        .defaultScrollAnchor(Self.captureScrollAnchor, for: .initialOffset)
+        #endif
         .background(VESSColor.card)
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(VESSRadius.sheet)
@@ -415,16 +418,31 @@ struct ProductCheckView: View {
         }
     }
 
+    #if DEBUG
+    /// Captures (`-captureProductCheckScrolled <0…1>`, with `-uiTesting`):
+    /// opens scrolled, so Better swaps is on screen.
+    private static var captureScrollAnchor: UnitPoint? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("-uiTesting"), let index = arguments.firstIndex(of: "-captureProductCheckScrolled"),
+              index + 1 < arguments.count, let y = Double(arguments[index + 1]) else { return nil }
+        return UnitPoint(x: 0.5, y: y)
+    }
+    #endif
+
     // MARK: Better swaps
 
     private var countryName: String? {
         ShoppingLocation.current().flatMap { Locale.current.localizedString(forRegionCode: $0.countryCode) }
     }
 
+    private var countryCode: String? {
+        countryName == nil ? nil : ShoppingLocation.current()?.countryCode
+    }
+
     private var betterSwaps: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             VESSSectionHeader(title: countryName.map { "Better swaps · \($0)" } ?? "Better swaps",
-                              actionTitle: "UMEVA+", action: { showPlus = true })
+                              actionTitle: "UMEVA+", action: { showPlus = true }, flagCode: countryCode)
             if !plan.isPlus {
                 Button { showPlus = true } label: {
                     VESSListRow(systemImage: "lock", title: Text("Better swaps are part of UMEVA+"),
@@ -669,3 +687,20 @@ struct ProductDayValueLine: View {
         .foregroundStyle(VESSColor.text)
     }
 }
+
+#if DEBUG
+/// Captures (`-uiTesting -captureSheet productCheck`): the demo product's
+/// check, as the sample barcode opens it. Nothing is logged.
+struct ProductCheckCaptureSheet: View {
+    @Environment(LocalStore.self) private var store
+    @State private var meal = MealType.breakfast
+
+    var body: some View {
+        if let product = MockData.productCheckDemo, let barcode = product.barcode {
+            ProductCheckView(result: ProductCheckResult(ProductCheckLookup(product: product, unavailable: nil, savedAt: nil),
+                                                        barcode: barcode, profile: store.profile),
+                             day: AppClock.now, meal: $meal, onLogged: {})
+        }
+    }
+}
+#endif
