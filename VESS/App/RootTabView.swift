@@ -45,6 +45,12 @@ struct RootTabView: View {
         guard let index = arguments.firstIndex(of: "-captureDateSheet"), index + 1 < arguments.count else { return nil }
         return arguments[index + 1]
     }
+    /// `-captureSheet number|confirm|consent|signin`: a small floating sheet over Today.
+    private static var captureSheet: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-captureSheet"), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
     #endif
     @State private var didResumeStrength = false
     @Environment(StrengthSessionEngine.self) private var strength
@@ -265,6 +271,21 @@ struct RootTabView: View {
                 VESSDateSheet(title: "Reminder time", value: AppClock.now, components: .hourAndMinute) { _ in }
             } else {
                 VESSDateSheet(title: "Sober since", value: AppClock.now, components: .date, range: .distantPast ... AppClock.now) { _ in }
+            }
+        }
+        // Captures: `-captureSheet <kind>`, one of the small floating sheets.
+        .sheet(isPresented: .constant(Self.captureSheet != nil)) {
+            switch Self.captureSheet {
+            case "confirm":
+                VESSConfirmSheet(systemImage: "trash", title: "Discard this workout?",
+                                 message: "No set is checked yet, so there is nothing to save.",
+                                 confirmTitle: "Discard", role: .destructive, onConfirm: {}, onCancel: {})
+            case "consent":
+                AIConsentSheet(feature: .coach) {}
+            case "signin":
+                AISignInSheet()
+            default:
+                NumberEditSheet(title: "Calories", unit: "kcal", value: 2250, range: 1200...6000, step: 50) { _ in }
             }
         }
         .sheet(isPresented: .constant(ProcessInfo.processInfo.arguments.contains("-captureCoachSettings"))) {
