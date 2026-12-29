@@ -75,14 +75,14 @@ struct RootTabView: View {
                     .vessFoodUndoToast()
                     .environment(\.vessTabReselect, reselects[.nutrition, default: 0])
             } label: {
-                tabLabel("Nutrition", icon: .asset(.tabFork), tab: .nutrition)
+                tabLabel("Nutrition", icon: .asset(.tabFork, filled: .tabForkFill), tab: .nutrition)
             }
             Tab(value: .plan) {
                 PlanView()
                     .vessFoodUndoToast()
                     .environment(\.vessTabReselect, reselects[.plan, default: 0])
             } label: {
-                tabLabel("Plan", icon: .asset(.tabCalendar), tab: .plan)
+                tabLabel("Plan", icon: .asset(.tabCalendar, filled: .tabCalendarFill), tab: .plan)
             }
             Tab(value: .you) {
                 ProfileView()
@@ -368,19 +368,22 @@ struct RootTabView: View {
     }
 
     private enum TabIcon {
+        /// An SF Symbol; selected, its `.fill` variant.
         case symbol(String)
-        case asset(ImageResource)
+        /// A custom outline asset and its filled twin.
+        case asset(ImageResource, filled: ImageResource)
     }
 
-    /// Outline icons for every tab. Unselected icons are pre-tinted and drawn
-    /// as originals, so the glass bar shows them dimmed like the reference.
+    /// Outline icons when unselected, filled when selected. Unselected icons
+    /// are pre-tinted and drawn as originals, so the glass bar shows them
+    /// dimmed like the reference. The native bar draws its own copies of
+    /// these images, so symbol effects on them never play; the system's
+    /// selection animation is the only motion.
     private func tabLabel(_ title: LocalizedStringResource, icon: TabIcon, tab: AppTab) -> some View {
         Label {
             Text(title)
         } icon: {
             tabImage(icon, isSelected: selection == tab)
-                // A small bounce when the tab is chosen (none with Reduce Motion).
-                .symbolEffect(.bounce, value: selection == tab)
         }
     }
 
@@ -391,12 +394,12 @@ struct RootTabView: View {
     private func tabImage(_ icon: TabIcon, isSelected: Bool) -> Image {
         let key: String = switch icon {
         case .symbol(let name): "\(name).\(isSelected)"
-        case .asset(let resource): "\(String(describing: resource)).\(isSelected)"
+        case .asset(let resource, _): "\(String(describing: resource)).\(isSelected)"
         }
         if let cached = Self.tabImages[key] { return cached }
         let base: UIImage? = switch icon {
-        case .symbol(let name): UIImage(systemName: name)
-        case .asset(let resource): UIImage(resource: resource)
+        case .symbol(let name): UIImage(systemName: isSelected ? "\(name).fill" : name)
+        case .asset(let outline, let filled): UIImage(resource: isSelected ? filled : outline)
         }
         guard let base else { return Image(systemName: "questionmark") }
         let image = isSelected
