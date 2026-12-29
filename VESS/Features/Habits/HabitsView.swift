@@ -81,6 +81,9 @@ struct HabitsView: View {
                 // item's shared glass is hidden so it isn't drawn twice.
                 NavigationLink { SoberView() } label: {
                     VESSCapsuleLabel(title: "Sober", variant: .glass)
+                        // The bar sets this item flush against the back
+                        // button; the gap keeps the two glass shapes apart.
+                        .padding(.leading, VESSSpacing.xs)
                 }
                 .buttonStyle(.plain)
                 .accessibilityShowsLargeContentViewer { Text("Sober") }
