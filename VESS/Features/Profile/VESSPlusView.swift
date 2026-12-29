@@ -52,7 +52,6 @@ struct VESSPlusView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(ReminderService.self) private var reminders
     @Environment(LocalStore.self) private var store
     @Environment(\.vessOpenCoach) private var openCoach
@@ -86,10 +85,9 @@ struct VESSPlusView: View {
     /// The button, its text and links are pinned under the page except at
     /// accessibility sizes, where they'd fill the screen and end the page.
     private var pinsButton: Bool { !dynamicTypeSize.isAccessibilitySize }
-    /// The photo above the title: dark appearance only, not for a
-    /// subscriber and not at accessibility sizes (it would push the plans
-    /// off the screen).
-    private var showsHero: Bool { colorScheme == .dark && !isSubscribed && pinsButton }
+    /// The brand gradient above the title: not for a subscriber and not at
+    /// accessibility sizes (it would push the plans off the screen).
+    private var showsHero: Bool { !isSubscribed && pinsButton }
     /// Without a trial (and not subscribed), what UMEVA+ adds sits between
     /// the headline and the plans, so the first screen isn't empty; it's
     /// then not repeated below the fold.
@@ -655,32 +653,32 @@ struct VESSPlusView: View {
     }
 }
 
-/// The paywall's scroll view, with the photo above the title. Its own view,
+/// The paywall's scroll view, with the brand gradient above the title. Its own view,
 /// so measuring the scroll view never updates `VESSPlusView`: that one reads
 /// `dismiss` and declares a push, and on iOS 18 any update of it during
 /// layout starts a navigation update that never ends (the app hangs).
 private struct PlusScroll<Top: View, Rest: View>: View {
     let showsHero: Bool
     /// The header's ✕ and Restore. The header lives here, not on the
-    /// paywall, so it can drop its title while the photo is on screen.
+    /// paywall, so it can drop its title while the gradient is on screen.
     let close: () -> Void
     let restore: AnyView
     @ViewBuilder let top: Top
     @ViewBuilder let rest: Rest
     /// Where the title block starts on the screen (in the window: the
     /// paywall is always a full-screen cover), and how far the page is
-    /// scrolled: together, where it starts at rest. The photo reaches up
+    /// scrolled: together, where it starts at rest. The gradient reaches up
     /// from there to the screen's top edge, under the status bar and header.
     @State private var screenTop: CGFloat = 0
     @State private var scrolled: CGFloat = 0
     private var restTop: CGFloat { max(0, screenTop + scrolled) }
     /// Where the docked button's area starts on the screen, and the title
-    /// block's own height (title, timeline and plans, without the photo's
+    /// block's own height (title, timeline and plans, without the gradient's
     /// room).
     @State private var visibleBottom: CGFloat = 0
     @State private var topHeight: CGFloat = 0
 
-    /// The room the photo takes above the title: what's left once the
+    /// The room the gradient takes above the title: what's left once the
     /// title block and the fade above the button fit, at most
     /// `VESSHero.maxSpace`; none below `VESSHero.minSpace`, so the block
     /// always fits on one screen without scrolling.
@@ -696,12 +694,14 @@ private struct PlusScroll<Top: View, Rest: View>: View {
                 VStack(alignment: .leading, spacing: VESSSpacing.xl) { top }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = $0 }
                     .padding(.top, heroSpace)
-                    // Full width, up under the status bar and the header,
-                    // fading out under the title.
+                    // The brand gradient, full width, up under the status
+                    // bar and the header, fading out under the title. (The
+                    // `PaywallHero` photo stays in the catalog, unused.)
                     .background(alignment: .top) {
                         if heroSpace > 0 {
-                            VESSHeroImage(name: "PaywallHero",
-                                          height: restTop + heroSpace + VESSHero.titleOverlap)
+                            VESSBrandGradient()
+                                .frame(height: restTop + heroSpace + VESSHero.titleOverlap)
+                                .vessHeroFade()
                                 .padding(.horizontal, -VESSSpacing.md)
                                 .offset(y: -restTop)
                         }
@@ -723,7 +723,7 @@ private struct PlusScroll<Top: View, Rest: View>: View {
             visibleBottom = $0
         }
         // Content scrolls under ✕ and Restore with the bar material. No
-        // "UMEVA+" over the photo: it would sit on the figure.
+        // "UMEVA+" over the gradient: the title right under it is the heading.
         .vessSheetHeader("UMEVA+", leading: .close(close), trailing: restore, showsTitle: heroSpace == 0)
     }
 
