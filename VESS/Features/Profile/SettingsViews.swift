@@ -404,7 +404,7 @@ private struct AppearanceRow: View {
     let action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .body) private var markSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .body) private var markSize: CGFloat = VESSRowCard.radio
 
     var body: some View {
         Button(action: action) {
@@ -425,13 +425,13 @@ private struct AppearanceRow: View {
 
     /// An empty ring, or a filled one with a dot: primary ink, not a hue.
     private var radio: some View {
-        let size = min(markSize, 22 * 1.4)
+        let size = min(markSize, VESSRowCard.radio * VESSRowCard.radioMarkMaxScale)
         return ZStack {
             Circle()
-                .strokeBorder(isSelected ? VESSColor.text : VESSColor.borderStrong, lineWidth: 1.5)
+                .strokeBorder(isSelected ? VESSColor.text : VESSColor.borderStrong, lineWidth: VESSRowCard.radioStroke)
             if isSelected {
                 Circle().fill(VESSColor.text)
-                Circle().fill(VESSColor.card).frame(width: size * 0.36, height: size * 0.36)
+                Circle().fill(VESSColor.card).frame(width: size * VESSRowCard.radioCentreRatio, height: size * VESSRowCard.radioCentreRatio)
             }
         }
         .frame(width: size, height: size)

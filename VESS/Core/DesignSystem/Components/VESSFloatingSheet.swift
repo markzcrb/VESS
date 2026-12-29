@@ -84,13 +84,13 @@ struct VESSFloatingSheetHeader: View {
     var message: LocalizedStringResource?
     var systemImage: String?
 
-    @ScaledMetric(relativeTo: .title) private var symbolSize: CGFloat = 34
+    @ScaledMetric(relativeTo: .title) private var symbolSize: CGFloat = VESSSize.sheetSymbol
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: min(symbolSize, 34 * 1.6), weight: .semibold))
+                    .font(.system(size: min(symbolSize, VESSSize.sheetSymbol * VESSSize.sheetSymbolMaxScale), weight: .semibold))
                     .foregroundStyle(VESSColor.text)
                     .padding(.bottom, VESSSpacing.sm)
                     .accessibilityHidden(true)

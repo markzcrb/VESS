@@ -78,6 +78,10 @@ enum VESSSize {
     static let tabBarFade: CGFloat = 120
     /// The floating Done bar over a number pad (iOS 26+).
     static let keyboardDoneBar: CGFloat = 36
+    /// The symbol over a floating sheet's title, and where it stops
+    /// growing with Dynamic Type.
+    static let sheetSymbol: CGFloat = 34
+    static let sheetSymbolMaxScale: CGFloat = 1.6
 }
 
 /// The photo at the top of a page (`VESSHeroImage`), such as the paywall's.
@@ -146,6 +150,11 @@ enum VESSRowCard {
     static let radioBaselineLift: CGFloat = 6
     static let radioStroke: CGFloat = 1.5
     static let radioDotInset: CGFloat = 5
+    /// A settings row's radio mark (Appearance): where it stops growing
+    /// with Dynamic Type, and the open centre of the selected mark as a
+    /// share of its size.
+    static let radioMarkMaxScale: CGFloat = 1.4
+    static let radioCentreRatio: CGFloat = 0.36
     static let selectedOutline: CGFloat = 1.5
 }
 
