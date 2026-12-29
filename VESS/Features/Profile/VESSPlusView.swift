@@ -699,7 +699,7 @@ private struct PlusScroll<Top: View, Rest: View>: View {
                     // `PaywallHero` photo stays in the catalog, unused.)
                     .background(alignment: .top) {
                         if heroSpace > 0 {
-                            VESSBrandGradient()
+                            VESSBrandGradient(placement: .hero)
                                 .frame(height: restTop + heroSpace + VESSHero.titleOverlap)
                                 .vessHeroFade()
                                 .padding(.horizontal, -VESSSpacing.md)

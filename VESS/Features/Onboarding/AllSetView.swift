@@ -56,7 +56,12 @@ struct AllSetView: View {
                 .padding(.top, VESSSpacing.sm)
                 .padding(.bottom, VESSSpacing.md)
         }
-        .background { VESSBrandGradient().ignoresSafeArea() }
+        // At accessibility sizes the text runs edge to edge and scrolls: the
+        // blobs stay in the band at the top.
+        .background {
+            VESSBrandGradient(placement: dynamicTypeSize.isAccessibilitySize ? .topBand : .allSet)
+                .ignoresSafeArea()
+        }
         .animation(reveal(delay: 0), value: isRevealed)
         .onAppear {
             isRevealed = true

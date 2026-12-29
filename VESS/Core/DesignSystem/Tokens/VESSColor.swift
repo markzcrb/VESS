@@ -155,12 +155,14 @@ enum VESSColor {
     // MARK: Brand mesh (`VESSBrandGradient`)
     // A colour exception Mark asked for (polish round, item 12): only behind
     // onboarding welcome and All set, the paywall hero and the sign-in
-    // sheet. Light is a softened `gradient.png` (icy cyan edges, a coral
-    // blob left, a cyan blob lower right); Dark the same hues dimmed so the
-    // screen still reads dark. Bounded so `text` and `secondaryText` stay
-    // at 4.5:1 or more on every point of the mesh, and in Light also
-    // `warningText` and `accent` (sign-in errors and quiet links): Light no
-    // darker than relative luminance 0.81, Dark no brighter than 0.03.
+    // sheet. Light matches `gradient.png`: a saturated salmon-coral and a
+    // strong cyan on an icy field; Dark the same hues dimmed but clearly
+    // coloured, on a near-black field. The blobs are too strong for text, so
+    // `VESSBrandGradient.Placement` keeps them where a screen has none. The
+    // field (ice and mist) is bounded so `text`, `secondaryText`,
+    // `warningText` and `accent` keep 4.5:1 or more on it: Light no darker
+    // than relative luminance 0.81, Dark no brighter than 0.012. On the
+    // blobs themselves only `text` holds 4.5:1 (title over the top band).
 
     static let brandMeshIce = Color(.brandMeshIce)
     static let brandMeshMist = Color(.brandMeshMist)

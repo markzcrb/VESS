@@ -80,7 +80,7 @@ private struct BrandSheetBackground: ViewModifier {
 
     func body(content: Content) -> some View {
         if isOn {
-            content.presentationBackground { VESSBrandGradient() }
+            content.presentationBackground { VESSBrandGradient(placement: .topBand) }
         } else if let otherwise {
             content.presentationBackground(otherwise)
         } else {

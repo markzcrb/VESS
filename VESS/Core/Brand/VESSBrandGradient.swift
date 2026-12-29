@@ -1,54 +1,154 @@
 import SwiftUI
 
-/// The brand's soft coral and cyan field (`gradient.png`): pale icy cyan
-/// along the top and edges, a coral blob left of centre, a cyan blob lower
-/// right, blending through grey. A colour exception, used only behind
-/// onboarding welcome and All set, the paywall hero and the sign-in sheet.
-/// Static (nothing moves, so nothing to stop under Reduce Motion) and
-/// without grain. Decorative: hidden from VoiceOver.
+/// The brand's coral and cyan field (`gradient.png`): a saturated
+/// salmon-coral blob and a strong cyan blob, blending through grey, on an
+/// icy field. A colour exception, used only behind onboarding welcome and
+/// All set, the paywall hero and the sign-in sheet. Static (nothing moves,
+/// so nothing to stop under Reduce Motion) and without grain. Decorative:
+/// hidden from VoiceOver.
 ///
-/// Text on it: `text`, `secondaryText`, `warningText` and `accent` keep
-/// 4.5:1 or more in both modes (see `VESSColor.brandMesh…`);
+/// The blobs are strong (Light as in `gradient.png`, Dark dimmed but
+/// clearly coloured), so text never sits on them: each `Placement` puts
+/// them where its screen has no text and keeps the text areas on the ice
+/// and mist field. There `text`, `secondaryText`, `warningText` and
+/// `accent` keep 4.5:1 or more in both modes (see `VESSColor.brandMesh…`);
 /// `tertiaryText` does not, so use `secondaryText` for small print on it.
-/// Buttons keep their own fills.
+/// Buttons and cards keep their own fills, so blobs may run under them.
 struct VESSBrandGradient: View {
+    /// Where the blobs sit: in the screen's empty area, away from its text.
+    let placement: Placement
+
     var body: some View {
-        MeshGradient(
-            width: 4,
-            height: 4,
-            points: Self.points,
-            colors: Self.colors,
-            colorSpace: .perceptual
-        )
+        Group {
+            if let band = placement.band {
+                // A fixed band at the top, whatever the frame's height; the
+                // field below it.
+                VStack(spacing: 0) {
+                    mesh.frame(height: band)
+                    VESSColor.brandMeshIce
+                }
+            } else {
+                mesh
+            }
+        }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    /// A 4×4 grid; the middle rows are pulled towards the two blobs'
-    /// centres (coral at about 27 % across, 60 % down; cyan at 72 %, 70 %).
-    private static let points: [SIMD2<Float>] = [
-        [0, 0], [0.33, 0], [0.67, 0], [1, 0],
-        [0, 0.4], [0.3, 0.36], [0.62, 0.38], [1, 0.42],
-        [0, 0.64], [0.27, 0.6], [0.72, 0.7], [1, 0.66],
-        [0, 1], [0.33, 1], [0.67, 1], [1, 1],
-    ]
+    private var mesh: some View {
+        let layout = placement.layout
+        return MeshGradient(
+            width: layout.columns.count,
+            height: layout.rows.count,
+            points: layout.points,
+            colors: layout.colors,
+            colorSpace: .perceptual
+        )
+    }
 
-    private static let colors: [Color] = {
-        let ice = VESSColor.brandMeshIce
-        let mist = VESSColor.brandMeshMist
-        let coral = VESSColor.brandMeshCoral
-        let cyan = VESSColor.brandMeshCyan
-        return [
-            ice, ice, ice, ice,
-            mist, mist, mist, ice,
-            mist, coral, cyan, cyan,
-            mist, mist, cyan, ice,
-        ]
-    }()
+    /// Fractions are of the view's own frame.
+    enum Placement {
+        /// Onboarding welcome: text, buttons and links fill the lower half
+        /// and the wordmark sits at the centre, so both blobs sit side by
+        /// side in the upper third and are field again by half-way down.
+        case welcome
+        /// The paywall hero, the empty band above the title: the blobs fill
+        /// its middle and give way to the field before the title (the hero
+        /// also fades out there).
+        case hero
+        /// All set: centred text runs down the middle (title, the energy in
+        /// its arc, the note, the text button), so the blobs sit on the
+        /// side edges at the targets' height, mostly under the tiles' and
+        /// the Sleep row's own fills.
+        case allSet
+        /// The sign-in sheet, and welcome and All set at accessibility
+        /// sizes: text and links from top to bottom, and the height changes
+        /// (the sheet's step, scrolling). So the blobs sit in a fixed band
+        /// at the top, behind the sheet's title (coral left, cyan right,
+        /// under ✕) or the status bar and the wordmark, where only `text`
+        /// is, which keeps 4.5:1 on them too; the field starts before the
+        /// secondary line under the title.
+        case topBand
+
+        /// The height of a fixed band at the top that holds the blobs, or
+        /// `nil` when they're placed in the whole frame.
+        fileprivate var band: CGFloat? {
+            switch self {
+            case .topBand: VESSGradientBand.height
+            case .welcome, .hero, .allSet: nil
+            }
+        }
+
+        fileprivate var layout: Layout {
+            switch self {
+            case .welcome:
+                Layout(columns: [0, 0.3, 0.72, 1], rows: [0, 0.27, 0.5, 1], tones: [
+                    .ice, .ice, .ice, .ice,
+                    .mist, .coral, .cyan, .cyan,
+                    .ice, .mist, .ice, .ice,
+                    .ice, .ice, .ice, .ice,
+                ])
+            case .hero:
+                Layout(columns: [0, 0.3, 0.72, 1], rows: [0, 0.45, 0.8, 1], tones: [
+                    .ice, .ice, .ice, .ice,
+                    .mist, .coral, .cyan, .cyan,
+                    .ice, .mist, .ice, .ice,
+                    .ice, .ice, .ice, .ice,
+                ])
+            case .allSet:
+                Layout(columns: [0, 0.1, 0.5, 0.9, 1], rows: [0, 0.45, 0.6, 0.72, 1], tones: [
+                    .ice, .ice, .ice, .ice, .ice,
+                    .ice, .ice, .ice, .ice, .ice,
+                    .coral, .coral, .mist, .cyan, .cyan,
+                    .ice, .ice, .ice, .ice, .ice,
+                    .ice, .ice, .ice, .ice, .ice,
+                ])
+            case .topBand:
+                Layout(columns: [0, 0.3, 0.72, 1], rows: [0, 0.4, 1], tones: [
+                    .coral, .coral, .cyan, .cyan,
+                    .mist, .coral, .cyan, .cyan,
+                    .ice, .ice, .ice, .ice,
+                ])
+            }
+        }
+    }
+
+    fileprivate enum Tone {
+        case ice, mist, coral, cyan
+
+        var color: Color {
+            switch self {
+            case .ice: VESSColor.brandMeshIce
+            case .mist: VESSColor.brandMeshMist
+            case .coral: VESSColor.brandMeshCoral
+            case .cyan: VESSColor.brandMeshCyan
+            }
+        }
+    }
+
+    /// A grid of `columns` × `rows` control points, `tones` row by row.
+    fileprivate struct Layout {
+        let columns: [Float]
+        let rows: [Float]
+        let tones: [Tone]
+
+        var points: [SIMD2<Float>] {
+            rows.flatMap { y in columns.map { x in SIMD2(x, y) } }
+        }
+
+        var colors: [Color] { tones.map(\.color) }
+    }
 }
 
-#Preview("Light") {
-    VESSBrandGradient()
+/// Fixed sizes for `VESSBrandGradient`.
+enum VESSGradientBand {
+    /// The top band (`Placement.topBand`): the sign-in sheet's top padding
+    /// and two-line title.
+    static let height: CGFloat = 112
+}
+
+#Preview("Welcome Light") {
+    VESSBrandGradient(placement: .welcome)
         .ignoresSafeArea()
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: VESSSpacing.sm) {
@@ -64,8 +164,8 @@ struct VESSBrandGradient: View {
         .preferredColorScheme(.light)
 }
 
-#Preview("Dark") {
-    VESSBrandGradient()
+#Preview("Welcome Dark") {
+    VESSBrandGradient(placement: .welcome)
         .ignoresSafeArea()
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: VESSSpacing.sm) {
@@ -79,4 +179,13 @@ struct VESSBrandGradient: View {
             .padding(VESSSpacing.screenInset)
         }
         .preferredColorScheme(.dark)
+}
+
+#Preview("Placements") {
+    HStack(spacing: VESSSpacing.xs) {
+        VESSBrandGradient(placement: .hero)
+        VESSBrandGradient(placement: .allSet)
+        VESSBrandGradient(placement: .topBand)
+    }
+    .ignoresSafeArea()
 }

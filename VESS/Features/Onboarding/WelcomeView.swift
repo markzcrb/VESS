@@ -13,6 +13,7 @@ struct WelcomeView: View {
 
     @State private var contentHeight: CGFloat = 0
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         GeometryReader { screen in
@@ -44,7 +45,12 @@ struct WelcomeView: View {
                 .preference(key: WelcomeWordmarkCentredKey.self, value: false)
             }
         }
-        .background { VESSBrandGradient().ignoresSafeArea() }
+        // At accessibility sizes the text fills the screen and scrolls: the
+        // blobs stay in the band at the top.
+        .background {
+            VESSBrandGradient(placement: dynamicTypeSize.isAccessibilitySize ? .topBand : .welcome)
+                .ignoresSafeArea()
+        }
     }
 
     /// The launch screen's and B01's wordmark colour, so the handoff from
