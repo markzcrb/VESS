@@ -619,6 +619,82 @@ struct VESSMetricRow: View {
     }
 }
 
+/// A target row (F01's Today against your targets): icon, title, "X of Y
+/// unit" and a chevron, with a thin bar under the text in the metric's hue.
+/// Over the target the bar is simply full. One VoiceOver element: title and
+/// value. Built for the card row style; at accessibility sizes the icon goes
+/// and the value wraps under the title.
+struct VESSTargetRow: View {
+    let systemImage: String
+    let title: Text
+    let value: Text
+    /// Share of the target; drawn clamped to 0...1.
+    let progress: Double
+    let tint: Color
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var barHeight = VESSTargetRow.barHeight
+
+    static let barHeight: CGFloat = VESSSpacing.xxs
+
+    var body: some View {
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+
+        HStack(spacing: VESSRowCard.iconGap) {
+            if !isStacked {
+                VESSRowIcon(systemImage: systemImage)
+            }
+            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                if isStacked {
+                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) { titleText; valueText }
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: VESSRowCard.valueGap) {
+                        titleText
+                        Spacer(minLength: 0)
+                        valueText.layoutPriority(1)
+                    }
+                }
+                bar
+            }
+            Image(systemName: "chevron.right")
+                .vessTextStyle(.rowCardChevron)
+                .foregroundStyle(VESSColor.secondaryText)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, VESSSpacing.sm)
+        .frame(minHeight: VESSHitTarget.minimum)
+        .contentShape(Rectangle())
+        .vessRowCardInsets(hasSubtitle: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var titleText: some View {
+        title
+            .vessTextStyle(.rowCardTitle)
+            .foregroundStyle(VESSColor.text)
+    }
+
+    private var valueText: some View {
+        value
+            .vessTextStyle(.rowCardValue)
+            .foregroundStyle(VESSColor.secondaryText)
+    }
+
+    private var bar: some View {
+        Capsule()
+            .fill(VESSColor.chartTrack)
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in
+                    Capsule()
+                        .fill(tint)
+                        .frame(width: proxy.size.width * min(max(progress, 0), 1))
+                }
+            }
+            .frame(height: barHeight)
+            .accessibilityHidden(true)
+    }
+}
+
 /// How a measure compares with its range. The tag text carries the meaning.
 enum VESSLevel: Int {
     case poor = 0, sufficient, optimal
@@ -796,6 +872,37 @@ private struct VESSCardGroupStates: View {
 
 #Preview("Card group · AX5") {
     VESSCardGroupStates()
+        .dynamicTypeSize(.accessibility5)
+        .preferredColorScheme(.dark)
+}
+
+/// F01's target rows on cards: in progress, empty, and over the target.
+private struct VESSTargetRowStates: View {
+    var body: some View {
+        ScrollView {
+            VESSRowGroup {
+                VESSTargetRow(systemImage: "flame", title: Text(verbatim: "Energy"), value: Text(verbatim: "1\u{202F}240 of 2\u{202F}300\u{00A0}kcal"), progress: 1240.0 / 2300, tint: VESSColor.calories)
+                VESSTargetRow(systemImage: "fish", title: Text(verbatim: "Protein"), value: Text(verbatim: "104 of 90\u{00A0}g"), progress: 104.0 / 90, tint: VESSColor.protein)
+                VESSTargetRow(systemImage: "leaf", title: Text(verbatim: "Fibre"), value: Text(verbatim: "0 of 25\u{00A0}g"), progress: 0, tint: VESSColor.text)
+                VESSTargetRow(systemImage: "drop", title: Text(verbatim: "Hydration"), value: Text(verbatim: "1.1 of 1.6\u{00A0}L"), progress: 1.1 / 1.6, tint: VESSColor.water)
+            }
+            .vessRowStyle(.cards)
+            .padding(VESSSpacing.screenInset)
+        }
+        .background(VESSColor.background)
+    }
+}
+
+#Preview("Target rows · Dark") {
+    VESSTargetRowStates().preferredColorScheme(.dark)
+}
+
+#Preview("Target rows · Light") {
+    VESSTargetRowStates().preferredColorScheme(.light)
+}
+
+#Preview("Target rows · AX5") {
+    VESSTargetRowStates()
         .dynamicTypeSize(.accessibility5)
         .preferredColorScheme(.dark)
 }
