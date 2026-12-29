@@ -29,7 +29,7 @@ struct PlusStoreKitTests {
     /// The signed-in UMEVA user the purchase is made for.
     private let token = UUID()
 
-    private func session() throws -> SKTestSession {
+    private func session() async throws -> SKTestSession {
         // A copy of VESS.storekit in the test bundle (the simulator can't read
         // the project folder). Keep the two the same.
         let session = try SKTestSession(configurationFileNamed: "UMEVAPlusTests")
@@ -37,7 +37,37 @@ struct PlusStoreKitTests {
         session.clearTransactions()
         session.disableDialogs = true
         session.askToBuyEnabled = false
+        try await startClean(session)
         return session
+    }
+
+    /// StoreKit Test clears asynchronously: in a full run the previous test's
+    /// subscription can still be an entitlement, a transaction, or a used
+    /// intro offer for a few seconds. Wait until the group is fresh again
+    /// (no entitlement, no transactions, both plans offer their trial),
+    /// clearing once more if the first wait isn't enough.
+    private func startClean(_ session: SKTestSession) async throws {
+        for _ in 0..<2 {
+            if await waitUntil(seconds: 10, { await isFresh(session) }) { return }
+            session.clearTransactions()
+        }
+        try #require(await isFresh(session), "StoreKit Test still has the previous test's transactions")
+    }
+
+    private func isFresh(_ session: SKTestSession) async -> Bool {
+        guard session.allTransactions().isEmpty, await !PlusStore.isEntitled() else { return false }
+        for plan in VESSPlusView.Plan.allCases {
+            guard let product = try? await Product.products(for: [plan.productID]).first,
+                  await product.subscription?.isEligibleForIntroOffer == true else { return false }
+        }
+        return true
+    }
+
+    /// Waits until the session itself has recorded `id`: expiring or approving
+    /// before then acts on nothing (the purchase call returns first).
+    private func recorded(_ session: SKTestSession, _ id: UInt64) async throws {
+        let found = await waitUntil { session.allTransactions().contains { UInt64($0.identifier) == id } }
+        try #require(found, "StoreKit Test never recorded transaction \(id)")
     }
 
     /// On a device, the first run after an install can find no products for
@@ -52,7 +82,7 @@ struct PlusStoreKitTests {
 
     @Test("Annual starts with the free week and unlocks UMEVA+")
     func trial() async throws {
-        let session = try session()
+        let session = try await session()
         defer { session.clearTransactions() }
         guard case .purchased(let transaction) = try await PlusStore.purchase(try await product(.annual), accountToken: token) else {
             Issue.record("Not purchased"); return
@@ -67,7 +97,7 @@ struct PlusStoreKitTests {
         (VESSPlusView.Plan.monthly, Decimal(string: "6.99")!, PlusPricing.Period(value: 3, unit: .day), 3),
     ])
     func products(plan: VESSPlusView.Plan, price: Decimal, period: PlusPricing.Period, days: Int) async throws {
-        let session = try session()
+        let session = try await session()
         defer { session.clearTransactions() }
         let product = try await product(plan)
         // What the paywall reads: the display price, parsed in its own
@@ -80,7 +110,7 @@ struct PlusStoreKitTests {
 
     @Test("Each plan: the free trial first, then a renewal that's paid, on the same subscription", arguments: VESSPlusView.Plan.allCases)
     func trialThenRenewal(plan: VESSPlusView.Plan) async throws {
-        let session = try session()
+        let session = try await session()
         defer { session.clearTransactions() }
         let product = try await product(plan)
         #expect(await product.subscription?.isEligibleForIntroOffer == true, "Eligible before any purchase")
@@ -99,16 +129,19 @@ struct PlusStoreKitTests {
 
     @Test("After one trial, neither plan offers another (one trial per subscription group)")
     func oneTrial() async throws {
-        let session = try session()
+        let session = try await session()
         defer { session.clearTransactions() }
-        _ = try await PlusStore.purchase(try await product(.monthly), accountToken: token)
+        guard case .purchased(let transaction) = try await PlusStore.purchase(try await product(.monthly), accountToken: token) else {
+            Issue.record("Not purchased"); return
+        }
+        try await recorded(session, transaction.id)
         #expect(await waitUntil { await (try? await product(.annual))?.subscription?.isEligibleForIntroOffer == false })
         #expect(await (try? await product(.monthly))?.subscription?.isEligibleForIntroOffer == false)
     }
 
     @Test("A renewal keeps the same original transaction and stays active")
     func renewal() async throws {
-        let session = try session()
+        let session = try await session()
         defer { session.clearTransactions() }
         guard case .purchased(let first) = try await PlusStore.purchase(try await product(.monthly), accountToken: token) else {
             Issue.record("Not purchased"); return
@@ -121,7 +154,7 @@ struct PlusStoreKitTests {
 
     @Test("A refund revokes it")
     func refund() async throws {
-        let session = try session()
+        let session = try await session()
         defer { session.clearTransactions() }
         guard case .purchased(let transaction) = try await PlusStore.purchase(try await product(.monthly), accountToken: token) else {
             Issue.record("Not purchased"); return
@@ -132,22 +165,27 @@ struct PlusStoreKitTests {
 
     @Test("An expired subscription doesn't unlock it")
     func expiry() async throws {
-        let session = try session()
+        let session = try await session()
         defer { session.clearTransactions() }
-        _ = try await PlusStore.purchase(try await product(.monthly), accountToken: token)
+        guard case .purchased(let transaction) = try await PlusStore.purchase(try await product(.monthly), accountToken: token) else {
+            Issue.record("Not purchased"); return
+        }
+        try await recorded(session, transaction.id)
+        #expect(await PlusStore.isEntitled(), "Active before it expires")
         try session.expireSubscription(productIdentifier: VESSPlusView.Plan.monthly.productID)
         #expect(await waitUntil { await !PlusStore.isEntitled() })
     }
 
     @Test("Ask to Buy is pending and unlocks nothing until approved")
     func askToBuy() async throws {
-        let session = try session()
+        let session = try await session()
         defer { session.clearTransactions() }
         session.askToBuyEnabled = true
         guard case .pending = try await PlusStore.purchase(try await product(.monthly), accountToken: token) else {
             Issue.record("Not pending"); return
         }
         #expect(await !PlusStore.isEntitled())
+        #expect(await waitUntil { session.allTransactions().contains { $0.pendingAskToBuyConfirmation } })
         let pending = try #require(session.allTransactions().first { $0.pendingAskToBuyConfirmation })
         try session.approveAskToBuyTransaction(identifier: pending.identifier)
         #expect(await waitUntil { await PlusStore.isEntitled() })
@@ -166,8 +204,8 @@ struct PlusStoreKitTests {
     }
 
     /// StoreKit Test applies some changes asynchronously.
-    private func waitUntil(_ condition: () async -> Bool) async -> Bool {
-        for _ in 0..<50 {
+    private func waitUntil(seconds: Int = 5, _ condition: () async -> Bool) async -> Bool {
+        for _ in 0..<(seconds * 10) {
             if await condition() { return true }
             try? await Task.sleep(for: .milliseconds(100))
         }
