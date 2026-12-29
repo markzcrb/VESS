@@ -1,4 +1,3 @@
-import Charts
 import SwiftUI
 
 /// Caffeine for a day: what was logged against the 400 mg daily limit, an
@@ -83,28 +82,44 @@ struct CaffeineView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// The decay curve, a line at now, and "≈ N mg in your system at 22:00".
+    /// The decay curve as a chart card: the estimate at 22:00 as the
+    /// headline, a line at now and a dot at 22:00. Scrubbing shows the
+    /// estimate at that time and fills the area up to it.
     private func inYourSystem(logs: [HydrationLog], start: Date, end: Date, evening: Date, now: Date?) -> some View {
         let chartStart = calendar.date(bySettingHour: 6, minute: 0, second: 0, of: start) ?? start
         let points = CaffeineModel.curve(logs, from: chartStart, to: end)
         let atEvening = CaffeineModel.remaining(logs, at: evening)
+        let peak = max(points.map(\.milligrams).max() ?? 0, 50)
+        let eveningPoint = points.min { abs($0.date.timeIntervalSince(evening)) < abs($1.date.timeIntervalSince(evening)) }
+        let hours = [6, 12, 18, 24].compactMap { calendar.date(byAdding: .hour, value: $0, to: start) }
+        let series = VESSChartSeries(
+            points: points.map { VESSChartPoint(date: $0.date, value: $0.milligrams) },
+            style: .area,
+            xAxis: .hours(hours),
+            xDomain: chartStart...end,
+            yDomain: 0...(peak * 1.15),
+            highlight: eveningPoint.map { VESSChartPoint(date: $0.date, value: $0.milligrams) },
+            marker: now,
+            axisLabel: { "\(VESSFormat.grams($0))\u{00A0}" + String(localized: "mg") }
+        )
         return VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            VESSSectionHeader(title: "In your system")
-            CaffeineCurve(points: points, start: chartStart, end: end, evening: evening, now: now)
-                .accessibilityRepresentation {
-                    Text("Estimated caffeine in your system through the day")
-                        .accessibilityValue(Text("\(Text(now.map { "Now about \(VESSFormat.grams(CaffeineModel.remaining(logs, at: $0)))\u{00A0}mg; " } ?? ""))\(Text("about \(VESSFormat.grams(atEvening))\u{00A0}mg at 22:00"))"))
+            VESSChartCard(
+                title: Text("In your system"),
+                hue: VESSColor.carbs,
+                series: series,
+                summary: Text("Estimated caffeine in your system through the day, \(Text(now.map { "now about \(VESSFormat.grams(CaffeineModel.remaining(logs, at: $0)))\u{00A0}mg, " } ?? ""))about \(VESSFormat.grams(atEvening))\u{00A0}mg at 22:00")
+            ) { selected in
+                if let selected, let value = selected.value {
+                    return VESSChartHeadline(value: "≈\u{00A0}\(VESSFormat.grams(value))", unit: String(localized: "mg"),
+                                             caption: Text("Estimate at \(VESSFormat.time(selected.date))"))
                 }
-            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                Text("≈\u{00A0}\(VESSFormat.grams(atEvening))\u{00A0}mg in your system at \(VESSFormat.time(evening))")
-                    .vessTextStyle(.bodyM)
-                    .foregroundStyle(VESSColor.text)
-                Text("An estimate: caffeine halves about every \(VESSFormat.quantity(CaffeineModel.halfLifeHours)) hours, and this differs from person to person.")
-                    .vessTextStyle(.caption)
-                    .foregroundStyle(VESSColor.tertiaryText)
+                return VESSChartHeadline(value: "≈\u{00A0}\(VESSFormat.grams(atEvening))", unit: String(localized: "mg"),
+                                         caption: Text("Estimate at \(VESSFormat.time(evening))"))
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityElement(children: .combine)
+            Text("An estimate: caffeine halves about every \(VESSFormat.quantity(CaffeineModel.halfLifeHours)) hours, and this differs from person to person.")
+                .vessTextStyle(.caption)
+                .foregroundStyle(VESSColor.tertiaryText)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -188,102 +203,6 @@ struct CaffeineView: View {
     }
 }
 
-/// Estimated mg in the body through the day, in the caffeine hue, with a
-/// line at now and a dot at 22:00. Draws left to right (Reduce Motion: at once).
-private struct CaffeineCurve: View {
-    let points: [CaffeineModel.Point]
-    let start: Date
-    let end: Date
-    let evening: Date
-    let now: Date?
-
-    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 180
-
-    var body: some View {
-        let peak = max(points.map(\.milligrams).max() ?? 0, 50)
-        let atEvening = points.min { abs($0.date.timeIntervalSince(evening)) < abs($1.date.timeIntervalSince(evening)) }
-
-        Chart {
-            ForEach(points, id: \.date) { point in
-                AreaMark(x: .value("Time", point.date), y: .value("Caffeine", point.milligrams))
-                    .foregroundStyle(VESSColor.carbs.opacity(0.18))
-                LineMark(x: .value("Time", point.date), y: .value("Caffeine", point.milligrams))
-                    .foregroundStyle(VESSColor.carbs)
-                    .lineStyle(StrokeStyle(lineWidth: 1.75))
-            }
-            if let now {
-                RuleMark(x: .value("Now", now))
-                    .foregroundStyle(VESSColor.decorative)
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
-            }
-            if let atEvening {
-                PointMark(x: .value("22:00", atEvening.date), y: .value("Caffeine", atEvening.milligrams))
-                    .foregroundStyle(VESSColor.carbs)
-                    .symbolSize(50)
-            }
-        }
-        .chartXScale(domain: start...end)
-        .chartYScale(domain: 0...(peak * 1.15))
-        // Hour labels are placed from the plot frame below: the chart's own
-        // date labels sit beside their ticks and drop 24.
-        .chartXAxis(.hidden)
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine().foregroundStyle(VESSColor.chartGuide)
-                AxisValueLabel {
-                    if let mg = value.as(Double.self) {
-                        Text("\(VESSFormat.grams(mg))\u{00A0}mg")
-                            .vessTextStyle(.caption)
-                            .foregroundStyle(VESSColor.tertiaryText)
-                    }
-                }
-            }
-        }
-        .chartPlotStyle { plot in plot.modifier(LineDrawReveal()) }
-        .chartOverlay { proxy in
-            GeometryReader { geometry in
-                if let plotFrame = proxy.plotFrame {
-                    let frame = geometry[plotFrame]
-                    let marks = hourMarks
-                    ForEach(marks, id: \.hour) { mark in
-                        if let x = proxy.position(forX: mark.date) {
-                            // The first label starts at its tick and the last
-                            // ends at its tick, so both stay inside the frame;
-                            // the ones between are centred on theirs.
-                            let edge: HorizontalAlignment = mark.hour == marks.first?.hour ? .leading
-                                : mark.hour == marks.last?.hour ? .trailing : .center
-                            let slot = Self.labelSlot
-                            let shift = edge == .leading ? slot / 2 : edge == .trailing ? -slot / 2 : 0
-                            Text(verbatim: VESSFormat.axisHour(mark.hour))
-                                .vessTextStyle(.caption)
-                                .foregroundStyle(VESSColor.tertiaryText)
-                                .fixedSize()
-                                .frame(width: slot, alignment: Alignment(horizontal: edge, vertical: .center))
-                                .position(x: frame.minX + x + shift, y: frame.maxY + VESSSpacing.md)
-                        }
-                    }
-                }
-            }
-        }
-        .frame(height: height)
-        .padding(.bottom, VESSSpacing.lg)
-        // Labels stop growing at accessibility sizes, like the other charts.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    }
-
-    /// Room for one hour label ("12 PM") to sit beside its tick.
-    private static let labelSlot: CGFloat = 64
-
-    /// 06, 12, 18 and 24 on the chart's day.
-    private var hourMarks: [(hour: Int, date: Date)] {
-        let calendar = Calendar.current
-        let midnight = calendar.startOfDay(for: start)
-        return [6, 12, 18, 24].compactMap { hour in
-            calendar.date(byAdding: .hour, value: hour, to: midnight).map { (hour, $0) }
-        }
-    }
-}
-
 #if DEBUG
 #Preview("Caffeine · Dark") {
     NavigationStack {
@@ -299,29 +218,5 @@ private struct CaffeineCurve: View {
     }
     .previewEnvironment(LocalStore.preview())
     .preferredColorScheme(.light)
-}
-
-/// A dose at 09:00 decaying with a 5 h half-life, every 15 minutes to midnight.
-private func previewCaffeineCurve(peak: Double, from start: Date) -> [CaffeineModel.Point] {
-    let hour: Double = 3600
-    return stride(from: 0.0, through: 18 * hour, by: 900).map { (t: Double) -> CaffeineModel.Point in
-        let mg: Double = t < 3 * hour ? 0 : peak * pow(0.5, (t - 3 * hour) / (5 * hour))
-        return CaffeineModel.Point(date: start.addingTimeInterval(t), milligrams: mg)
-    }
-}
-
-/// The axis labels at both ends of the range: almost nothing, and 400 mg.
-#Preview("Caffeine curve · 0 and 400 mg") {
-    let midnight = Calendar.current.startOfDay(for: AppClock.now)
-    let start = midnight.addingTimeInterval(6 * 3600)
-    let end = midnight.addingTimeInterval(24 * 3600)
-    VStack(spacing: VESSSpacing.xl) {
-        ForEach([2.0, 400.0], id: \.self) { peak in
-            CaffeineCurve(points: previewCaffeineCurve(peak: peak, from: start), start: start, end: end,
-                          evening: midnight.addingTimeInterval(22 * 3600), now: nil)
-        }
-    }
-    .padding(.horizontal, VESSSpacing.screenInset)
-    .preferredColorScheme(.dark)
 }
 #endif
