@@ -6,7 +6,8 @@ import Foundation
 /// memory, so a real conversation is never written over. Nothing is sent:
 /// the messages go straight into the store, and the typing and error
 /// states are set directly. `-captureCoachScroll N` scrolls message N
-/// (0-based) to the top instead of showing the end.
+/// (0-based) to the top instead of showing the end; `-captureCoachDraft`
+/// fills the composer.
 enum CoachCaptureFixture {
     enum State: String {
         case chat, typing, error
@@ -17,6 +18,15 @@ enum CoachCaptureFixture {
         guard arguments.contains("-uiTesting"), let index = arguments.firstIndex(of: "-captureCoach") else { return nil }
         let name = arguments.indices.contains(index + 1) ? arguments[index + 1] : ""
         return State(rawValue: name) ?? .chat
+    }
+
+    /// `-captureCoachDraft <text>`: the composer opens with this draft, so
+    /// the solid send button can be captured. Only with `-uiTesting`.
+    static var draft: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("-uiTesting"), let index = arguments.firstIndex(of: "-captureCoachDraft"),
+              arguments.indices.contains(index + 1) else { return nil }
+        return arguments[index + 1]
     }
 
     static var scrollIndex: Int? {

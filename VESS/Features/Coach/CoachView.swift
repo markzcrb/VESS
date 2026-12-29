@@ -121,6 +121,10 @@ struct CoachView: View {
                     proxy.scrollTo("bottom", anchor: .bottom)
                 }
             }
+            // `-captureCoachDraft`: a typed draft, for the solid send button.
+            .task {
+                if let text = CoachCaptureFixture.draft, draft.isEmpty { draft = text }
+            }
             #endif
         }
         // Messages fade out at the nav bar instead of running under COACH.
