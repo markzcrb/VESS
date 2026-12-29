@@ -146,6 +146,7 @@ struct AddTypeCarousel: View {
                         }
                     }
                     .scrollTargetLayout()
+                    .vessAddTypeTileGroup()
                 }
                 // Snaps to whole slots and reports where it will land the moment
                 // the finger lifts, so the selection doesn't wait for the
