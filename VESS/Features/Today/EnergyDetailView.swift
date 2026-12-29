@@ -177,7 +177,7 @@ struct EnergyDetailView: View {
                 title: title,
                 hue: VESSColor.calories,
                 series: VESSChartSeries(points: points, style: .bars, xAxis: period == .week ? .weekdays : .dates,
-                                        target: target, axisLabel: VESSFormat.calories),
+                                        target: target, inProgress: AppClock.now, axisLabel: VESSFormat.calories),
                 summary: Text("Energy, \(title)")
             ) { selected in
                 if let selected, let value = selected.value {

@@ -277,6 +277,8 @@ struct CoachChartCard: View {
                 style: series.style == .line ? .line : .bars,
                 xAxis: series.points.count <= 7 ? .weekdays : .dates,
                 target: series.target,
+                // Today's bar is still filling; last night's sleep is final.
+                inProgress: metric == .sleep ? nil : AppClock.now,
                 axisLabel: { metric == .stress ? "" : metric.headline($0).value }
             ),
             summary: Text("\(Text(metric.title)) chart, last \(series.request.days) days")

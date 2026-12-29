@@ -51,6 +51,10 @@ struct VESSChartSeries {
     var trend: (start: VESSChartPoint, end: VESSChartPoint)?
     /// A dashed vertical guide, such as now.
     var marker: Date?
+    /// The bar whose `barUnit` holds this date (today) is still filling:
+    /// drawn lighter (callers' captions say "Today so far"). `nil` for
+    /// values that are final once they exist (last night's sleep).
+    var inProgress: Date?
     /// The trailing axis labels.
     var axisLabel: (Double) -> String = { VESSFormat.number($0, fractionLength: 0...0) }
 
@@ -411,7 +415,7 @@ struct VESSChartCard<Accessory: View>: View {
                     y: .value("Value", isShown || reduceMotion ? value : 0),
                     width: .ratio(0.72)
                 )
-                .foregroundStyle(gradient)
+                .foregroundStyle(isInProgress(point) ? AnyShapeStyle(hue.opacity(0.4)) : AnyShapeStyle(gradient))
                 .cornerRadius(VESSRadius.tag)
                 .opacity(selected == nil || selected?.date == point.date ? 1 : 0.35)
             }
@@ -475,6 +479,12 @@ struct VESSChartCard<Accessory: View>: View {
                 }
             }
         }
+    }
+
+    /// A bar still filling (today's): see `VESSChartSeries.inProgress`.
+    private func isInProgress(_ point: VESSChartPoint) -> Bool {
+        guard series.style == .bars, let now = series.inProgress else { return false }
+        return calendar.isDate(point.date, equalTo: now, toGranularity: series.barUnit)
     }
 
     // MARK: VoiceOver
