@@ -27,7 +27,7 @@ struct AIConsentSheet: View {
 
                 VESSRowGroup {
                     // The recipient first, before the long list of what is sent.
-                    fact("To whom", Text("\(AIProcessor.displayName), through UMEVA's server."))
+                    fact("To whom", Text("\(AIProcessor.displayName), through UMEVA's server. Processed in the United States."))
                     fact("What is sent", sent)
                     fact("Kept?", Text("UMEVA doesn't store it. \(AIProcessor.company) processes it under its API terms."))
                     fact("What stays here", Text("Your log, profile and history stay on this iPhone."))
