@@ -1,0 +1,44 @@
+# Third-party assets
+
+Assets in the app that UMEVA didn't make, with their licence. The in-app attribution is on You › About › Sources and methods › Licences (`VESS/Features/Profile/SourcesView.swift`). Keep the two in step.
+
+## Country flags: flag-icons
+
+| | |
+|---|---|
+| Source | https://github.com/lipis/flag-icons |
+| Version | v7.10.0 (tag commit a5c42303493da4afb43613011795c7910e115e0e, released 2026-12-25) |
+| Licence | MIT, Copyright (c) 2013 Panayiotis Lipiridis |
+| Added | 2026-12-29 |
+| Files | `flags/4x3/<code>.svg`, unmodified, as `VESS/Assets.xcassets/Flags/flag-<code>.imageset` (vector, single scale) |
+| Used by | `VESSFlag`: You › Where you shop (country row and picker), product check's Better swaps header |
+
+Only the codes `ShoppingLocation.countries()` can return are bundled: 255 flags, 1,679,766 bytes of SVG. flag-icons has no flag for AC, CQ, EA, EZ, QO and TA; those show `VESSFlag`'s neutral placeholder. To update, download a new release into an empty folder (run nothing from it), copy the same `flags/4x3` files and update this table.
+
+The SVGs are used as published; the rounded 5:4 shape, the inner border and the top highlight are drawn in SwiftUI (`VESSFlag`).
+
+### Licence text
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2013 Panayiotis Lipiridis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
