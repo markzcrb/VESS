@@ -188,114 +188,78 @@ extension CoachChartRequest.Metric {
     }
 }
 
-/// A small chart inside a Coach answer: the metric's hue, a dashed target
-/// line, day labels and "Last 7 days". Taps open the metric's screen.
+extension CoachChartRequest.Metric {
+    /// A value as the chart card's headline: the number and its unit.
+    func headline(_ value: Double) -> (value: String, unit: String?) {
+        switch self {
+        case .steps: (VESSFormat.steps(value), String(localized: "steps"))
+        case .energy, .activeEnergy: (VESSFormat.calories(value), String(localized: "kcal"))
+        case .protein, .carbs, .fat, .fiber, .sugar: (VESSFormat.grams(value), String(localized: "g"))
+        case .water: (VESSFormat.liters(fromMilliliters: value), String(localized: "L"))
+        case .caffeine: (VESSFormat.grams(value), String(localized: "mg"))
+        case .sleep: (VESSFormat.duration(minutes: value), nil)
+        case .weight: (VESSFormat.quantity(value), String(localized: "kg"))
+        case .restingHeartRate: (VESSFormat.number(value, fractionLength: 0...0), String(localized: "bpm"))
+        case .hrv: (VESSFormat.number(value, fractionLength: 0...0), String(localized: "ms"))
+        case .workouts: (VESSFormat.number(value, fractionLength: 0...0), String(localized: "min"))
+        case .stress:
+            switch value {
+            case ..<0.5: (String(localized: "Calm"), nil)
+            case ..<1.5: (String(localized: "Elevated"), nil)
+            default: (String(localized: "High"), nil)
+            }
+        case .bmi: (VESSFormat.quantity(value), nil)
+        case .habits: (VESSFormat.number(value, fractionLength: 0...0), String(localized: "%"))
+        case .supplements: (VESSFormat.number(value, fractionLength: 0...0), String(localized: "taken"))
+        }
+    }
+}
+
+/// A chart inside a Coach answer, as a chart card: the latest value in the
+/// metric's hue, the days as bars or a line (a day without data stays
+/// empty), the dashed target. Scrubbing shows a day; the header opens the
+/// metric's screen.
 struct CoachChartCard: View {
     let series: CoachChartSeries
     let action: () -> Void
 
-    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 96
-
     var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(series.request.metric.title)
-                        .vessTextStyle(.labelCaps)
-                        .foregroundStyle(VESSColor.secondaryText)
-                    Spacer()
-                    Text(series.request.days == 7 ? "Last 7 days" : "Last 30 days")
-                        .vessTextStyle(.caption)
-                        .foregroundStyle(VESSColor.tertiaryText)
+        let metric = series.request.metric
+        let points = series.points.map { VESSChartPoint(date: $0.day, value: $0.value) }
+        let latest = points.last { $0.value != nil }
+        let period = series.request.days == 7 ? Text("Last 7 days") : Text("Last 30 days")
+        VESSChartCard(
+            title: Text(metric.title),
+            hue: metric.tint,
+            series: VESSChartSeries(
+                points: points,
+                style: series.style == .line ? .line : .bars,
+                xAxis: series.points.count <= 7 ? .weekdays : .dates,
+                target: series.target,
+                axisLabel: { metric == .stress ? "" : metric.headline($0).value }
+            ),
+            summary: Text("\(Text(metric.title)) chart, last \(series.request.days) days")
+        ) { selected in
+            guard let point = selected ?? latest, let value = point.value else { return VESSChartHeadline(value: "—") }
+            let headline = metric.headline(value)
+            let date = Text(point.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
+            return VESSChartHeadline(value: headline.value, unit: headline.unit,
+                                     caption: selected == nil ? Text("Latest · \(date)") : date)
+        } accessory: {
+            Button(action: action) {
+                HStack(spacing: VESSSpacing.xxs) {
+                    period
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(VESSColor.tertiaryText)
                 }
-                if series.hasData {
-                    chart.frame(height: height)
-                    labels
-                } else {
-                    Text("No data for these days yet.")
-                        .vessTextStyle(.bodyS)
-                        .foregroundStyle(VESSColor.secondaryText)
-                }
+                .vessTextStyle(.caption)
+                .foregroundStyle(VESSColor.tertiaryText)
+                .frame(minHeight: VESSHitTarget.minimum)
+                .contentShape(Rectangle())
             }
-            .padding(VESSSpacing.md)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous).strokeBorder(VESSColor.divider))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(Text(series.request.metric.title)) chart, last \(series.request.days) days"))
-        .accessibilityHint("Opens the details")
-    }
-
-    private var chart: some View {
-        let values = series.points.compactMap(\.value)
-        let isLine = series.style == .line
-        let low = isLine ? min(values.min() ?? 0, series.target ?? .infinity) - 1 : 0
-        let high = max(values.max() ?? 1, series.target ?? 0) * (isLine ? 1 : 1.1) + (isLine ? 1 : 0)
-        func y(_ value: Double, _ size: CGSize) -> CGFloat {
-            size.height * (1 - (value - low) / max(high - low, 0.001))
-        }
-        return GeometryReader { proxy in
-            let size = proxy.size
-            let slot = size.width / CGFloat(max(series.points.count, 1))
-            ZStack(alignment: .topLeading) {
-                if let target = series.target {
-                    Path { path in
-                        path.move(to: CGPoint(x: 0, y: y(target, size)))
-                        path.addLine(to: CGPoint(x: size.width, y: y(target, size)))
-                    }
-                    .stroke(VESSColor.decorative, style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
-                }
-                if isLine {
-                    Path { path in
-                        var started = false
-                        for (index, point) in series.points.enumerated() {
-                            guard let value = point.value else { continue }
-                            let location = CGPoint(x: slot * (CGFloat(index) + 0.5), y: y(value, size))
-                            if started { path.addLine(to: location) } else { path.move(to: location); started = true }
-                        }
-                    }
-                    .stroke(series.request.metric.tint, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                } else {
-                    ForEach(series.points.indices, id: \.self) { index in
-                        if let value = series.points[index].value {
-                            let top = y(value, size)
-                            Capsule()
-                                .fill(index == series.points.count - 1 ? series.request.metric.tint : series.request.metric.tint.opacity(0.55))
-                                .frame(width: max(min(slot * 0.55, VESSSpacing.md), 2), height: max(size.height - top, 3))
-                                .position(x: slot * (CGFloat(index) + 0.5), y: top + (size.height - top) / 2)
-                        }
-                    }
-                }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private var labels: some View {
-        if series.points.count <= 7 {
-            HStack(spacing: 0) {
-                ForEach(series.points.indices, id: \.self) { index in
-                    Text(series.points[index].day, format: .dateTime.weekday(.narrow))
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .vessTextStyle(.caption)
-            .foregroundStyle(VESSColor.tertiaryText)
-        } else if let first = series.points.first?.day, let last = series.points.last?.day {
-            HStack {
-                Text(first, format: .dateTime.day().month(.abbreviated))
-                Spacer()
-                Text(last, format: .dateTime.day().month(.abbreviated))
-            }
-            .vessTextStyle(.caption)
-            .foregroundStyle(VESSColor.tertiaryText)
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("\(Text(metric.title)), \(period)"))
+            .accessibilityHint("Opens the details")
         }
     }
 }
