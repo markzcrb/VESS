@@ -88,6 +88,8 @@ struct PlanCalendarGrid: View {
     @GestureState(resetTransaction: Transaction(animation: VESSMotion.planPage)) private var dragX: CGFloat = 0
     /// The calendar's width: a page slides in by all of it.
     @State private var width: CGFloat = 0
+    /// One row plus the gap under it: the other weeks fold into the top row.
+    @State private var rowStep: CGFloat = 0
 
     /// How far a new page (and Plan's segments) slides in.
     static let pageShift: CGFloat = 28
@@ -102,15 +104,20 @@ struct PlanCalendarGrid: View {
                 // One page at a time, the old one leaving the other way.
                 ZStack(alignment: .top) {
                     VStack(spacing: VESSSpacing.xxs) {
-                        ForEach(rows, id: \.[0].date) { row in
+                        ForEach(Array(rows.enumerated()), id: \.element[0].date) { index, row in
                             HStack(spacing: 0) {
                                 ForEach(row, id: \.date) { cell($0) }
                             }
-                            .transition(.opacity)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                                if index == 0 { rowStep = height + VESSSpacing.xxs }
+                            }
+                            .transition(foldTransition(index: index))
                         }
                     }
                     .offset(x: dragX)
-                    .id(page)
+                    // With Reduce Motion, opening or closing the month is a
+                    // new page too: a crossfade, nothing moves.
+                    .id(reduceMotion ? AnyHashable("\(page).\(month != nil)") : AnyHashable(page))
                     .transition(pageTransition)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -163,6 +170,13 @@ struct PlanCalendarGrid: View {
             insertion: .offset(x: shift).combined(with: .opacity),
             removal: .offset(x: -shift).combined(with: .opacity)
         )
+    }
+
+    /// The other weeks fold up into the top row as the month closes (the
+    /// kept week rises to it), and unfold from it as the month opens.
+    private func foldTransition(index: Int) -> AnyTransition {
+        guard !reduceMotion else { return .opacity }
+        return .offset(y: -CGFloat(index) * rowStep).combined(with: .opacity)
     }
 
     private func cell(_ day: WeekPlan.Day) -> some View {

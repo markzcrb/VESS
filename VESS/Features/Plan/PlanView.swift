@@ -351,7 +351,8 @@ struct PlanView: View {
     private func titleButton(_ title: String, style: VESSTextStyle, wraps: Bool) -> some View {
         Button {
             pageDirection = 0
-            withAnimation(reduceMotion ? nil : VESSMotion.selection) {
+            // The month folds into its week, or unfolds from it.
+            withAnimation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.planFold) {
                 if !showMonth {
                     monthOffset = calendar.dateComponents([.month], from: monthStart(AppClock.now), to: monthStart(selectedDay)).month ?? 0
                 }
@@ -476,7 +477,7 @@ struct PlanView: View {
         // Both are week starts, so the day count is a whole number of weeks.
         let weeks = (calendar.dateComponents([.day], from: thisWeek, to: calendar.startOfWeek(for: day)).day ?? 0) / 7
         pageDirection = 0
-        withAnimation(reduceMotion ? nil : VESSMotion.selection) {
+        withAnimation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.planFold) {
             selectedDay = calendar.startOfDay(for: day)
             weekOffset = weeks
             showMonth = false
