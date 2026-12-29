@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// A chat bubble (`References/coach/chat-bubbles.jpg`): one shape and
-/// padding for both sides. The user's bubbles are quiet grey on the right;
-/// the other side (Coach) is the strong one on the left: light in Dark,
-/// white in Light. The content inherits the bubble's foreground, so
-/// `.secondary` inside it stays readable. The last bubble of a run of the
+/// padding for both sides. Coach's bubbles are a card surface on the left
+/// (dark in Dark, white in Light); the user's sit on the right, a little
+/// lighter in Dark. Both use the primary text colour, which the content
+/// inherits, so `.secondary` inside it stays readable. The last bubble of a run of the
 /// user's gets a tail at the bottom right (`hasTail`).
 struct VESSChatBubble<Content: View>: View {
     enum Side {
@@ -21,7 +21,7 @@ struct VESSChatBubble<Content: View>: View {
     var body: some View {
         let radius = min(scaledRadius, VESSBubble.radius * VESSBubble.radiusMaxScale)
         content
-            .foregroundStyle(foreground)
+            .foregroundStyle(VESSColor.text)
             .padding(.horizontal, VESSBubble.horizontalPadding)
             .padding(.vertical, VESSBubble.verticalPadding)
             .background(fill, in: VESSChatBubbleShape(radius: radius, hasTail: hasTail && side == .user))
@@ -32,10 +32,6 @@ struct VESSChatBubble<Content: View>: View {
 
     private var fill: Color {
         side == .user ? VESSColor.bubbleUser : VESSColor.bubbleCoach
-    }
-
-    private var foreground: Color {
-        side == .user ? VESSColor.text : VESSColor.onBubbleCoach
     }
 }
 

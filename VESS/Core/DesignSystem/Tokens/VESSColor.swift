@@ -65,16 +65,16 @@ enum VESSColor {
 
     // MARK: Chat
 
-    /// The user's chat bubble: `fill` in Dark; in Light the `divider` ink
-    /// (8 % black, about 1.2:1 on the background and the same over the
-    /// screen's atmosphere), since `fill` there is about 1.05:1.
+    /// The user's chat bubble: `fill` in Dark, a step lighter than Coach's
+    /// `card`; in Light the `divider` ink (8 % black, about 1.2:1 on the
+    /// background and the same over the screen's atmosphere), since `fill`
+    /// there is about 1.05:1. Text on it is `text`.
     static let bubbleUser = dynamic(dark: .vessFill, light: .vessDivider)
-    /// Coach's bubble: the `accentFill` ink in Dark (the reference's light
-    /// bubble), a white `card` in Light. Its own name, so a CTA colour
-    /// change doesn't recolour the chat.
-    static let bubbleCoach = dynamic(dark: .vessAccentFill, light: .vessCard)
-    /// Text on `bubbleCoach`.
-    static let onBubbleCoach = dynamic(dark: .vessOnAccent, light: .vessText)
+    /// Coach's bubble: the `card` surface in both modes (dark in Dark, white
+    /// in Light), so answers read as calm cards rather than a bright block.
+    /// Text on it is `text`. Its own name, so a card colour change doesn't
+    /// recolour the chat.
+    static let bubbleCoach = Color(.vessCard)
 
     private static func dynamic(dark: ColorResource, light: ColorResource) -> Color {
         Color(UIColor { traits in

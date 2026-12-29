@@ -585,7 +585,7 @@ struct CoachAnswer: View {
         }
     }
 
-    /// The bubble's foreground, not `text`: Coach's bubble is light in Dark.
+    /// The bubble's foreground.
     private func styled(_ text: Text) -> some View {
         text
             .vessTextStyle(.bodyM)
