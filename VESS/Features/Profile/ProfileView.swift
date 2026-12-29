@@ -190,7 +190,8 @@ struct ProfileView: View {
         return UnitPoint(x: 0.5, y: y)
     }
 
-    /// `-captureRoute <name>`: a screen the You stack can push, for captures.
+    /// `-captureRoute <name>`: a screen the You stack can push, for captures
+    /// (weight, energy and caffeine for the chart cards).
     private static func appendCaptureRoute(_ name: String, to path: inout NavigationPath) {
         switch name {
         case "account": path.append(ProfileRoute.account)
@@ -211,6 +212,9 @@ struct ProfileView: View {
         case "recipe": path.append(CaptureScreen.recipe)
         case "supplements": path.append(ProfileRoute.supplements)
         case "habits": path.append(ProfileRoute.habits)
+        case "weight": path.append(ProfileRoute.weight)
+        case "energy": path.append(FuelRoute.energy)
+        case "caffeine": path.append(HydrationRoute.caffeine(day: AppClock.now))
         default: break
         }
     }
