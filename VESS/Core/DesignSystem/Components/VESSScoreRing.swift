@@ -28,7 +28,8 @@ struct VESSRingShape: View, Animatable {
                     .inset(by: lineWidth / 2)
                     .stroke(VESSColor.chartTrack, lineWidth: lineWidth)
             }
-            if shown > 0 {
+            // Nothing at ~0, so a round cap never shows as a lone dot.
+            if shown > VESSRing.minimumVisibleProgress {
                 // One stroke, so the translucent start never doubles up
                 // where the round caps overlap the arc.
                 Circle()

@@ -9,7 +9,6 @@ struct StrengthRestSheet: View {
     @Environment(StrengthSessionEngine.self) private var engine
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The content's height, so the sheet fits it.
     @State private var contentHeight: CGFloat = 520
 
@@ -71,12 +70,12 @@ struct StrengthRestSheet: View {
 
     private func ring(_ rest: RestTimer, now: Date) -> some View {
         let left = rest.remaining(at: now).rounded(.up)
-        // Animated, the arc glides to where it will be at the next tick.
-        let progress = reduceMotion ? rest.fractionLeft(at: now) : rest.fractionLeft(at: now.addingTimeInterval(1))
+        // Set per tick, never interpolated: the ring redraws once a second.
+        let progress = rest.fractionLeft(at: now)
         return ZStack {
             VESSRingShape(progress: progress, tint: VESSColor.accent,
                           lineWidth: VESSRing.lineWidth(diameter: VESSSize.restRing))
-                .animation(reduceMotion ? nil : .linear(duration: 1), value: progress)
+                .transaction { $0.animation = nil }
             VStack(spacing: VESSSpacing.xxs) {
                 Text(verbatim: StrengthDisplay.clock(left))
                     .vessTextStyle(.displayTimer)
@@ -152,7 +151,6 @@ struct StrengthRestBar: View {
 
     @Environment(StrengthSessionEngine.self) private var engine
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let isStacked = dynamicTypeSize.isAccessibilitySize
@@ -188,14 +186,14 @@ struct StrengthRestBar: View {
 
     private func countdown(showsRing: Bool, now: Date) -> some View {
         let left = rest.remaining(at: now).rounded(.up)
-        // Animated, the arc glides to where it will be at the next tick.
-        let progress = reduceMotion ? rest.fractionLeft(at: now) : rest.fractionLeft(at: now.addingTimeInterval(1))
+        // Set per tick, never interpolated: the ring redraws once a second.
+        let progress = rest.fractionLeft(at: now)
         return Button(action: onExpand) {
             HStack(spacing: VESSSpacing.sm) {
                 if showsRing {
                     VESSRingShape(progress: progress, tint: VESSColor.accent,
                                   lineWidth: VESSRing.lineWidth(diameter: VESSDock.ring, innerRadiusRatio: VESSDock.ringInnerRadiusRatio))
-                        .animation(reduceMotion ? nil : .linear(duration: 1), value: progress)
+                        .transaction { $0.animation = nil }
                         .frame(width: VESSDock.ring, height: VESSDock.ring)
                 }
                 Text(verbatim: StrengthDisplay.clock(left))

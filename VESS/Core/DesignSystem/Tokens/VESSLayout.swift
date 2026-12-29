@@ -235,6 +235,10 @@ enum VESSRing {
     /// The arc's start, as a share of its hue: the gradient runs from this
     /// to the full hue at the leading end.
     static let gradientStartOpacity: Double = 0.7
+
+    /// Below this a ring draws no arc, so a round cap never shows as a lone
+    /// dot at ~0 (a rest timer's last moment).
+    static let minimumVisibleProgress: Double = 0.002
 }
 
 /// Motion tokens (`Redesign/docs/MOTION.md`). Callers pass `nil` instead
