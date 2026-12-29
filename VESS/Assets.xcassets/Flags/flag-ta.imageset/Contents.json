@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "flag-ta.svg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 },
+  "properties" : {
+    "preserves-vector-representation" : true
+  }
+}
