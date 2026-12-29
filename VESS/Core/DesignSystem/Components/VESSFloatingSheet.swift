@@ -10,12 +10,14 @@ import SwiftUI
 /// stay opaque and don't use this.
 ///
 ///     ScrollView { content.vessMeasuresFloatingSheet($height) }
-///         .vessFloatingSheet(contentHeight: height)
+///         .vessFloatingSheet("confirm", contentHeight: height)
 extension View {
     /// The presentation of a small floating sheet, sized to `contentHeight`
-    /// (0 before the first layout: medium until then).
-    func vessFloatingSheet(contentHeight: CGFloat) -> some View {
-        modifier(VESSFloatingSheetPresentation(contentHeight: contentHeight))
+    /// (0 until measured). `kind` names the sheet: it opens at the height
+    /// this kind last measured, so it doesn't open at medium and then jump.
+    /// Never measured yet, the content stays hidden until it is.
+    func vessFloatingSheet(_ kind: String, contentHeight: CGFloat) -> some View {
+        modifier(VESSFloatingSheetPresentation(kind: kind, contentHeight: contentHeight))
     }
 
     /// Reports the content's height to `height`, for `vessFloatingSheet`.
@@ -31,17 +33,31 @@ extension View {
 }
 
 private struct VESSFloatingSheetPresentation: ViewModifier {
+    let kind: String
     let contentHeight: CGFloat
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// The last measured height per sheet kind and text size. In memory only.
+    private static var measured: [String: CGFloat] = [:]
+
+    private var key: String { "\(kind).\(dynamicTypeSize)" }
+
     func body(content: Content) -> some View {
-        let detents: Set<PresentationDetent> = contentHeight > 0 ? [.height(contentHeight)] : [.medium]
+        let height = contentHeight > 0 ? contentHeight : Self.measured[key]
+        let detents: Set<PresentationDetent> = height.map { [.height($0)] } ?? [.medium]
+        let measuring = content
+            .opacity(height == nil ? 0 : 1)
+            .onChange(of: contentHeight, initial: true) { _, new in
+                if new > 0 { Self.measured[key] = new }
+            }
         if #available(iOS 26, *) {
-            content
+            measuring
                 .presentationDetents(detents)
                 // A sheet's rows never inherit the card style of the page that opens it.
                 .vessRowStyle(.hairline)
         } else {
-            content
+            measuring
                 .presentationDetents(detents)
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(VESSRadius.sheet)

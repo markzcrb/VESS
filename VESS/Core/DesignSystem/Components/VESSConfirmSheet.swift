@@ -46,7 +46,7 @@ struct VESSConfirmSheet: View {
         .vessFloatingSheetBackground()
         // Sized to the content; taller than the screen (AX5) it stops at
         // the large detent and scrolls. A floating glass sheet on iOS 26.
-        .vessFloatingSheet(contentHeight: contentHeight)
+        .vessFloatingSheet("confirm.\(title.key)", contentHeight: contentHeight)
     }
 
     private var content: some View {

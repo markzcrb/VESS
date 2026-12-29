@@ -880,6 +880,6 @@ struct AISignInSheet: View {
             .vessKeyboardDoneButton()
             .onChange(of: account.isSignedIn) { _, signedIn in if signedIn { dismiss() } }
         }
-        .vessFloatingSheet(contentHeight: contentHeight)
+        .vessFloatingSheet("signin", contentHeight: contentHeight)
     }
 }

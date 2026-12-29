@@ -654,7 +654,7 @@ struct NumberEditSheet: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .vessFloatingSheetBackground()
-        .vessFloatingSheet(contentHeight: contentHeight)
+        .vessFloatingSheet("number", contentHeight: contentHeight)
     }
 
     private var formatted: String {

@@ -13,6 +13,8 @@ struct AIConsentSheet: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var contentHeight: CGFloat = 0
     @State private var actionsHeight: CGFloat = 0
+    /// The safe area under the pinned actions (the home indicator).
+    @State private var actionsBottomInset: CGFloat = 0
 
     var body: some View {
         // A floating sheet sized to its content: the large leading title,
@@ -49,9 +51,19 @@ struct AIConsentSheet: View {
                 .padding(.top, VESSSpacing.md)
                 .padding(.bottom, VESSSpacing.xs)
                 .vessMeasuresFloatingSheet($actionsHeight)
+                .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { actionsBottomInset = $0 }
         })
         .vessFloatingSheetBackground()
-        .vessFloatingSheet(contentHeight: contentHeight + (dynamicTypeSize.isAccessibilitySize ? 0 : actionsHeight))
+        .vessFloatingSheet("consent.\(feature)", contentHeight: sheetHeight)
+    }
+
+    /// The facts plus the pinned actions and the safe area under them; 0
+    /// until both are measured, so the sheet resizes once, not twice.
+    private var sheetHeight: CGFloat {
+        guard contentHeight > 0 else { return 0 }
+        if dynamicTypeSize.isAccessibilitySize { return contentHeight }
+        guard actionsHeight > 0 else { return 0 }
+        return contentHeight + actionsHeight + actionsBottomInset
     }
 
     /// The actions as a bar under the scroll: the system's scroll edge
