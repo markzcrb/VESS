@@ -291,6 +291,7 @@ struct StrengthSessionView: View {
                 VESSStatTile(title: "Volume", value: Text(verbatim: value),
                              spokenValue: Text("\(Text(verbatim: value)), \(setsDone)"),
                              caption: setsDone)
+                    .rolling(volume)
                     .inline(isColumn)
             }
         }
@@ -464,6 +465,7 @@ private struct StrengthDurationTile: View {
             let elapsed = AppClock.now.timeIntervalSince(start)
             VESSStatTile(title: "Duration", value: Text(verbatim: StrengthDisplay.clock(elapsed)),
                          spokenValue: Text(verbatim: StrengthDisplay.spoken(elapsed)))
+                .rolling(Int(elapsed))
                 .inline(isInline)
         }
     }

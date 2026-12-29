@@ -65,6 +65,9 @@ struct VESSStatTile: View {
     /// The title and value on one line where they fit (else stacked), for
     /// tiles in a column at accessibility sizes, so the column stays short.
     var isInline = false
+    /// What the value shows, when its digits should roll to a new one
+    /// (`vessNumericText`), such as W01's duration and volume.
+    private var rollValue: AnyHashable?
 
     init(title: LocalizedStringResource, value: Text, spokenValue: Text? = nil, caption: Text? = nil) {
         self.title = title
@@ -78,6 +81,13 @@ struct VESSStatTile: View {
     init(title: LocalizedStringResource, phrase: String, numbers: [String], spokenValue: Text? = nil, caption: Text? = nil) {
         self.init(title: title, value: Text(verbatim: phrase), spokenValue: spokenValue, caption: caption)
         self.phrase = (phrase, numbers)
+    }
+
+    /// This tile with its value's digits rolling as `value` changes.
+    func rolling(_ value: some Hashable) -> Self {
+        var tile = self
+        tile.rollValue = AnyHashable(value)
+        return tile
     }
 
     /// This tile with `isInline` set.
@@ -137,11 +147,16 @@ struct VESSStatTile: View {
             if let phrase {
                 VESSNumberWithUnit(phrase.text, numbers: phrase.numbers, style: .statValue)
             } else {
-                value
+                let text = value
                     .vessTextStyle(.statValue)
                     .foregroundStyle(VESSColor.text)
                     .lineLimit(1)
                     .minimumScaleFactor(fits ? 1 : 0.7)
+                if let rollValue {
+                    text.vessNumericText(value: rollValue)
+                } else {
+                    text
+                }
             }
             if let caption {
                 caption
