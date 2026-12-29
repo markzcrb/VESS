@@ -884,6 +884,7 @@ struct DrinkLogRow: View {
     var value: Value = .volume
 
     @Environment(\.vessRowStyle) private var rowStyle
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         // The standard row: the drink's icon, its name, the time (and what
@@ -891,9 +892,13 @@ struct DrinkLogRow: View {
         VESSRow(title: Text(verbatim: log.drinkName), subtitle: subtitle) {
             // The screen's one data hue: water here, caffeine on Caffeine.
             // The standard row icon: every drink's symbol scaled into the
-            // same square, one column, centred on the name and time.
-            VESSRowIcon(systemImage: log.drinkType.symbol,
-                        tint: value == .caffeine ? VESSColor.carbs : VESSColor.water)
+            // same square, one column, centred on the name and time. A card
+            // (Today's drinks) drops it at accessibility sizes, like the
+            // diary, so the name keeps the width.
+            if !(rowStyle == .cards && dynamicTypeSize.isAccessibilitySize) {
+                VESSRowIcon(systemImage: log.drinkType.symbol,
+                            tint: value == .caffeine ? VESSColor.carbs : VESSColor.water)
+            }
         } trailing: {
             if rowStyle == .cards {
                 // On a card (Today's drinks): the diary's value, number
