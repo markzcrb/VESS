@@ -213,6 +213,7 @@ struct ProfileView: View {
         case "supplements": path.append(ProfileRoute.supplements)
         case "habits": path.append(ProfileRoute.habits)
         case "weight": path.append(ProfileRoute.weight)
+        case "fuel": path.append(FuelRoute.fuel)
         case "energy": path.append(FuelRoute.energy)
         case "caffeine": path.append(HydrationRoute.caffeine(day: AppClock.now))
         default: break
