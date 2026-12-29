@@ -110,6 +110,8 @@ struct VESSChartCard<Accessory: View>: View {
     /// One sentence for VoiceOver: what the chart shows.
     let summary: Text
     let headline: (VESSChartPoint?) -> VESSChartHeadline
+    /// The chart element's identifier, for UI tests.
+    var chartIdentifier: String?
     /// Beside the title: a period, or a chevron to the details.
     @ViewBuilder var accessory: () -> Accessory
 
@@ -265,6 +267,8 @@ struct VESSChartCard<Accessory: View>: View {
                     Rectangle()
                         .scaleEffect(x: series.style == .bars || reduceMotion || shown ? 1 : 0, anchor: .leading)
                         .padding(.vertical, -VESSSpacing.huge)
+                        // Room for a dot on the first or last value.
+                        .padding(.horizontal, -VESSSpacing.sm)
                 }
                 .opacity(reduceMotion && !shown ? 0 : 1)
         }
@@ -279,6 +283,7 @@ struct VESSChartCard<Accessory: View>: View {
             summary
                 .accessibilityValue(selected.map { spoken($0) } ?? Text(verbatim: ""))
                 .accessibilityAdjustableAction(adjust)
+                .accessibilityIdentifier(chartIdentifier ?? "")
         }
     }
 
@@ -409,8 +414,9 @@ struct VESSChartCard<Accessory: View>: View {
 }
 
 extension VESSChartCard where Accessory == EmptyView {
-    init(title: Text, hue: Color, series: VESSChartSeries, summary: Text, headline: @escaping (VESSChartPoint?) -> VESSChartHeadline) {
-        self.init(title: title, hue: hue, series: series, summary: summary, headline: headline) { EmptyView() }
+    init(title: Text, hue: Color, series: VESSChartSeries, summary: Text, chartIdentifier: String? = nil,
+         headline: @escaping (VESSChartPoint?) -> VESSChartHeadline) {
+        self.init(title: title, hue: hue, series: series, summary: summary, headline: headline, chartIdentifier: chartIdentifier) { EmptyView() }
     }
 }
 
