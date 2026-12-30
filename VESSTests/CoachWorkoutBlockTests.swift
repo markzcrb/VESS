@@ -33,7 +33,7 @@ struct CoachWorkoutBlockTests {
     func consentBumped() {
         #expect(AIProcessor.consentVersion(for: .coach) == 103)
         #expect(AIConsentRules.isGranted(storedVersion: 102, current: AIProcessor.consentVersion(for: .coach)) == false)
-        #expect(AIProcessor.consentVersion(for: .photo) == 101)
+        #expect(AIProcessor.consentVersion(for: .photo) == 102)
         #expect(AIProcessor.consentVersion(for: .chef) == 101)
     }
 

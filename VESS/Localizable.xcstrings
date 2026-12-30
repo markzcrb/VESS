@@ -1,6 +1,49 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Scan receipt" : {
+
+    },
+    "Scanning a receipt needs an account. Your pantry stays on this iPhone." : {
+
+    },
+    "Take a photo of a grocery receipt. Food and drink items come back for you to check; prices and payment details are left out." : {
+
+    },
+    "Choose photo" : {
+
+    },
+    "Reading the receipt…" : {
+
+    },
+    "Check the items. Only the ones ticked are added." : {
+
+    },
+    "No food items found on this receipt." : {
+
+    },
+    "Add %lld items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Keep items" : {
 
     },
@@ -2627,7 +2670,7 @@
     "a pack" : {
 
     },
-    "A photo of a meal or a menu, made smaller and without location or other details from the camera." : {
+    "A photo of a meal, a menu or a grocery receipt, made smaller and without location or other details from the camera. From a receipt only food and drink items come back, never prices or payment details." : {
 
     },
     "a pod" : {
@@ -7166,7 +7209,7 @@
     "Only when you create a recipe: your pantry list, the choices you made, your diet, the ingredients you don't eat, your allergies and today's protein gap go to the AI processor once. UMEVA doesn't store them, nutrition is calculated on this iPhone, and the recipe is saved only if you save it." : {
 
     },
-    "Only when you take or pick a photo: the photo, made smaller and without location or camera details, goes to the AI processor once. UMEVA doesn't store it, and nothing is logged until you confirm." : {
+    "Only when you take or pick a photo of a meal, a menu or a grocery receipt: the photo, made smaller and without location or camera details, goes to the AI processor once. UMEVA doesn't store it. From a receipt only food and drink items come back, never prices or payment details. Nothing is logged or added to your pantry until you confirm." : {
 
     },
     "Only you see this" : {
@@ -7425,7 +7468,7 @@
     "Photo and menu estimates · %@" : {
 
     },
-    "Photo and menu estimates use AI." : {
+    "Meal, menu and receipt photos use AI." : {
 
     },
     "Photo estimates" : {
@@ -8092,7 +8135,7 @@
     "Sending…" : {
 
     },
-    "Sends the photo you take or pick." : {
+    "Sends the photo you take or pick: a meal, a menu or a receipt." : {
 
     },
     "Sends your pantry list, diet and avoid list and these choices to %@ through UMEVA's server. Nothing else from your log. You review the recipe before it's saved." : {

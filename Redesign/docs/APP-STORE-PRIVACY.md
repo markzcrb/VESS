@@ -49,6 +49,16 @@ Everything UMEVA stores (profile, food log, drinks, workouts, pantry, plans, sup
 >
 > **Cycle tracking.** Off unless you turn it on. Cycle days stay on your iPhone and are never shared with Apple Health. They're sent nowhere, except that Coach receives your current cycle day and the next estimated window with a question if you turn on Share cycle with Coach (off by default). You can export them with Export my data and remove them with Delete cycle data or Delete all data.
 
+## Receipt scanning (Pantry › Scan receipt, polish round Wave 5): changes needed
+
+Receipt scanning sends a photo of a grocery receipt once through `receipt-scan` (UMEVA's server) to the AI processor, under the photo consent (now version 102, so everyone is asked again) and the shared photo daily limit (`ai_usage` kind `photo`). Only food and drink items come back (name, quantity, unit); the server drops price, total, tax, payment, loyalty and similar lines and logs only counts and status. The photo is not stored or logged, on the server or on the iPhone. Found items go into the pantry only after the user reviews them and taps Add.
+
+- **App Store privacy label:** no new data type. **User Content › Photos or Videos** already covers it: update its description to "a photo of a meal, a menu or a grocery receipt". Linked to the user: **Yes** (sent with the signed-in request, as for photo estimates). Tracking: **No**. Purpose: **App Functionality**. Not retained. A receipt can show a card's last digits, a loyalty number or the store; these are in the photo sent for processing, but UMEVA neither asks for nor keeps them, so no Financial Info or Location type is added. Mention this in the policy (below).
+- **Privacy policy (umeva.app/privacy), Photo estimates paragraph:** replace "When you take or pick a photo of a meal or a menu" with "When you take or pick a photo of a meal, a menu or a grocery receipt", and add: "From a receipt, only the food and drink items on it come back (name, quantity and unit). A receipt may also show prices, payment details, a loyalty number or the store; UMEVA doesn't ask for them, they're not returned, and the photo isn't stored. Nothing is added to your pantry until you check the items and confirm."
+- **Third-party processor line:** "for Coach answers, photo, menu and receipt scans and AI Chef recipes".
+- **Consent section:** photo: "a photo of a meal, a menu or a grocery receipt".
+- **Review notes:** Pantry › Scan receipt uses the same consent and the same daily photo limit as photo estimates.
+
 ## Consent (guideline 5.1.2(i))
 - Before the first Coach question, the first photo estimate and the first AI Chef recipe, a one-time sheet says what is sent (Coach: the question, the conversation and the summary listed in `CoachDisclosure`; photo: a photo of a meal or a menu; AI Chef: the pantry list, the recipe choices, diet, avoid list, allergies and today's protein gap), to whom ("Anthropic Claude, through UMEVA's server"), and that "UMEVA doesn't store it. Anthropic processes it under its API terms." Buttons: Allow / Not now. Not now sends nothing.
 - Consent is stored per feature and per processor (consent version). Switching provider bumps the version, so the sheet is shown again.

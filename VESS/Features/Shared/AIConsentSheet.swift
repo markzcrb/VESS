@@ -123,7 +123,7 @@ struct AIConsentSheet: View {
     private var title: LocalizedStringResource {
         switch feature {
         case .coach: "Coach answers with AI."
-        case .photo: "Photo and menu estimates use AI."
+        case .photo: "Meal, menu and receipt photos use AI."
         case .chef: "AI Chef writes recipes with AI."
         }
     }
@@ -134,7 +134,7 @@ struct AIConsentSheet: View {
             // Built from `CoachDisclosure`, which a test keeps equal to what is sent.
             Text("Your question, the conversation so far, and a summary made on this iPhone: \(CoachDisclosure.summary()). Nothing else from your log.")
         case .photo:
-            Text("A photo of a meal or a menu, made smaller and without location or other details from the camera.")
+            Text("A photo of a meal, a menu or a grocery receipt, made smaller and without location or other details from the camera. From a receipt only food and drink items come back, never prices or payment details.")
         case .chef:
             Text("Your pantry list (names, and which to use soon), your choices for the recipe, your diet, the ingredients you don't eat, your allergies, and today's protein gap. Nothing else from your log. Nutrition is worked out on this iPhone, not by the AI.")
         }
