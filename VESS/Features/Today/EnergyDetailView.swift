@@ -78,12 +78,14 @@ struct EnergyDetailView: View {
                         value: hasEnergy ? "\(Int((share * 100).rounded()))" : "—",
                         unit: hasEnergy ? "%" : nil,
                         label: "Energy",
-                        // Nothing logged: the target alone, not "0 of 2 400 kcal".
+                        // Nothing logged: the target alone, not "0 of 2 400 kcal",
+                        // on its own line so neither is cut inside the ring.
                         sublabel: hasEnergy
                             ? Text("\(VESSFormat.calories(consumed)) of \(VESSFormat.calories(target))\u{00A0}kcal")
-                            : Text("Nothing logged · \(VESSFormat.calories(target))\u{00A0}kcal target"),
+                            : Text("Nothing logged"),
                         progress: min(share, 1),
                         metric: .energy,
+                        sublabelDetail: hasEnergy ? nil : Text("\(VESSFormat.calories(target))\u{00A0}kcal target"),
                         layout: .centered,
                         day: day
                     )

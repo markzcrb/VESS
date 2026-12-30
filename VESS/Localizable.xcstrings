@@ -698,6 +698,9 @@
         }
       }
     },
+    "%@ kcal target" : {
+
+    },
     "%@ kilocalories" : {
 
     },
@@ -6774,9 +6777,6 @@
 
     },
     "Nothing logged" : {
-
-    },
-    "Nothing logged · %@ kcal target" : {
 
     },
     "Nothing logged for %@ yet. Add it when you're ready." : {
