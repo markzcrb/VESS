@@ -109,7 +109,7 @@ struct VESSSheetHeader: View {
             VESSSheetCloseButton(action: action)
                 .accessibilityIdentifier("sheet.close")
         case .back(let action):
-            VESSIconButton(systemImage: "chevron.left", label: "Back", action: action)
+            VESSIconButton(systemImage: "chevron.left", label: "Back", variant: .glass, action: action)
                 .accessibilityIdentifier("sheet.back")
         case .action(let view):
             view
@@ -413,7 +413,8 @@ private enum VESSWindowControls {
         || UIDevice.current.model.hasPrefix("iPad")
 }
 
-/// The one ✕ for sheets: the Add sheet's circle, glyph and weight, a 44 pt
+/// The one ✕ for sheets: a glass circle (material below iOS 26, like the
+/// system back button on pushed screens), the Add sheet's glyph and weight, a 44 pt
 /// target, and it stops growing at accessibility sizes like the header it
 /// sits in. In a toolbar, hide the item's shared glass background
 /// (`.vessSharedBackgroundHidden()`) so it isn't drawn twice.
@@ -422,7 +423,7 @@ struct VESSSheetCloseButton: View {
     let action: () -> Void
 
     var body: some View {
-        VESSIconButton(systemImage: "xmark", label: label, action: action)
+        VESSIconButton(systemImage: "xmark", label: label, variant: .glass, action: action)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
