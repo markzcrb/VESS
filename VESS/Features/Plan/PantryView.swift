@@ -114,23 +114,18 @@ struct PantryView: View {
                 .padding(.top, VESSSpacing.xs)
             }
 
-            if !overview.useSoon.isEmpty {
-                section(
-                    title: Text("Use soon · ^[\(overview.useSoon.count) item](inflect: true)"),
-                    items: overview.useSoon,
-                    showsLocation: true,
-                    now: now
-                )
-            }
+            // Each item its own card under a sentence-case header
+            // (`settings-rows.png`); sections `headerAbove` apart.
+            VStack(alignment: .leading, spacing: VESSRowCard.headerAbove) {
+                if !overview.useSoon.isEmpty {
+                    section(title: "Use soon", items: overview.useSoon, showsLocation: true, now: now)
+                }
 
-            ForEach(overview.groups, id: \.location) { group in
-                section(
-                    title: Text("\(Text(group.location.title)) · \(group.items.count)"),
-                    items: group.items,
-                    showsLocation: false,
-                    now: now
-                )
+                ForEach(overview.groups, id: \.location) { group in
+                    section(title: group.location.title, items: group.items, showsLocation: false, now: now)
+                }
             }
+            .vessRowStyle(.cards)
 
             // Away from Add item and Scan barcode, at the end of the list;
             // styled as Edit entry's "Delete entry".
@@ -146,28 +141,21 @@ struct PantryView: View {
         }
     }
 
-    private func section(title: Text, items: [InventoryItem], showsLocation: Bool, now: Date) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            title
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
-                .accessibilityAddTraits(.isHeader)
+    private func section(title: LocalizedStringResource, items: [InventoryItem], showsLocation: Bool, now: Date) -> some View {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+            VESSSectionHeader(title: title)
             VESSRowGroup {
                 ForEach(items) { item in
                     VESSSwipeActions(onTap: { openedItem = item.id }, actions: [.delete { delete(item) }]) {
-                        VESSRow(
+                        VESSListRow(
                             title: Text(item.name),
-                            subtitle: showsLocation ? item.placeAndQuantity : Text(item.quantityText)
-                        ) {
-                            pantryExpiryText(for: item, now: now, calendar: calendar)
-                                .vessTextStyle(.bodyM)
-                                .foregroundStyle(VESSColor.secondaryText)
-                        }
+                            subtitle: showsLocation ? item.placeAndQuantity : Text(item.quantityText),
+                            value: pantryExpiryText(for: item, now: now, calendar: calendar)
+                        )
                     }
                     .accessibilityIdentifier("pantry.\(item.name)")
                 }
             }
-            .vessHairlineBottom()
         }
     }
 
