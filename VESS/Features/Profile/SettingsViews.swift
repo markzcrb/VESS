@@ -12,7 +12,7 @@ struct AppleHealthView: View {
     var body: some View {
         let stepsTarget = store.profile?.dailyStepsTarget ?? UserProfile.defaultStepsTarget
 
-        ProfilePage(title: "Apple Health") {
+        ProfilePage(title: "Apple Health", rowStyle: .cards) {
             ProfileIntro(title: "Read-only, on your terms.", text: "UMEVA reads movement, sleep, heart and body data from Apple Health to show it in Activity, Today, Health and You. It never writes to Health.")
 
             VESSRowGroup {
@@ -219,9 +219,7 @@ struct PrivacyView: View {
                 fact("Reminders", "Scheduled on this iPhone, never on a server.")
                 fact("Nothing else", "No analytics and no ads. An account only if you use Coach, photo estimates or AI Chef.")
             }
-            .vessHairlineBottom()
-            // An explanatory table, not settings: stays hairline.
-            .vessRowStyle(.hairline)
+            // One card per fact, as the rest of the page.
 
             VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "AI features")
@@ -238,7 +236,6 @@ struct PrivacyView: View {
             }
             .sheet(item: $asking) { feature in
                 AIConsentSheet(feature: feature, onAllow: {})
-                    .vessRowStyle(.hairline)
             }
 
             VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {

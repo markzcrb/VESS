@@ -250,7 +250,7 @@ struct SourcesView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ProfilePage(title: "Sources and methods") {
+            ProfilePage(title: "Sources and methods", rowStyle: .cards) {
                 ProfileIntro(title: "Where the numbers come from.",
                              text: "Only what UMEVA uses. Rows with a source open its official page.")
                 ForEach(SourcesCatalog.sections) { section in
