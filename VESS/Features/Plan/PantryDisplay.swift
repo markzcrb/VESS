@@ -56,8 +56,8 @@ extension ExpiryPreset {
     }
 }
 
-/// The unit beside a pantry quantity: a menu in a field-height capsule
-/// (Add to pantry, Scan receipt's review).
+/// The unit beside a pantry quantity: a menu in the fields' glass capsule
+/// (Add to pantry, the grocery item, Scan receipt's review).
 struct PantryUnitMenu: View {
     @Binding var unit: QuantityUnit
     var units: [QuantityUnit] = PantryUnitMenu.units
@@ -120,8 +120,8 @@ struct StorageLocationMenu: View {
     }
 }
 
-/// The pantry menus' label: the value and an up-down chevron in a
-/// field-height rounded rectangle.
+/// The pantry menus' label: the value and an up-down chevron in the text
+/// fields' glass capsule (`vessInputSurface`), at their height.
 private struct PantryMenuLabel<Title: View>: View {
     let height: CGFloat
     /// Full width, the title leading and wrapping to two lines.
@@ -141,8 +141,7 @@ private struct PantryMenuLabel<Title: View>: View {
         .padding(.horizontal, VESSSpacing.md)
         .padding(.vertical, fillsWidth ? VESSSpacing.xxs : 0)
         .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: height, alignment: .leading)
-        .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous).strokeBorder(VESSColor.divider))
+        .vessInputSurface(in: Capsule())
     }
 }
 
