@@ -176,6 +176,24 @@ nonisolated struct AIMockTransport: HTTPTransport {
                 "remaining": 9,
             ])
         }
+        // A supermarket receipt: food and drink lines only (DATA.md: pescatarian, nut-free).
+        if path.hasSuffix("/receipt-scan") {
+            if scenario == .empty { return reply(200, ["items": [Any](), "remaining": 8]) }
+            func item(_ name: String, _ quantity: Double?, _ unit: String?) -> [String: Any] {
+                var item: [String: Any] = ["name": name]
+                if let quantity { item["quantity"] = quantity }
+                if let unit { item["unit"] = unit }
+                return item
+            }
+            return reply(200, [
+                "items": [
+                    item("Greek yoghurt", 2, "piece"), item("Salmon fillets", 400, "g"), item("Baby spinach", 1, "pack"),
+                    item("Oat milk", 1, "l"), item("Cherry tomatoes", 250, "g"), item("Sourdough bread", 1, "piece"),
+                    item("Bananas", nil, nil), item("", 1, "piece"),
+                ],
+                "remaining": 8,
+            ])
+        }
         if path.hasSuffix("/food-photo") {
             if scenario == .empty {
                 return reply(200, ["items": [Any](), "note": "No food visible.", "remaining": 8, "estimated": true])

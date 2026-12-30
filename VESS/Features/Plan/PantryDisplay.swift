@@ -56,6 +56,38 @@ extension ExpiryPreset {
     }
 }
 
+/// The unit beside a pantry quantity: a menu in a field-height capsule
+/// (Add to pantry, Scan receipt's review).
+struct PantryUnitMenu: View {
+    @Binding var unit: QuantityUnit
+    var units: [QuantityUnit] = PantryUnitMenu.units
+
+    static let units: [QuantityUnit] = [.piece, .gram, .kilogram, .milliliter, .liter, .pack]
+
+    var body: some View {
+        Menu {
+            Picker("Unit", selection: $unit) {
+                ForEach(units, id: \.self) { unit in
+                    Text(unit.abbreviation).tag(unit)
+                }
+            }
+        } label: {
+            HStack(spacing: VESSSpacing.xxs) {
+                Text(unit.abbreviation)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+            }
+            .vessTextStyle(.bodyM)
+            .foregroundStyle(VESSColor.text)
+            .padding(.horizontal, VESSSpacing.md)
+            .frame(minHeight: VESSHitTarget.control)
+            .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous).strokeBorder(VESSColor.divider))
+        }
+        .accessibilityLabel(Text("Unit: \(Text(unit.abbreviation))"))
+    }
+}
+
 /// STORED IN: one chip per location.
 struct StorageLocationChips: View {
     @Binding var location: StorageLocation

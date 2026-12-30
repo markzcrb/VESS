@@ -55,26 +55,7 @@ struct AddPantryItemSheet: View {
                         VESSTextField("Quantity", text: $quantityText)
                             .keyboardType(.decimalPad)
                             .accessibilityIdentifier("pantryAdd.quantity")
-                        Menu {
-                            Picker("Unit", selection: $unit) {
-                                ForEach(units, id: \.self) { unit in
-                                    Text(unit.abbreviation).tag(unit)
-                                }
-                            }
-                        } label: {
-                            HStack(spacing: VESSSpacing.xxs) {
-                                Text(unit.abbreviation)
-                                Image(systemName: "chevron.up.chevron.down")
-                                    .font(.caption.weight(.semibold))
-                            }
-                            .vessTextStyle(.bodyM)
-                            .foregroundStyle(VESSColor.text)
-                            .padding(.horizontal, VESSSpacing.md)
-                            .frame(minHeight: VESSHitTarget.control)
-                            .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous).strokeBorder(VESSColor.divider))
-                        }
-                        .accessibilityLabel(Text("Unit: \(Text(unit.abbreviation))"))
+                        PantryUnitMenu(unit: $unit, units: units)
                     }
 
                     VStack(alignment: .leading, spacing: VESSSpacing.md) {

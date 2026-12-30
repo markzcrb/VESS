@@ -14,6 +14,7 @@ struct PantryView: View {
     @State private var showScanner = false
     @State private var scanned: Food?
     @State private var confirmsRemoveAll = false
+    @State private var showReceipt = false
 
     private let calendar = Calendar.current
 
@@ -55,9 +56,15 @@ struct PantryView: View {
         #if DEBUG
         // `-capturePantry bottom|confirm|undo`: the end of the list with
         // Remove all, its confirmation, or its Undo (after the splash, as
-        // the toast lasts 4 s), for captures.
+        // the toast lasts 4 s), for captures. `-captureReceiptReview`
+        // opens Scan receipt's review with the mock's items.
         .defaultScrollAnchor(Self.captureMode == "bottom" ? .bottom : nil)
         .task {
+            if ProcessInfo.processInfo.arguments.contains("-captureReceiptReview") {
+                try? await Task.sleep(for: .seconds(5))
+                showReceipt = true
+                return
+            }
             switch Self.captureMode {
             case "confirm": confirmsRemoveAll = true
             case "undo":
@@ -70,6 +77,7 @@ struct PantryView: View {
         .sheet(item: $addRequest) { request in
             AddPantryItemSheet(product: request.product)
         }
+        .sheet(isPresented: $showReceipt) { ReceiptScanSheet() }
         .fullScreenCover(isPresented: $showScanner, onDismiss: {
             // A scanned product opens Add with its name filled in.
             if let scanned { addRequest = AddPantryRequest(product: scanned) }
@@ -227,6 +235,9 @@ struct PantryView: View {
         Button("Scan barcode") { showScanner = true }
             .buttonStyle(.vessSecondary)
             .accessibilityIdentifier("pantry.scan")
+        Button("Scan receipt") { showReceipt = true }
+            .buttonStyle(.vessSecondary)
+            .accessibilityIdentifier("pantry.scanReceipt")
     }
 }
 
