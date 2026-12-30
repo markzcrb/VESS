@@ -23,7 +23,7 @@ struct TodayHeader: View {
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             if let onCoach {
-                VESSIconButton(systemImage: "bubble.left", label: "Coach", action: onCoach)
+                VESSIconButton(systemImage: "bubble.left", label: "Coach", variant: .glass, action: onCoach)
             }
         }
     }
