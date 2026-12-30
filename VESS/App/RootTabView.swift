@@ -48,8 +48,8 @@ struct RootTabView: View {
     /// `-captureSheet number|confirm|consent|signin|code|codeError`: a small floating sheet over Today.
     /// With `-uiTesting` also `country` (Where you shop's country picker),
     /// `productCheck` (the demo product's check; `-captureProductCheckScrolled`),
-    /// `supplement` (the supplement editor)
-    /// and `addIngredient`.
+    /// `supplement` (the supplement editor), `addIngredient`
+    /// and `cycleDay` (Log a cycle day).
     private static var captureSheet: String? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-captureSheet"), index + 1 < arguments.count else { return nil }
@@ -313,6 +313,9 @@ struct RootTabView: View {
             // fills the search). Nothing is added.
             case "addIngredient" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
                 AddIngredientSheet { _ in }
+            // Log a cycle day for today, down to its multiline note.
+            case "cycleDay" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
+                CycleDaySheet(date: AppClock.now)
             default:
                 NumberEditSheet(title: "Calories", unit: "kcal", value: 2250, range: 1200...6000, step: 50) { _ in }
             }
