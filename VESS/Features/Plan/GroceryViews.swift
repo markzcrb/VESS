@@ -172,6 +172,8 @@ struct GroceryContent: View {
                     Text("For ^[\(list.plannedMealCount) planned meal](inflect: true) through Sunday")
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
+                        // Wraps at accessibility sizes instead of ending in "…".
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if prices.needsSignIn, !list.toBuy.isEmpty {
                     PriceSignInLine()
