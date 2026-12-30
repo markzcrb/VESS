@@ -26,8 +26,10 @@ struct StrengthTemplateEditor: View {
                                   prompt: Text("Upper body"))
                         .accessibilityIdentifier("strength.template.name")
 
-                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                    VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                        // The card-row header, over the exercise cards.
                         VESSSectionHeader(title: "Exercises")
+                            .vessRowStyle(.cards)
                         if exercises.isEmpty {
                             Text("Add the exercises you do in this workout, and how many sets of each.")
                                 .vessTextStyle(.bodyS)
@@ -40,7 +42,8 @@ struct StrengthTemplateEditor: View {
                                     exerciseRow(index)
                                 }
                             }
-                            .vessHairlineBottom()
+                            // One card per exercise on the sheet's card surface.
+                            .vessRowStyle(.cards, onCardSurface: true)
                         }
                     }
 
@@ -108,6 +111,7 @@ struct StrengthTemplateEditor: View {
         }
         .padding(.vertical, VESSSpacing.xs)
         .frame(minHeight: VESSSize.rowHeight)
+        .vessRowCardInsets(hasSubtitle: true)
     }
 
     private func save() {

@@ -221,7 +221,7 @@ struct StrengthExerciseDetailView: View {
     // MARK: Records and history
 
     private func recordsSection(_ records: ExerciseRecords, display: StrengthDisplay) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Records")
             if records.isEmpty {
                 Text("No weighted sets yet, so there are no bests to show.")
@@ -239,9 +239,10 @@ struct StrengthExerciseDetailView: View {
                         recordRow("Best set volume", volume, value: display.estimate(volume.valueKg), display: display, id: "volume")
                     }
                 }
-                .vessHairlineBottom()
             }
         }
+        // One card per record; on the sheet's card surface when in a sheet.
+        .vessRowStyle(.cards, onCardSurface: inSheet)
         .accessibilityIdentifier("strength.detail.records")
     }
 
@@ -255,7 +256,7 @@ struct StrengthExerciseDetailView: View {
     }
 
     private func historySection(_ records: [ExerciseSessionRecord], display: StrengthDisplay) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "History")
             VESSRowGroup {
                 ForEach(Array(records.reversed().enumerated()), id: \.element.id) { offset, record in
@@ -263,8 +264,9 @@ struct StrengthExerciseDetailView: View {
                         .accessibilityIdentifier("strength.detail.history.\(offset)")
                 }
             }
-            .vessHairlineBottom()
         }
+        // One card per session.
+        .vessRowStyle(.cards, onCardSurface: inSheet)
     }
 
     private func historyRow(_ record: ExerciseSessionRecord, display: StrengthDisplay) -> some View {

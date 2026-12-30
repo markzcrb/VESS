@@ -156,7 +156,7 @@ struct StrengthStatsView: View {
     @ViewBuilder
     private func recordsSection(_ records: [PersonalRecord], display: StrengthDisplay) -> some View {
         if !records.isEmpty {
-            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "New estimated bests")
                 VESSRowGroup {
                     ForEach(Array(records.enumerated()), id: \.element.exerciseId) { offset, record in
@@ -169,8 +169,9 @@ struct StrengthStatsView: View {
                         .accessibilityIdentifier("strength.stats.record.\(offset)")
                     }
                 }
-                .vessHairlineBottom()
             }
+            // One card per record.
+            .vessRowStyle(.cards)
             .accessibilityIdentifier("strength.stats.records")
         }
     }
