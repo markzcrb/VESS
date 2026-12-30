@@ -97,7 +97,7 @@ struct QuickSetupView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
 
-                VESSTextField("What should we call you?", text: $draft.name, prompt: Text("Optional"), sentenceCaseTitle: true)
+                VESSTextField("What should we call you?", text: $draft.name, prompt: "Optional", sentenceCaseTitle: true)
                     .textContentType(.givenName)
                     .accessibilityIdentifier("quickSetup.name")
 

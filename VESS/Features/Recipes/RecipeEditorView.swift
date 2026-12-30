@@ -65,7 +65,7 @@ struct RecipeEditorView: View {
                 VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                     photoBox
 
-                    VESSTextField("Name", text: $name, prompt: Text("Recipe name"))
+                    VESSTextField("Name", text: $name, prompt: "Recipe name")
                         .accessibilityIdentifier("editor.name")
 
                     VStack(alignment: .leading, spacing: VESSSpacing.sm) {

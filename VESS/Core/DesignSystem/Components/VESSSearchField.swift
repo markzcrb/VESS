@@ -36,7 +36,7 @@ struct VESSSearchField<Accessory: View>: View {
                 .accessibilityHidden(true)
             // The placeholder is drawn here: the system one is under 4.5:1,
             // and a custom prompt loses the scaled font at large sizes.
-            TextField(String(localized: prompt), text: $text, prompt: Text(verbatim: ""))
+            TextField(text: $text, prompt: Text(verbatim: "")) { Text(prompt) }
                 .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.text)
                 .background(alignment: .leading) {

@@ -25,7 +25,7 @@ struct BarcodeLookupView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                VESSTextField("Barcode", text: $code, prompt: Text("8 to 14 digits"))
+                VESSTextField("Barcode", text: $code, prompt: "8 to 14 digits")
                     .keyboardType(.numberPad)
                     .accessibilityIdentifier("barcode.code")
 

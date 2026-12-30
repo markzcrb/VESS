@@ -12,7 +12,9 @@ import UIKit
 struct VESSTextField: View {
     let title: LocalizedStringKey
     @Binding var text: String
-    var prompt: Text?
+    /// Example text in the empty field, drawn in `tertiaryText` (the
+    /// system placeholder grey is under 4.5:1 on the capsule).
+    var prompt: LocalizedStringResource?
     var unit: LocalizedStringKey?
     /// A calm, amber message below the field, such as "Add calories to save."
     var error: Text?
@@ -53,7 +55,7 @@ struct VESSTextField: View {
     init(
         _ title: LocalizedStringKey,
         text: Binding<String>,
-        prompt: Text? = nil,
+        prompt: LocalizedStringResource? = nil,
         unit: LocalizedStringKey? = nil,
         error: Text? = nil,
         titleInside: Bool = false,
@@ -91,8 +93,9 @@ struct VESSTextField: View {
             }
 
             HStack(spacing: VESSSpacing.xs) {
-                // No placeholder unless given: the label above already names the field.
-                TextField(title, text: $text, prompt: prompt ?? Text(verbatim: ""))
+                // No system placeholder: the prompt (or the title inside)
+                // is drawn below, at a readable contrast.
+                TextField(title, text: $text, prompt: Text(verbatim: ""))
                     .focused($isFocused)
                     // Return ends editing (number pads get "Done" instead).
                     .submitLabel(submitLabel)
@@ -102,7 +105,13 @@ struct VESSTextField: View {
                     .accessibilityLabel(Text(title))
                     // Drawn, not a system placeholder: that one is under 4.5:1.
                     .background(alignment: .leading) {
-                        if (titleInside || isCapsule) && text.isEmpty {
+                        if let prompt, text.isEmpty {
+                            Text(prompt)
+                                .font(.body)
+                                .foregroundStyle(VESSColor.tertiaryText)
+                                .lineLimit(1)
+                                .accessibilityHidden(true)
+                        } else if (titleInside || isCapsule) && text.isEmpty {
                             Text(title)
                                 .vessTextStyle(.bodyM)
                                 .foregroundStyle(isCapsule ? VESSColor.secondaryText : VESSColor.tertiaryText)
@@ -130,7 +139,8 @@ struct VESSTextField: View {
             .onChange(of: isFocused) { _, focused in
                 if focused { onFocus?() }
             }
-            .accessibilityHint(error ?? Text(verbatim: ""))
+            // The drawn prompt is hidden, so VoiceOver hears it as a hint.
+            .accessibilityHint(error ?? prompt.map { Text($0) } ?? Text(verbatim: ""))
 
             if let error {
                 error

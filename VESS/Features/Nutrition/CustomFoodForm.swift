@@ -31,10 +31,10 @@ struct CustomFoodForm: View {
                     .foregroundStyle(VESSColor.text)
                     .fixedSize(horizontal: false, vertical: true)
 
-                VESSTextField("Name", text: $name, prompt: Text("For example, overnight oats"))
+                VESSTextField("Name", text: $name, prompt: "For example, overnight oats")
                     .textInputAutocapitalization(.sentences)
                     .accessibilityIdentifier("customFood.name")
-                VESSTextField("Brand", text: $brand, prompt: Text("Optional"))
+                VESSTextField("Brand", text: $brand, prompt: "Optional")
                 if let barcode {
                     VESSRowGroup {
                         VESSListRow(title: Text("Barcode"), value: Text(verbatim: barcode), showsChevron: false)

@@ -23,7 +23,7 @@ struct StrengthTemplateEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: VESSSpacing.section) {
                     VESSTextField("Name", text: Binding(get: { name }, set: { name = InputLimits.clamp($0, to: InputLimits.itemName) }),
-                                  prompt: Text("Upper body"))
+                                  prompt: "Upper body")
                         .accessibilityIdentifier("strength.template.name")
 
                     VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {

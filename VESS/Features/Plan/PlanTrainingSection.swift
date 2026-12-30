@@ -340,7 +340,7 @@ struct TrainingWeekEditor: View {
                 }
             }
             if choice == .activity {
-                VESSTextField("Activity", text: nameBinding(weekday), prompt: Text("Easy walk"))
+                VESSTextField("Activity", text: nameBinding(weekday), prompt: "Easy walk")
                     .accessibilityIdentifier("plan.training.name.\(weekday)")
                 VESSTextField("Minutes", text: minutesBinding(weekday), unit: "min")
                     .keyboardType(.numberPad)

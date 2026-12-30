@@ -254,7 +254,7 @@ struct RestrictionsStep: View {
                         }
                     }
                 }
-                VESSTextField("Other", text: $draft.otherRestriction, prompt: Text("Anything else, optional"), sentenceCaseTitle: true)
+                VESSTextField("Other", text: $draft.otherRestriction, prompt: "Anything else, optional", sentenceCaseTitle: true)
             }
         }
     }
