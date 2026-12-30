@@ -49,13 +49,11 @@ struct CustomFoodForm: View {
                             VESSTextField("Amount", text: $basisAmount)
                                 .keyboardType(.decimalPad)
                         }
-                        Picker("Unit", selection: $basisUnit) {
-                            ForEach(units, id: \.self) { unit in
-                                Text(unit == .serving ? "serving" : String(localized: unit.abbreviation)).tag(unit)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                        .frame(minHeight: VESSHitTarget.control)
+                        VESSSegmented(selection: $basisUnit,
+                                      options: units.map { ($0, $0 == .serving ? "serving" : $0.abbreviation) })
+                            .accessibilityElement(children: .contain)
+                            .accessibilityLabel("Unit")
+                            .frame(minHeight: VESSHitTarget.control)
                     }
                 }
 

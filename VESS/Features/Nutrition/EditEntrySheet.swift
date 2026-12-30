@@ -30,13 +30,10 @@ struct EditEntrySheet: View {
                             .vessTextStyle(.secondary)
                     }
 
-                    Picker("Meal", selection: $meal) {
-                        ForEach(MealType.dayOrder) { meal in
-                            Text(meal.title).tag(meal)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("editEntry.meal")
+                    VESSSegmented(selection: $meal, options: MealType.dayOrder.map { ($0, $0.title) })
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel("Meal")
+                        .accessibilityIdentifier("editEntry.meal")
 
                     VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                         VESSTextField(amountTitle, text: $countText, unit: amountUnit)
