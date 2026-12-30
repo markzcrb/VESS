@@ -200,20 +200,7 @@ struct AddIngredientSheet: View {
                 VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                     VESSSearchField(prompt: "Search foods", text: $query) {
                         if DataScannerViewController.isSupported {
-                            // As in the food search: a divider, then the barcode.
-                            Rectangle()
-                                .fill(VESSColor.divider)
-                                .frame(width: 1, height: VESSSpacing.xl)
-                                .accessibilityHidden(true)
-                            Button { showsScanner = true } label: {
-                                Image(systemName: "barcode")
-                                    .foregroundStyle(VESSColor.text)
-                                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                                    .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Scan a barcode")
+                            VESSInputButton(systemImage: "barcode", label: "Scan a barcode") { showsScanner = true }
                         }
                     }
                     .accessibilityIdentifier("ingredient.search")

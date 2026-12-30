@@ -133,62 +133,13 @@ struct FoodSearchHome: View {
     }
 
     private var searchField: some View {
-        HStack(spacing: VESSSpacing.sm) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(VESSColor.secondaryText)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .accessibilityHidden(true)
-            // The placeholder is drawn here: the system one is under 4.5:1,
-            // and a custom prompt loses the scaled font at large sizes.
-            TextField("Search foods or brands", text: $query, prompt: Text(verbatim: ""))
-                .vessTextStyle(.bodyM)
-                .foregroundStyle(VESSColor.text)
-                .background(alignment: .leading) {
-                    if query.isEmpty {
-                        Text("Search foods or brands")
-                            .vessTextStyle(.bodyM)
-                            .foregroundStyle(VESSColor.tertiaryText)
-                            .lineLimit(1)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .focused($isSearchFocused)
-                .submitLabel(.search)
-                .autocorrectionDisabled()
-                .accessibilityIdentifier("foodSearch.query")
-            if !query.isEmpty {
-                Button {
-                    query = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(VESSColor.tertiaryText)
-                        .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear search")
-            }
-            Rectangle()
-                .fill(VESSColor.divider)
-                .frame(width: 1, height: VESSSpacing.xl)
-                .accessibilityHidden(true)
-            Button {
+        VESSSearchField(prompt: "Search foods or brands", text: $query,
+                        isFocused: $isSearchFocused, fieldIdentifier: "foodSearch.query") {
+            VESSInputButton(systemImage: "barcode", label: "Scan a barcode") {
                 showScanner = true
-            } label: {
-                Image(systemName: "barcode")
-                    .foregroundStyle(VESSColor.text)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Scan a barcode")
             .accessibilityIdentifier("foodSearch.barcode")
         }
-        .padding(.leading, VESSSpacing.md)
-        .padding(.trailing, VESSSpacing.xxs)
-        .frame(minHeight: VESSHitTarget.control)
-        .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous).strokeBorder(VESSColor.divider))
     }
 
     // MARK: Idle

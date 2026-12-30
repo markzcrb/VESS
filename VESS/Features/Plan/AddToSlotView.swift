@@ -28,31 +28,7 @@ struct AddToSlotView: View {
             VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                 VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                     VESSSectionHeader(title: "Search")
-                    HStack(spacing: VESSSpacing.sm) {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                            .accessibilityHidden(true)
-                        // Drawn placeholder, as in FoodSearchSheet: a custom
-                        // prompt loses the scaled font at large sizes.
-                        TextField("Search meals and foods", text: $query, prompt: Text(verbatim: ""))
-                            .vessTextStyle(.bodyM)
-                            .background(alignment: .leading) {
-                                if query.isEmpty {
-                                    Text("Search meals and foods")
-                                        .vessTextStyle(.bodyM)
-                                        .foregroundStyle(VESSColor.tertiaryText)
-                                        .lineLimit(1)
-                                        .accessibilityHidden(true)
-                                }
-                            }
-                            .autocorrectionDisabled()
-                            .accessibilityIdentifier("addToSlot.search")
-                    }
-                    .padding(.horizontal, VESSSpacing.md)
-                    .frame(minHeight: VESSHitTarget.control)
-                    .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous).strokeBorder(VESSColor.divider))
+                    VESSSearchField(prompt: "Search meals and foods", text: $query, fieldIdentifier: "addToSlot.search")
                 }
 
                 VESSSegmented(selection: $tab, options: [(.suggested, "Suggested"), (.saved, "Saved"), (.recent, "Recent")])
