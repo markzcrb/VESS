@@ -15,10 +15,15 @@ nonisolated enum AppClock {
     }
 
     #if DEBUG
-    /// Tuesday 6 October 2026, 18:40.
+    /// Tuesday 6 October 2026, 18:40. Captures: `-demoWeekday N` (1 = Sunday
+    /// … 7 = Saturday) moves it to that weekday of the same Sunday-first week.
     static let demoMoment: Date = {
         let components = DateComponents(year: 2026, month: 10, day: 6, hour: 18, minute: 40)
-        return Calendar.current.date(from: components) ?? .now
+        let tuesday = Calendar.current.date(from: components) ?? .now
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-demoWeekday"), index + 1 < arguments.count,
+              let weekday = Int(arguments[index + 1]), (1...7).contains(weekday) else { return tuesday }
+        return Calendar.current.date(byAdding: .day, value: weekday - 3, to: tuesday) ?? tuesday
     }()
 
     private static let demo: Date? = {

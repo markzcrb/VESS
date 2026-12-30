@@ -294,33 +294,48 @@ struct TrainingWeekEditor: View {
         let isTraining = choice != .rest
         let isToday = calendar.component(.weekday, from: AppClock.now) == weekday
         let isLarge = dynamicTypeSize.isAccessibilitySize
-        let layout = isLarge
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.xs))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: VESSSpacing.xs))
+        let label = HStack(spacing: VESSRowCard.iconGap) {
+            // Icons go at accessibility sizes, as on other card rows.
+            if !isLarge {
+                VESSRowIcon(systemImage: Self.symbol(choice), tint: isTraining ? VESSColor.activity : VESSColor.tertiaryText)
+            }
+            // The day name never wraps mid-word; TODAY sits under it. At
+            // accessibility sizes the name has the row to itself and only
+            // truncates if even that is too narrow.
+            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                Text(verbatim: dayName)
+                    .vessTextStyle(.rowCardTitle)
+                    .foregroundStyle(isTraining ? VESSColor.text : VESSColor.secondaryText)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: !isLarge, vertical: false)
+                if isToday {
+                    VESSTag(text: Text("Today"), tone: .accent)
+                }
+            }
+        }
 
         return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            layout {
-                HStack(spacing: VESSRowCard.iconGap) {
-                    // Icons go at accessibility sizes, as on other card rows.
-                    if !isLarge {
-                        VESSRowIcon(systemImage: Self.symbol(choice), tint: isTraining ? VESSColor.activity : VESSColor.tertiaryText)
+            if isLarge {
+                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                    label
+                    menu(weekday, choice: choice, dayName: dayName)
+                }
+            } else {
+                // The pill keeps its full width: when the day and the pill
+                // don't fit side by side, the pill moves under the day.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: VESSSpacing.xs) {
+                        label
+                        Spacer(minLength: 0)
+                        menu(weekday, choice: choice, dayName: dayName)
+                            .fixedSize()
                     }
-                    let nameLayout = isLarge
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.xxs))
-                        : AnyLayout(HStackLayout(spacing: VESSSpacing.xs))
-                    nameLayout {
-                        Text(verbatim: dayName)
-                            .vessTextStyle(.rowCardTitle)
-                            .foregroundStyle(isTraining ? VESSColor.text : VESSColor.secondaryText)
-                        if isToday {
-                            VESSTag(text: Text("Today"), tone: .accent)
-                        }
+                    VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                        label
+                        menu(weekday, choice: choice, dayName: dayName)
+                            .padding(.leading, VESSSize.rowIcon + VESSRowCard.iconGap)
                     }
                 }
-                if !isLarge {
-                    Spacer(minLength: 0)
-                }
-                menu(weekday, choice: choice, dayName: dayName)
             }
             if choice == .activity {
                 VESSTextField("Activity", text: nameBinding(weekday), prompt: Text("Easy walk"))
