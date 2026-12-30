@@ -2,15 +2,36 @@ import SwiftUI
 
 /// W02: the rest after a checked set, opened from W01's rest bar. The time
 /// left in a ring, −15 s, +15 s and Skip, and the set that comes next.
-/// Closes itself once the rest is over, skipped or gone.
+/// Closes itself once the rest is over (after a short fill of the ring),
+/// skipped or gone.
+///
+/// The ring drains frame by frame from the rest's end date (read only);
+/// −15 s and +15 s ease it to its new length. In the last 10 s it pulses
+/// once a second, with a light tick on each of the last 3 (the zero haptic
+/// stays the app root's). Reduce Motion: the ring moves once a second, no
+/// easing, pulse or bounce; the ticks stay.
 struct StrengthRestSheet: View {
     let display: StrengthDisplay
+
+    /// Set once W02 has been opened: the Lock Screen note shows only then.
+    static let lockScreenNoteSeenKey = "strength.rest.lockScreenNoteSeen"
 
     @Environment(StrengthSessionEngine.self) private var engine
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The content's height, so the sheet fits it.
-    @State private var contentHeight: CGFloat = 520
+    @State private var contentHeight: CGFloat = 0
+    /// The rest on screen: kept once the engine clears it at zero, for the
+    /// completion fill.
+    @State private var shownRest: RestTimer?
+    /// −15 s or +15 s just now: the ring's share it still has to ease
+    /// through, and when (real time, so it eases under the demo clock too).
+    @State private var adjustment: (offset: Double, at: Date)?
+    @State private var isComplete = false
+    @AppStorage(Self.lockScreenNoteSeenKey) private var lockScreenNoteSeen = false
+    /// Read once, so the note stays for the whole first visit.
+    @State private var showsLockScreenNote = !UserDefaults.standard.bool(forKey: Self.lockScreenNoteSeenKey)
 
     var body: some View {
         ScrollView {
@@ -19,9 +40,10 @@ struct StrengthRestSheet: View {
                     .vessTextStyle(.titleL)
                     .foregroundStyle(VESSColor.text)
                     .accessibilityAddTraits(.isHeader)
-                if let rest = engine.rest {
-                    TimelineView(.periodic(from: AppClock.now, by: 1)) { _ in
-                        ring(rest, now: AppClock.now)
+                if let rest = engine.rest ?? shownRest {
+                    // Every frame, or once a second with Reduce Motion.
+                    TimelineView(.animation(minimumInterval: reduceMotion ? 1 : nil)) { context in
+                        ring(rest, now: AppClock.now, frame: context.date)
                     }
                 }
                 buttons
@@ -33,23 +55,39 @@ struct StrengthRestSheet: View {
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text("The timer keeps running on the Lock Screen and in the Dynamic Island, with a gentle haptic at the end.")
-                        .vessTextStyle(.bodyS)
-                        .foregroundStyle(VESSColor.tertiaryText)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if showsLockScreenNote {
+                        Text("The timer keeps running on the Lock Screen and in the Dynamic Island, with a gentle haptic at the end.")
+                            .vessTextStyle(.bodyS)
+                            .foregroundStyle(VESSColor.tertiaryText)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xl)
             .padding(.bottom, VESSSpacing.xxl)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            .vessMeasuresFloatingSheet($contentHeight)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .vessFloatingSheetBackground()
         .accessibilityIdentifier("strength.restSheet")
-        // Skipped, un-checked or replaced: nothing left to show.
-        .onChange(of: engine.rest == nil, initial: true) { _, isGone in
-            if isGone { dismiss() }
+        .onAppear { lockScreenNoteSeen = true }
+        .onChange(of: engine.rest, initial: true) { old, new in
+            if let new {
+                // −15 s or +15 s on the same rest: ease from where the ring was.
+                if let old, old.setID == new.setID, old.endsAt != new.endsAt, !reduceMotion {
+                    let now = AppClock.now
+                    let carried = adjustment.map { $0.offset * Self.remainingEase(since: $0.at, now: .now) } ?? 0
+                    adjustment = (old.fractionLeft(at: now) + carried - new.fractionLeft(at: now), .now)
+                }
+                shownRest = new
+            } else if let shownRest, shownRest.isOver(at: AppClock.now) {
+                complete()
+            } else {
+                // Skipped, un-checked or replaced: nothing left to show.
+                dismiss()
+            }
         }
         // Over: the sheet goes at zero, whoever clears the rest.
         .task(id: engine.restEndsAt) {
@@ -58,47 +96,86 @@ struct StrengthRestSheet: View {
             if left > 0 {
                 do { try await Task.sleep(for: .seconds(left)) } catch { return }
             }
+            complete()
+        }
+        .vessFloatingSheet("strength.rest", contentHeight: contentHeight)
+    }
+
+    /// The ring fills and settles, then the sheet goes.
+    private func complete() {
+        guard !isComplete else { return }
+        withAnimation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.fade) { isComplete = true }
+        Task {
+            try? await Task.sleep(for: VESSMotion.restCompleteHold)
             dismiss()
         }
-        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.height(contentHeight)])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(VESSRadius.sheet)
-        .presentationBackground(VESSColor.card)
+    }
+
+    /// The share of an adjustment's easing still to go: 1 at `at`, 0 after
+    /// `restAdjustDuration`, on an ease-out curve.
+    private static func remainingEase(since at: Date, now: Date) -> Double {
+        let t = min(max(now.timeIntervalSince(at) / VESSMotion.restAdjustDuration, 0), 1)
+        return pow(1 - t, 3)
     }
 
     // MARK: Ring
 
-    private func ring(_ rest: RestTimer, now: Date) -> some View {
-        let left = rest.remaining(at: now).rounded(.up)
-        // Set per tick, never interpolated: the ring redraws once a second.
-        let progress = rest.fractionLeft(at: now)
+    /// Each of the last 10 s: a swell to `restPulseScale` and back, at the
+    /// start of the second. Computed per frame, so it follows the clock.
+    private func pulseScale(remaining: TimeInterval, left: TimeInterval) -> CGFloat {
+        guard !reduceMotion, !isComplete, left > 0, left <= VESSMotion.restPulseSeconds else { return 1 }
+        let intoSecond = min(max(left - remaining, 0), 1)
+        let swell = intoSecond < 0.6 ? sin(.pi * intoSecond / 0.6) : 0
+        return 1 + (VESSMotion.restPulseScale - 1) * swell
+    }
+
+    private func ring(_ rest: RestTimer, now: Date, frame: Date) -> some View {
+        let left = isComplete ? 0 : rest.remaining(at: now).rounded(.up)
+        let eased = adjustment.map { $0.offset * Self.remainingEase(since: $0.at, now: frame) } ?? 0
+        let progress = isComplete ? 0 : rest.fractionLeft(at: now) + eased
+        let scale = pulseScale(remaining: rest.remaining(at: now), left: left)
+        return ringFace(rest, left: left, progress: progress)
+            .frame(width: VESSSize.restRing, height: VESSSize.restRing)
+            .scaleEffect(scale)
+            .modifier(RestCompleteBounce(isComplete: isComplete, peak: reduceMotion ? 1 : VESSMotion.restCompleteScale))
+            // A light tick on each of the last 3 s, counting down only.
+            .vessHaptic(.threshold, trigger: left) { old, new in
+                new < old && new >= 1 && new <= 3
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Rest"))
+            .accessibilityValue(Text("\(StrengthDisplay.spoken(left)) left of \(StrengthDisplay.spoken(rest.duration))",
+                                     comment: "VoiceOver, the W02 ring: 1 minute, 12 seconds left of 2 minutes."))
+            .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    private func ringFace(_ rest: RestTimer, left: TimeInterval, progress: Double) -> some View {
+        let lineWidth = VESSRing.lineWidth(diameter: VESSSize.restRing)
         return ZStack {
-            VESSRingShape(progress: progress, tint: VESSColor.accent,
-                          lineWidth: VESSRing.lineWidth(diameter: VESSSize.restRing))
+            // Drawn per frame from the end date, never interpolated by SwiftUI.
+            VESSRingShape(progress: progress, tint: VESSColor.accent, lineWidth: lineWidth)
                 .transaction { $0.animation = nil }
+            VESSRingShape(progress: 1, tint: VESSColor.accent, lineWidth: lineWidth, showsTrack: false)
+                .opacity(isComplete ? 1 : 0)
             VStack(spacing: VESSSpacing.xxs) {
                 Text(verbatim: StrengthDisplay.clock(left))
                     .vessTextStyle(.displayTimer)
                     .foregroundStyle(VESSColor.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
+                    .vessNumericText(value: left)
                 Text("Left", comment: "W02: under the rest's time left, as tracked caps.")
                     .vessTextStyle(.labelCaps)
                     .foregroundStyle(VESSColor.text)
                 Text("of \(StrengthDisplay.clock(rest.duration))", comment: "W02: the rest's whole length under the time left, such as of 2:00.")
                     .vessTextStyle(.caption)
                     .foregroundStyle(VESSColor.secondaryText)
+                    .vessNumericText(value: rest.duration)
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, VESSSpacing.xl)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
-        .frame(width: VESSSize.restRing, height: VESSSize.restRing)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Rest"))
-        .accessibilityValue(Text("\(StrengthDisplay.spoken(left)) left of \(StrengthDisplay.spoken(rest.duration))",
-                                 comment: "VoiceOver, the W02 ring: 1 minute, 12 seconds left of 2 minutes."))
-        .accessibilityAddTraits(.updatesFrequently)
     }
 
     // MARK: Buttons
@@ -114,7 +191,7 @@ struct StrengthRestSheet: View {
                 Text("−15 s", comment: "W02: takes 15 seconds off the rest.")
                     .monospacedDigit()
             }
-            .buttonStyle(.vessSecondary)
+            .buttonStyle(.vessGlass)
             .accessibilityLabel(Text("15 seconds less"))
             .accessibilityIdentifier("strength.rest.minus")
 
@@ -124,7 +201,7 @@ struct StrengthRestSheet: View {
                 Text("+15 s", comment: "W02: adds 15 seconds to the rest.")
                     .monospacedDigit()
             }
-            .buttonStyle(.vessSecondary)
+            .buttonStyle(.vessGlass)
             .accessibilityLabel(Text("15 seconds more"))
             .accessibilityIdentifier("strength.rest.plus")
 
@@ -139,6 +216,23 @@ struct StrengthRestSheet: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
+    }
+}
+
+/// W02's ring at zero: a bounce to `peak` and back (`peak` 1: none).
+private struct RestCompleteBounce: ViewModifier {
+    let isComplete: Bool
+    let peak: CGFloat
+
+    func body(content: Content) -> some View {
+        content.keyframeAnimator(initialValue: CGFloat(1), trigger: isComplete) { view, scale in
+            view.scaleEffect(scale)
+        } keyframes: { _ in
+            KeyframeTrack(\CGFloat.self) {
+                SpringKeyframe(peak, duration: 0.2)
+                SpringKeyframe(1, duration: 0.4, spring: .bouncy)
+            }
+        }
     }
 }
 

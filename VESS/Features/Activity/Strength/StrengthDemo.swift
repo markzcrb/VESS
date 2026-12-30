@@ -14,6 +14,9 @@ import OSLog
 /// set not done, 1:12 left of a 2:00 rest after bench set 2.
 enum StrengthDemo {
     static var opensRest: Bool { ProcessInfo.processInfo.arguments.contains("-strengthRestDemo") }
+    /// `-strengthRestEnding` with `-strengthRestDemo`: 0:07 left, W02 in
+    /// its last 10 s (pulse and ticks), for captures.
+    static var restIsEnding: Bool { ProcessInfo.processInfo.arguments.contains("-strengthRestEnding") }
 
     /// `-strengthFoldDemo`: W01's first exercise card shows folded (its
     /// summary only), for captures.
@@ -191,7 +194,8 @@ enum StrengthDemo {
             var open = WorkoutSession(title: "Upper body", start: now.addingTimeInterval(-(32 * 60 + 15)),
                                       exercises: [benchExercise, pullUpExercise])
             if opensRest {
-                open.rest = RestTimer(exerciseID: benchExercise.id, setID: benchSet.id, startedAt: now.addingTimeInterval(-48), seconds: 120)
+                open.rest = RestTimer(exerciseID: benchExercise.id, setID: benchSet.id,
+                                      startedAt: now.addingTimeInterval(restIsEnding ? -113 : -48), seconds: 120)
             }
             try store.save(open)
             engine.resume()

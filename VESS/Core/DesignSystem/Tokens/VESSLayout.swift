@@ -291,6 +291,18 @@ enum VESSMotion {
     static let ringStagger: Double = 0.12
     /// A ring moving between two values after it's on screen.
     static let ringChange = Animation.spring(response: 0.5, dampingFraction: 0.85)
+    /// W02's rest ring: −15 s and +15 s ease its arc to the new length over
+    /// this long (s), while it keeps draining.
+    static let restAdjustDuration: TimeInterval = 0.45
+    /// In the last `restPulseSeconds`, the ring swells to `restPulseScale`
+    /// and back once a second. Reduce Motion: no pulse.
+    static let restPulseSeconds: TimeInterval = 10
+    static let restPulseScale: CGFloat = 1.025
+    /// At zero the ring fills once and bounces to `restCompleteScale`, and
+    /// the sheet closes `restCompleteHold` later. Reduce Motion: the fill
+    /// fades in, no bounce.
+    static let restCompleteScale: CGFloat = 1.05
+    static let restCompleteHold: Duration = .milliseconds(700)
     /// Metric and status rows fade and rise `rowRise`, 40 ms apart.
     static let rowStagger: Double = 0.04
     static let rowAppear = Animation.easeOut(duration: 0.35)

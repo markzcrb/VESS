@@ -20,6 +20,10 @@ struct VESSButtonStyle: ButtonStyle {
         /// Compact capsule with a hairline outline and no fill, primary text:
         /// a quiet header action such as W01's Finish.
         case outline
+        /// Full width on Liquid Glass (the thin material with a hairline
+        /// below iOS 26, as `VESSIconButton`'s glass): an equal-weight
+        /// action on a glass sheet, such as W02's −15 s and +15 s.
+        case glass
     }
 
     let variant: Variant
@@ -42,15 +46,23 @@ struct VESSButtonStyle: ButtonStyle {
             .padding(.vertical, isFullWidth ? VESSSpacing.sm : 0)
             .frame(maxWidth: isFullWidth ? .infinity : nil, minHeight: minHeight)
             .background { background }
+            .modifier(VESSButtonGlass(isOn: variant == .glass))
             .contentShape(Capsule())
             // Disabled is drawn (raised fill, tertiary text), not faded.
-            .opacity(isEnabled && configuration.isPressed ? VESSMotion.pressedOpacity : (isEnabled || isFullWidth ? 1 : 0.4))
-            .scaleEffect(configuration.isPressed && !reduceMotion && variant != .quiet ? VESSMotion.pressedScale : 1)
+            .opacity(isEnabled && showsPress(configuration) ? VESSMotion.pressedOpacity : (isEnabled || isFullWidth ? 1 : 0.4))
+            .scaleEffect(showsPress(configuration) && !reduceMotion && variant != .quiet ? VESSMotion.pressedScale : 1)
             .animation(reduceMotion ? nil : VESSMotion.press, value: configuration.isPressed)
     }
 
     private var isFullWidth: Bool {
-        variant == .primary || variant == .secondary || variant == .destructive
+        variant == .primary || variant == .secondary || variant == .destructive || variant == .glass
+    }
+
+    /// Interactive glass answers the touch itself; the material fallback dims and shrinks.
+    private func showsPress(_ configuration: Configuration) -> Bool {
+        guard configuration.isPressed else { return false }
+        if variant == .glass, #available(iOS 26, *) { return false }
+        return true
     }
 
     private var minHeight: CGFloat {
@@ -61,7 +73,7 @@ struct VESSButtonStyle: ButtonStyle {
         if !isEnabled && isFullWidth { return VESSColor.tertiaryText }
         return switch variant {
         case .primary: VESSColor.onAccent
-        case .secondary, .quick, .outline: VESSColor.text
+        case .secondary, .quick, .outline, .glass: VESSColor.text
         case .quiet: VESSColor.accent
         case .destructive: VESSColor.onActionFill
         }
@@ -82,8 +94,21 @@ struct VESSButtonStyle: ButtonStyle {
                 .overlay(Capsule().strokeBorder(isBordered ? VESSColor.divider : .clear))
         case .outline:
             Capsule().strokeBorder(VESSColor.borderStrong, lineWidth: VESSSize.hairline)
-        case .quiet:
+        case .quiet, .glass:
             Color.clear
+        }
+    }
+}
+
+/// `VESSButtonStyle.glass`'s capsule: `VESSIconButtonSurface`'s glass.
+private struct VESSButtonGlass: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content.modifier(VESSIconButtonSurface(variant: .glass, shape: Capsule()))
+        } else {
+            content
         }
     }
 }
@@ -95,6 +120,7 @@ extension ButtonStyle where Self == VESSButtonStyle {
     static var vessQuick: VESSButtonStyle { VESSButtonStyle(variant: .quick) }
     static var vessDestructive: VESSButtonStyle { VESSButtonStyle(variant: .destructive) }
     static var vessOutline: VESSButtonStyle { VESSButtonStyle(variant: .outline) }
+    static var vessGlass: VESSButtonStyle { VESSButtonStyle(variant: .glass) }
 }
 
 /// Press feedback for anything tappable that isn't a capsule button: card

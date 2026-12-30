@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The seven haptics VESS uses, and nothing else (Redesign/docs/MOTION.md):
 /// - `add`: a soft impact when the + opens the Add sheet;
-/// - `threshold`: a light impact when a full swipe reaches its commit point;
+/// - `threshold`: a light impact when a full swipe reaches its commit point,
+///   and on each of a rest's last 3 seconds (W02);
 /// - `selection`: chips, tabs, segments, cards and calendar days;
 /// - `success`: something saved or added;
 /// - `warning`: something deleted;
