@@ -20,6 +20,11 @@ extension EnvironmentValues {
     @Entry var vessSentenceCaseHeaders = false
     /// Card rows drawn compact (`VESSRowCard.compact…`). Opt-in per list.
     @Entry var vessCompactRowCards = false
+    /// Card-row icons take their filled symbol (`settings-rows.png`, wave 6).
+    /// Today opts out, so its rows keep their outlined icons.
+    @Entry var vessFilledRowIcons = true
+    /// The corner radius of card rows: `VESSRadius.rowCard`, or Today's.
+    @Entry var vessRowCardRadius = VESSRadius.rowCard
 }
 
 extension ContainerValues {
@@ -56,7 +61,15 @@ extension View {
         environment(\.vessCompactRowCards, isOn)
     }
 
-    /// The card behind one card row: `card` tone, radius 26, and the soft
+    /// Card rows inside keep Today's locked look: outlined icons and
+    /// `VESSRadius.rowCardToday`, while other pages take the wave 6 card
+    /// (filled icons, `VESSRadius.rowCard`).
+    func vessTodayRowCards() -> some View {
+        environment(\.vessFilledRowIcons, false)
+            .environment(\.vessRowCardRadius, VESSRadius.rowCardToday)
+    }
+
+    /// The card behind one card row: `card` tone, `vessRowCardRadius`, and the soft
     /// elevation in Light (`fill` and no elevation on a card surface). Rows
     /// pad their own content, so all of it is tappable.
     func vessRowCardBackground() -> some View {
@@ -66,9 +79,10 @@ extension View {
 
 private struct VESSRowCardBackground: ViewModifier {
     @Environment(\.vessRowsOnCardSurface) private var onCardSurface
+    @Environment(\.vessRowCardRadius) private var radius
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         content.background {
             if onCardSurface {
                 shape.fill(VESSColor.fill)
@@ -107,6 +121,7 @@ private struct VESSRowCardInsets: ViewModifier {
 
     @Environment(\.vessRowStyle) private var rowStyle
     @Environment(\.vessCompactRowCards) private var isCompact
+    @Environment(\.vessRowCardRadius) private var radius
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var height = VESSRowCard.height
     @ScaledMetric(relativeTo: .body) private var tallHeight = VESSRowCard.heightWithSubtitle
@@ -119,7 +134,7 @@ private struct VESSRowCardInsets: ViewModifier {
                 .padding(.leading, isLarge ? VESSRowCard.accessibilityInset : VESSRowCard.iconInset)
                 .padding(.trailing, isLarge ? VESSRowCard.accessibilityInset : VESSRowCard.chevronInset)
                 .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? nil : (hasSubtitle ? (isCompact ? compactTallHeight : tallHeight) : height))
-                .contentShape(RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         } else {
             content
         }
@@ -414,8 +429,15 @@ struct VESSListRow<Trailing: View>: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Thin and grey on a card row; small and semibold on a hairline row.
-    @ViewBuilder private var chevron: some View {
+    private var chevron: some View { VESSRowChevron() }
+}
+
+/// A row's trailing chevron: thin and grey on a card row; small and
+/// semibold on a hairline row. For rows built outside `VESSListRow`.
+struct VESSRowChevron: View {
+    @Environment(\.vessRowStyle) private var rowStyle
+
+    var body: some View {
         if rowStyle == .cards {
             Image(systemName: "chevron.right")
                 .vessTextStyle(.rowCardChevron)
@@ -436,7 +458,9 @@ extension VESSListRow where Trailing == EmptyView {
     }
 }
 
-/// A row's leading SF Symbol: 17 pt regular in a 20 pt frame, secondary text color.
+/// A row's leading SF Symbol in a 20 pt frame, secondary text color by
+/// default. On a card row it takes the symbol's `.fill` variant when one
+/// exists (`settings-rows.png`); hairline rows, and Today, keep the outline.
 /// `assetName` uses a custom template icon instead (such as the UMEVA mark).
 struct VESSRowIcon: View {
     let systemImage: String
@@ -445,17 +469,34 @@ struct VESSRowIcon: View {
     var weight: Font.Weight = .regular
 
     @ScaledMetric(relativeTo: .body) private var width = VESSSize.rowIcon
+    @Environment(\.vessRowStyle) private var rowStyle
+    @Environment(\.vessFilledRowIcons) private var fillsIcons
 
     var body: some View {
-        // Card rows keep the outlined symbol, as hairline rows do.
         // Wide symbols such as "fish" scale down to the same column as the rest.
-        (assetName.map { Image($0) } ?? Image(systemName: systemImage))
+        let name = rowStyle == .cards && fillsIcons ? Self.filled(systemImage) : systemImage
+        (assetName.map { Image($0) } ?? Image(systemName: name))
             .resizable()
             .scaledToFit()
             .fontWeight(weight)
             .foregroundStyle(tint)
             .frame(width: width, height: width)
             .accessibilityHidden(true)
+    }
+
+    /// Symbols whose filled form means something else: an empty circle or
+    /// square is an unchecked state, not an icon.
+    private static let keepsOutline: Set<String> = ["circle", "square"]
+    private static var filledNames: [String: String] = [:]
+
+    /// `name.fill` when SF Symbols has it, else `name`. Cached per name.
+    static func filled(_ name: String) -> String {
+        if let cached = filledNames[name] { return cached }
+        let candidate = name + ".fill"
+        let result = name.isEmpty || name.hasSuffix(".fill") || keepsOutline.contains(name)
+            || UIImage(systemName: candidate) == nil ? name : candidate
+        filledNames[name] = result
+        return result
     }
 }
 

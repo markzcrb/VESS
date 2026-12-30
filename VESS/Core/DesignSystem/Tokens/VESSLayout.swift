@@ -36,7 +36,10 @@ enum VESSRadius {
     /// Chips and small controls that are not a capsule.
     static let chip: CGFloat = 8
     /// A card row (`settings-rows.png`): each settings row is its own card.
-    static let rowCard: CGFloat = 26
+    /// Close to a capsule: a one-line row (56 pt) reads fully round.
+    static let rowCard: CGFloat = 30
+    /// Today's card rows keep their earlier radius (layout locked).
+    static let rowCardToday: CGFloat = 26
     /// Sheet top corners.
     static let sheet: CGFloat = 32
 }

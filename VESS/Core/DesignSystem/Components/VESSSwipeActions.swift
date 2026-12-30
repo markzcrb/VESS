@@ -78,6 +78,7 @@ struct VESSSwipeActions<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// On a card row the card slides with the row, clipped to its radius.
     @Environment(\.vessRowStyle) private var rowStyle
+    @Environment(\.vessRowCardRadius) private var rowCardRadius
     @Environment(VESSSwipeGroup.self) private var group: VESSSwipeGroup?
     @ScaledMetric(relativeTo: .body) private var scaledDiameter = VESSSwipeLayout.buttonDiameter
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -153,7 +154,7 @@ struct VESSSwipeActions<Content: View>: View {
     @ViewBuilder private func rowContent(reveal: CGFloat) -> some View {
         if rowStyle == .cards {
             content
-                .clipShape(RoundedRectangle(cornerRadius: VESSRadius.rowCard, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: rowCardRadius, style: .continuous))
                 .vessRowCardBackground()
         } else {
             content

@@ -188,6 +188,8 @@ struct TodayView: View {
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.bottom, VESSSpacing.huge)
+            // Today's card rows keep their outlined icons and radius (locked).
+            .vessTodayRowCards()
         }
         #if DEBUG
         // `-captureTodayScrolled y`: Today scrolled to an anchor (0...1 down
