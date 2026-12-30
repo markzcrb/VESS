@@ -19,6 +19,21 @@ extension View {
     }
 }
 
+extension View {
+    /// Groups many inputs' glass into one `GlassEffectContainer` on iOS 26,
+    /// so a long list of fields (Scan receipt's review) renders it in one
+    /// pass. Spacing 0: neighbouring fields never blend into each other.
+    /// Before iOS 26 the inputs are solid and this does nothing.
+    @ViewBuilder
+    func vessInputGlassContainer() -> some View {
+        if #available(iOS 26, *) {
+            GlassEffectContainer(spacing: 0) { self }
+        } else {
+            self
+        }
+    }
+}
+
 /// A round button inside an input's capsule: a 40 pt circle on a subtle
 /// fill (`divider`, a step off the glass in both modes) in a 44 pt hit
 /// area. The search fields' clear and barcode buttons.

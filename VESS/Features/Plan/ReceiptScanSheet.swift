@@ -222,6 +222,7 @@ struct ReceiptScanSheet: View {
                     }
                 }
             }
+            .vessInputGlassContainer()
         }
         .vessRowStyle(.cards, onCardSurface: true)
     }
