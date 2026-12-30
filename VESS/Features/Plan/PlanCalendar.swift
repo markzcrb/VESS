@@ -108,6 +108,14 @@ struct PlanCalendarGrid: View {
                             HStack(spacing: 0) {
                                 ForEach(row, id: \.date) { cell($0) }
                             }
+                            // A hairline between weeks, centred in the gap
+                            // above each row after the first; it folds with its row.
+                            .overlay(alignment: .top) {
+                                if index > 0 {
+                                    VESSHairline()
+                                        .offset(y: -VESSSpacing.xxs / 2)
+                                }
+                            }
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                                 if index == 0 { rowStep = height + VESSSpacing.xxs }
                             }
@@ -238,7 +246,8 @@ struct PlanCalendarGrid: View {
             Text("Some")
         }
         HStack(spacing: VESSSpacing.xs) {
-            Circle().strokeBorder(VESSColor.text, lineWidth: 1.5).frame(width: 12, height: 12)
+            // Today as the grid draws it on opening: the filled day circle.
+            Circle().fill(VESSColor.accentFill).frame(width: 12, height: 12)
             Text("Today")
         }
     }
