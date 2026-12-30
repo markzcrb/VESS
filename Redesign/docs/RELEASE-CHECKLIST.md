@@ -65,6 +65,7 @@ Do these in order; subscriptions can't be sold before 3.1 is active.
 - ☐ **[Mark]** Fresh-install run on the iPhone as one screen recording (Control Centre › Screen Recording): onboarding, Health permission, Sign in with Apple, a photo estimate, Coach, AI Chef, Sober, a Sandbox purchase, Restore, Delete account.
 - ☐ VoiceOver and AX5: onboarding, Today, Add, the paywall.
 - ☐ Offline: airplane mode; logging works, AI features show the offline message.
+- ☐ **[Mark] Deploy food-photo** (polish round Wave 3, 9dc4c64: the estimate note is asked to be short and trimmed at a sentence end). In Terminal from the repo: `supabase functions deploy food-photo`. Safe in either order with the app build; until then the server still cuts the note at 200 characters.
 - ☐ Instruments: cold launch < 400 ms to first frame; no hitches scrolling Today.
 - ☑ **[Mark] Archive and upload:** done for builds 3, 4 and 5. Was: `scripts/check-release.py` and `scripts/bump-build.sh` first. In Xcode: run destination **Any iOS Device (arm64)** › **Product** › **Archive** › Organizer › **Distribute App** › **App Store Connect** › **Upload** › keep the defaults (automatic signing, upload symbols) › **Upload**. Or create an App Store Connect API key (Users and Access › **Integrations** › **App Store Connect API** › **+**, role **App Manager**), give me the Key ID, Issuer ID and the .p8 file, and I upload with `xcodebuild`.
 - ☑ **[Mark] TestFlight and submission:** build 5 is in TestFlight (groups **Team** and **Friends**) and 1.0 (4) was submitted — **Waiting for Review**.
