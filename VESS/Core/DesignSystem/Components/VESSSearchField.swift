@@ -1,14 +1,34 @@
 import SwiftUI
 
-/// A search field on a raised fill with a hairline: magnifier, field, and a
-/// clear button once something is typed. An optional trailing accessory
-/// (the food search's barcode button) sits after a divider.
+/// A search field: the composer's glass capsule with a thin light edge
+/// (`vessInputSurface`), magnifier, field, and round buttons inside it at
+/// the right: clear once something is typed, then an optional accessory
+/// (the food search's barcode, a `VESSInputButton`).
 struct VESSSearchField<Accessory: View>: View {
     let prompt: LocalizedStringResource
     @Binding var text: String
+    /// Focus for a screen that moves it here (after the scanner).
+    var isFocused: FocusState<Bool>.Binding?
+    /// The text field's own identifier, for UI tests that type into it.
+    var fieldIdentifier: String?
     @ViewBuilder var accessory: Accessory
 
+    init(
+        prompt: LocalizedStringResource,
+        text: Binding<String>,
+        isFocused: FocusState<Bool>.Binding? = nil,
+        fieldIdentifier: String? = nil,
+        @ViewBuilder accessory: () -> Accessory
+    ) {
+        self.prompt = prompt
+        self._text = text
+        self.isFocused = isFocused
+        self.fieldIdentifier = fieldIdentifier
+        self.accessory = accessory()
+    }
+
     var body: some View {
+        let hasButtons = !text.isEmpty || Accessory.self != EmptyView.self
         HStack(spacing: VESSSpacing.sm) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(VESSColor.secondaryText)
@@ -28,31 +48,87 @@ struct VESSSearchField<Accessory: View>: View {
                             .accessibilityHidden(true)
                     }
                 }
+                .modifier(OptionalFocus(binding: isFocused))
                 .submitLabel(.search)
                 .autocorrectionDisabled()
-            if !text.isEmpty {
-                Button {
-                    text = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(VESSColor.tertiaryText)
-                        .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                .modifier(OptionalIdentifier(identifier: fieldIdentifier))
+            if hasButtons {
+                HStack(spacing: VESSInput.buttonGap) {
+                    if !text.isEmpty {
+                        VESSInputButton(systemImage: "xmark", label: "Clear search", ink: VESSColor.secondaryText) {
+                            text = ""
+                        }
+                    }
+                    accessory
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear search")
             }
-            accessory
         }
-        .padding(.leading, VESSSpacing.md)
-        .padding(.trailing, VESSSpacing.xxs)
-        .frame(minHeight: VESSHitTarget.control)
-        .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous).strokeBorder(VESSColor.divider))
+        .padding(.leading, VESSInput.textInset)
+        .padding(.trailing, hasButtons ? VESSInput.buttonHitInset : VESSInput.textInset)
+        // The round buttons' circles 6 pt from the edge; taller with large text.
+        .padding(.vertical, VESSInput.buttonHitInset)
+        .frame(minHeight: VESSInput.height)
+        .vessInputSurface(in: Capsule())
     }
 }
 
 extension VESSSearchField where Accessory == EmptyView {
-    init(prompt: LocalizedStringResource, text: Binding<String>) {
-        self.init(prompt: prompt, text: text) { EmptyView() }
+    init(
+        prompt: LocalizedStringResource,
+        text: Binding<String>,
+        isFocused: FocusState<Bool>.Binding? = nil,
+        fieldIdentifier: String? = nil
+    ) {
+        self.init(prompt: prompt, text: text, isFocused: isFocused, fieldIdentifier: fieldIdentifier) { EmptyView() }
     }
 }
+
+private struct OptionalFocus: ViewModifier {
+    let binding: FocusState<Bool>.Binding?
+
+    func body(content: Content) -> some View {
+        if let binding { content.focused(binding) } else { content }
+    }
+}
+
+private struct OptionalIdentifier: ViewModifier {
+    let identifier: String?
+
+    func body(content: Content) -> some View {
+        if let identifier { content.accessibilityIdentifier(identifier) } else { content }
+    }
+}
+
+#if DEBUG
+private struct VESSSearchFieldSamples: View {
+    @State private var empty = ""
+    @State private var query = "Skyr"
+
+    var body: some View {
+        VStack(spacing: VESSSpacing.md) {
+            VESSSearchField(prompt: "Search foods or brands", text: $empty) {
+                VESSInputButton(systemImage: "barcode", label: "Scan a barcode") {}
+            }
+            VESSSearchField(prompt: "Search foods or brands", text: $query) {
+                VESSInputButton(systemImage: "barcode", label: "Scan a barcode") {}
+            }
+            VESSSearchField(prompt: "Search countries", text: $empty)
+        }
+        .padding(VESSSpacing.screenInset)
+        .frame(maxHeight: .infinity)
+        .background(VESSColor.card)
+    }
+}
+
+#Preview("Search field · Dark") {
+    VESSSearchFieldSamples().preferredColorScheme(.dark)
+}
+
+#Preview("Search field · Light") {
+    VESSSearchFieldSamples().preferredColorScheme(.light)
+}
+
+#Preview("Search field · AX5") {
+    VESSSearchFieldSamples().dynamicTypeSize(.accessibility5).preferredColorScheme(.dark)
+}
+#endif

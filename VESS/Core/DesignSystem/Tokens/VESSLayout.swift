@@ -620,6 +620,32 @@ enum VESSComposer {
     static let buttonInset: CGFloat = (minHeight - VESSHitTarget.minimum) / 2
 }
 
+/// Search and text fields (wave 6, `References/polish-round/wave6/chat-composer.jpg`):
+/// a glass capsule with a thin light edge and round buttons inside it
+/// (`vessInputSurface`, `VESSInputButton`).
+enum VESSInput {
+    /// A one-line field's capsule; it grows with Dynamic Type.
+    static let height: CGFloat = VESSHitTarget.control
+    /// A round button's circle inside the capsule.
+    static let button: CGFloat = VESSSize.iconButton
+    /// From the capsule's edge to a round button's circle: 6 pt, centred
+    /// on one line.
+    static let buttonInset: CGFloat = (height - button) / 2
+    /// From the capsule's edge to the circle's 44 pt hit area.
+    static let buttonHitInset: CGFloat = buttonInset - (VESSHitTarget.minimum - button) / 2
+    /// Between two round buttons' hit areas (8 pt between the circles).
+    static let buttonGap: CGFloat = VESSSpacing.xxs
+    /// From the capsule's edge to its text or leading glyph, clear of the
+    /// round ends.
+    static let textInset: CGFloat = VESSSpacing.lg
+    /// A multiline field's corners: a large rounded rectangle.
+    static let multilineRadius: CGFloat = 24
+    /// The thin light edge (`VESSColor.borderStrong`).
+    static let edge: CGFloat = VESSSize.hairline
+    /// The edge while focused or with an error.
+    static let edgeActive: CGFloat = 1.5
+}
+
 /// The one-time code boxes (`VESSCodeField`, polish round 14): six boxes
 /// across the 362 pt content width, each taking an equal share.
 enum VESSCodeBox {
