@@ -120,6 +120,11 @@ struct PlanView: View {
             monthOffset = calendar.dateComponents([.month], from: monthStart(AppClock.now), to: monthStart(selectedDay)).month ?? 0
             showMonth = true
         }
+        // `-planGrocery`: Plan › Grocery, for captures.
+        if PlanDemo.opensGrocery, !PlanDemo.openedGrocery {
+            PlanDemo.openedGrocery = true
+            select(.grocery)
+        }
         guard PlanDemo.isSegmentDemo, !PlanDemo.played else { return }
         PlanDemo.played = true
         // `-planGrocery40`: a long list, 40 items added by hand, to measure.
@@ -837,7 +842,10 @@ enum PlanDemo {
     /// `-planTrainingEdit`: Plan › Week with the Training week sheet open.
     static let opensTrainingEditor = ProcessInfo.processInfo.arguments.contains("-planTrainingEdit")
     static var openedTrainingEditor = false
-    static var isOn: Bool { isSegmentDemo || weekOffset != nil || scrollsToTraining || opensMonth || opensTrainingEditor }
+    /// `-planGrocery`: Plan › Grocery.
+    static let opensGrocery = ProcessInfo.processInfo.arguments.contains("-planGrocery")
+    static var openedGrocery = false
+    static var isOn: Bool { isSegmentDemo || weekOffset != nil || scrollsToTraining || opensMonth || opensTrainingEditor || opensGrocery }
     static var played = false
 }
 #endif

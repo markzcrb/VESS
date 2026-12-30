@@ -209,21 +209,21 @@ struct GroceryContent: View {
                 ForEach(GroceryAisle.allCases, id: \.self) { aisle in
                     let lines = list.toBuy.filter { $0.aisle == aisle }
                     if !lines.isEmpty {
-                        section(Text(aisle.title), lines: lines, detail: .meals, priced: priced, model: model, now: now)
+                        section(aisle.title, lines: lines, detail: .meals, priced: priced, model: model, now: now)
                     }
                 }
             case .meal:
                 ForEach(mealGroups(list), id: \.id) { group in
-                    section(Text(verbatim: group.title), lines: group.lines, detail: .aisle, priced: priced, model: model, now: now)
+                    section("\(group.title)", lines: group.lines, detail: .aisle, priced: priced, model: model, now: now)
                 }
                 let manual = list.toBuy.filter(\.isManual)
                 if !manual.isEmpty {
-                    section(Text("Added by you"), lines: manual, detail: .aisle, priced: priced, model: model, now: now)
+                    section("Added by you", lines: manual, detail: .aisle, priced: priced, model: model, now: now)
                 }
             }
 
             if !list.checked.isEmpty {
-                section(Text("Checked · \(list.checked.count) ready to store"), lines: list.checked, detail: .meals, priced: priced, model: model, now: now)
+                section("Checked · \(list.checked.count) ready to store", lines: list.checked, detail: .meals, priced: priced, model: model, now: now)
                 note(list.checked.count == 1
                      ? Text("Checking items does not add them to Pantry. Tap Done shopping to move this checked item into Pantry.")
                      : Text("Checking items does not add them to Pantry. Tap Done shopping to move these \(list.checked.count) checked items into Pantry."))
@@ -245,24 +245,22 @@ struct GroceryContent: View {
 
     private enum Detail { case meals, aisle }
 
-    private func section(_ title: Text, lines: [GroceryList.Line], detail: Detail, priced: [String: PriceLine], model: GroceryModel, now: Date) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-            title
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
-                .accessibilityAddTraits(.isHeader)
+    /// Each line its own card under a sentence-case header (`settings-rows.png`).
+    private func section(_ title: LocalizedStringResource, lines: [GroceryList.Line], detail: Detail, priced: [String: PriceLine], model: GroceryModel, now: Date) -> some View {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+            VESSSectionHeader(title: title)
             VESSRowGroup {
                 ForEach(lines) { line in
                     row(line, detail: detail, price: priced[line.id], model: model, now: now)
                 }
             }
             .vessListChanges(lines.map(\.id))
-            .vessHairlineBottom()
         }
+        .vessRowStyle(.cards)
     }
 
     private func row(_ line: GroceryList.Line, detail: Detail, price priceLine: PriceLine?, model: GroceryModel, now: Date) -> some View {
-        HStack(spacing: VESSSpacing.xxs) {
+        HStack(spacing: 0) {
             Button {
                 do { try model.toggle(line, now: now) } catch { showError = true }
             } label: {
@@ -273,8 +271,9 @@ struct GroceryContent: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            // The 44 pt target extends into the margin; the circle sits on it.
-            .padding(.leading, -VESSSpacing.sm)
+            // The 44 pt target reaches past the icon column; the circle sits
+            // where a card row's icon does.
+            .padding(.leading, -(VESSHitTarget.minimum - VESSSize.rowIcon) / 2)
             .accessibilityLabel(Text(line.name))
             .accessibilityValue(line.isChecked ? Text("Checked") : Text("Not checked"))
             .accessibilityHint("Checking doesn't add it to your pantry.")
@@ -283,30 +282,39 @@ struct GroceryContent: View {
             NavigationLink {
                 GroceryItemView(key: line.key)
             } label: {
-                VESSRow(
-                    // Checked items read quieter, without hiding them.
-                    title: Text(line.name).foregroundStyle(line.isChecked ? VESSColor.secondaryText : VESSColor.text),
-                    subtitle: subtitle(line, detail: detail),
-                    subtitleLineLimit: 2
-                ) {
-                    VStack(alignment: .trailing, spacing: VESSSpacing.xxs) {
-                        if let amount = PlannedMeal.Item(name: line.name, quantity: line.quantity, unit: line.unit).amountText {
-                            Text(amount)
-                                .vessTextStyle(.bodyM)
-                                .foregroundStyle(VESSColor.secondaryText)
-                        }
-                        if let priceLine, let price = prices.total([priceLine]), price.unpriced == 0 {
-                            Text(VESSFormat.approximatePrice(price.amount, currency: price.currency))
-                                .vessTextStyle(.caption)
-                                .foregroundStyle(VESSColor.tertiaryText)
-                                .accessibilityLabel(VESSFormat.spokenPrice(price.amount, currency: price.currency))
-                        }
-                    }
+                HStack(spacing: VESSRowCard.valueGap) {
+                    VESSRow(
+                        // Checked items read quieter, without hiding them.
+                        title: Text(line.name).foregroundStyle(line.isChecked ? VESSColor.secondaryText : VESSColor.text),
+                        subtitle: subtitle(line, detail: detail),
+                        subtitleLineLimit: 2,
+                        leading: { EmptyView() },
+                        trailing: {
+                            VStack(alignment: .trailing, spacing: VESSSpacing.xxs) {
+                                if let amount = PlannedMeal.Item(name: line.name, quantity: line.quantity, unit: line.unit).amountText {
+                                    Text(amount)
+                                        .vessTextStyle(.rowCardValue)
+                                        .foregroundStyle(VESSColor.secondaryText)
+                                }
+                                if let priceLine, let price = prices.total([priceLine]), price.unpriced == 0 {
+                                    Text(VESSFormat.approximatePrice(price.amount, currency: price.currency))
+                                        .vessTextStyle(.caption)
+                                        .foregroundStyle(VESSColor.tertiaryText)
+                                        .accessibilityLabel(VESSFormat.spokenPrice(price.amount, currency: price.currency))
+                                }
+                            }
+                        },
+                        appliesCardInsets: false
+                    )
+                    VESSRowChevron()
                 }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("grocery.item.\(line.name)")
         }
+        // The card's insets and height around the circle and the row.
+        .vessRowCardInsets(hasSubtitle: true)
     }
 
     private func subtitle(_ line: GroceryList.Line, detail: Detail) -> Text {
