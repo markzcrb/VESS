@@ -302,15 +302,18 @@ struct AddDrinkSheet: View {
     /// "Today · 4 drinks · 1,6 L of water · 64 mg caffeine ›": opens the
     /// timeline and the list.
     private func todayRow(_ logs: [HydrationLog]) -> some View {
-        Button { showToday = true } label: {
-            VESSListRow(systemImage: "chart.bar",
-                        title: isToday ? Text("Today") : Text("That day"),
-                        subtitle: Text(verbatim: DrinkFacts.daySummary(logs, on: day, calendar: calendar)))
+        // Its own card on the sheet's card surface.
+        VESSRowGroup {
+            Button { showToday = true } label: {
+                VESSListRow(systemImage: "chart.bar",
+                            title: isToday ? Text("Today") : Text("That day"),
+                            subtitle: Text(verbatim: DrinkFacts.daySummary(logs, on: day, calendar: calendar)))
+            }
+            .buttonStyle(.plain)
+            .disabled(logs.isEmpty)
+            .accessibilityIdentifier("addDrink.today")
         }
-        .buttonStyle(.plain)
-        .vessHairlineBottom()
-        .disabled(logs.isEmpty)
-        .accessibilityIdentifier("addDrink.today")
+        .vessRowStyle(.cards, onCardSurface: true)
     }
 
     // MARK: Values

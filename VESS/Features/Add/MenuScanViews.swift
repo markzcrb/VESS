@@ -69,7 +69,7 @@ struct MenuResultsView: View {
                 header(left: left)
                 chips(count: rows.count)
 
-                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                     VESSSectionHeader(title: filterTitle)
                     if listed.isEmpty {
                         Text(filter == .best ? "Nothing on this menu fits you. The dishes are below." : "No dish here.")
@@ -83,9 +83,10 @@ struct MenuResultsView: View {
                             }
                         }
                         .vessListChanges(listed.map(\.id))
-                        .vessHairlineBottom()
                     }
                 }
+                // One card per dish under the card-row header.
+                .vessRowStyle(.cards)
 
                 if filter != .all, !notFitting.isEmpty {
                     notFittingSection(notFitting, left: left)
@@ -171,13 +172,9 @@ struct MenuResultsView: View {
 
     /// "Doesn't fit you · 6", folded until Show.
     private func notFittingSection(_ rows: [MenuRules.Row], left: MenuDayLeft) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Doesn't fit you · \(rows.count)")
-                    .vessTextStyle(.labelCaps)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: VESSSpacing.sm)
+                VESSSectionHeader(title: "Doesn't fit you · \(rows.count)")
                 Button {
                     withAnimation(reduceMotion ? nil : VESSMotion.selection) { showsNotFitting.toggle() }
                 } label: {
@@ -199,9 +196,9 @@ struct MenuResultsView: View {
                 VESSRowGroup {
                     ForEach(rows) { row in dishRow(row, left: left, isBest: false) }
                 }
-                .vessHairlineBottom()
             }
         }
+        .vessRowStyle(.cards)
     }
 
     /// Name, "≈ 560 kcal · 42 g protein · 14 g carbs", the tag, and the
@@ -242,6 +239,8 @@ struct MenuResultsView: View {
                 .accessibilityIdentifier("menu.choose.\(row.id)")
             }
         }
+        // A card's insets and height in the card row style.
+        .vessRowCardInsets(hasSubtitle: true)
         .vessHaptic(.selection, trigger: isChosen)
     }
 
@@ -402,7 +401,8 @@ struct MenuDishSheet: View {
                         VESSListRow(title: Text("Ask the staff about"), subtitle: Text(verbatim: ask), showsChevron: false)
                     }
                 }
-                .vessHairlineBottom()
+                // Card rows on the sheet's card surface.
+                .vessRowStyle(.cards, onCardSurface: true)
 
                 if let fit, !fit.fits {
                     Text("Doesn't fit you: \(reasonText(fit)).")
