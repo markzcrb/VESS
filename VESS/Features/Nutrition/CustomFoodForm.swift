@@ -36,9 +36,11 @@ struct CustomFoodForm: View {
                     .accessibilityIdentifier("customFood.name")
                 VESSTextField("Brand", text: $brand, prompt: Text("Optional"))
                 if let barcode {
-                    VESSListRow(title: Text("Barcode"), value: Text(verbatim: barcode), showsChevron: false)
-                        .vessHairlineBottom()
-                        .accessibilityIdentifier("customFood.barcode")
+                    VESSRowGroup {
+                        VESSListRow(title: Text("Barcode"), value: Text(verbatim: barcode), showsChevron: false)
+                            .accessibilityIdentifier("customFood.barcode")
+                    }
+                    .vessRowStyle(.cards)
                 }
 
                 VStack(alignment: .leading, spacing: VESSSpacing.xs) {

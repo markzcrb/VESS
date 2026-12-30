@@ -83,16 +83,10 @@ struct QuickAddForm: View {
                 }
 
                 VESSRowGroup {
-                    Toggle(isOn: $saveToMyFoods) {
-                        Text("Save to My foods")
-                            .vessTextStyle(.bodyM)
-                            .foregroundStyle(VESSColor.text)
-                    }
-                    .toggleStyle(.vess)
-                    .frame(minHeight: VESSSize.rowHeight)
-                    .accessibilityIdentifier("addFood.saveToMyFoods")
+                    ProfileToggleRow(title: Text("Save to My foods"), isOn: $saveToMyFoods)
+                        .accessibilityIdentifier("addFood.saveToMyFoods")
                 }
-                .vessHairlineBottom()
+                .vessRowStyle(.cards)
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .vessContentTop(VESSSpacing.xs)

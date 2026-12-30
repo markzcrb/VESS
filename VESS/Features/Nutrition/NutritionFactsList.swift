@@ -19,7 +19,7 @@ struct NutritionFactsList: View {
         let isOpen = open ?? Set(NutrientSection.allCases).subtracting(folded)
         VStack(alignment: .leading, spacing: VESSSpacing.lg) {
             ForEach(sections) { section in
-                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                     header(section.section, isOpen: isOpen.contains(section.section))
                     if isOpen.contains(section.section) {
                         VESSRowGroup {
@@ -27,11 +27,13 @@ struct NutritionFactsList: View {
                                 NutrientRow(row: row, showsBar: showsBars && row.percentOfNRV != nil)
                             }
                         }
-                        .vessHairlineBottom()
                     }
                 }
             }
         }
+        // One card per nutrient under a bold sentence-case header, wherever
+        // the label shows (food, recipe, the day's Nutrients).
+        .vessRowStyle(.cards)
     }
 
     private func header(_ section: NutrientSection, isOpen: Bool) -> some View {
@@ -41,15 +43,17 @@ struct NutritionFactsList: View {
             withAnimation(reduceMotion ? nil : VESSMotion.selection) { open = current }
         } label: {
             HStack {
+                // The card-row header's type and inset (`VESSSectionHeader`).
                 Text(section.title)
-                    .vessTextStyle(.labelCaps)
-                    .foregroundStyle(VESSColor.secondaryText)
+                    .vessTextStyle(.sectionHeader)
+                    .foregroundStyle(VESSColor.text)
                 Spacer()
                 Image(systemName: isOpen ? "chevron.up" : "chevron.down")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(VESSColor.tertiaryText)
                     .accessibilityHidden(true)
             }
+            .padding(.horizontal, VESSRowCard.headerInset)
             .frame(minHeight: VESSHitTarget.minimum)
             .contentShape(Rectangle())
         }
@@ -70,7 +74,7 @@ private struct NutrientRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-            VESSRow(title: Text(row.title), subtitle: row.isPartial ? Text("partial: some foods have no data") : nil, subtitleLineLimit: 2) {
+            VESSRow(title: Text(row.title), subtitle: row.isPartial ? Text("partial: some foods have no data") : nil, subtitleLineLimit: 2, leading: { EmptyView() }, trailing: {
                 HStack(spacing: VESSSpacing.sm) {
                     Text(verbatim: row.value.map { VESSFormat.nutrient($0, unit: row.unit) } ?? "—")
                         .vessTextStyle(.bodyM)
@@ -84,7 +88,7 @@ private struct NutrientRow: View {
                             .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? nil : 44, alignment: .trailing)
                     }
                 }
-            }
+            }, appliesCardInsets: false)
             if showsBar, let percent = row.percentOfNRV {
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
@@ -98,6 +102,8 @@ private struct NutrientRow: View {
                 .accessibilityHidden(true)
             }
         }
+        // The card's insets around the row and its bar.
+        .vessRowCardInsets(hasSubtitle: row.isPartial)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(row.title))
         .accessibilityValue(accessibilityValue)

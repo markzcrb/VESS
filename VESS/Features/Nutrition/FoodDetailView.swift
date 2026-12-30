@@ -255,7 +255,8 @@ struct FoodDetailView: View {
                 .accessibilityIdentifier("food.productCheck")
             }
         }
-        .vessHairlineBottom()
+        // One card per row.
+        .vessRowStyle(.cards)
     }
 
     /// The product check (C02) for this barcode: fresh, or the saved one
@@ -280,6 +281,8 @@ struct FoodDetailView: View {
             NutritionFactsBasis(text: Text("For \(amountText)"))
             NutritionFactsList(facts: nutrition, folded: [.vitamins, .minerals])
         }
+        // Bold and in sentence case, as the label's section headers.
+        .vessSentenceCaseHeaders()
         .accessibilityIdentifier("food.nutritionFacts")
     }
 
