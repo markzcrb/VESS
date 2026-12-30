@@ -61,9 +61,7 @@ struct VESSComposerSurface<S: Shape>: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
-        if reduceTransparency {
-            content.background(VESSColor.fill, in: shape)
-        } else if #available(iOS 26, *) {
+        if !reduceTransparency, #available(iOS 26, *) {
             content.glassEffect(.regular.tint(tint), in: shape)
         } else {
             content.background(VESSColor.fill, in: shape)

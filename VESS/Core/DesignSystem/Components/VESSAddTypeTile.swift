@@ -56,8 +56,9 @@ struct VESSAddTypeTile: View {
     }
 
     /// Tinted glass with a thin edge lit at the top where the system has
-    /// it; the same tint as a solid fill with a hairline edge on iOS 18 and
-    /// with Reduce Transparency. Not interactive: the carousel owns the
+    /// it; the same tint as a solid fill with a `borderStrong` edge on iOS
+    /// 18 and with Reduce Transparency. Both edges are the inputs'
+    /// `VESSInput.edge`. Not interactive: the carousel owns the
     /// gestures.
     private struct Surface: ViewModifier {
         let fill: Color
@@ -72,13 +73,13 @@ struct VESSAddTypeTile: View {
                         Circle().strokeBorder(
                             LinearGradient(colors: [VESSColor.glassHighlight, VESSColor.borderStrong.opacity(0)],
                                            startPoint: .top, endPoint: .bottom),
-                            lineWidth: VESSSize.hairline
+                            lineWidth: VESSInput.edge
                         )
                     )
             } else {
                 content
                     .background(fill, in: Circle())
-                    .overlay(Circle().strokeBorder(VESSColor.borderStrong, lineWidth: VESSSize.hairlineThin))
+                    .overlay(Circle().strokeBorder(VESSColor.borderStrong, lineWidth: VESSInput.edge))
             }
         }
     }
