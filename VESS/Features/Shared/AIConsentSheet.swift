@@ -32,7 +32,8 @@ struct AIConsentSheet: View {
                     fact("Kept?", Text("UMEVA doesn't store it. \(AIProcessor.company) processes it under its API terms."))
                     fact("What stays here", Text("Your log, profile and history stay on this iPhone."))
                 }
-                .vessHairlineBottom()
+                // One card per fact on the sheet's card surface.
+                .vessRowStyle(.cards, onCardSurface: true)
 
                 // At accessibility sizes the buttons end the page, so
                 // what is sent isn't squeezed above a tall pinned area.

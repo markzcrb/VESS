@@ -278,7 +278,7 @@ struct SupplementEditSheet: View {
                         VESSSegmented(selection: $timeOfDay, options: SupplementTimeOfDay.allCases.map { ($0, $0.title) })
                         if timeOfDay == .custom {
                             VESSDateRow(title: Text("Time"), date: $time, components: .hourAndMinute, sheetTitle: "Time")
-                                .vessHairlineBottom()
+                                .vessRowCardBackground()
                         }
                     }
                     VStack(alignment: .leading, spacing: VESSSpacing.sm) {
@@ -296,9 +296,10 @@ struct SupplementEditSheet: View {
                     }
                     VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                         ProfileToggleRow(title: Text("Reminder"), isOn: $remind)
+                            .vessRowCardBackground()
                         if remind, timeOfDay != .custom {
                             VESSDateRow(title: Text("Time"), date: $time, components: .hourAndMinute, sheetTitle: "Time")
-                                .vessHairlineBottom()
+                                .vessRowCardBackground()
                         }
                     }
                     Text("UMEVA records the dose you choose. It doesn't recommend supplements or doses.")
@@ -312,6 +313,8 @@ struct SupplementEditSheet: View {
                     }
                 }
                 .padding(VESSSpacing.screenInset)
+                // Rows on cards on the sheet's card surface.
+                .vessRowStyle(.cards, onCardSurface: true)
             }
             .background(VESSColor.card)
             .vessDetailTitle(supplement == nil ? "Add supplement" : "Supplement")

@@ -51,9 +51,7 @@ struct ShoppingLocationFields: View {
         }
         .sheet(isPresented: $showsCountries) {
             CountryPickerSheet(selection: $countryCode)
-                // A picker list in a sheet, never cards, with its own headers
-                // (onboarding's sentence-case headers stay on the page).
-                .vessRowStyle(.hairline)
+                // Its own headers (onboarding's sentence-case headers stay on the page).
                 .vessSentenceCaseHeaders(false)
         }
     }
@@ -73,16 +71,19 @@ struct CountryPickerSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
                     VESSSearchField(prompt: "Search countries", text: $query)
-                    LazyVStack(spacing: 0) {
+                    // One card per country; lazy, as the list is long, so
+                    // each row draws its own card instead of a VESSRowGroup.
+                    LazyVStack(spacing: VESSRowCard.gap) {
                         ForEach(shown, id: \.code) { country in
                             ProfileCheckRow(title: Text(verbatim: country.name), flagCode: country.code, isSelected: selection == country.code) {
                                 selection = country.code
                                 dismiss()
                             }
+                            .vessRowCardBackground()
                             .accessibilityIdentifier("shop.country.\(country.code)")
                         }
                     }
-                    .vessHairlineBottom()
+                    .vessRowStyle(.cards)
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .vessContentTop(VESSSpacing.md)

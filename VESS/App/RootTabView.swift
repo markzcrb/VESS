@@ -301,7 +301,6 @@ struct RootTabView: View {
             case "country" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
                 // As ShoppingLocationFields presents it; the choice isn't saved.
                 CountryPickerSheet(selection: .constant(ShoppingLocation.current()?.countryCode))
-                    .vessRowStyle(.hairline)
                     .vessSentenceCaseHeaders(false)
             case "productCheck" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
                 ProductCheckCaptureSheet()

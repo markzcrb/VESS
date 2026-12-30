@@ -573,7 +573,8 @@ private struct MealTimesSheet: View {
                     picker("Lunch", $lunch)
                     picker("Dinner", $dinner)
                 }
-                .vessHairlineBottom()
+                // One card per meal on the sheet's card surface.
+                .vessRowStyle(.cards, onCardSurface: true)
                 ActivityFootnote(text: Text("Used to pick the next meal in Discover and AI Chef. Until you set them, they're learned from when you log."))
                 if isSet {
                     Button("Learn them from my log") {
@@ -603,8 +604,6 @@ private struct MealTimesSheet: View {
             }
         }
         // Full height: a medium sheet is drawn scaled down, below 44 pt targets.
-        // A sheet's rows never inherit the card style of the page that opens it.
-        .vessRowStyle(.hairline)
         .presentationDetents([.large])
         .presentationBackground(VESSColor.card)
     }
