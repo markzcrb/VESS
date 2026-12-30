@@ -6,7 +6,9 @@ extension View {
     /// with `fill` on iOS 26, solid `fill` before and with Reduce
     /// Transparency) with a thin light edge. The tint keeps the token inks
     /// readable on whatever the glass sits over (a card, a sheet, the
-    /// brand gradient). Only inputs use it; rows and cards stay solid.
+    /// brand gradient: untinted, its mist lifted Dark's glass until the
+    /// placeholder fell under 4.5:1). Only inputs use it; rows and cards
+    /// stay solid.
     func vessInputSurface<S: InsettableShape>(
         in shape: S,
         edge: Color = VESSColor.borderStrong,

@@ -23,6 +23,8 @@ struct DesignSystemGallery: View {
     @State private var age = "29"
     @State private var code = "482"
     @State private var email = ""
+    @State private var searchQuery = "Skyr"
+    @State private var calories = ""
     @State private var allergies: Set<Allergen> = [.nuts]
     @State private var goal: WellnessGoal? = .maintainWeight
     @State private var showsConfirm = false
@@ -228,8 +230,14 @@ struct DesignSystemGallery: View {
 
     private var inputs: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            // Inputs are the composer's glass capsule (wave 6).
+            VESSSearchField(prompt: "Search foods or brands", text: $searchQuery) {
+                VESSInputButton(systemImage: "barcode", label: "Scan a barcode") {}
+            }
             VESSTextField("Weight", text: $weight, unit: "kg")
                 .keyboardType(.decimalPad)
+            VESSTextField("Calories", text: $calories, unit: "kcal", error: Text("Add calories to save."))
+                .keyboardType(.numberPad)
             VESSNumberField("Age", text: $age, unit: "years", spokenValue: "\(age) years")
                 .keyboardType(.numberPad)
             VESSTextField("Email", text: $email, surface: .capsule)

@@ -302,17 +302,16 @@ struct AddHabitSheet: View {
     }
 
     private var nameField: some View {
-        let shape = RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous)
-        return VStack(alignment: .leading, spacing: VESSSpacing.md) {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
             VESSSectionHeader(title: editing == nil ? "Your own" : "Name")
             TextField("Habit", text: $name, prompt: Text("e.g. Stretch for 10 minutes").foregroundStyle(VESSColor.tertiaryText))
                 .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.text)
                 .textInputAutocapitalization(.sentences)
-                .padding(.horizontal, VESSSpacing.md)
-                .frame(minHeight: VESSHitTarget.control)
-                .background(VESSColor.fill, in: shape)
-                .overlay(shape.strokeBorder(VESSColor.divider))
+                .padding(.horizontal, VESSInput.textInset)
+                .padding(.vertical, VESSSpacing.xs)
+                .frame(minHeight: VESSInput.height)
+                .vessInputSurface(in: Capsule())
                 .accessibilityIdentifier("habitSheet.name")
         }
     }

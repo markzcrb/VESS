@@ -638,6 +638,9 @@ enum VESSInput {
     /// From the capsule's edge to its text or leading glyph, clear of the
     /// round ends.
     static let textInset: CGFloat = VESSSpacing.lg
+    /// The same in a row of narrow fields with the title inside (Add
+    /// food's Protein, Carbs, Fat), so the title isn't cut.
+    static let compactTextInset: CGFloat = VESSSpacing.md
     /// A multiline field's corners: a large rounded rectangle.
     static let multilineRadius: CGFloat = 24
     /// The thin light edge (`VESSColor.borderStrong`).

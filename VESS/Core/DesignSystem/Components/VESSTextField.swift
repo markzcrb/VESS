@@ -28,18 +28,19 @@ struct VESSTextField: View {
     /// primary ink) instead of small caps, on pages whose headers are
     /// sentence case (onboarding).
     var sentenceCaseTitle = false
-    /// The field's surface: the standard rounded field, or a capsule like
-    /// the Coach composer's.
+    /// Where the title stands. Both are the composer's glass capsule
+    /// (`vessInputSurface`: Liquid Glass on iOS 26, solid `fill` before and
+    /// with Reduce Transparency) with a thin light edge, the unit inside on
+    /// the right.
     var surface: Surface = .standard
 
     enum Surface {
-        /// A rounded rectangle on `fill` with a hairline.
+        /// The title above the field (or inside it with `titleInside`).
         case standard
-        /// The Coach composer's capsule (`VESSComposerSurface`: Liquid Glass
-        /// on iOS 26, `fill` before) at a full-width button's height and
-        /// padding, for fields among glass buttons (sign-in). The title
-        /// stands inside the empty field in `secondaryText` (on the brand
-        /// gradient `tertiaryText` is under 4.5:1), not above it.
+        /// At a full-width button's padding, for fields among glass buttons
+        /// (sign-in). The title stands inside the empty field in
+        /// `secondaryText` (on the brand gradient `tertiaryText` is under
+        /// 4.5:1), not above it.
         case capsule
     }
 
@@ -71,10 +72,8 @@ struct VESSTextField: View {
 
     var body: some View {
         let isCapsule = surface == .capsule
-        // The capsule's radius is clamped to half the height, so it stays a
-        // capsule when large text makes the field taller than `control`.
-        let shape = RoundedRectangle(cornerRadius: isCapsule ? VESSHitTarget.control * 4 : VESSRadius.control,
-                                     style: .continuous)
+        // Stays a capsule when large text makes the field taller.
+        let shape = Capsule()
 
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             // The field itself carries the label for VoiceOver.
@@ -112,13 +111,14 @@ struct VESSTextField: View {
                         .accessibilityHidden(true)
                 }
             }
-            // The capsule: a full-width button's padding (its text grows
-            // clear of the edge at large sizes).
-            .padding(.horizontal, isCapsule ? VESSSpacing.lg : VESSSpacing.md)
-            .padding(.vertical, isCapsule ? VESSSpacing.sm : 0)
-            .frame(minHeight: VESSHitTarget.control)
-            .modifier(VESSTextFieldSurface(surface: surface, shape: shape))
-            .overlay(shape.strokeBorder(borderColor, lineWidth: error != nil || isFocused ? 1.5 : isCapsule ? VESSSize.hairline : 1))
+            // Clear of the round ends; a row of narrow fields with the
+            // title inside keeps a little more room for it. The text grows
+            // clear of the edge at large sizes.
+            .padding(.horizontal, titleInside ? VESSInput.compactTextInset : VESSInput.textInset)
+            .padding(.vertical, isCapsule ? VESSSpacing.sm : VESSSpacing.xs)
+            .frame(minHeight: VESSInput.height)
+            .vessInputSurface(in: shape, edge: borderColor,
+                              edgeWidth: error != nil || isFocused ? VESSInput.edgeActive : VESSInput.edge)
             .contentShape(shape)
             .onTapGesture { isFocused = true }
             .onChange(of: isFocused) { _, focused in
@@ -137,23 +137,7 @@ struct VESSTextField: View {
     }
 
     private var borderColor: Color {
-        if error != nil { return VESSColor.warning }
-        return isFocused || surface == .capsule ? VESSColor.borderStrong : VESSColor.divider
-    }
-}
-
-private struct VESSTextFieldSurface<S: Shape>: ViewModifier {
-    let surface: VESSTextField.Surface
-    let shape: S
-
-    func body(content: Content) -> some View {
-        switch surface {
-        case .standard: content.background(VESSColor.fill, in: shape)
-        // Tinted with `fill`: untinted, the brand gradient's mist showed
-        // through and lifted Dark's glass until the placeholder fell
-        // under 4.5:1.
-        case .capsule: content.modifier(VESSComposerSurface(shape: shape, tint: VESSColor.fill))
-        }
+        error != nil ? VESSColor.warning : VESSColor.borderStrong
     }
 }
 
