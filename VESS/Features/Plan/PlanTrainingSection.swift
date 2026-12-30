@@ -274,7 +274,14 @@ struct TrainingWeekEditor: View {
 
     /// "3 training days, 4 rest", from the choices as they stand.
     private var summary: Text {
-        let training = (1...7).filter { (choices[$0] ?? .rest) != .rest }.count
+        // As `save()` stores it: an activity without a name is rest.
+        let training = (1...7).filter { weekday in
+            switch choices[weekday] ?? .rest {
+            case .rest: false
+            case .template: true
+            case .activity: !(names[weekday] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            }
+        }.count
         return Text("\(training) training days, \(7 - training) rest")
     }
 
