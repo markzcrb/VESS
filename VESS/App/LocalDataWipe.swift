@@ -14,7 +14,7 @@ enum LocalDataWipe {
         "coach.remaining", "coach.remainingDay", "photo.remaining", "photo.remainingDay",
         "chef.remaining", "chef.remainingDay", "photo.mode",
         AddSheet.lastTypeKey, AddSheet.lastTypeAtKey, "drink.lastPreset", "drink.lastSizes",
-        HealthDataStore.accessKey, PlusWelcomeLedger.key,
+        HealthDataStore.accessKey, PlusWelcomeLedger.key, StrengthRestSheet.lockScreenNoteSeenKey,
     ]
 
     static func run(store: LocalStore, consent: AIConsentStore, reminders: ReminderService, mirror: ProfileMirror, prices: PriceStore, account: AccountStore,
