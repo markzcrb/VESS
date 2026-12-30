@@ -13,6 +13,9 @@ struct VESSSearchField<Accessory: View>: View {
     var fieldIdentifier: String?
     @ViewBuilder var accessory: Accessory
 
+    /// The field's focus when the screen doesn't pass its own.
+    @FocusState private var ownFocus: Bool
+
     init(
         prompt: LocalizedStringResource,
         text: Binding<String>,
@@ -48,7 +51,7 @@ struct VESSSearchField<Accessory: View>: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .modifier(OptionalFocus(binding: isFocused))
+                .focused(focus)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
                 .modifier(OptionalIdentifier(identifier: fieldIdentifier))
@@ -68,8 +71,14 @@ struct VESSSearchField<Accessory: View>: View {
         // The round buttons' circles 6 pt from the edge; taller with large text.
         .padding(.vertical, VESSInput.buttonHitInset)
         .frame(minHeight: VESSInput.height)
+        // A tap on the padding or the magnifier focuses the field; the
+        // round buttons inside keep their own taps.
+        .contentShape(Capsule())
+        .onTapGesture { focus.wrappedValue = true }
         .vessInputSurface(in: Capsule())
     }
+
+    private var focus: FocusState<Bool>.Binding { isFocused ?? $ownFocus }
 }
 
 extension VESSSearchField where Accessory == EmptyView {
@@ -80,14 +89,6 @@ extension VESSSearchField where Accessory == EmptyView {
         fieldIdentifier: String? = nil
     ) {
         self.init(prompt: prompt, text: text, isFocused: isFocused, fieldIdentifier: fieldIdentifier) { EmptyView() }
-    }
-}
-
-private struct OptionalFocus: ViewModifier {
-    let binding: FocusState<Bool>.Binding?
-
-    func body(content: Content) -> some View {
-        if let binding { content.focused(binding) } else { content }
     }
 }
 
