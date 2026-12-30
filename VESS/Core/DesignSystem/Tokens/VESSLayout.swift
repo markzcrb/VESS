@@ -626,6 +626,11 @@ enum VESSComposer {
 enum VESSInput {
     /// A one-line field's capsule; it grows with Dynamic Type.
     static let height: CGFloat = VESSHitTarget.control
+    /// A compact field's capsule (`VESSTextField(compact:)`), for rows of
+    /// several fields such as Scan receipt's review: the 44 pt target. In
+    /// a card row padded `VESSSpacing.xs`, its ends are concentric with the
+    /// card's `VESSRadius.rowCard` corners.
+    static let compactHeight: CGFloat = VESSHitTarget.minimum
     /// A round button's circle inside the capsule.
     static let button: CGFloat = VESSSize.iconButton
     /// From the capsule's edge to a round button's circle: 6 pt, centred

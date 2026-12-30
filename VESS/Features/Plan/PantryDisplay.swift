@@ -61,6 +61,8 @@ extension ExpiryPreset {
 struct PantryUnitMenu: View {
     @Binding var unit: QuantityUnit
     var units: [QuantityUnit] = PantryUnitMenu.units
+    /// `VESSInput.compactHeight` beside a compact field (Scan receipt).
+    var height: CGFloat = VESSHitTarget.control
 
     static let units: [QuantityUnit] = [.piece, .gram, .kilogram, .milliliter, .liter, .pack]
 
@@ -72,19 +74,50 @@ struct PantryUnitMenu: View {
                 }
             }
         } label: {
-            HStack(spacing: VESSSpacing.xxs) {
-                Text(unit.abbreviation)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption.weight(.semibold))
-            }
-            .vessTextStyle(.bodyM)
-            .foregroundStyle(VESSColor.text)
-            .padding(.horizontal, VESSSpacing.md)
-            .frame(minHeight: VESSHitTarget.control)
-            .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous).strokeBorder(VESSColor.divider))
+            PantryMenuLabel(title: Text(unit.abbreviation), height: height)
         }
         .accessibilityLabel(Text("Unit: \(Text(unit.abbreviation))"))
+    }
+}
+
+/// Where a pantry item is stored, as a menu in the unit menu's capsule
+/// (Scan receipt's review, where the chips took a line or two per item).
+struct StorageLocationMenu: View {
+    @Binding var location: StorageLocation
+    var height: CGFloat = VESSHitTarget.control
+
+    var body: some View {
+        Menu {
+            Picker("Stored in", selection: $location) {
+                ForEach(StorageLocation.allCases, id: \.self) { option in
+                    Text(option.title).tag(option)
+                }
+            }
+        } label: {
+            PantryMenuLabel(title: Text(location.title), height: height)
+        }
+        .accessibilityLabel(Text("Stored in: \(Text(location.title))"))
+    }
+}
+
+/// The pantry menus' label: the value and an up-down chevron in a
+/// field-height rounded rectangle.
+private struct PantryMenuLabel: View {
+    let title: Text
+    let height: CGFloat
+
+    var body: some View {
+        HStack(spacing: VESSSpacing.xxs) {
+            title
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.caption.weight(.semibold))
+        }
+        .vessTextStyle(.bodyM)
+        .foregroundStyle(VESSColor.text)
+        .padding(.horizontal, VESSSpacing.md)
+        .frame(minHeight: height)
+        .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous).strokeBorder(VESSColor.divider))
     }
 }
 

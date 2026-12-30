@@ -33,6 +33,10 @@ struct VESSTextField: View {
     /// with Reduce Transparency) with a thin light edge, the unit inside on
     /// the right.
     var surface: Surface = .standard
+    /// The capsule at `VESSInput.compactHeight` instead of `height`, for
+    /// rows of several fields (Scan receipt's review). Usually with
+    /// `titleInside`.
+    var compact = false
 
     enum Surface {
         /// The title above the field (or inside it with `titleInside`).
@@ -56,6 +60,7 @@ struct VESSTextField: View {
         submitLabel: SubmitLabel = .done,
         sentenceCaseTitle: Bool = false,
         surface: Surface = .standard,
+        compact: Bool = false,
         onFocus: (() -> Void)? = nil
     ) {
         self.title = title
@@ -67,6 +72,7 @@ struct VESSTextField: View {
         self.submitLabel = submitLabel
         self.sentenceCaseTitle = sentenceCaseTitle
         self.surface = surface
+        self.compact = compact
         self.onFocus = onFocus
     }
 
@@ -116,7 +122,7 @@ struct VESSTextField: View {
             // clear of the edge at large sizes.
             .padding(.horizontal, titleInside ? VESSInput.compactTextInset : VESSInput.textInset)
             .padding(.vertical, isCapsule ? VESSSpacing.sm : VESSSpacing.xs)
-            .frame(minHeight: VESSInput.height)
+            .frame(minHeight: compact ? VESSInput.compactHeight : VESSInput.height)
             .vessInputSurface(in: shape, edge: borderColor,
                               edgeWidth: error != nil || isFocused ? VESSInput.edgeActive : VESSInput.edge)
             .contentShape(shape)
