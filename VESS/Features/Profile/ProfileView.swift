@@ -143,6 +143,14 @@ struct ProfileView: View {
                             let items = RecipeDiscover.items(catalog.recipes, preferences: profile.preferences, allergies: profile.allergies)
                             RecipeListScreen(title: "Recipes", items: Array(RecipeDiscover.listed(items, meal: .all, preferences: profile.preferences).filter(\.fit.fits).prefix(8)))
                         }
+                    case .myRecipes:
+                        // Recipes › Mine, with `-recipesDemo` for its sections.
+                        ScrollView {
+                            MyRecipesContent()
+                                .padding(.horizontal, VESSSpacing.screenInset)
+                        }
+                        .defaultScrollAnchor(Self.captureRouteScrollAnchor ?? .top, for: .initialOffset)
+                        .vessScreenBackground()
                     }
                 }
                 #endif
@@ -203,7 +211,7 @@ struct ProfileView: View {
     #if DEBUG
     /// Screens outside the You stack's own routes, pushed for captures.
     enum CaptureScreen: Hashable {
-        case cycle, recipe, pantry, addToSlot, recipeList, nutrients, foodDetail
+        case cycle, recipe, pantry, addToSlot, recipeList, nutrients, foodDetail, myRecipes
     }
 
     private static var captureRouteScrollAnchor: UnitPoint? {
@@ -241,6 +249,7 @@ struct ProfileView: View {
         case "pantry": path.append(CaptureScreen.pantry)
         case "addToSlot": path.append(CaptureScreen.addToSlot)
         case "recipeList": path.append(CaptureScreen.recipeList)
+        case "myRecipes": path.append(CaptureScreen.myRecipes)
         case "nutrients": path.append(CaptureScreen.nutrients)
         case "foodDetail": path.append(CaptureScreen.foodDetail)
         case "hydration": path.append(HydrationRoute.hydration)

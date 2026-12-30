@@ -46,8 +46,9 @@ struct RootTabView: View {
         return arguments[index + 1]
     }
     /// `-captureSheet number|confirm|consent|signin|code|codeError`: a small floating sheet over Today.
-    /// With `-uiTesting` also `country` (Where you shop's country picker) and
-    /// `productCheck` (the demo product's check; `-captureProductCheckScrolled`)
+    /// With `-uiTesting` also `country` (Where you shop's country picker),
+    /// `productCheck` (the demo product's check; `-captureProductCheckScrolled`),
+    /// `supplement` (the supplement editor)
     /// and `addIngredient`.
     private static var captureSheet: String? {
         let arguments = ProcessInfo.processInfo.arguments
@@ -304,6 +305,10 @@ struct RootTabView: View {
                     .vessSentenceCaseHeaders(false)
             case "productCheck" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
                 ProductCheckCaptureSheet()
+            // The supplement editor on the first supplement; nothing is saved
+            // unless Save is tapped.
+            case "supplement" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
+                CaptureSupplementEditor()
             // Add ingredient, as the recipe editor opens it (`-captureQuery`
             // fills the search). Nothing is added.
             case "addIngredient" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
@@ -697,6 +702,18 @@ private struct StrengthSummaryItem {
 }
 
 #if DEBUG
+/// The supplement editor on the last supplement (the seeded one with a
+/// reminder), once the sample data is in.
+private struct CaptureSupplementEditor: View {
+    @Environment(LocalStore.self) private var store
+
+    var body: some View {
+        if let supplement = store.supplements.last {
+            SupplementEditSheet(supplement: supplement)
+        }
+    }
+}
+
 /// The recipe editor on the first own recipe, once the demo recipes are in.
 private struct CaptureRecipeEditor: View {
     @Environment(LocalStore.self) private var store
