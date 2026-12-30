@@ -64,6 +64,11 @@ extension View {
     /// Card rows inside keep Today's locked look: outlined icons and
     /// `VESSRadius.rowCardToday`, while other pages take the wave 6 card
     /// (filled icons, `VESSRadius.rowCard`).
+    ///
+    /// Sheets inherit the environment of the view they're attached to: a
+    /// sheet attached inside Today's content takes this look too. Attach
+    /// sheets that also open from other pages outside it, or reset
+    /// `vessFilledRowIcons` and `vessRowCardRadius` on the sheet.
     func vessTodayRowCards() -> some View {
         environment(\.vessFilledRowIcons, false)
             .environment(\.vessRowCardRadius, VESSRadius.rowCardToday)
