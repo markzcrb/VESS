@@ -211,21 +211,22 @@ struct GroceryContent: View {
                 ForEach(GroceryAisle.allCases, id: \.self) { aisle in
                     let lines = list.toBuy.filter { $0.aisle == aisle }
                     if !lines.isEmpty {
-                        section(aisle.title, lines: lines, detail: .meals, priced: priced, model: model, now: now)
+                        section(VESSSectionHeader(title: aisle.title), lines: lines, detail: .meals, priced: priced, model: model, now: now)
                     }
                 }
             case .meal:
                 ForEach(mealGroups(list), id: \.id) { group in
-                    section("\(group.title)", lines: group.lines, detail: .aisle, priced: priced, model: model, now: now)
+                    // A meal or recipe name: shown as is, not looked up.
+                    section(VESSSectionHeader(verbatim: group.title), lines: group.lines, detail: .aisle, priced: priced, model: model, now: now)
                 }
                 let manual = list.toBuy.filter(\.isManual)
                 if !manual.isEmpty {
-                    section("Added by you", lines: manual, detail: .aisle, priced: priced, model: model, now: now)
+                    section(VESSSectionHeader(title: "Added by you"), lines: manual, detail: .aisle, priced: priced, model: model, now: now)
                 }
             }
 
             if !list.checked.isEmpty {
-                section("Checked · \(list.checked.count) ready to store", lines: list.checked, detail: .meals, priced: priced, model: model, now: now)
+                section(VESSSectionHeader(title: "Checked · \(list.checked.count) ready to store"), lines: list.checked, detail: .meals, priced: priced, model: model, now: now)
                 note(list.checked.count == 1
                      ? Text("Checking items does not add them to Pantry. Tap Done shopping to move this checked item into Pantry.")
                      : Text("Checking items does not add them to Pantry. Tap Done shopping to move these \(list.checked.count) checked items into Pantry."))
@@ -248,9 +249,9 @@ struct GroceryContent: View {
     private enum Detail { case meals, aisle }
 
     /// Each line its own card under a sentence-case header (`settings-rows.png`).
-    private func section(_ title: LocalizedStringResource, lines: [GroceryList.Line], detail: Detail, priced: [String: PriceLine], model: GroceryModel, now: Date) -> some View {
+    private func section(_ header: VESSSectionHeader, lines: [GroceryList.Line], detail: Detail, priced: [String: PriceLine], model: GroceryModel, now: Date) -> some View {
         VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
-            VESSSectionHeader(title: title)
+            header
             VESSRowGroup {
                 ForEach(lines) { line in
                     row(line, detail: detail, price: priced[line.id], model: model, now: now)

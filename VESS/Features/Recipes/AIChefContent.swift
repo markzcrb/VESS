@@ -174,21 +174,13 @@ struct AIChefContent: View {
 
     private func bestMatches(_ matches: [AIChef.Match]) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            HStack {
-                VESSSectionHeader(title: "Best matches")
+            VESSSectionHeader(title: "Best matches") {
                 Menu {
                     Picker("Sort", selection: $sort) {
                         ForEach(Sort.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                 } label: {
-                    HStack(spacing: VESSSpacing.xxs) {
-                        Text("Sort")
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                    }
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .frame(minHeight: VESSHitTarget.minimum)
-                    .contentShape(Rectangle())
+                    VESSHeaderActionLabel(title: "Sort")
                 }
                 .accessibilityIdentifier("chef.sort")
             }

@@ -173,8 +173,7 @@ struct MenuResultsView: View {
     /// "Doesn't fit you · 6", folded until Show.
     private func notFittingSection(_ rows: [MenuRules.Row], left: MenuDayLeft) -> some View {
         VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
-            HStack(alignment: .firstTextBaseline) {
-                VESSSectionHeader(title: "Doesn't fit you · \(rows.count)")
+            VESSSectionHeader(title: "Doesn't fit you · \(rows.count)") {
                 Button {
                     withAnimation(reduceMotion ? nil : VESSMotion.selection) { showsNotFitting.toggle() }
                 } label: {

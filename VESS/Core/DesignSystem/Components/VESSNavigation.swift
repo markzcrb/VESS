@@ -39,6 +39,14 @@ struct VESSSectionHeader: View {
     var isProminent = false
     /// A country's flag after the title ("Better swaps · Czechia").
     var flagCode: String? = nil
+    /// A control of its own in the action's place, such as a sort `Menu`
+    /// or a "See all" `NavigationLink` (label: `VESSHeaderActionLabel`).
+    /// Set through `init(title:trailing:)`; it stacks under the title at
+    /// accessibility sizes and takes the header's inset, as the action does.
+    var trailing: AnyView? = nil
+    /// Text that isn't in the catalog (a recipe or meal name), shown as is
+    /// in place of `title`. Set through `init(verbatim:)`.
+    var verbatimTitle: String? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Over card rows: sentence case, bold, primary ink, inset past the
@@ -57,7 +65,7 @@ struct VESSSectionHeader: View {
             if let titleAction {
                 Button(action: titleAction) {
                     HStack(spacing: 2) {
-                        Text(title)
+                        titleText
                             .vessTextStyle(isCardHeader ? .sectionHeader : .labelCaps)
                         Image(systemName: "chevron.right")
                             .font(.caption2.weight(.semibold))
@@ -71,12 +79,12 @@ struct VESSSectionHeader: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(.isHeader)
             } else if isCardHeader {
-                flagged(Text(title)
+                flagged(titleText
                     .vessTextStyle(.sectionHeader)
                     .foregroundStyle(VESSColor.text)
                     .accessibilityAddTraits(.isHeader))
             } else {
-                flagged(Text(title)
+                flagged(titleText
                     .vessTextStyle(isProminent ? .labelCapsStrong : .labelCaps)
                     .foregroundStyle(isProminent ? VESSColor.text : VESSColor.secondaryText)
                     .accessibilityAddTraits(.isHeader))
@@ -86,19 +94,11 @@ struct VESSSectionHeader: View {
                 Spacer(minLength: VESSSpacing.md)
             }
 
-            if let actionTitle, let action {
+            if let trailing {
+                trailing
+            } else if let actionTitle, let action {
                 Button(action: action) {
-                    HStack(spacing: 2) {
-                        Text(actionTitle)
-                            .vessTextStyle(.bodyS)
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(VESSColor.tertiaryText)
-                            .accessibilityHidden(true)
-                    }
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum, alignment: .trailing)
-                    .contentShape(Rectangle())
+                    VESSHeaderActionLabel(title: actionTitle)
                 }
                 .buttonStyle(.plain)
             } else if let detail {
@@ -114,6 +114,10 @@ struct VESSSectionHeader: View {
 
     private var isCardHeader: Bool { rowStyle == .cards || sentenceCaseHeaders }
 
+    private var titleText: Text {
+        verbatimTitle.map { Text(verbatim: $0) } ?? Text(title)
+    }
+
     /// The title, with the flag after it when there is one. The title's
     /// baseline still lines up with the action's.
     @ViewBuilder
@@ -126,6 +130,40 @@ struct VESSSectionHeader: View {
         } else {
             title
         }
+    }
+}
+
+extension VESSSectionHeader {
+    /// A header with its own trailing control (a `Menu` or `NavigationLink`).
+    init(title: LocalizedStringResource, @ViewBuilder trailing: () -> some View) {
+        self.init(title: title)
+        self.trailing = AnyView(trailing())
+    }
+
+    /// A header whose title isn't in the catalog (a recipe or meal name).
+    init(verbatim title: String) {
+        self.init(title: LocalizedStringResource(stringLiteral: title))
+        self.verbatimTitle = title
+    }
+}
+
+/// "See all ›": a section header's action, secondary ink, a 44 pt target.
+/// The label for a header's own `Menu` or `NavigationLink` too.
+struct VESSHeaderActionLabel: View {
+    let title: LocalizedStringResource
+
+    var body: some View {
+        HStack(spacing: 2) {
+            Text(title)
+                .vessTextStyle(.bodyS)
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(VESSColor.tertiaryText)
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(VESSColor.secondaryText)
+        .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum, alignment: .trailing)
+        .contentShape(Rectangle())
     }
 }
 

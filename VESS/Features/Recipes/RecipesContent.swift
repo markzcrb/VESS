@@ -125,17 +125,9 @@ struct DiscoverContent: View {
         let collections = RecipeDiscover.collections(items, preferences: preferences)
         if !collections.isEmpty {
             VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
-                HStack {
-                    VESSSectionHeader(title: "Collections")
+                VESSSectionHeader(title: "Collections") {
                     NavigationLink { CollectionsList(items: items, collections: collections) } label: {
-                        HStack(spacing: VESSSpacing.xxs) {
-                            Text("All")
-                            Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                        }
-                        .vessTextStyle(.bodyS)
-                        .foregroundStyle(VESSColor.secondaryText)
-                        .frame(minHeight: VESSHitTarget.minimum)
-                        .contentShape(Rectangle())
+                        VESSHeaderActionLabel(title: "All")
                     }
                     .buttonStyle(.plain)
                 }
@@ -156,18 +148,10 @@ struct DiscoverContent: View {
         if preferences.showNonFittingRecipes {
             let others = RecipeDiscover.listed(items, meal: .all, preferences: preferences).filter { !$0.fit.fits && !$0.fit.failsOnlyOnAvoid }
             if !others.isEmpty {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack {
-                        VESSSectionHeader(title: "Don't fit you")
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                    VESSSectionHeader(title: "Don't fit you") {
                         NavigationLink { RecipeListScreen(title: "Don't fit you", items: others) } label: {
-                            HStack(spacing: VESSSpacing.xxs) {
-                                Text("See all")
-                                Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                            }
-                            .vessTextStyle(.bodyS)
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .frame(minHeight: VESSHitTarget.minimum)
-                            .contentShape(Rectangle())
+                            VESSHeaderActionLabel(title: "See all")
                         }
                         .buttonStyle(.plain)
                     }
@@ -179,18 +163,10 @@ struct DiscoverContent: View {
 
         let quick = quickBreakfasts(items, preferences: preferences, now: now)
         if !quick.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    VESSSectionHeader(title: "Quick breakfasts")
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                VESSSectionHeader(title: "Quick breakfasts") {
                     NavigationLink { RecipeListScreen(title: "Quick breakfasts", items: quick) } label: {
-                        HStack(spacing: VESSSpacing.xxs) {
-                            Text("See all")
-                            Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                        }
-                        .vessTextStyle(.bodyS)
-                        .foregroundStyle(VESSColor.secondaryText)
-                        .frame(minHeight: VESSHitTarget.minimum)
-                        .contentShape(Rectangle())
+                        VESSHeaderActionLabel(title: "See all")
                     }
                     .buttonStyle(.plain)
                 }

@@ -17,6 +17,15 @@ struct MyRecipesContent: View {
             case .quickest: "Quickest"
             }
         }
+
+        /// The list's header, a whole phrase per order ("All · A–Z").
+        var allTitle: LocalizedStringResource {
+            switch self {
+            case .name: "All · A–Z"
+            case .recentlyAdded: "All · Recently added"
+            case .quickest: "All · Quickest"
+            }
+        }
     }
 
     @State private var sort: Sort = .name
@@ -68,22 +77,14 @@ struct MyRecipesContent: View {
             }
 
             if !rest.isEmpty {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack {
-                        VESSSectionHeader(title: "All · \(String(localized: sort.title))")
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                    VESSSectionHeader(title: sort.allTitle) {
                         Menu {
                             Picker("Sort", selection: $sort) {
                                 ForEach(Sort.allCases, id: \.self) { Text($0.title).tag($0) }
                             }
                         } label: {
-                            HStack(spacing: VESSSpacing.xxs) {
-                                Text("Sort")
-                                Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                            }
-                            .vessTextStyle(.bodyS)
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .frame(minHeight: VESSHitTarget.minimum)
-                            .contentShape(Rectangle())
+                            VESSHeaderActionLabel(title: "Sort")
                         }
                         .accessibilityIdentifier("myRecipes.sort")
                     }
