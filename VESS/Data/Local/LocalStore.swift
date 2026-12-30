@@ -372,6 +372,16 @@ final class LocalStore {
         try save()
     }
 
+    /// Pantry › Remove all: deletes every item at home and returns them as
+    /// they were, for Undo. Used up or thrown away items are kept.
+    @discardableResult
+    func deleteAllInventory() throws -> [InventoryItem] {
+        let items = inventory
+        try context.delete(model: StoredInventoryItem.self, where: #Predicate { $0.isActive })
+        try save()
+        return items
+    }
+
     // MARK: Plan
 
     /// Meals planned from `start` (inclusive) to `end` (exclusive), by day.
@@ -889,6 +899,11 @@ final class LocalStore {
         let id = item.id
         guard try context.fetchCount(FetchDescriptor<StoredInventoryItem>(predicate: #Predicate { $0.id == id })) == 0 else { return }
         try save(item)
+    }
+
+    /// Undo for Pantry › Remove all: every item back with all its fields.
+    func restore(_ items: [InventoryItem]) throws {
+        for item in items { try restore(item) }
     }
 
     /// A deleted entered workout. Recorded ones come from Apple Health,

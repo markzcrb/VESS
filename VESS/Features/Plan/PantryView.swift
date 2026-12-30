@@ -13,6 +13,7 @@ struct PantryView: View {
     @State private var showError = false
     @State private var showScanner = false
     @State private var scanned: Food?
+    @State private var confirmsRemoveAll = false
 
     private let calendar = Calendar.current
 
@@ -40,6 +41,32 @@ struct PantryView: View {
         .vessHidesTabBar()
         .navigationDestination(item: $openedItem) { PantryItemView(itemID: $0) }
         .vessErrorAlert(isPresented: $showError)
+        .vessConfirmSheet(
+            isPresented: $confirmsRemoveAll,
+            systemImage: "trash",
+            title: "Remove all \(overview.totalCount) items from your pantry?",
+            message: "You can undo this right after.",
+            confirmTitle: "Remove all",
+            cancelTitle: "Keep items",
+            role: .destructive,
+            confirmIdentifier: "pantry.removeAll.confirm",
+            action: removeAll
+        )
+        #if DEBUG
+        // `-capturePantry bottom|confirm|undo`: the end of the list with
+        // Remove all, its confirmation, or its Undo (after the splash, as
+        // the toast lasts 4 s), for captures.
+        .defaultScrollAnchor(Self.captureMode == "bottom" ? .bottom : nil)
+        .task {
+            switch Self.captureMode {
+            case "confirm": confirmsRemoveAll = true
+            case "undo":
+                try? await Task.sleep(for: .seconds(9))
+                removeAll()
+            default: break
+            }
+        }
+        #endif
         .sheet(item: $addRequest) { request in
             AddPantryItemSheet(product: request.product)
         }
@@ -96,6 +123,18 @@ struct PantryView: View {
                     now: now
                 )
             }
+
+            // Away from Add item and Scan barcode, at the end of the list;
+            // styled as Edit entry's "Delete entry".
+            Button(role: .destructive) { confirmsRemoveAll = true } label: {
+                Text("Remove all")
+                    .font(.body)
+                    .foregroundStyle(VESSColor.criticalText)
+                    .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("pantry.removeAll")
         }
     }
 
@@ -137,6 +176,29 @@ struct PantryView: View {
             showError = true
         }
     }
+
+    /// Remove all, after its confirmation: Undo (4 s) puts every item back
+    /// as it was.
+    private func removeAll() {
+        do {
+            let removed = try store.deleteAllInventory()
+            guard !removed.isEmpty else { return }
+            haptics.play(.warning)
+            undo.showDeleted(Text("Removed \(removed.count) items")) { store in
+                try store.restore(removed)
+            }
+        } catch {
+            showError = true
+        }
+    }
+
+    #if DEBUG
+    private static var captureMode: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-capturePantry"), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
+    #endif
 
     /// C04.
     private var emptyState: some View {

@@ -68,6 +68,32 @@ struct PantryTests {
     }
 
     @MainActor
+    @Test("Remove all empties the pantry, keeps used-up items, and Undo restores every field")
+    func removeAllAndRestore() throws {
+        let store = try LocalStore.inMemory()
+        let now = try TestClock.date(2026, 10, 6, 18, 40)
+        var salmon = item("Salmon", expiresIn: 2, .fridge, now: now)
+        salmon.quantity = 350
+        salmon.unit = .gram
+        salmon.purchaseDate = now
+        salmon.notes = "Wild"
+        salmon.reminderSnoozedUntil = now
+        salmon.genericFoodID = "15076"
+        let rice = item("Rice", expiresIn: nil, .pantry, now: now)
+        let eaten = item("Eaten", expiresIn: 1, .fridge, now: now, status: .consumed)
+        for each in [salmon, rice, eaten] { try store.save(each) }
+
+        let removed = try store.deleteAllInventory()
+        #expect(store.inventory.isEmpty)
+        #expect(Set(removed) == [salmon, rice])
+        #expect(store.inventoryItem(id: eaten.id) == eaten, "Kept for food-waste insights")
+
+        try store.restore(removed)
+        #expect(Set(store.inventory) == [salmon, rice])
+        #expect(store.inventoryItem(id: salmon.id) == salmon)
+    }
+
+    @MainActor
     @Test("A picked date (no preset) survives save and reload, and puts the item in Use soon when it's near")
     func customDate() throws {
         let url = URL.temporaryDirectory.appending(path: "pantry-\(UUID().uuidString).store")

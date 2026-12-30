@@ -1,16 +1,69 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Keep items" : {
+
+    },
     "Not set" : {
 
     },
+    "Remove all" : {
+
+    },
+    "Remove all %lld items from your pantry?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remove %lld item from your pantry?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remove all %lld items from your pantry?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Remove target" : {
 
+    },
+    "Removed %lld items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Removed %lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Removed %lld items"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Target weight" : {
 
     },
     "Targets start at %@ kg for your height." : {
+
+    },
+    "You can undo this right after." : {
 
     },
     "—" : {

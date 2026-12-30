@@ -119,6 +119,7 @@ struct ProfileView: View {
                 .navigationDestination(for: CaptureScreen.self) { screen in
                     switch screen {
                     case .cycle: CycleView()
+                    case .pantry: PantryView()
                     case .recipe:
                         if let recipe = store.userRecipes.first { RecipeView(recipe: recipe) }
                     }
@@ -181,7 +182,7 @@ struct ProfileView: View {
     #if DEBUG
     /// Screens outside the You stack's own routes, pushed for captures.
     enum CaptureScreen: Hashable {
-        case cycle, recipe
+        case cycle, recipe, pantry
     }
 
     private static var captureRouteScrollAnchor: UnitPoint? {
@@ -211,6 +212,7 @@ struct ProfileView: View {
         case "nutritionPrefs": path.append(ProfileRoute.nutrition)
         case "cycle": path.append(CaptureScreen.cycle)
         case "recipe": path.append(CaptureScreen.recipe)
+        case "pantry": path.append(CaptureScreen.pantry)
         case "supplements": path.append(ProfileRoute.supplements)
         case "habits": path.append(ProfileRoute.habits)
         case "weight": path.append(ProfileRoute.weight)
