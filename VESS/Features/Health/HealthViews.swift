@@ -277,7 +277,7 @@ struct SleepView: View {
     @ViewBuilder
     private func stages(_ night: SleepRules.Night) -> some View {
         let range = "\(VESSFormat.time(night.start)) \u{2013} \(VESSFormat.time(night.end))"
-        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Stages · \(range)", detail: night.isWatch ? Text("Apple Watch") : nil)
             if night.hasStages {
                 SleepStagesBar(stages: night.stages)
@@ -288,7 +288,8 @@ struct SleepView: View {
                         }
                     }
                 }
-                .vessHairlineBottom()
+                // One card per stage.
+                .vessRowStyle(.cards)
             } else {
                 Text("Stages need Apple Watch. This night shows the time in bed or asleep that Health has.")
                     .vessTextStyle(.bodyS)
@@ -371,7 +372,8 @@ struct HeartView: View {
                 "The ring shows where today's resting heart rate sits within your usual range: the middle 80\u{00A0}% of your last 30 days. It isn't a score.",
                 "Heart rate variability is the overnight value Apple Watch records, compared with your 30-day average.",
                 "For information only, not a medical device. If you feel unwell or notice unusual readings, talk to a doctor.",
-            ])
+            ]),
+            sentenceCaseHeaders: true
         ) {
             VESSScoreRing(
                 value: readings?.restingToday.map(HealthFormat.whole) ?? "—",
@@ -385,7 +387,13 @@ struct HeartView: View {
             )
             .frame(maxWidth: .infinity)
 
-            HealthAccessRow(kinds: [.restingHeartRate, .heartRateVariability, .heartRate], what: String(localized: "heart data"))
+            // Checked here too, so an empty group adds no gap.
+            if HealthAccessRow.isShown(health.state, kinds: [.restingHeartRate, .heartRateVariability, .heartRate]) {
+                VESSRowGroup {
+                    HealthAccessRow(kinds: [.restingHeartRate, .heartRateVariability, .heartRate], what: String(localized: "heart data"))
+                }
+                .vessRowStyle(.cards)
+            }
 
             if let line = readings.flatMap(editorial) {
                 Text(line)
@@ -413,7 +421,8 @@ struct HeartView: View {
                                     value: Text("\(HealthFormat.range(range))\u{00A0}bpm"), showsChevron: false)
                     }
                 }
-                .vessHairlineBottom()
+                // One card per reading.
+                .vessRowStyle(.cards)
             }
 
             if let hours = snapshot?.heartRateToday, !hours.isEmpty {
@@ -525,12 +534,18 @@ struct StressView: View {
                 "Parts of the day compare that part's HRV with your baseline.",
                 "State of Mind and mindful minutes are shown as signals. They don't change the estimate.",
                 "An estimate, not a medical measurement.",
-            ])
+            ]),
+            sentenceCaseHeaders: true
         ) {
             ring(readings?.stress)
                 .frame(maxWidth: .infinity)
 
-            HealthAccessRow(kinds: [.heartRateVariability, .restingHeartRate], what: String(localized: "heart data"))
+            if HealthAccessRow.isShown(health.state, kinds: [.heartRateVariability, .restingHeartRate]) {
+                VESSRowGroup {
+                    HealthAccessRow(kinds: [.heartRateVariability, .restingHeartRate], what: String(localized: "heart data"))
+                }
+                .vessRowStyle(.cards)
+            }
 
             if case .estimate(let today, let parts) = readings?.stress {
                 Text(editorial(today: today, parts: parts))
@@ -584,7 +599,7 @@ struct StressView: View {
     }
 
     private func signals(snapshot: HealthSnapshot, readings: HealthReadings) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Signals")
             VESSRowGroup {
                 if let hrv = readings.hrvToday {
@@ -610,8 +625,9 @@ struct StressView: View {
                                 value: Text(Self.valence(mood.value)), showsChevron: false)
                 }
             }
-            .vessHairlineBottom()
         }
+        // One card per signal under the card-row header.
+        .vessRowStyle(.cards)
     }
 
     private func restingSubtitle(_ comparison: HeartRules.Comparison?) -> Text? {

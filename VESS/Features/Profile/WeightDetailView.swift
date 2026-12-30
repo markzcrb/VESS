@@ -45,6 +45,7 @@ struct WeightDetailView: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("weight.body")
                     }
+                    .vessRowStyle(.cards)
 
                     ActivityFootnote(text: WeightTrend.shows(profile: profile)
                         ? Text("Weighings come from Apple Health. The line is a 7-day average: each point averages your weighings from the 7 days before it, so one day's reading moves it less.")
