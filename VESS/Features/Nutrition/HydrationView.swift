@@ -79,6 +79,8 @@ struct HydrationView: View {
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.bottom, VESSSpacing.huge)
+                // Every section header bold and in sentence case.
+                .vessSentenceCaseHeaders()
             }
             #if DEBUG
             // The swipe clip (`-swipeDemo`) starts with today's drinks in view.
@@ -169,8 +171,9 @@ struct HydrationView: View {
                 }
             }
             .vessListChanges(breakdown.rows.map(\.countedMilliliters))
-            .vessHairlineBottom()
         }
+        // One card per drink group under the card-row header.
+        .vessRowStyle(.cards)
         // A deleted drink counts the totals down.
         .vessNumericTransition()
     }
@@ -208,17 +211,20 @@ struct HydrationView: View {
     private func caffeineRow(logs: [HydrationLog], now: Date) -> some View {
         let total = CaffeineModel.total(logs, on: now, calendar: calendar)
         let last = logs.last { $0.caffeineMilligrams > 0 }
-        return NavigationLink(value: HydrationRoute.caffeine(day: now)) {
-            VESSListRow(
-                systemImage: dynamicTypeSize.isAccessibilitySize ? nil : "cup.and.saucer",
-                title: Text("Caffeine today"),
-                subtitle: last.map { Text("Last at \(VESSFormat.time($0.loggedAt))") },
-                value: Text("\(VESSFormat.grams(total)) / \(VESSFormat.grams(CaffeineModel.dailyLimit(for: store.profile)))\u{00A0}mg")
-            )
+        // Its own card.
+        return VESSRowGroup {
+            NavigationLink(value: HydrationRoute.caffeine(day: now)) {
+                VESSListRow(
+                    systemImage: dynamicTypeSize.isAccessibilitySize ? nil : "cup.and.saucer",
+                    title: Text("Caffeine today"),
+                    subtitle: last.map { Text("Last at \(VESSFormat.time($0.loggedAt))") },
+                    value: Text("\(VESSFormat.grams(total)) / \(VESSFormat.grams(CaffeineModel.dailyLimit(for: store.profile)))\u{00A0}mg")
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("hydration.caffeine")
         }
-        .buttonStyle(.plain)
-        .vessHairlineBottom()
-        .accessibilityIdentifier("hydration.caffeine")
+        .vessRowStyle(.cards)
     }
 
     /// The timeline, then today's drinks, newest first: tap to edit, swipe
@@ -239,8 +245,9 @@ struct HydrationView: View {
                 }
             }
             .vessListChanges(logs.map(\.id))
-            .vessHairlineBottom()
         }
+        // One card per drink, swipe to delete as before.
+        .vessRowStyle(.cards)
     }
 
     private func lastSevenDays(_ week: [HydrationBreakdown.DayTotal], target: Double, now: Date) -> some View {
@@ -378,7 +385,7 @@ struct HydrationHistoryView: View {
         let totals = HydrationBreakdown.dailyTotals(store.hydrationLogs(from: start, to: now), days: Self.days, endingOn: now, calendar: calendar)
 
         ScrollView {
-            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "Last \(Self.days) days")
                 VESSRowGroup {
                     ForEach(totals.reversed(), id: \.day) { day in
@@ -391,8 +398,9 @@ struct HydrationHistoryView: View {
                         )
                     }
                 }
-                .vessHairlineBottom()
             }
+            // One card per day.
+            .vessRowStyle(.cards)
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.bottom, VESSSpacing.huge)
         }

@@ -61,7 +61,7 @@ struct AlcoholView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.bottom, VESSSpacing.huge)
             // Section headers in sentence case; the log and the 30-day
-            // figures stay hairline.
+            // figures are card rows.
             .vessSentenceCaseHeaders()
         }
         .vessScreenBackground(.alcohol)
@@ -114,7 +114,7 @@ struct AlcoholView: View {
     }
 
     private func logged(_ logs: [HydrationLog]) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "What you logged")
             if logs.isEmpty {
                 Text("Nothing logged this week.")
@@ -128,7 +128,6 @@ struct AlcoholView: View {
                     }
                 }
                 .vessListChanges(logs.map(\.id))
-                .vessHairlineBottom()
             }
             Button("Log a drink") {
                 if let onLogDrink { onLogDrink() } else { logsDrink = true }
@@ -137,6 +136,8 @@ struct AlcoholView: View {
             .padding(.top, VESSSpacing.xs)
             .accessibilityIdentifier("alcohol.logDrink")
         }
+        // One card per drink under the card-row header.
+        .vessRowStyle(.cards)
     }
 
     /// "Wine · 150 ml · 12,5 %".
@@ -155,7 +156,7 @@ struct AlcoholView: View {
     }
 
     private func lastThirty(_ month: AlcoholRules.Period, logs: [HydrationLog]) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Last 30 days")
             VESSRowGroup {
                 VESSListRow(title: Text("Drinks per week, average"), value: Text(VESSFormat.number(AlcoholRules.averagePerWeek(month), fractionLength: 1...1)), showsChevron: false)
@@ -165,8 +166,9 @@ struct AlcoholView: View {
                     VESSListRow(title: Text("Most logged"), value: Text(verbatim: most), showsChevron: false)
                 }
             }
-            .vessHairlineBottom()
         }
+        // One card per figure.
+        .vessRowStyle(.cards)
     }
 
     private func perWeek(_ weeks: [AlcoholRules.Week]) -> some View {

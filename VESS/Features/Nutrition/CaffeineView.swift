@@ -38,19 +38,22 @@ struct CaffeineView: View {
                 inYourSystem(logs: logs, start: start, end: end, evening: evening, now: isToday ? now : nil)
                 quickLog(isToday: isToday)
                 if !dayLogs.isEmpty {
-                    VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                    VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                         VESSSectionHeader(title: isToday ? "Today's caffeine" : "That day's caffeine")
                         VESSRowGroup {
                             ForEach(dayLogs.sorted(by: HydrationLog.isNewerFirst)) { log in
                                 DrinkLogRow(log: log, value: .caffeine)
                             }
                         }
-                        .vessHairlineBottom()
                     }
+                    // One card per drink under the card-row header.
+                    .vessRowStyle(.cards)
                 }
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.bottom, VESSSpacing.huge)
+            // Every section header bold and in sentence case.
+            .vessSentenceCaseHeaders()
         }
         .vessScreenBackground(.carbs)
         .vessDetailTitle("Caffeine")
