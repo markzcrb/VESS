@@ -388,7 +388,7 @@ struct AddHabitSheet: View {
 
     /// "Reminder · None ›"; opens a switch and a time. Off by default.
     private var reminderSection: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: VESSRowCard.gap) {
             Button {
                 withAnimation(reduceMotion ? nil : VESSMotion.selection) { showReminder.toggle() }
             } label: {
@@ -399,6 +399,7 @@ struct AddHabitSheet: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .vessRowCardBackground()
             .accessibilityIdentifier("habitSheet.reminder")
             if showReminder {
                 ProfileToggleRow(
@@ -406,8 +407,10 @@ struct AddHabitSheet: View {
                     subtitle: Text("On this habit's days, only if it isn't done. Never in quiet hours (\(quietText))."),
                     isOn: $reminderOn
                 )
+                .vessRowCardBackground()
                 if reminderOn {
                     VESSDateRow(title: Text("Time"), date: $reminderTime, components: .hourAndMinute, sheetTitle: "Reminder time")
+                        .vessRowCardBackground()
                         .accessibilityIdentifier("habitSheet.reminderTime")
                     if quiet.contains(reminderTime, calendar: calendar) {
                         ActivityFootnote(text: Text("This time is in quiet hours, so no reminder will be sent."))
@@ -422,7 +425,8 @@ struct AddHabitSheet: View {
                 }
             }
         }
-        .vessHairlineBottom()
+        // One card per row, as the suggestions above (settings-rows.png).
+        .vessRowStyle(.cards, onCardSurface: true)
     }
 
     // MARK: Actions

@@ -437,7 +437,7 @@ struct HabitEditList: View {
     private let calendar = Calendar.current
 
     var body: some View {
-        ProfilePage(title: "Edit habits") {
+        ProfilePage(title: "Edit habits", rowStyle: .cards) {
             VESSRowGroup {
                 ForEach(store.habits) { habit in
                     Button { onSelect(habit) } label: {
