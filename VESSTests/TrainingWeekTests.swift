@@ -78,6 +78,34 @@ struct TrainingWeekTests {
         #expect(cards.first?.title == "Arms")
     }
 
+    @Test("A 0-minute session or one with no ticked sets isn't DONE")
+    func emptySessionNotDone() throws {
+        let start = try TestClock.date(2026, 12, 16, 8)
+        let empty = WorkoutSession(title: "Lower body", start: start, end: start.addingTimeInterval(20), templateId: nil,
+                                   exercises: [WorkoutExercise(exercise: squat, sets: [SetEntry(index: 0, weightKg: 60, reps: 8, isDone: false)])])
+        let noExercises = WorkoutSession(title: "Lower body", start: start, end: start, templateId: nil, exercises: [])
+        let quickWithSet = session("Lower body", start: start, minutes: 0.4)
+        let minuteNoSets = WorkoutSession(title: "Lower body", start: start, end: start.addingTimeInterval(20 * 60), templateId: nil,
+                                          exercises: [WorkoutExercise(exercise: squat, sets: [SetEntry(index: 0, reps: 8, isDone: false)])])
+        let minuteWithSet = session("Lower body", start: start, minutes: 0.5)
+        #expect(!TrainingWeek.countsAsDone(empty))
+        #expect(!TrainingWeek.countsAsDone(noExercises))
+        #expect(!TrainingWeek.countsAsDone(quickWithSet), "0 min with a ticked set")
+        #expect(!TrainingWeek.countsAsDone(minuteNoSets), "20 min, nothing ticked")
+        #expect(TrainingWeek.countsAsDone(minuteWithSet), "30 s rounds to 1 min, one ticked set")
+
+        // Today's plan stays TODAY under an empty session, so it can still be started.
+        let cal = calendar(firstWeekday: 2)
+        let lower = template("Lower body", exercises: ["Back squat"])
+        var plan = TrainingPlan()
+        plan.set(.template(lower.id), on: 4) // Wednesday 16: today
+        let cards = TrainingWeek.cards(plan: plan, templates: [lower], sessions: [empty, quickWithSet],
+                                       weekStart: cal.startOfWeek(for: try now), now: try now, calendar: cal)
+        #expect(cards.map(\.status) == [.today])
+        #expect(TrainingWeek.cards(plan: TrainingPlan(), templates: [], sessions: [noExercises],
+                                   weekStart: cal.startOfWeek(for: try now), now: try now, calendar: cal).isEmpty)
+    }
+
     @Test("A simple planned activity shows its name and minutes")
     func simpleItem() throws {
         let cal = calendar(firstWeekday: 2)

@@ -3,7 +3,9 @@ import Foundation
 /// Plan › Week's "Training this week" (Figma R07) from the recurring plan,
 /// the saved templates and the finished sessions. Deterministic; no UI.
 ///
-/// - A day with a finished session is DONE, from that session.
+/// - A day with a finished session that lasted at least a minute and has a
+///   ticked set is DONE, from that session. A "0 min" or set-less session
+///   isn't a workout: the day shows its plan instead.
 /// - Today with a plan and no session is TODAY.
 /// - Later planned days are PLANNED.
 /// - Earlier planned days without a session keep their card with no tag:
@@ -58,15 +60,24 @@ nonisolated enum TrainingWeek {
         return Int((minutes.reduce(0, +) / Double(minutes.count)).rounded())
     }
 
+    /// A finished session that marks its day DONE: at least a minute
+    /// (rounded, as the card shows it) and at least one ticked set.
+    static func countsAsDone(_ session: WorkoutSession) -> Bool {
+        guard let end = session.end,
+              Int(StrengthActivity.cappedMinutes(start: session.start, end: end).rounded()) >= 1 else { return false }
+        return session.exercises.contains { $0.sets.contains(where: \.isDone) }
+    }
+
     /// The cards for the week starting `weekStart`, in day order; days with
     /// neither a plan nor a session have none.
     static func cards(plan: TrainingPlan, templates: [WorkoutTemplate], sessions: [WorkoutSession],
                       weekStart: Date, now: Date, calendar: Calendar) -> [Card] {
         let today = calendar.startOfDay(for: now)
         let finished = sessions.filter(\.isFinished)
+        let done = finished.filter(countsAsDone)
         return days(weekStart: weekStart, calendar: calendar).compactMap { day in
             // The day's last finished session, if any.
-            if let session = finished.filter({ calendar.isDate($0.start, inSameDayAs: day) }).max(by: { $0.start < $1.start }),
+            if let session = done.filter({ calendar.isDate($0.start, inSameDayAs: day) }).max(by: { $0.start < $1.start }),
                let end = session.end {
                 return Card(date: day, title: session.title,
                             kind: .session(id: session.id, exerciseNames: names(session.exercises.map(\.exerciseName)),
