@@ -43,17 +43,18 @@ struct CustomFoodForm: View {
 
                 VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                     VESSSectionHeader(title: "Nutrition per")
-                    // Bottom-aligned so the unit picker centers on the field, not its label.
-                    HStack(alignment: .bottom, spacing: VESSSpacing.sm) {
-                        if basisUnit != .serving {
-                            VESSTextField("Amount", text: $basisAmount)
-                                .keyboardType(.decimalPad)
-                        }
-                        VESSSegmented(selection: $basisUnit,
-                                      options: units.map { ($0, $0 == .serving ? "serving" : $0.abbreviation) })
-                            .accessibilityElement(children: .contain)
-                            .accessibilityLabel("Unit")
-                            .frame(minHeight: VESSHitTarget.control)
+                    // The unit control has its own full-width row, above the
+                    // amount, so "serving" never truncates and the control
+                    // stays put when serving hides the amount.
+                    VESSSegmented(selection: $basisUnit,
+                                  options: units.map { ($0, $0 == .serving ? "serving" : $0.abbreviation) })
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel("Unit")
+                        .frame(minHeight: VESSHitTarget.control)
+                    if basisUnit != .serving {
+                        VESSTextField("Amount", text: $basisAmount)
+                            .keyboardType(.decimalPad)
+                            .padding(.top, VESSSpacing.xs)
                     }
                 }
 
