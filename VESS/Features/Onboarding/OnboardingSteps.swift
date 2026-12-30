@@ -134,14 +134,12 @@ struct NameStep: View {
 
 struct AgeStep: View {
     @Bindable var draft: OnboardingDraft
-    /// The number field took focus (the keyboard's Done bar is coming).
-    var onFocus: () -> Void
 
     var body: some View {
         QuestionScaffold(title: "How old are you?", subtitle: "Used to estimate your starting targets. You can change them anytime.") {
             VESSNumberField("Age", text: $draft.ageText, unit: "years",
                             spokenValue: Int(draft.ageText).map { String(localized: "\($0) years") },
-                            style: .inputHero, focusesOnAppear: true, onFocus: onFocus)
+                            style: .inputHero, focusesOnAppear: true)
                 .keyboardType(.numberPad)
                 .accessibilityIdentifier("onboarding.age")
         }
@@ -161,13 +159,12 @@ struct SexStep: View {
 
 struct HeightStep: View {
     @Bindable var draft: OnboardingDraft
-    var onFocus: () -> Void
 
     var body: some View {
         QuestionScaffold(title: "How tall are you?", subtitle: "Used to estimate your starting targets. You can change them anytime.") {
             VESSNumberField("Height", text: $draft.heightText, unit: "cm",
                             spokenValue: draft.heightText.isEmpty ? nil : String(localized: "\(draft.heightText)\u{00A0}cm"),
-                            style: .inputHero, focusesOnAppear: true, onFocus: onFocus)
+                            style: .inputHero, focusesOnAppear: true)
                 .keyboardType(.decimalPad)
                 .accessibilityIdentifier("onboarding.height")
         }
@@ -176,7 +173,6 @@ struct HeightStep: View {
 
 struct WeightStep: View {
     @Bindable var draft: OnboardingDraft
-    var onFocus: () -> Void
 
     var body: some View {
         QuestionScaffold(
@@ -185,7 +181,7 @@ struct WeightStep: View {
         ) {
             VESSNumberField("Weight", text: $draft.weightText, unit: "kg",
                             spokenValue: draft.weightText.isEmpty ? nil : String(localized: "\(draft.weightText)\u{00A0}kg"),
-                            style: .inputHero, focusesOnAppear: true, onFocus: onFocus)
+                            style: .inputHero, focusesOnAppear: true)
                 .keyboardType(.decimalPad)
                 .accessibilityIdentifier("onboarding.weight")
         }

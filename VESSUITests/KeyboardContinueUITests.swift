@@ -1,15 +1,12 @@
 import XCTest
 
-/// Onboarding's Continue is docked above the keyboard; the number pad's
-/// Done bar must never be left over it. It used to be after a number field
-/// was focused with the keyboard down (the bar flew in ahead of the
-/// keyboard and the layout settled short of it) until focus moved. Age,
-/// Height and Weight each focus their field as the screen appears, so each
-/// is checked with the keyboard coming up on its own: Age and Height from
-/// a screen without a number pad, Weight from Height with the pad up.
-/// Closing by dragging the form isn't covered: on a Simulator with a
-/// hardware keyboard the drag doesn't close the Done bar, and XCUI can't
-/// tell the two apart reliably.
+/// Onboarding's Continue is docked right above the keyboard, and the number
+/// pads have no Done bar (a tap outside the field closes them). Age, Height
+/// and Weight each focus their field as the screen appears, so each is
+/// checked with the keyboard coming up on its own: Age and Height from a
+/// screen without a number pad, Weight from Height with the pad up.
+/// Closing by dragging the form isn't covered: XCUI can't drag reliably
+/// on a Simulator with a hardware keyboard.
 final class KeyboardContinueUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -35,20 +32,21 @@ final class KeyboardContinueUITests: XCTestCase {
         guard app.keyboards.firstMatch.waitForExistence(timeout: 5) else {
             throw XCTSkip("No software keyboard (hardware keyboard connected in the Simulator)")
         }
-        assertContinueClear(continueButton, in: app, field: name, expectsDone: false, "Name")
+        assertContinueClear(continueButton, in: app, field: name, "Name")
         tapWhenReady(continueButton)
 
         // Age: from the text keyboard to the number pad.
         let age = app.textFields["onboarding.age"]
         waitForFocus(age)
-        assertContinueClear(continueButton, in: app, field: age, expectsDone: true, "Age")
+        assertContinueClear(continueButton, in: app, field: age, "Age")
         age.typeText("29")
-        // Done closes the keyboard; focusing again brings it back up.
-        app.buttons["keyboard.done"].tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
-        assertContinueClear(continueButton, in: app, expectsDone: false, "Age after Done")
+        // A tap outside the field (on the title) closes the keyboard;
+        // focusing again brings it back up.
+        app.staticTexts["How old are you?"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "A tap outside closes the number pad")
+        assertContinueClear(continueButton, in: app, "Age after a tap outside")
         focus(age)
-        assertContinueClear(continueButton, in: app, field: age, expectsDone: true, "Age with the keyboard down")
+        assertContinueClear(continueButton, in: app, field: age, "Age with the keyboard down")
         tapWhenReady(continueButton, predicate: "isHittable == true AND isEnabled == true")
 
         // Sex: no field, the keyboard goes down.
@@ -58,14 +56,14 @@ final class KeyboardContinueUITests: XCTestCase {
         // Height: the number pad comes up with the keyboard down.
         let height = app.textFields["onboarding.height"]
         waitForFocus(height)
-        assertContinueClear(continueButton, in: app, field: height, expectsDone: true, "Height")
+        assertContinueClear(continueButton, in: app, field: height, "Height")
         height.typeText("178")
         tapWhenReady(continueButton, predicate: "isHittable == true AND isEnabled == true")
 
         // Weight: from one number pad to the next.
         let weight = app.textFields["onboarding.weight"]
         waitForFocus(weight)
-        assertContinueClear(continueButton, in: app, field: weight, expectsDone: true, "Height to Weight")
+        assertContinueClear(continueButton, in: app, field: weight, "Height to Weight")
     }
 
     /// The field took focus on its own as its screen appeared.
@@ -100,22 +98,18 @@ final class KeyboardContinueUITests: XCTestCase {
         XCTFail("\(field) has focus")
     }
 
-    /// Once the keyboard has settled: Continue can be tapped, nothing of the
-    /// keyboard or its Done bar covers it, and the focused field is above it.
+    /// Once the keyboard has settled: no Done bar, Continue can be tapped,
+    /// nothing of the keyboard covers it, and the focused field is above it.
     @MainActor
-    private func assertContinueClear(_ button: XCUIElement, in app: XCUIApplication, field: XCUIElement? = nil, expectsDone: Bool, _ step: String) {
-        let done = app.buttons["keyboard.done"]
-        if expectsDone {
-            XCTAssertTrue(done.waitForExistence(timeout: 5), "\(step): Done over the number pad")
-        } else {
-            XCTAssertTrue(done.waitForNonExistence(timeout: 5), "\(step): no Done")
-        }
-        // The keyboard animation (about 0.4 s) and the Done bar's arrival.
+    private func assertContinueClear(_ button: XCUIElement, in app: XCUIApplication, field: XCUIElement? = nil, _ step: String) {
+        // The keyboard animation (about 0.4 s).
         Thread.sleep(forTimeInterval: 1.0)
+        XCTAssertFalse(app.buttons["keyboard.done"].exists, "\(step): no Done bar")
         XCTAssertTrue(button.isHittable, "\(step): Continue can be tapped")
         let frame = button.frame
-        if done.exists {
-            XCTAssertFalse(done.frame.intersects(frame), "\(step): Done \(done.frame) over Continue \(frame)")
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.exists {
+            XCTAssertLessThanOrEqual(frame.maxY, keyboard.frame.minY, "\(step): Continue \(frame) above the keyboard \(keyboard.frame)")
         }
         if let field {
             XCTAssertLessThanOrEqual(field.frame.maxY, frame.minY, "\(step): the field \(field.frame) is in view above Continue \(frame)")

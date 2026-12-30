@@ -66,13 +66,6 @@ struct OnboardingFlow: View {
         return nil
     }()
     @State private var isReadingHealth = false
-    /// The Age, Height or Weight field is being edited: Continue keeps
-    /// room for the keyboard's Done bar below it.
-    @State private var editsNumber = false
-    /// The keyboard's frame has changed with the Done bar shown: keyboard
-    /// avoidance now makes room for the bar itself, so the reserve below
-    /// would only double it (Continue floated a bar's height above Done).
-    @State private var keyboardHasDoneBar = false
     /// The step whose content is scrolled under the header (hairline shown).
     @State private var scrolledStep: OnboardingStep?
     /// The Apple Health step's request is open.
@@ -155,8 +148,8 @@ struct OnboardingFlow: View {
                     .padding(.top, VESSSpacing.xl - VESSSpacing.sm)
                     .padding(.bottom, VESSSpacing.xl)
                 }
-                // Dragging closes the keyboard right away: while the keyboard follows
-                // the finger, the Done bar rides over the docked Continue.
+                // Dragging closes the keyboard right away, as a tap outside
+                // the field does (below).
                 .scrollDismissesKeyboard(.immediately)
                 // Per step: the outgoing step's scroll view can't clear or
                 // set the incoming step's hairline.
@@ -174,7 +167,12 @@ struct OnboardingFlow: View {
             }
             .frame(maxHeight: .infinity)
             .clipped()
-            .vessKeyboardDoneButton()
+            // Age, Height, Weight: no Done bar over the number pad (Continue
+            // sits right above it); a tap outside the field closes it.
+            // Buttons and the field's own tap take precedence over this one.
+            .contentShape(Rectangle())
+            .gesture(TapGesture().onEnded { endEditing() },
+                     including: step.asksNumber ? .all : .subviews)
 
             // Docked above the keyboard. (Hiding it while the keyboard is up
             // moved the layout under taps when focus changed between fields.)
@@ -183,72 +181,10 @@ struct OnboardingFlow: View {
                 .padding(.top, VESSSpacing.sm)
                 .padding(.bottom, VESSSpacing.md)
         }
-        // Age, Height, Weight: room for the Done bar from the moment the
-        // number field takes focus, before the keyboard rises. Waiting for the bar left Done over
-        // Continue on iOS 27.2 (keyboard avoidance settled short of the late
-        // bar). The scroll view is already this short when the keyboard
-        // scrolls the field into view, so the field ends above Continue.
-        // Only until the keyboard's frame includes the bar; from then on
-        // avoidance alone puts Continue right above Done, as Name's sits
-        // right above its keyboard.
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if step.asksNumber && editsNumber && !keyboardHasDoneBar {
-                Color.clear
-                    .frame(height: VESSSize.keyboardDoneBar + VESSSpacing.xs)
-                    .accessibilityHidden(true)
-            }
-        }
-        // Set from the step it lands on: number steps focus their field as
-        // they appear (Height to Weight keeps the keyboard up), other steps
-        // have none. A late keyboard-hide from the outgoing step can't leave
-        // the flag cleared under an open number pad, and a stale flag can't
-        // reserve dead space on a step without one.
         .onChange(of: step) {
-            editsNumber = step.asksNumber
             // A step's scroll view starts at rest; a step left scrolled
             // never reports its way back, so its hairline would return stale.
             scrolledStep = nil
-        }
-        .task {
-            for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillHideNotification) {
-                // The sequence delivers late. Name's Return (or Continue)
-                // ends the text field, whose hide can arrive after Age's
-                // number field has begun editing and set the reserve; that
-                // hide belongs to the previous field, so it's ignored. A
-                // real hide (Done, a drag) ends the number field first, so
-                // it still clears the reserve.
-                if !NumberPadFocus.shared.editsNumberField {
-                    editsNumber = false
-                } else {
-                    // Nothing orders NumberPadFocus's end-editing observer
-                    // (main queue) before this delivery, so a real hide (Done
-                    // on Age, a drag) could still see the field as edited.
-                    // Look again one main-actor turn later: that observer was
-                    // enqueued with the hide and has run by then. After
-                    // Name's Return, Age is still editing, so it stays set.
-                    await Task.yield()
-                    if !NumberPadFocus.shared.editsNumberField {
-                        editsNumber = false
-                    }
-                }
-            }
-        }
-        // Once the keyboard is fully down, the next number pad starts with
-        // the reserve again. (keyboardDidHide, in order with the show that
-        // follows it, unlike the late hide above.)
-        .onChange(of: NumberPadFocus.shared.isKeyboardShown) { _, shown in
-            if !shown { keyboardHasDoneBar = false }
-        }
-        .task {
-            // The Done bar is added once the number pad is up (NumberPadFocus),
-            // and the keyboard's frame then grows by it. A change while the bar
-            // is shown means avoidance has the bar; until then (and if no such
-            // change comes) the reserve keeps Done clear of Continue.
-            for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillChangeFrameNotification) {
-                if NumberPadFocus.shared.isNumberPad && !keyboardHasDoneBar {
-                    keyboardHasDoneBar = true
-                }
-            }
         }
     }
 
@@ -301,10 +237,10 @@ struct OnboardingFlow: View {
                 guard step == .name, draft.isComplete(.name), let next = step.next else { return }
                 go(to: next)
             }
-        case .age: AgeStep(draft: draft) { editsNumber = true }
+        case .age: AgeStep(draft: draft)
         case .sex: SexStep(draft: draft)
-        case .height: HeightStep(draft: draft) { editsNumber = true }
-        case .weight: WeightStep(draft: draft) { editsNumber = true }
+        case .height: HeightStep(draft: draft)
+        case .weight: WeightStep(draft: draft)
         case .activity: ActivityStep(draft: draft)
         case .diet: DietStep(draft: draft)
         case .restrictions: RestrictionsStep(draft: draft)
@@ -379,6 +315,10 @@ struct OnboardingFlow: View {
         withAnimation(reduceMotion ? nil : VESSMotion.spring) {
             step = newStep
         }
+    }
+
+    private func endEditing() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
     private func signIn() {
@@ -478,7 +418,8 @@ struct OnboardingFlow: View {
 }
 
 private extension OnboardingStep {
-    /// Steps whose one input is a number pad, with the keyboard's Done bar.
+    /// Steps whose one input is a number pad (no Return key): a tap outside
+    /// the field closes it.
     var asksNumber: Bool {
         self == .age || self == .height || self == .weight
     }

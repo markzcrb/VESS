@@ -82,8 +82,6 @@ enum VESSSize {
     static let profileHeaderAvatar: CGFloat = 112
     /// The canvas fade behind the floating tab bar, from the bar's top up.
     static let tabBarFade: CGFloat = 120
-    /// The floating Done bar over a number pad (iOS 26+).
-    static let keyboardDoneBar: CGFloat = 36
     /// The symbol over a floating sheet's title, and where it stops
     /// growing with Dynamic Type.
     static let sheetSymbol: CGFloat = 34
