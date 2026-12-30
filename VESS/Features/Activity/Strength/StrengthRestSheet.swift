@@ -74,7 +74,7 @@ struct StrengthRestSheet: View {
             .vessMeasuresFloatingSheet($contentHeight)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .vessFloatingSheetBackground()
+        .vessFloatingSheetBackground(dense: true)
         .accessibilityIdentifier("strength.restSheet")
         .onAppear { lockScreenNoteSeen = true }
         .onChange(of: engine.rest, initial: true) { old, new in

@@ -29,9 +29,11 @@ extension View {
     }
 
     /// The sheet's own background: none on iOS 26 (the system glass shows),
-    /// the elevated card before.
-    func vessFloatingSheetBackground() -> some View {
-        modifier(VESSFloatingSheetBackground())
+    /// the elevated card before. `dense`: on iOS 26 a near-opaque card fill
+    /// inside the glass, which then shows only as a thin edge (for a sheet
+    /// over busy content, such as the rest timer over the set checks).
+    func vessFloatingSheetBackground(dense: Bool = false) -> some View {
+        modifier(VESSFloatingSheetBackground(dense: dense))
     }
 }
 
@@ -90,9 +92,26 @@ private struct BrandSheetBackground: ViewModifier {
 }
 
 private struct VESSFloatingSheetBackground: ViewModifier {
+    let dense: Bool
+
+    /// The dense fill's opacity: the content behind no longer reads through.
+    private static let denseOpacity: Double = 0.97
+    /// How far the dense fill stays inside the sheet's edge, so the glass
+    /// rim still shows.
+    private static let glassEdge: CGFloat = 1.5
+
     func body(content: Content) -> some View {
         if #available(iOS 26, *) {
-            content
+            if dense {
+                content.background {
+                    ConcentricRectangle()
+                        .fill(VESSColor.card.opacity(Self.denseOpacity))
+                        .padding(Self.glassEdge)
+                        .ignoresSafeArea()
+                }
+            } else {
+                content
+            }
         } else {
             content.background(VESSColor.card)
         }
