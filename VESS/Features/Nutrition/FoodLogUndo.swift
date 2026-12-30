@@ -20,7 +20,11 @@ final class FoodLogUndo {
     /// count: they play their own warning.
     private(set) var loggedCount = 0
     private var dismissal: Task<Void, Never>?
+    /// When the current toast appeared; nil for one brought back after a
+    /// failed Undo, which navigation doesn't take down.
+    private var presentedAt: ContinuousClock.Instant?
     private let duration: Duration
+    private let navigationGrace: Duration
     private let voiceOverDuration: Duration
     private let isVoiceOverRunning: () -> Bool
 
@@ -28,8 +32,10 @@ final class FoodLogUndo {
     /// time to hear it and reach Undo.
     init(duration: Duration = VESSMotion.undoDuration,
          voiceOverDuration: Duration = VESSMotion.undoDurationVoiceOver,
+         navigationGrace: Duration = VESSMotion.undoNavigationGrace,
          isVoiceOverRunning: @escaping () -> Bool = { UIAccessibility.isVoiceOverRunning }) {
         self.duration = duration
+        self.navigationGrace = navigationGrace
         self.voiceOverDuration = voiceOverDuration
         self.isVoiceOverRunning = isVoiceOverRunning
     }
@@ -73,6 +79,19 @@ final class FoodLogUndo {
         if item?.id == id { clear() }
     }
 
+    /// Takes the toast down when the screen changes (a push or pop, another
+    /// tab, a sheet opening), so it never sits over a page it wasn't shown
+    /// for. The log or delete stays; only the Undo offer goes.
+    ///
+    /// Not within `navigationGrace` of showing it: logging often closes the
+    /// sheet or pops the page that logged, and the toast is for the screen
+    /// behind. A toast brought back after a failed Undo stays.
+    func dismissForNavigation() {
+        guard item != nil, let presentedAt,
+              ContinuousClock.now - presentedAt >= navigationGrace else { return }
+        clear()
+    }
+
     /// Drops the toast without running its Undo: Delete all data, so an
     /// Undo can't write erased data back.
     func discard() {
@@ -98,6 +117,7 @@ final class FoodLogUndo {
         dismissal?.cancel()
         let item = Item(message: message, undo: undo)
         self.item = item
+        presentedAt = expires ? ContinuousClock.now : nil
         let voiceOver = isVoiceOverRunning()
         let duration = voiceOver ? voiceOverDuration : duration
         // Once per toast, from here rather than the views: a toast can be
@@ -120,6 +140,7 @@ final class FoodLogUndo {
     private func clear() {
         dismissal?.cancel()
         item = nil
+        presentedAt = nil
     }
 }
 
@@ -128,6 +149,27 @@ extension View {
     /// bottom edge after something is logged or deleted.
     func vessFoodUndoToast() -> some View {
         modifier(FoodUndoToastModifier())
+    }
+}
+
+extension View {
+    /// On a tab's NavigationStack root: a push over it or a pop back to it
+    /// takes the Undo toast down, and so does any change of `path` (deeper
+    /// pushes and pops on stacks that push by value).
+    func vessDismissesUndoOnNavigation(path: Int = 0) -> some View {
+        modifier(UndoNavigationDismissal(path: path))
+    }
+}
+
+private struct UndoNavigationDismissal: ViewModifier {
+    @Environment(FoodLogUndo.self) private var undo
+    let path: Int
+
+    func body(content: Content) -> some View {
+        content
+            .onDisappear { undo.dismissForNavigation() }
+            .onAppear { undo.dismissForNavigation() }
+            .onChange(of: path) { undo.dismissForNavigation() }
     }
 }
 
@@ -160,6 +202,9 @@ private struct FoodUndoToastModifier: ViewModifier {
             .vessErrorAlert(isPresented: $showError, retry: undo.item == nil ? nil : {
                 do { try restore() } catch { showError = true }
             })
+            // A sheet (or tab) that draws the toast opening: a toast from
+            // the screen before it doesn't follow it in.
+            .onAppear { undo.dismissForNavigation() }
             #if DEBUG
             // The swipe clip (`-swipeDemo`): Undo, two seconds in
             // (`-swipeDemoNoUndo`: the toast times out instead).

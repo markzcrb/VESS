@@ -23,6 +23,7 @@ struct NutritionView: View {
                 content(profile: profile, now: AppClock.now)
                     .hydrationDestinations()
                     .nutritionDestinations(day: selectedDay)
+                    .vessDismissesUndoOnNavigation(path: path.count)
             }
         }
         // Today › Diary lands on the same day Today shows.

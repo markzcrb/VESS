@@ -58,6 +58,7 @@ struct RootTabView: View {
     #endif
     @State private var didResumeStrength = false
     @Environment(StrengthSessionEngine.self) private var strength
+    @Environment(FoodLogUndo.self) private var undo
 
     private let calendar = Calendar.current
 
@@ -153,6 +154,8 @@ struct RootTabView: View {
         #endif
         .vessHaptic(.selection, trigger: selection)
         .vessHaptic(.add, trigger: addTaps)
+        // Another tab: the Undo toast stays with the screen it was shown on.
+        .onChange(of: selection) { undo.dismissForNavigation() }
         // Entry points elsewhere open the same sheet on their type.
         .vessRootActions(rootActions)
         #if DEBUG
@@ -490,6 +493,7 @@ struct RootTabView: View {
     private func requestAdd(_ type: AddType?) {
         // W01 is on screen: Add waits for the session to close.
         guard !showsStrength else { return }
+        undo.dismissForNavigation()
         let request = AddFoodRequest(meal: .likely(at: AppClock.now, calendar: calendar), day: AppClock.now, type: type)
         if AddSheet.initialType(for: request) == .photo {
             CameraTiming.tapped()

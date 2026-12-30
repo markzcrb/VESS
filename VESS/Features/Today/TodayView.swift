@@ -44,6 +44,7 @@ struct TodayView: View {
                     .healthDestinations()
                     .hydrationDestinations()
                     .fuelDestinations()
+                    .vessDismissesUndoOnNavigation(path: path.count)
             }
         }
         .environment(\.vessPush, VESSPushAction { path.append($0) })

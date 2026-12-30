@@ -91,6 +91,7 @@ struct PlanView: View {
             .vessStatusBarBackdrop()
             .vessDetailTitle("Plan")
             .vessErrorAlert(isPresented: $showError)
+            .vessDismissesUndoOnNavigation()
             // Recipes and Grocery are built a moment after Plan first
             // shows, hidden, so the first switch to them doesn't build a
             // whole page in its first frame.

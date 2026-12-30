@@ -113,6 +113,7 @@ struct ProfileView: View {
                 .hydrationDestinations()
                 .youCardDestinations(zoom: statsZoom)
                 .vessErrorAlert(isPresented: $showError)
+                .vessDismissesUndoOnNavigation(path: path.count)
                 .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
                 #if DEBUG
                 .navigationDestination(for: CaptureScreen.self) { screen in

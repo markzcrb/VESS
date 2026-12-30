@@ -331,6 +331,9 @@ enum VESSMotion {
     static let undoDuration: Duration = .seconds(4)
     /// With VoiceOver on: time to hear the toast and reach Undo.
     static let undoDurationVoiceOver: Duration = .seconds(20)
+    /// Navigation this soon after a toast appears doesn't take it down: it's
+    /// the sheet or page that logged closing (`FoodLogUndo.dismissForNavigation`).
+    static let undoNavigationGrace: Duration = .seconds(1)
     /// A full swipe: the row slides off the screen with the pill, and its
     /// height collapses (the rows below move up) from `swipeCollapseOverlap`
     /// before the slide ends. Then the delete runs in `swipeCollapse` too, so
