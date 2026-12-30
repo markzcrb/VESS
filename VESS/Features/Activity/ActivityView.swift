@@ -97,7 +97,8 @@ struct ActivityView: View {
                 )
                 VESSMetricRow(systemImage: "dumbbell", label: "Workouts", value: "\(todayWorkouts.count)")
             }
-            .vessHairlineBottom()
+            // Each metric its own card.
+            .vessRowStyle(.cards)
             if stepsTrend != nil || energyTrend != nil {
                 VESSLegendChip(text: Text("Today vs. a typical \(weekday)"))
             }
@@ -277,7 +278,7 @@ struct ActivityView: View {
                 )
                 VESSListRow(title: Text("Workouts"), value: Text("\(data.entries(since: data.today).count)"), showsChevron: false)
             }
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
 
             VStack(alignment: .leading, spacing: VESSSpacing.md) {
                 VESSSectionHeader(title: "Movement")
@@ -305,10 +306,11 @@ struct ActivityView: View {
     private func enteredSection(title: LocalizedStringResource, data: ActivityData) -> some View {
         let entered = data.enteredEntries(since: data.day(offset: -6))
         if !entered.isEmpty {
-            VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: title)
                 workoutRows(entered, data: data)
             }
+            .vessRowStyle(.cards)
             .vessSwipeListTransition()
         }
     }
@@ -321,11 +323,14 @@ struct ActivityView: View {
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
                     .padding(.vertical, VESSSpacing.sm)
+                    .padding(.horizontal, VESSRowCard.headerInset)
             } else {
                 workoutRows(workouts, data: data)
                     .vessSwipeListTransition()
             }
         }
+        // One card per workout under the card-row header.
+        .vessRowStyle(.cards)
     }
 
     private func workoutRows(_ workouts: [StrengthActivity.Entry], data: ActivityData) -> some View {
@@ -334,7 +339,6 @@ struct ActivityView: View {
                 ActivityEntryLink(entry: entry, day: entry.completedAt.map { data.shortDay($0) })
             }
         }
-        .vessHairlineBottom()
     }
 
     /// Strength (W01) first, then Log a workout.
@@ -380,7 +384,7 @@ struct ActivityView: View {
             weekStart: calendar.startOfWeek(for: now), now: now, calendar: calendar
         ))
         if !upcoming.isEmpty {
-            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 VESSSectionHeader(title: "This week")
                 VESSRowGroup {
                     ForEach(upcoming) { card in
@@ -393,8 +397,8 @@ struct ActivityView: View {
                         )
                     }
                 }
-                .vessHairlineBottom()
             }
+            .vessRowStyle(.cards)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("activity.trainingWeek")
         }

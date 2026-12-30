@@ -122,6 +122,8 @@ struct ActivityWorkoutRow: View {
         }
         .padding(.vertical, VESSSpacing.sm + 2)
         .frame(minHeight: VESSSize.rowHeight)
+        // A card's insets in the card row style; none on a hairline list.
+        .vessRowCardInsets(hasSubtitle: true)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenLabel)
@@ -296,6 +298,8 @@ struct ActivityStrengthRow: View {
         }
         .padding(.vertical, VESSSpacing.sm + 2)
         .frame(minHeight: VESSSize.rowHeight)
+        // A card's insets in the card row style; none on a hairline list.
+        .vessRowCardInsets(hasSubtitle: true)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenLabel)
@@ -461,6 +465,7 @@ struct ActivitySectionHeader: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// On a page with sentence-case headers: the card-row header style.
     @Environment(\.vessSentenceCaseHeaders) private var sentenceCase
+    @Environment(\.vessRowStyle) private var rowStyle
 
     var body: some View {
         // At accessibility sizes the link goes under the title (as in
@@ -492,6 +497,8 @@ struct ActivitySectionHeader: View {
             }
             .buttonStyle(.plain)
         }
+        // Inset past the cards' edge over card rows, as VESSSectionHeader.
+        .padding(.horizontal, rowStyle == .cards ? VESSRowCard.headerInset : 0)
     }
 }
 

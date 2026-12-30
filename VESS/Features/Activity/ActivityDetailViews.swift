@@ -59,7 +59,7 @@ struct StepsDetailView: View {
             VESSRowGroup {
                 VESSListRow(title: Text("Most active"), value: ActivityView.hourRange(hour), showsChevron: false)
             }
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
         }
     }
 
@@ -79,7 +79,7 @@ struct StepsDetailView: View {
                 VESSListRow(title: Text("Total"), value: Text(VESSFormat.steps(known.reduce(0, +))), showsChevron: false)
                 VESSListRow(title: Text("Days at \(VESSFormat.steps(target)) or more"), value: Text("\(known.filter { $0 >= target }.count)"), showsChevron: false)
             }
-            .vessHairlineBottom()
+            .vessRowStyle(.cards)
         }
     }
 
@@ -246,7 +246,7 @@ struct WorkoutDetailView: View {
                         VESSListRow(title: Text("Effort"), value: Text(effort.title), showsChevron: false)
                     }
                 }
-                .vessHairlineBottom()
+                .vessRowStyle(.cards)
 
                 sourceNote(workout)
                     .vessTextStyle(.bodyS)
@@ -381,8 +381,10 @@ struct ActivityHistoryView: View {
                     }
                 }
             }
-            .vessHairlineBottom()
+            .padding(.top, VESSRowCard.headerBelow)
         }
+        // A sentence-case header over one card per workout.
+        .vessRowStyle(.cards)
     }
 
     private func header<Trailing: View>(_ day: Date, data: ActivityData, @ViewBuilder trailing: () -> Trailing) -> some View {
@@ -396,12 +398,14 @@ struct ActivityHistoryView: View {
                     Text("\(day, format: .dateTime.weekday(.wide)) · \(day, format: .dateTime.day().month(.abbreviated))")
                 }
             }
-            .vessTextStyle(.labelCaps)
-            .foregroundStyle(VESSColor.secondaryText)
+            .vessTextStyle(.sectionHeader)
+            .foregroundStyle(VESSColor.text)
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: VESSSpacing.md)
             trailing()
         }
+        // The card-row header's inset, over the day's cards.
+        .padding(.horizontal, VESSRowCard.headerInset)
         .frame(minHeight: VESSHitTarget.minimum)
         .contentShape(Rectangle())
     }
