@@ -101,7 +101,7 @@ struct RecipeEditorView: View {
                 .padding(.top, VESSSpacing.xs)
                 .padding(.bottom, VESSSpacing.huge)
                 // Meal, Ingredients and Method in sentence case; the
-                // ingredient and step lists stay as they are.
+                // ingredients are card rows, the steps stay as they are.
                 .vessSentenceCaseHeaders()
             }
             .scrollDismissesKeyboard(.interactively)
@@ -261,9 +261,8 @@ struct RecipeEditorView: View {
     // MARK: Ingredients
 
     private var ingredientList: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             VESSSectionHeader(title: "Ingredients · \(ingredients.count)")
-                .padding(.bottom, VESSSpacing.xs)
             VESSRowGroup {
                 ForEach(Array(zip(ingredientIDs, ingredients).enumerated()), id: \.element.0) { index, row in
                     let ingredient = row.1
@@ -273,24 +272,15 @@ struct RecipeEditorView: View {
                     .accessibilityHint("Change, or delete")
                 }
                 Button { addsIngredient = true } label: {
-                    HStack(spacing: VESSSpacing.md) {
-                        Image(systemName: "plus")
-                            .foregroundStyle(VESSColor.text)
-                            .accessibilityHidden(true)
-                        Text("Add ingredient")
-                            .vessTextStyle(.bodyM)
-                            .foregroundStyle(VESSColor.text)
-                        Spacer()
-                    }
-                    .frame(minHeight: VESSSize.rowHeight)
-                    .contentShape(Rectangle())
+                    VESSListRow(systemImage: "plus", title: Text("Add ingredient"), showsChevron: false)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("editor.addIngredient")
             }
             .vessListChanges(ingredients.count)
-            .vessHairlineBottom()
         }
+        // One card per ingredient, and Add ingredient as the last card.
+        .vessRowStyle(.cards)
     }
 
     /// Removes it from the draft, with Undo putting it back at the same

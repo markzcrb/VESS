@@ -124,12 +124,9 @@ struct DiscoverContent: View {
 
         let collections = RecipeDiscover.collections(items, preferences: preferences)
         if !collections.isEmpty {
-            VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+            VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                 HStack {
-                    Text("Collections")
-                        .vessTextStyle(.labelCaps)
-                        .foregroundStyle(VESSColor.secondaryText)
-                    Spacer()
+                    VESSSectionHeader(title: "Collections")
                     NavigationLink { CollectionsList(items: items, collections: collections) } label: {
                         HStack(spacing: VESSSpacing.xxs) {
                             Text("All")
@@ -151,6 +148,8 @@ struct DiscoverContent: View {
                     }
                 }
             }
+            // The sentence-case header, inset as over the card rows below.
+            .vessRowStyle(.cards)
         }
 
         // With recipes that don't fit shown, they follow, greyed with the reason.
@@ -159,10 +158,7 @@ struct DiscoverContent: View {
             if !others.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        Text("Don't fit you")
-                            .vessTextStyle(.labelCaps)
-                            .foregroundStyle(VESSColor.secondaryText)
-                        Spacer()
+                        VESSSectionHeader(title: "Don't fit you")
                         NavigationLink { RecipeListScreen(title: "Don't fit you", items: others) } label: {
                             HStack(spacing: VESSSpacing.xxs) {
                                 Text("See all")
@@ -177,6 +173,7 @@ struct DiscoverContent: View {
                     }
                     RecipeRows(items: Array(others.prefix(3)))
                 }
+                .vessRowStyle(.cards)
             }
         }
 
@@ -184,10 +181,7 @@ struct DiscoverContent: View {
         if !quick.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text("Quick breakfasts")
-                        .vessTextStyle(.labelCaps)
-                        .foregroundStyle(VESSColor.secondaryText)
-                    Spacer()
+                    VESSSectionHeader(title: "Quick breakfasts")
                     NavigationLink { RecipeListScreen(title: "Quick breakfasts", items: quick) } label: {
                         HStack(spacing: VESSSpacing.xxs) {
                             Text("See all")
@@ -202,6 +196,7 @@ struct DiscoverContent: View {
                 }
                 RecipeRows(items: Array(quick.prefix(3)))
             }
+            .vessRowStyle(.cards)
         }
     }
 
@@ -321,7 +316,7 @@ private struct CollectionTile: View {
     }
 }
 
-/// Recipe rows on hairlines; each opens the recipe.
+/// Recipe rows, each its own card; each opens the recipe.
 struct RecipeRows: View {
     let items: [RecipeDiscover.Item]
 
@@ -348,7 +343,7 @@ struct RecipeRows: View {
                 .accessibilityIdentifier("recipe.row.\(item.id)")
             }
         }
-        .vessHairlineBottom()
+        .vessRowStyle(.cards)
     }
 }
 
@@ -386,7 +381,6 @@ private struct CollectionsList: View {
                             title: entry.collection.title,
                             items: RecipeDiscover.listed(items, meal: .all, preferences: preferences).filter { entry.collection.contains($0.recipe) }
                         )
-                        .vessRowStyle(.hairline)
                     } label: {
                         VESSListRow(systemImage: "square.stack", title: Text(entry.collection.title), value: Text("\(entry.count) for you"))
                     }

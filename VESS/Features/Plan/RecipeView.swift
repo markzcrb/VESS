@@ -76,7 +76,7 @@ struct RecipeView: View {
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
 
-                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                     // The stepper goes under the label at accessibility sizes.
                     ViewThatFits(in: .horizontal) {
                         HStack {
@@ -99,9 +99,10 @@ struct RecipeView: View {
                             )
                         }
                     }
-                    .vessHairlineBottom()
                     RecipePantrySummary(use: use, scale: Double(servings) / Double(max(recipe.servings, 1)))
                 }
+                // One card per ingredient under the card-row header.
+                .vessRowStyle(.cards)
                 .padding(.horizontal, VESSSpacing.screenInset)
 
                 RecipeMethod(steps: recipe.steps, tip: recipe.tip)
@@ -115,7 +116,7 @@ struct RecipeView: View {
                 }
             }
             .padding(.bottom, VESSSpacing.huge)
-            // Ingredients and Method in sentence case; the lists stay hairline.
+            // Ingredients and Method in sentence case.
             .vessSentenceCaseHeaders()
         }
         .onPhotoScrolled { scrolledUnderBar = $0 }
@@ -177,10 +178,7 @@ struct RecipeView: View {
 
     /// The sentence-case section header, beside the servings stepper.
     private var ingredientsLabel: some View {
-        Text("Ingredients")
-            .vessTextStyle(.sectionHeader)
-            .foregroundStyle(VESSColor.text)
-            .accessibilityAddTraits(.isHeader)
+        VESSSectionHeader(title: "Ingredients")
     }
 
     /// A photo for one of the user's own recipes.

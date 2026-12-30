@@ -175,10 +175,7 @@ struct AIChefContent: View {
     private func bestMatches(_ matches: [AIChef.Match]) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
             HStack {
-                Text("Best matches")
-                    .vessTextStyle(.labelCaps)
-                    .foregroundStyle(VESSColor.secondaryText)
-                Spacer()
+                VESSSectionHeader(title: "Best matches")
                 Menu {
                     Picker("Sort", selection: $sort) {
                         ForEach(Sort.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -221,8 +218,10 @@ struct AIChefContent: View {
                     .buttonStyle(.plain)
                 }
             }
-            .vessHairlineBottom()
         }
+        // A sentence-case header and one card per match; the best match
+        // keeps its featured card.
+        .vessRowStyle(.cards)
     }
 
     /// "DINNER · DISCOVER", "DINNER · MY RECIPES".

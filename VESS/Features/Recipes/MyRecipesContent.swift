@@ -59,20 +59,18 @@ struct MyRecipesContent: View {
             .accessibilityIdentifier("myRecipes.new")
 
             if !recent.isEmpty {
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                     VESSSectionHeader(title: "Recently cooked")
                     rows(Array(recent), cooked: cooked, showsCooked: true)
                 }
+                .vessRowStyle(.cards)
                 .vessSwipeListTransition()
             }
 
             if !rest.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        Text("All · \(Text(sort.title))")
-                            .vessTextStyle(.labelCaps)
-                            .foregroundStyle(VESSColor.secondaryText)
-                        Spacer()
+                        VESSSectionHeader(title: "All · \(String(localized: sort.title))")
                         Menu {
                             Picker("Sort", selection: $sort) {
                                 ForEach(Sort.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -91,6 +89,7 @@ struct MyRecipesContent: View {
                     }
                     rows(rest, cooked: cooked, showsCooked: false)
                 }
+                .vessRowStyle(.cards)
                 .vessSwipeListTransition()
             }
 
@@ -144,7 +143,6 @@ struct MyRecipesContent: View {
                 .accessibilityIdentifier("myRecipes.row.\(recipe.id)")
             }
         }
-        .vessHairlineBottom()
     }
 
     /// One tag: saved from AI, else cooked more than once, else protein.

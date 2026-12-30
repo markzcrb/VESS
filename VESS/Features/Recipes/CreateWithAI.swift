@@ -354,13 +354,15 @@ private struct PantryPicker: View {
                                 }
                             }
                             .frame(minHeight: VESSSize.rowHeight)
+                            .vessRowCardInsets(hasSubtitle: false)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(selection.contains(item.id) ? .isSelected : [])
                     }
                 }
-                .vessHairlineBottom()
+                // Card rows on the sheet's card surface.
+                .vessRowStyle(.cards, onCardSurface: true)
                 .padding(.horizontal, VESSSpacing.screenInset)
             }
             .safeAreaInset(edge: .bottom) {
@@ -452,7 +454,7 @@ struct AIRecipeReviewView: View {
                     }
                     .padding(.horizontal, VESSSpacing.screenInset)
 
-                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                    VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                         ViewThatFits(in: .horizontal) {
                             HStack { ingredientsLabel; Spacer(); RecipeServingsStepper(servings: $servings, range: 1...8) }
                             VStack(alignment: .leading, spacing: VESSSpacing.xs) { ingredientsLabel; RecipeServingsStepper(servings: $servings, range: 1...8) }
@@ -474,9 +476,10 @@ struct AIRecipeReviewView: View {
                                 }
                             }
                         }
-                        .vessHairlineBottom()
                         RecipePantrySummary(use: use, scale: Double(servings) / Double(max(draft.servings, 1)))
                     }
+                    // One card per ingredient, as on the recipe page.
+                    .vessRowStyle(.cards)
                     .padding(.horizontal, VESSSpacing.screenInset)
 
                     RecipeMethod(steps: draft.steps, tip: draft.tip)
@@ -553,9 +556,7 @@ struct AIRecipeReviewView: View {
     }
 
     private var ingredientsLabel: some View {
-        Text("Ingredients")
-            .vessTextStyle(.labelCaps)
-            .foregroundStyle(VESSColor.secondaryText)
+        VESSSectionHeader(title: "Ingredients")
     }
 
     /// "DINNER · AI DRAFT · PESCATARIAN".
