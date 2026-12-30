@@ -398,7 +398,7 @@ private struct ReceiptDraftRow: View {
                     }
                     HStack(spacing: VESSSpacing.xs) {
                         quantityField
-                        PantryUnitMenu(unit: $draft.unit, height: VESSInput.compactHeight)
+                        PantryUnitMenu(unit: $draft.unit, height: VESSInput.compactHeight, equalWidth: true)
                             .fixedSize()
                         StorageLocationMenu(location: $draft.location, height: VESSInput.compactHeight)
                             .fixedSize()

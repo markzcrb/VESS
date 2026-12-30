@@ -65,6 +65,9 @@ struct PantryUnitMenu: View {
     var height: CGFloat = VESSHitTarget.control
     /// Full width with the title leading (Scan receipt at accessibility sizes).
     var fillsWidth = false
+    /// As wide as the widest unit, whichever is picked, so the fields
+    /// before menus in a list line up (Scan receipt's review).
+    var equalWidth = false
 
     static let units: [QuantityUnit] = [.piece, .gram, .kilogram, .milliliter, .liter, .pack]
 
@@ -76,9 +79,23 @@ struct PantryUnitMenu: View {
                 }
             }
         } label: {
-            PantryMenuLabel(title: Text(unit.abbreviation), height: height, fillsWidth: fillsWidth)
+            PantryMenuLabel(height: height, fillsWidth: fillsWidth) { title }
         }
         .accessibilityLabel(Text("Unit: \(Text(unit.abbreviation))"))
+    }
+
+    /// With `equalWidth`, every unit is laid out hidden underneath, so the
+    /// label takes the widest one's width at any text size and language.
+    @ViewBuilder
+    private var title: some View {
+        if equalWidth {
+            ZStack(alignment: .leading) {
+                ForEach(units, id: \.self) { Text($0.abbreviation).hidden() }
+                Text(unit.abbreviation)
+            }
+        } else {
+            Text(unit.abbreviation)
+        }
     }
 }
 
@@ -97,7 +114,7 @@ struct StorageLocationMenu: View {
                 }
             }
         } label: {
-            PantryMenuLabel(title: Text(location.title), height: height, fillsWidth: fillsWidth)
+            PantryMenuLabel(height: height, fillsWidth: fillsWidth) { Text(location.title) }
         }
         .accessibilityLabel(Text("Stored in: \(Text(location.title))"))
     }
@@ -105,11 +122,11 @@ struct StorageLocationMenu: View {
 
 /// The pantry menus' label: the value and an up-down chevron in a
 /// field-height rounded rectangle.
-private struct PantryMenuLabel: View {
-    let title: Text
+private struct PantryMenuLabel<Title: View>: View {
     let height: CGFloat
     /// Full width, the title leading and wrapping to two lines.
     var fillsWidth = false
+    @ViewBuilder let title: Title
 
     var body: some View {
         HStack(spacing: VESSSpacing.xxs) {
