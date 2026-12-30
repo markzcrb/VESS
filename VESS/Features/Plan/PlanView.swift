@@ -120,10 +120,10 @@ struct PlanView: View {
             monthOffset = calendar.dateComponents([.month], from: monthStart(AppClock.now), to: monthStart(selectedDay)).month ?? 0
             showMonth = true
         }
-        // `-planGrocery`: Plan › Grocery, for captures.
-        if PlanDemo.opensGrocery, !PlanDemo.openedGrocery {
+        // `-planGrocery`, `-planRecipes`: Plan › Grocery or Recipes, for captures.
+        if PlanDemo.opensGrocery || PlanDemo.opensRecipes, !PlanDemo.openedGrocery {
             PlanDemo.openedGrocery = true
-            select(.grocery)
+            select(PlanDemo.opensGrocery ? .grocery : .recipes)
         }
         guard PlanDemo.isSegmentDemo, !PlanDemo.played else { return }
         PlanDemo.played = true
@@ -549,7 +549,7 @@ struct PlanView: View {
 
     private func daySection(_ day: WeekPlan.Day) -> some View {
         let isSelected = calendar.isDate(day.date, inSameDayAs: selectedDay)
-        return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+        return VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
             Group {
                 if day.isToday {
                     Text("Today · \(Text(day.date, format: .dateTime.weekday(.wide).day().month(.abbreviated)))")
@@ -845,7 +845,9 @@ enum PlanDemo {
     /// `-planGrocery`: Plan › Grocery.
     static let opensGrocery = ProcessInfo.processInfo.arguments.contains("-planGrocery")
     static var openedGrocery = false
-    static var isOn: Bool { isSegmentDemo || weekOffset != nil || scrollsToTraining || opensMonth || opensTrainingEditor || opensGrocery }
+    /// `-planRecipes`: Plan › Recipes.
+    static let opensRecipes = ProcessInfo.processInfo.arguments.contains("-planRecipes")
+    static var isOn: Bool { isSegmentDemo || weekOffset != nil || scrollsToTraining || opensMonth || opensTrainingEditor || opensGrocery || opensRecipes }
     static var played = false
 }
 #endif

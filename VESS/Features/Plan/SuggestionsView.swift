@@ -38,11 +38,10 @@ struct SuggestionsView: View {
                 }
 
                 ForEach(Array(suggestions.enumerated()), id: \.offset) { index, suggestion in
-                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                        Text("\(Text(suggestion.day, format: .dateTime.weekday(.wide))) · \(Text(suggestion.meal.title))")
-                            .vessTextStyle(.labelCaps)
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .accessibilityAddTraits(.isHeader)
+                    VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                        VESSSectionHeader(title: "\(suggestion.day.formatted(.dateTime.weekday(.wide))) · \(String(localized: suggestion.meal.title))")
+                        // One card per suggestion.
+                        VESSRowGroup {
                         Button { toggle(index) } label: {
                             VESSRow(
                                 title: Text(suggestion.candidate.name),
@@ -55,15 +54,16 @@ struct SuggestionsView: View {
                                             weight: .medium)
                             } trailing: {
                                 Text("\(VESSFormat.calories(suggestion.candidate.nutrition.calories))\u{00A0}kcal")
-                                    .vessTextStyle(.bodyM)
+                                    .vessTextStyle(.rowCardValue)
                                     .foregroundStyle(VESSColor.secondaryText)
                             }
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(deselected.contains(index) ? [] : .isSelected)
                         .accessibilityIdentifier("suggestion.\(index)")
-                        .vessHairlineBottom()
+                        }
                     }
+                    .vessRowStyle(.cards)
                 }
 
                 if !suggestions.isEmpty {

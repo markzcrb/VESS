@@ -24,6 +24,8 @@ struct PlanTrainingSection: View {
 
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             VESSSectionHeader(title: "Training this week", actionTitle: "Edit", action: { showEdit = true })
+                // The card-row header, as over Plan's day sections.
+                .vessRowStyle(.cards)
                 .accessibilityIdentifier("plan.training.edit")
             ForEach(cards) { card in
                 cardButton(card, templates: templates)

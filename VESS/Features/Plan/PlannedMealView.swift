@@ -98,22 +98,16 @@ struct PlannedMealView: View {
                 }
 
                 if !meal.items.isEmpty {
-                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                    VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
                         VESSSectionHeader(title: "Ingredients", detail: toBuy > 0 ? Text("\(toBuy) to buy") : Text("All at home"))
                         VESSRowGroup {
                             ForEach(Array(zip(meal.items, statuses).enumerated()), id: \.offset) { _, pair in
-                                VESSRow(title: Text(pair.0.name), subtitle: pair.1.text) {
-                                    if let amount = pair.0.amountText {
-                                        Text(amount)
-                                            .vessTextStyle(.bodyM)
-                                            .foregroundStyle(VESSColor.secondaryText)
-                                    }
-                                }
-                                .accessibilityElement(children: .combine)
+                                VESSListRow(title: Text(pair.0.name), subtitle: pair.1.text, value: pair.0.amountText.map { Text($0) }, showsChevron: false)
                             }
                         }
-                        .vessHairlineBottom()
                     }
+                    // One card per ingredient under the card-row header.
+                    .vessRowStyle(.cards)
                 }
 
                 if case .recipe(let id) = meal.source, let recipe = catalog.recipe(id: id) ?? store.userRecipes.first(where: { $0.id == id }) {
