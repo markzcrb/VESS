@@ -74,7 +74,12 @@ struct ReceiptScanSheet: View {
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(VESSRadius.sheet)
         .sheet(isPresented: $showSignIn) { AISignInSheet() }
-        .fullScreenCover(isPresented: $showPlus) { VESSPlusView() }
+        // After UMEVA+ (or just closing it) the cached count may be stale:
+        // drop it and ask the server again, so "out of estimates" clears.
+        .fullScreenCover(isPresented: $showPlus, onDismiss: {
+            remaining = -1
+            Task { await loadRemaining() }
+        }) { VESSPlusView() }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { data in
                 showCamera = false
