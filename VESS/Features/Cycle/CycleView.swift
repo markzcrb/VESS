@@ -45,8 +45,7 @@ struct CycleView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
-            // Section headers in sentence case; the calendar and the cycles
-            // list stay as they are.
+            // Section headers in sentence case; the calendar stays as it is.
             .vessSentenceCaseHeaders()
         }
         .vessScreenBackground(.cycle)
@@ -185,13 +184,14 @@ struct CycleView: View {
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
+                    // Lines up with the card-row header above it.
+                    .padding(.horizontal, VESSRowCard.headerInset)
             } else {
                 VESSRowGroup {
                     ForEach(Array(summary.cycles.prefix(3).enumerated()), id: \.element.start) { _, cycle in
                         CycleRow(cycle: cycle, cycleDay: cycle.lengthDays == nil ? summary.cycleDay : nil)
                     }
                 }
-                .vessHairlineBottom()
                 if let estimate = summary.estimate {
                     Text("Average \(estimate.averageDays) days · range \(estimate.shortestDays)–\(estimate.longestDays) days over ^[\(estimate.cycleCount) cycle](inflect: true).")
                         .vessTextStyle(.bodyS)
@@ -201,6 +201,8 @@ struct CycleView: View {
                 }
             }
         }
+        // One card per cycle, the header inset over them (settings-rows.png).
+        .vessRowStyle(.cards)
     }
 
     // MARK: Today's log
@@ -377,20 +379,21 @@ struct CycleHistoryView: View {
         let days = store.cycleDays
         let summary = CyclePrediction.summary(days, today: now, calendar: calendar)
 
-        ProfilePage(title: "Cycle history") {
+        ProfilePage(title: "Cycle history", sentenceCaseHeaders: true) {
             VStack(alignment: .leading, spacing: VESSSpacing.xs) {
                 VESSSectionHeader(title: "All cycles")
                 if summary.cycles.isEmpty {
                     Text("Nothing logged yet.")
                         .vessTextStyle(.bodyS)
                         .foregroundStyle(VESSColor.secondaryText)
+                        // Lines up with the card-row header above it.
+                        .padding(.horizontal, VESSRowCard.headerInset)
                 } else {
                     VESSRowGroup {
                         ForEach(summary.cycles, id: \.start) { cycle in
                             CycleRow(cycle: cycle, cycleDay: cycle.lengthDays == nil ? summary.cycleDay : nil)
                         }
                     }
-                    .vessHairlineBottom()
                 }
                 if summary.estimate == nil {
                     CycleCopy.noEstimateText(summary)
@@ -400,6 +403,7 @@ struct CycleHistoryView: View {
                         .padding(.top, VESSSpacing.xs)
                 }
             }
+            .vessRowStyle(.cards)
             ForEach(months(since: days.first?.day ?? now, now: now), id: \.self) { month in
                 VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                     VESSSectionHeader(title: LocalizedStringResource(stringLiteral: month.formatted(.dateTime.month(.wide).year())))

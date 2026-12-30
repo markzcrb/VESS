@@ -157,7 +157,9 @@ struct CycleDayForm: View {
                     value: Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated)))
             .accessibilityHint("Shows a calendar")
             .accessibilityIdentifier("cycleDay.date")
-            .vessHairlineBottom()
+            // A card row on the sheet's surface (settings-rows.png).
+            .vessRowCardBackground()
+            .vessRowStyle(.cards, onCardSurface: true)
     }
 
     private var dayBinding: Binding<Date> {
