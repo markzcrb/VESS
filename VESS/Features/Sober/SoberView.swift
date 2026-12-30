@@ -350,9 +350,9 @@ struct SoberView: View {
                         VESSListRow(title: Text("Money kept"), value: Text("about \(money.rounded().formatted(.currency(code: Locale.current.currency?.identifier ?? "EUR").precision(.fractionLength(0))))"), showsChevron: false)
                     }
                 }
-                .vessHairlineBottom()
                 ActivityFootnote(text: Text("Estimated from \(VESSFormat.number(baseline, fractionLength: 0...1)) a week before \(start.formatted(.dateTime.day().month(.wide))). You can change it in the tracker."))
             }
+            .vessRowStyle(.cards)
         }
     }
 
@@ -381,9 +381,9 @@ struct SoberView: View {
                         }
                     }
                 }
-                .vessHairlineBottom()
                 ActivityFootnote(text: Text("Patterns, not causes. Compared with the 4 weeks before you started."))
             }
+            .vessRowStyle(.cards)
         }
     }
 
@@ -546,21 +546,22 @@ struct SoberSupportSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: VESSSpacing.lg) {
+                VStack(alignment: .leading, spacing: VESSRowCard.gap) {
                     VESSRowGroup {
                         VESSRow(title: Text("Talk to a doctor"), subtitle: Text("Your doctor can help you stop safely and find support nearby."), subtitleLineLimit: 4) { EmptyView() }
                         VESSRow(title: Text("In an emergency"), subtitle: Text("Call your local emergency number."), subtitleLineLimit: 3) { EmptyView() }
                     }
-                    .vessHairlineBottom()
                     if let url = URL(string: "https://findahelpline.com") {
                         Link(destination: url) {
                             VESSListRow(systemImage: "phone.bubble", title: Text("Find a helpline"), subtitle: Text("findahelpline.com: free, confidential helplines in your country"))
                         }
                         .buttonStyle(.plain)
-                        .vessHairlineBottom()
+                        .vessRowCardBackground()
                         .accessibilityIdentifier("sober.helpline")
                     }
                 }
+                // One card per row on the sheet's surface (settings-rows.png).
+                .vessRowStyle(.cards, onCardSurface: true)
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .vessContentTop(VESSSpacing.md)
             }
