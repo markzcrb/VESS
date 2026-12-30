@@ -360,8 +360,9 @@ struct ReceiptScanSheet: View {
 
 /// One found item: include it, edit the name, amount and place, or remove
 /// it. Two lines (wave 6): the tick, name and trash; then the quantity,
-/// unit and place. At accessibility sizes the place drops under the
-/// quantity.
+/// unit and place. At accessibility sizes everything stacks: the tick and
+/// trash on one line, then the name, quantity, unit and place each at full
+/// width, the menus' titles wrapping instead of truncating.
 private struct ReceiptDraftRow: View {
     @Binding var draft: ReceiptItemDraft
     let index: Int
@@ -375,45 +376,33 @@ private struct ReceiptDraftRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-            HStack(alignment: .center, spacing: VESSSpacing.xxs) {
-                Button {
-                    draft.isIncluded.toggle()
-                } label: {
-                    Image(systemName: draft.isIncluded ? "checkmark.circle" : "circle")
-                        .font(.title3)
-                        .foregroundStyle(draft.isIncluded ? VESSColor.text : VESSColor.tertiaryText)
-                        .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(includeLabel)
-                .accessibilityValue(Text(draft.isIncluded ? "Included" : "Not included"))
-                .accessibilityAddTraits(draft.isIncluded ? .isSelected : [])
-                .accessibilityIdentifier("receipt.include.\(index)")
-
-                VESSTextField("Item", text: $draft.name, titleInside: true, compact: true)
-                    .textInputAutocapitalization(.sentences)
-
-                Button(role: .destructive, action: onDelete) {
-                    Image(systemName: "trash")
-                        .foregroundStyle(VESSColor.secondaryText)
-                        .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Remove \(draft.name)"))
-            }
-
+        Group {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: VESSSpacing.xs) {
-                    quantityAndUnit
-                    storage
+                    HStack {
+                        includeButton
+                        Spacer(minLength: 0)
+                        deleteButton
+                    }
+                    nameField
+                    quantityField
+                    PantryUnitMenu(unit: $draft.unit, height: VESSInput.compactHeight, fillsWidth: true)
+                    StorageLocationMenu(location: $draft.location, height: VESSInput.compactHeight, fillsWidth: true)
                 }
             } else {
-                HStack(spacing: VESSSpacing.xs) {
-                    quantityAndUnit
-                    storage
+                VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                    HStack(alignment: .center, spacing: VESSSpacing.xxs) {
+                        includeButton
+                        nameField
+                        deleteButton
+                    }
+                    HStack(spacing: VESSSpacing.xs) {
+                        quantityField
+                        PantryUnitMenu(unit: $draft.unit, height: VESSInput.compactHeight)
+                            .fixedSize()
+                        StorageLocationMenu(location: $draft.location, height: VESSInput.compactHeight)
+                            .fixedSize()
+                    }
                 }
             }
         }
@@ -422,17 +411,41 @@ private struct ReceiptDraftRow: View {
         .opacity(draft.isIncluded ? 1 : 0.6)
     }
 
-    private var quantityAndUnit: some View {
-        HStack(spacing: VESSSpacing.xs) {
-            VESSTextField("Quantity", text: $draft.quantityText, titleInside: true, compact: true)
-                .keyboardType(.decimalPad)
-            PantryUnitMenu(unit: $draft.unit, height: VESSInput.compactHeight)
-                .fixedSize()
+    private var includeButton: some View {
+        Button {
+            draft.isIncluded.toggle()
+        } label: {
+            Image(systemName: draft.isIncluded ? "checkmark.circle" : "circle")
+                .font(.title3)
+                .foregroundStyle(draft.isIncluded ? VESSColor.text : VESSColor.tertiaryText)
+                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(includeLabel)
+        .accessibilityValue(Text(draft.isIncluded ? "Included" : "Not included"))
+        .accessibilityAddTraits(draft.isIncluded ? .isSelected : [])
+        .accessibilityIdentifier("receipt.include.\(index)")
     }
 
-    private var storage: some View {
-        StorageLocationMenu(location: $draft.location, height: VESSInput.compactHeight)
-            .fixedSize()
+    private var nameField: some View {
+        VESSTextField("Item", text: $draft.name, titleInside: true, compact: true)
+            .textInputAutocapitalization(.sentences)
+    }
+
+    private var deleteButton: some View {
+        Button(role: .destructive, action: onDelete) {
+            Image(systemName: "trash")
+                .foregroundStyle(VESSColor.secondaryText)
+                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Remove \(draft.name)"))
+    }
+
+    private var quantityField: some View {
+        VESSTextField("Quantity", text: $draft.quantityText, titleInside: true, compact: true)
+            .keyboardType(.decimalPad)
     }
 }

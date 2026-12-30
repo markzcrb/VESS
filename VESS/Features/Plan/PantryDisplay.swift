@@ -63,6 +63,8 @@ struct PantryUnitMenu: View {
     var units: [QuantityUnit] = PantryUnitMenu.units
     /// `VESSInput.compactHeight` beside a compact field (Scan receipt).
     var height: CGFloat = VESSHitTarget.control
+    /// Full width with the title leading (Scan receipt at accessibility sizes).
+    var fillsWidth = false
 
     static let units: [QuantityUnit] = [.piece, .gram, .kilogram, .milliliter, .liter, .pack]
 
@@ -74,7 +76,7 @@ struct PantryUnitMenu: View {
                 }
             }
         } label: {
-            PantryMenuLabel(title: Text(unit.abbreviation), height: height)
+            PantryMenuLabel(title: Text(unit.abbreviation), height: height, fillsWidth: fillsWidth)
         }
         .accessibilityLabel(Text("Unit: \(Text(unit.abbreviation))"))
     }
@@ -85,6 +87,7 @@ struct PantryUnitMenu: View {
 struct StorageLocationMenu: View {
     @Binding var location: StorageLocation
     var height: CGFloat = VESSHitTarget.control
+    var fillsWidth = false
 
     var body: some View {
         Menu {
@@ -94,7 +97,7 @@ struct StorageLocationMenu: View {
                 }
             }
         } label: {
-            PantryMenuLabel(title: Text(location.title), height: height)
+            PantryMenuLabel(title: Text(location.title), height: height, fillsWidth: fillsWidth)
         }
         .accessibilityLabel(Text("Stored in: \(Text(location.title))"))
     }
@@ -105,17 +108,22 @@ struct StorageLocationMenu: View {
 private struct PantryMenuLabel: View {
     let title: Text
     let height: CGFloat
+    /// Full width, the title leading and wrapping to two lines.
+    var fillsWidth = false
 
     var body: some View {
         HStack(spacing: VESSSpacing.xxs) {
             title
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
             Image(systemName: "chevron.up.chevron.down")
                 .font(.caption.weight(.semibold))
         }
         .vessTextStyle(.bodyM)
         .foregroundStyle(VESSColor.text)
         .padding(.horizontal, VESSSpacing.md)
-        .frame(minHeight: height)
+        .padding(.vertical, fillsWidth ? VESSSpacing.xxs : 0)
+        .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: height, alignment: .leading)
         .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous).strokeBorder(VESSColor.divider))
     }
