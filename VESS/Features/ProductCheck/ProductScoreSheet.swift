@@ -33,6 +33,8 @@ struct ProductScoreSheet: View {
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 sources
+                    .vessRowStyle(.cards, onCardSurface: true)
+                    .vessSentenceCaseHeaders()
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xl)

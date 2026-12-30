@@ -57,6 +57,10 @@ struct ProductCheckView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xl)
             .padding(.bottom, VESSSpacing.xl)
+            // One card per row on the sheet's surface, headers in sentence
+            // case (settings-rows.png).
+            .vessRowStyle(.cards, onCardSurface: true)
+            .vessSentenceCaseHeaders()
         }
         #if DEBUG
         .defaultScrollAnchor(Self.captureScrollAnchor, for: .initialOffset)
@@ -653,6 +657,7 @@ struct AdditiveSheet: View {
         }
         .padding(.horizontal, VESSSpacing.screenInset)
         .padding(.top, VESSSpacing.xl)
+        .vessRowStyle(.cards, onCardSurface: true)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(VESSRadius.sheet)
