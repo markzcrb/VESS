@@ -141,9 +141,12 @@ nonisolated extension MealType {
         return mainMeals.first { !logged.contains($0) && hour < $0.suggestionEndHour }
     }
 
-    /// The meal a new entry most likely belongs to, given the time of day.
+    /// The meal a new entry most likely belongs to, given the time of day:
+    /// 00:00–03:59 snack (a late bite, not breakfast), 04:00–10:59
+    /// breakfast, 11:00–14:59 lunch, 15:00–17:59 snack, 18:00 on dinner.
     static func likely(at date: Date, calendar: Calendar) -> MealType {
         switch calendar.component(.hour, from: date) {
+        case ..<4: .snack
         case ..<11: .breakfast
         case ..<15: .lunch
         case ..<18: .snack
