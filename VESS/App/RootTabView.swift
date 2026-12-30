@@ -47,7 +47,8 @@ struct RootTabView: View {
     }
     /// `-captureSheet number|confirm|consent|signin|code|codeError`: a small floating sheet over Today.
     /// With `-uiTesting` also `country` (Where you shop's country picker) and
-    /// `productCheck` (the demo product's check; `-captureProductCheckScrolled`).
+    /// `productCheck` (the demo product's check; `-captureProductCheckScrolled`)
+    /// and `addIngredient`.
     private static var captureSheet: String? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-captureSheet"), index + 1 < arguments.count else { return nil }
@@ -304,6 +305,10 @@ struct RootTabView: View {
                     .vessSentenceCaseHeaders(false)
             case "productCheck" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
                 ProductCheckCaptureSheet()
+            // Add ingredient, as the recipe editor opens it (`-captureQuery`
+            // fills the search). Nothing is added.
+            case "addIngredient" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
+                AddIngredientSheet { _ in }
             default:
                 NumberEditSheet(title: "Calories", unit: "kcal", value: 2250, range: 1200...6000, step: 50) { _ in }
             }

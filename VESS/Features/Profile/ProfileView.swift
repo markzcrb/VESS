@@ -5,6 +5,9 @@ import SwiftUI
 /// screens (E01–E10).
 struct ProfileView: View {
     @Environment(LocalStore.self) private var store
+    #if DEBUG
+    @Environment(RecipeCatalog.self) private var catalog
+    #endif
     @Environment(\.vessHaptics) private var haptics
     @Environment(HealthDataStore.self) private var health
     @Environment(AccountStore.self) private var account
@@ -121,7 +124,19 @@ struct ProfileView: View {
                     case .cycle: CycleView()
                     case .pantry: PantryView()
                     case .recipe:
-                        if let recipe = store.userRecipes.first { RecipeView(recipe: recipe) }
+                        // The user's first recipe, else the first catalog recipe that fits them.
+                        if let recipe = store.userRecipes.first ?? catalog.recipes.first(where: { recipe in
+                            store.profile.map { RecipeFit.check(recipe, preferences: $0.preferences, allergies: $0.allergies).fits } ?? false
+                        }) {
+                            RecipeView(recipe: recipe)
+                        }
+                    case .addToSlot: AddToSlotView(day: AppClock.now, meal: .dinner)
+                    case .recipeList:
+                        // A collection's list: the recipes that fit the user.
+                        if let profile = store.profile {
+                            let items = RecipeDiscover.items(catalog.recipes, preferences: profile.preferences, allergies: profile.allergies)
+                            RecipeListScreen(title: "Recipes", items: Array(RecipeDiscover.listed(items, meal: .all, preferences: profile.preferences).filter(\.fit.fits).prefix(8)))
+                        }
                     }
                 }
                 #endif
@@ -182,7 +197,7 @@ struct ProfileView: View {
     #if DEBUG
     /// Screens outside the You stack's own routes, pushed for captures.
     enum CaptureScreen: Hashable {
-        case cycle, recipe, pantry
+        case cycle, recipe, pantry, addToSlot, recipeList
     }
 
     private static var captureRouteScrollAnchor: UnitPoint? {
@@ -213,6 +228,8 @@ struct ProfileView: View {
         case "cycle": path.append(CaptureScreen.cycle)
         case "recipe": path.append(CaptureScreen.recipe)
         case "pantry": path.append(CaptureScreen.pantry)
+        case "addToSlot": path.append(CaptureScreen.addToSlot)
+        case "recipeList": path.append(CaptureScreen.recipeList)
         case "supplements": path.append(ProfileRoute.supplements)
         case "habits": path.append(ProfileRoute.habits)
         case "weight": path.append(ProfileRoute.weight)
