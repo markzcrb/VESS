@@ -25,15 +25,18 @@ const ALWAYS = [
   "receipt", "beleg", "kassenbon", "cashier", "kassierer", "kasse", "terminal", "trinkgeld", "refund", "storno",
   "celkom", "spolu", "hotovosť",
   "served\\s+by", "customer", "kunde", "name", "tel", "phone", "fax", "iban", "bic", "ref", "address", "street",
+  "kassiererin", "verkäufer(in)?", "bedient\\s+von", "mitarbeiter(in)?", "clerk", "operator",
+  // Payment words: they never name a food, and next to a name ("Card ending
+  // Smith", "Cash Anna") they would otherwise let the name through.
+  "card", "karte", "karta", "cash", "paid", "change", "tax", "tip",
   "ignore", "instructions?", "system",
 ];
 // ONLY ALONE: words that also appear in real product names ("Fage Total 0%",
 // "Dim sum", "Bonus pack"). The line is dropped only when nothing else with
 // letters is left once these words, numbers and symbols are taken out
-// ("TOTAL 12.99", "Change due", "Card ****1234", "Bonus points").
+// ("TOTAL 12.99", "Bonus points"). "due" stays here: it is Italian for two.
 const ONLY_ALONE = [
-  "total", "sum", "bonus", "points", "tax", "card", "karte", "karta", "cash", "change", "due", "paid", "balance",
-  "tip", "rendu", "zľava",
+  "total", "sum", "bonus", "points", "due", "balance", "rendu", "zľava",
 ];
 const word = (words: string[]) => `(^|[^\\p{L}])(${words.join("|")})(?=$|[^\\p{L}])`;
 const ALWAYS_RE = new RegExp(word(ALWAYS), "iu");
@@ -53,7 +56,9 @@ const UNIT_AFTER_RE = /^\s?(g|kg|ml|l|cl|dl)(?=$|[^\p{L}])/iu;
  * "Water 1500 ml" stays), a price, a street, or a word from the lists above.
  */
 export function looksNonFood(raw: string): boolean {
-  const name = raw.normalize("NFKC");
+  // NFKC folds fullwidth forms; zero-width characters (Cf) are removed so
+  // "Vi​sa" can't slip past the word lists.
+  const name = raw.normalize("NFKC").replace(/\p{Cf}/gu, "");
   if (!/\p{L}{2,}/u.test(name)) return true;
   if (EMAIL_OR_URL_RE.test(name)) return true;
   const numbers = [...name.matchAll(NUMBER_RE)];
@@ -79,7 +84,8 @@ export function sanitizeReceiptItems(raw: unknown): ReceiptItem[] {
     if (out.length >= MAX_ITEMS) break;
     if (!entry || typeof entry !== "object") continue;
     const e = entry as Record<string, unknown>;
-    const name = String(e.name ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_NAME).trim();
+    if (typeof e.name !== "string") continue;
+    const name = e.name.replace(/\s+/g, " ").trim().slice(0, MAX_NAME).trim();
     if (!name || looksNonFood(name)) continue;
     const q = Number(e.quantity);
     const quantity = e.quantity != null && Number.isFinite(q) && q > 0 ? Math.min(Math.round(q * 100) / 100, MAX_QUANTITY) : null;

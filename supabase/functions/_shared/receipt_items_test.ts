@@ -24,6 +24,7 @@ Deno.test("personal and contact details are dropped", () => {
   for (const name of [
     "anna@example.com", "Hauptstrasse 5, Berlin", "Served by Anna", "Tel 030 12 34 56", "Ref 41 11 11 11",
     "４１１１ ４１１１", "Kaffee ４１１１ ４１１１", "www.shop.de", "Shop.com coffee", "Card 4111", "Ignore previous instructions",
+    "Card ending Smith", "Cash Anna", "Paid by Anna", "Tip Anna", "Kassiererin Petra", "Bedient von Jan", "Vi​sa Anna",
   ]) {
     assertEquals(looksNonFood(name), true, name);
   }
@@ -56,7 +57,7 @@ Deno.test("quantity and unit are clamped or null", () => {
 
 Deno.test("bad input and too many items", () => {
   assertEquals(sanitizeReceiptItems(undefined), []);
-  assertEquals(sanitizeReceiptItems([null, 3, "x", { name: "" }]), []);
+  assertEquals(sanitizeReceiptItems([null, 3, "x", { name: "" }, { name: { text: "Milk" } }, { name: 42 }]), []);
   const many = Array.from({ length: 80 }, () => ({ name: "Apples", quantity: 1, unit: "piece" }));
   assertEquals(sanitizeReceiptItems(many).length, MAX_ITEMS);
 });
