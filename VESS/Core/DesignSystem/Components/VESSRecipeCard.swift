@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// A recipe in a list (R01, R02, R05). `.large` is the featured card with a
-/// photo on top; `.row` is a hairline-list row with a square photo. Without
+/// photo on top; `.row` is a list row with a square photo, on its own card
+/// in the card row style (inset by `VESSRowCard.photoInset`). Without
 /// a photo, a quiet tile with a symbol. Greyed when the recipe doesn't fit.
 struct VESSRecipeCard: View {
     enum Size { case large, row }
@@ -18,6 +19,7 @@ struct VESSRecipeCard: View {
     @ScaledMetric(relativeTo: .body) private var rowPhoto: CGFloat = 72
     @ScaledMetric(relativeTo: .body) private var largePhoto: CGFloat = 180
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.vessRowStyle) private var rowStyle
 
     var body: some View {
         Group {
@@ -64,7 +66,8 @@ struct VESSRecipeCard: View {
             text
             Spacer(minLength: 0)
         }
-        .padding(.vertical, VESSSpacing.md)
+        .padding(.vertical, rowStyle == .cards ? VESSRowCard.photoInset : VESSSpacing.md)
+        .padding(.horizontal, rowStyle == .cards ? VESSRowCard.photoInset : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }

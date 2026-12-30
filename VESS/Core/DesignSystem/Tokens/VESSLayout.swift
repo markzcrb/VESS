@@ -133,6 +133,9 @@ enum VESSRowCard {
     static let compactVerticalPadding: CGFloat = VESSSpacing.xs
     /// Leading edge to the icon (or to the text, without one).
     static let iconInset: CGFloat = 18
+    /// Around a row's photo (a recipe row): the same on every side, so the
+    /// photo's corners sit evenly inside the card's.
+    static let photoInset: CGFloat = 14
     /// Leading edge to the text, past a 20 pt icon.
     static let textInset: CGFloat = 49
     /// Trailing edge to the chevron (or the last trailing view).
