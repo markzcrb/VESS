@@ -462,7 +462,8 @@ extension View {
 extension View {
     /// A number that rolls to its new value when `value` changes, whether or
     /// not the change was made inside `withAnimation` (a numeric content
-    /// transition alone only plays in an animated transaction). Instant with
+    /// transition alone only plays in an animated transaction). A numeric
+    /// `value` sets the roll's direction (up when it grows). Instant with
     /// Reduce Motion.
     func vessNumericText<Value: Equatable>(value: Value) -> some View {
         modifier(VESSNumericTextModifier(value: value))
@@ -493,8 +494,16 @@ private struct VESSNumericTextModifier<Value: Equatable>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .contentTransition(.numericText())
+            .contentTransition(reduceMotion ? .identity : transition)
             .animation(reduceMotion ? nil : VESSMotion.selection, value: value)
+    }
+
+    private var transition: ContentTransition {
+        switch value {
+        case let number as Double: .numericText(value: number)
+        case let number as Int: .numericText(value: Double(number))
+        default: .numericText()
+        }
     }
 }
 

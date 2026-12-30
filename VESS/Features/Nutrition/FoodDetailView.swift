@@ -18,6 +18,8 @@ struct FoodDetailView: View {
 
     @State private var option: ServingOption
     @State private var countText: String
+    /// Counts − and + taps, for their selection tick (typing doesn't tick).
+    @State private var amountSteps = 0
     @State private var showError = false
     @State private var productCheck: ProductCheckResult?
     @State private var isCheckingProduct = false
@@ -204,6 +206,7 @@ struct FoodDetailView: View {
                 Spacer(minLength: 0)
                 VESSIconButton(systemImage: "plus", label: "More") { step(by: 1) }
             }
+            .vessHaptic(.selection, trigger: amountSteps)
             if let portion, !portion.option.isBaseUnit {
                 Text(portion.text(unit: food.servingUnit))
                     .vessTextStyle(.caption)
@@ -306,6 +309,7 @@ struct FoodDetailView: View {
             Button(action: add) {
                 if portion != nil, food.nutrition.canBeLogged {
                     Text("\(Text(meal.addTitle)) · \(VESSFormat.calories(nutrition.calories))\u{00A0}kcal")
+                        .vessNumericText(value: nutrition.calories)
                 } else {
                     Text(meal.addTitle)
                 }
@@ -420,6 +424,7 @@ struct FoodDetailView: View {
         let current = portion?.count ?? 0
         let next = max(stepSize, (current / stepSize).rounded() * stepSize + direction * stepSize)
         countText = VESSFormat.quantity(min(next, 10_000))
+        amountSteps += 1
     }
 
     /// Per 100 g or ml, for foods measured that way.

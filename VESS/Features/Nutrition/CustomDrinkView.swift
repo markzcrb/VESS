@@ -25,6 +25,8 @@ struct CustomDrinkView: View {
     @State private var savesDrink = false
     @State private var name = ""
     @State private var caffeineMilligrams: Double = 0
+    /// Counts − and + taps, for their selection tick (typing doesn't tick).
+    @State private var volumeSteps = 0
     /// Editing a saved drink (long-press › Edit): saves it, logs nothing.
     private let editing: SavedDrink?
 
@@ -134,6 +136,7 @@ struct CustomDrinkView: View {
                 VESSIconButton(systemImage: "plus", label: "More") { stepVolume(by: 1) }
                     .disabled((enteredVolume ?? 0) >= Self.volumeRange.upperBound)
             }
+            .vessHaptic(.selection, trigger: volumeSteps)
             if isOutOfRange {
                 Text("Enter between 1 and \(VESSFormat.milliliters(Self.volumeRange.upperBound))\u{00A0}ml")
                     .vessTextStyle(.bodyM)
@@ -314,6 +317,7 @@ struct CustomDrinkView: View {
         let current = enteredVolume ?? 0
         let next = ((current / step).rounded() + direction) * step
         volumeText = VESSFormat.milliliters(min(max(next, step), Self.volumeRange.upperBound))
+        volumeSteps += 1
     }
 
     private func add() {

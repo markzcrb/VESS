@@ -288,6 +288,7 @@ struct AddDrinkSheet: View {
     private var addButton: some View {
         Button(action: add) {
             Text("Add \(saved?.name ?? String(localized: preset.title).localizedLowercase) · \(VESSFormat.milliliters(volume))\u{00A0}ml")
+                .vessNumericText(value: volume)
         }
         .buttonStyle(.vessPrimary)
         .accessibilityIdentifier("addDrink.submit")

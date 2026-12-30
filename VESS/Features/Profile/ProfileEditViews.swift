@@ -640,6 +640,7 @@ struct NumberEditSheet: View {
                 // The value is read once, from its text; Less and More stay
                 // their own buttons.
                 .accessibilityElement(children: .contain)
+                .vessHaptic(.selection, trigger: value)
 
                 Button("Save") {
                     onSave(value)
