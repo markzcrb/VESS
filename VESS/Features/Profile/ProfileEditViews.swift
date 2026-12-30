@@ -168,7 +168,7 @@ struct BodyView: View {
     @Environment(HealthDataStore.self) private var health
 
     private enum Field: String, Identifiable {
-        case height, weight, year
+        case height, weight, target, year
         var id: String { rawValue }
     }
 
@@ -206,6 +206,16 @@ struct BodyView: View {
                             )
                         } else {
                             edit(.weight, "scalemass", "Weight", "\(VESSFormat.quantity(profile.weightKilograms))\u{00A0}kg")
+                        }
+                        // No target during pregnancy, as the weight trend (`WeightTrend.shows`).
+                        if WeightTrend.shows(profile: profile) {
+                            Button { editing = .target } label: {
+                                VESSListRow(systemImage: "flag", title: Text("Target weight"),
+                                            value: profile.goalWeightKilograms.map { Text(verbatim: "\(VESSFormat.quantity($0))\u{00A0}kg") } ?? Text("Not set"))
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("body.targetWeight")
                         }
                         edit(.height, "ruler", "Height", "\(VESSFormat.quantity(profile.heightCentimeters))\u{00A0}cm")
                         // Read only, and only when Health has a value.
@@ -290,6 +300,21 @@ struct BodyView: View {
                     NumberEditSheet(title: "Weight", unit: "kg", value: profile.weightKilograms, range: 30...300, step: 0.1, fractionDigits: 1) { value in
                         update { $0.weightKilograms = value }
                     }
+                case .target:
+                    // From BMI 18.5 at the profile's height; any value when
+                    // the height isn't known.
+                    let floor = BodyRules.minimumTargetWeight(heightCentimeters: profile.heightCentimeters)
+                    let lower = max(30, floor ?? 30)
+                    NumberEditSheet(
+                        title: "Target weight", unit: "kg",
+                        value: profile.goalWeightKilograms ?? BodyRules.weight(profile: profile, health: healthWeight),
+                        range: lower...300, step: 0.1, fractionDigits: 1,
+                        note: floor == nil ? nil : Text("Targets start at \(VESSFormat.quantity(lower))\u{00A0}kg for your height."),
+                        removeTitle: profile.goalWeightKilograms == nil ? nil : "Remove target",
+                        onRemove: { update { $0.goalWeightKilograms = nil } }
+                    ) { value in
+                        update { $0.goalWeightKilograms = value }
+                    }
                 case .year:
                     let current = profile.dateOfBirth.map { calendar.component(.year, from: $0) } ?? 1990
                     let thisYear = calendar.component(.year, from: AppClock.now)
@@ -299,6 +324,12 @@ struct BodyView: View {
                 }
             }
             .vessErrorAlert(isPresented: $showError)
+            #if DEBUG
+            // `-captureTarget`: Body with the Target weight sheet open, for captures.
+            .onAppear {
+                if ProcessInfo.processInfo.arguments.contains("-captureTarget") { editing = .target }
+            }
+            #endif
         }
     }
 
@@ -601,14 +632,23 @@ struct NumberEditSheet: View {
     let step: Double
     var fractionDigits = 0
     var grouping = true
+    /// A neutral line under the value, such as where the range starts.
+    var note: Text?
+    /// A quiet action under Save that clears the value ("Remove target").
+    var removeTitle: LocalizedStringResource?
+    var onRemove: (() -> Void)?
     let onSave: (Double) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var value: Double
     @State private var contentHeight: CGFloat = 0
 
-    init(title: LocalizedStringResource, unit: String, value: Double, range: ClosedRange<Double>, step: Double, fractionDigits: Int = 0, grouping: Bool = true, onSave: @escaping (Double) -> Void) {
+    init(title: LocalizedStringResource, unit: String, value: Double, range: ClosedRange<Double>, step: Double, fractionDigits: Int = 0, grouping: Bool = true,
+         note: Text? = nil, removeTitle: LocalizedStringResource? = nil, onRemove: (() -> Void)? = nil, onSave: @escaping (Double) -> Void) {
         self.title = title
+        self.note = note
+        self.removeTitle = removeTitle
+        self.onRemove = onRemove
         self.unit = unit
         self.range = range
         self.step = step
@@ -642,12 +682,37 @@ struct NumberEditSheet: View {
                 .accessibilityElement(children: .contain)
                 .vessHaptic(.selection, trigger: value)
 
-                Button("Save") {
-                    onSave(value)
-                    dismiss()
+                if let note {
+                    note
+                        .vessTextStyle(.bodyM)
+                        .foregroundStyle(VESSColor.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("numberEdit.note")
                 }
-                .buttonStyle(.vessPrimary)
-                .accessibilityIdentifier("numberEdit.save")
+
+                VStack(spacing: VESSSpacing.xs) {
+                    Button("Save") {
+                        onSave(value)
+                        dismiss()
+                    }
+                    .buttonStyle(.vessPrimary)
+                    .accessibilityIdentifier("numberEdit.save")
+                    if let removeTitle, let onRemove {
+                        // As Edit entry's "Delete entry"; the 44 pt frame is on the label.
+                        Button(role: .destructive) {
+                            onRemove()
+                            dismiss()
+                        } label: {
+                            Text(removeTitle)
+                                .font(.body)
+                                .foregroundStyle(VESSColor.criticalText)
+                                .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("numberEdit.remove")
+                    }
+                }
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xxl)

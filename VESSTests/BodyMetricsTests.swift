@@ -84,4 +84,16 @@ struct BodyMetricsTests {
         edited.name = "Alex"
         #expect(edited.stampedForSave(previous: earlier, now: today).weightSavedAt == savedAt)
     }
+    @Test("A target weight starts at BMI 18.5 for the height, rounded up to 0.1 kg",
+          arguments: [(170.0, 53.5), (180.0, 60.0), (200.0, 74.0), (155.0, 44.5)])
+    func minimumTargetWeight(height: Double, floor: Double) throws {
+        let value = try #require(BodyRules.minimumTargetWeight(heightCentimeters: height))
+        #expect(value.isApproximately(floor, tolerance: 0.0001))
+        #expect(BodyMassIndex(weightKilograms: value, heightCentimeters: height).map { $0.value >= 18.5 } == true)
+    }
+
+    @Test("No target floor without a height")
+    func minimumTargetWeightUnknownHeight() {
+        #expect(BodyRules.minimumTargetWeight(heightCentimeters: 0) == nil)
+    }
 }

@@ -1,6 +1,18 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Not set" : {
+
+    },
+    "Remove target" : {
+
+    },
+    "Target weight" : {
+
+    },
+    "Targets start at %@ kg for your height." : {
+
+    },
     "—" : {
 
     },

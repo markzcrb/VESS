@@ -335,6 +335,18 @@ nonisolated enum BodyRules {
 
     static let minimumAge = 18
 
+    /// The lowest BMI a target weight may have.
+    static let minimumTargetBMI = 18.5
+
+    /// The lowest target weight offered: BMI 18.5 at this height, rounded
+    /// up to 0.1 kg. `nil` when the height isn't known.
+    static func minimumTargetWeight(heightCentimeters: Double) -> Double? {
+        guard heightCentimeters > 0 else { return nil }
+        let meters = heightCentimeters / 100
+        // The small nudge keeps an exact tenth (54.0) from rounding up to the next.
+        return ((minimumTargetBMI * meters * meters * 10) - 1e-9).rounded(.up) / 10
+    }
+
     /// BMI is shown only to adults, and not during pregnancy.
     static func showsBMI(profile: UserProfile, now: Date, calendar: Calendar) -> Bool {
         guard !profile.pregnant else { return false }
