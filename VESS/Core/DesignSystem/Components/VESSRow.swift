@@ -484,9 +484,15 @@ struct VESSRowIcon: View {
             .accessibilityHidden(true)
     }
 
-    /// Symbols whose filled form means something else: an empty circle or
-    /// square is an unchecked state, not an icon.
-    private static let keepsOutline: Set<String> = ["circle", "square"]
+    /// Symbols that stay outlined in card rows. An empty circle or square is
+    /// an unchecked state, not an icon. The rest read badly filled: the
+    /// stack and the small leaf turn into blobs, smoke becomes a weather
+    /// cloud, a filled share box is no longer the share glyph, and a filled
+    /// exclamation mark reads as a warning on a calm note.
+    private static let keepsOutline: Set<String> = [
+        "circle", "square",
+        "square.stack", "leaf.circle", "smoke", "square.and.arrow.up", "exclamationmark.circle",
+    ]
     private static var filledNames: [String: String] = [:]
 
     /// `name.fill` when SF Symbols has it, else `name`. Cached per name.
