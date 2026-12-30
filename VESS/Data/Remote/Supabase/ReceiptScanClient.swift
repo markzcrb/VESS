@@ -33,16 +33,25 @@ nonisolated struct ReceiptScanResponse: Decodable, Equatable, Sendable {
     let remaining: Int?
 
     private enum CodingKeys: String, CodingKey { case items, remaining }
+    /// One element of `items`. Its init never throws, so one malformed
+    /// element (not an object, a wrong type) can't fail the whole array.
     private struct RawItem: Decodable {
         let name: String?
         let quantity: Double?
         let unit: String?
 
         private enum CodingKeys: String, CodingKey { case name, quantity, unit }
-        init(from decoder: Decoder) throws {
-            let c = try decoder.container(keyedBy: CodingKeys.self)
+        init(from decoder: Decoder) {
+            guard let c = try? decoder.container(keyedBy: CodingKeys.self) else {
+                name = nil; quantity = nil; unit = nil
+                return
+            }
             name = try? c.decodeIfPresent(String.self, forKey: .name)
-            quantity = try? c.decodeIfPresent(Double.self, forKey: .quantity)
+            // A number, or a numeric string ("1.5", "1,5").
+            quantity = (try? c.decodeIfPresent(Double.self, forKey: .quantity))
+                ?? (try? c.decodeIfPresent(String.self, forKey: .quantity)).flatMap { text in
+                    Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+                }
             unit = try? c.decodeIfPresent(String.self, forKey: .unit)
         }
     }
@@ -125,8 +134,9 @@ nonisolated struct ReceiptItemDraft: Identifiable, Equatable, Sendable {
         guard isIncluded, !trimmed.isEmpty,
               let quantity = VESSFormat.number(from: quantityText), quantity > 0, quantity <= 100_000
         else { return nil }
+        // The draft's id, so a retried Add updates the same item instead of adding it twice.
         return InventoryItem(
-            id: UUID(), name: trimmed, quantity: quantity, unit: unit,
+            id: id, name: trimmed, quantity: quantity, unit: unit,
             purchaseDate: now, expirationDate: nil,
             category: .other, location: location, notes: nil,
             status: .available, reminderSnoozedUntil: nil

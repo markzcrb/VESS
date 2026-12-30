@@ -37,6 +37,8 @@ struct ReceiptScanSheet: View {
     @State private var showError = false
     /// Set by the first Add, so a quick second tap can't add twice.
     @State private var isSaved = false
+    /// The request in flight; cancelled when the sheet goes away.
+    @State private var sendTask: Task<Void, Never>?
 
     var body: some View {
         NavigationStack {
@@ -90,10 +92,16 @@ struct ReceiptScanSheet: View {
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
             Task {
-                if let data = try? await item.loadTransferable(type: Data.self) { use(data) }
+                if let data = try? await item.loadTransferable(type: Data.self) {
+                    use(data)
+                } else {
+                    // Not silent: the generic "Something went wrong" message.
+                    phase = .failed(.badRequest("bad_image"))
+                }
                 pickerItem = nil
             }
         }
+        .onDisappear { sendTask?.cancel() }
         .vessErrorAlert(isPresented: $showError, retry: add)
         .task { await loadRemaining() }
         #if DEBUG
@@ -136,23 +144,42 @@ struct ReceiptScanSheet: View {
                 .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(quotaLine)
-                .vessTextStyle(.bodyS)
-                .foregroundStyle(VESSColor.secondaryText)
-                .accessibilityIdentifier("receipt.quota")
-            VStack(spacing: VESSSpacing.sm) {
-                if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                    Button("Take photo") { showCamera = true }
-                        .buttonStyle(.vessPrimary)
-                        .disabled(isOutOfEstimates)
-                        .accessibilityIdentifier("receipt.camera")
+            if isOutOfEstimates {
+                outOfEstimates
+            } else {
+                Text(quotaLine)
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .accessibilityIdentifier("receipt.quota")
+                VStack(spacing: VESSSpacing.sm) {
+                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                        Button("Take photo") { showCamera = true }
+                            .buttonStyle(.vessPrimary)
+                            .accessibilityIdentifier("receipt.camera")
+                    }
+                    PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
+                        Text("Choose photo")
+                    }
+                    .buttonStyle(.vessSecondary)
+                    .accessibilityIdentifier("receipt.library")
                 }
-                PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
-                    Text("Choose photo")
-                }
-                .buttonStyle(.vessSecondary)
-                .disabled(isOutOfEstimates)
-                .accessibilityIdentifier("receipt.library")
+            }
+        }
+    }
+
+    /// As the photo viewfinder when the limit is reached: the reset time,
+    /// and on the free plan the way to more.
+    private var outOfEstimates: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            Text("No estimates left today · \(AIQuotaText.resetsShort(after: AppClock.now))")
+                .vessTextStyle(.bodyM)
+                .foregroundStyle(VESSColor.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("receipt.outOfEstimates")
+            if AILimitText.offersPlus(planStore) {
+                Button("Get more with UMEVA+") { showPlus = true }
+                    .buttonStyle(.vessPrimary)
+                    .accessibilityIdentifier("receipt.outOfEstimates.getPlus")
             }
         }
     }
@@ -175,7 +202,7 @@ struct ReceiptScanSheet: View {
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach($drafts) { $draft in
-                ReceiptDraftRow(draft: $draft) {
+                ReceiptDraftRow(draft: $draft, index: drafts.firstIndex { $0.id == draft.id } ?? 0) {
                     drafts.removeAll { $0.id == draft.id }
                     if drafts.isEmpty { phase = .empty }
                 }
@@ -262,13 +289,16 @@ struct ReceiptScanSheet: View {
     private func send(_ photo: Data) {
         pendingPhoto = nil
         phase = .reading
-        Task {
+        sendTask?.cancel()
+        sendTask = Task {
             do {
                 let response = try await ReceiptScanClient.scan(photo, account: account)
+                guard !Task.isCancelled else { return }
                 if let left = response.remaining { setRemaining(left) }
                 drafts = ReceiptScanRules.rows(from: response)
                 phase = drafts.isEmpty ? .empty : .review
             } catch {
+                guard !Task.isCancelled else { return }
                 let backend = BackendError.from(error)
                 if backend == .dailyLimit { setRemaining(0) }
                 phase = .failed(backend)
@@ -313,7 +343,13 @@ struct ReceiptScanSheet: View {
 /// One found item: include it, edit the name, amount and place, or remove it.
 private struct ReceiptDraftRow: View {
     @Binding var draft: ReceiptItemDraft
+    let index: Int
     let onDelete: () -> Void
+
+    private var includeLabel: Text {
+        let name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? Text("Include item") : Text("Include \(name)")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
@@ -328,10 +364,10 @@ private struct ReceiptDraftRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(draft.name))
+                .accessibilityLabel(includeLabel)
                 .accessibilityValue(Text(draft.isIncluded ? "Included" : "Not included"))
                 .accessibilityAddTraits(draft.isIncluded ? .isSelected : [])
-                .accessibilityIdentifier("receipt.include.\(draft.name)")
+                .accessibilityIdentifier("receipt.include.\(index)")
 
                 VESSTextField("Item", text: $draft.name)
                     .textInputAutocapitalization(.sentences)
