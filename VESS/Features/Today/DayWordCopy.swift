@@ -61,7 +61,10 @@ enum TodayInsight {
         let proteinTarget = VESSFormat.grams(summary.targets.proteinGrams)
 
         if entries.isEmpty {
-            let meal = MealType.likely(at: now, calendar: calendar)
+            // Just after midnight a new entry defaults to Snack, but an empty
+            // day's nudge points at its first meal.
+            let likely = MealType.likely(at: now, calendar: calendar)
+            let meal = likely == .snack && calendar.component(.hour, from: now) < 4 ? .breakfast : likely
             if let usual = history.usualTime(for: meal, calendar: calendar),
                let time = calendar.date(bySettingHour: usual.hour ?? 0, minute: usual.minute ?? 0, second: 0, of: now) {
                 let mealName = String(localized: meal.title).lowercased()
