@@ -490,7 +490,8 @@ struct VESSRowIcon: View {
 
     var body: some View {
         // Wide symbols such as "fish" scale down to the same column as the rest.
-        let name = rowStyle == .cards && fillsIcons ? Self.filled(systemImage) : systemImage
+        // An asset is drawn as is: no symbol lookup.
+        let name = assetName == nil && rowStyle == .cards && fillsIcons ? Self.filled(systemImage) : systemImage
         (assetName.map { Image($0) } ?? Image(systemName: name))
             .resizable()
             .scaledToFit()
@@ -511,7 +512,9 @@ struct VESSRowIcon: View {
     ]
     private static var filledNames: [String: String] = [:]
 
-    /// `name.fill` when SF Symbols has it, else `name`. Cached per name.
+    /// `name.fill` when SF Symbols has it, else `name`. Cached per name;
+    /// main actor only, as the cache isn't locked.
+    @MainActor
     static func filled(_ name: String) -> String {
         if let cached = filledNames[name] { return cached }
         let candidate = name + ".fill"
