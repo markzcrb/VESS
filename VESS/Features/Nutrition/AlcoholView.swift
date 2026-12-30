@@ -120,6 +120,8 @@ struct AlcoholView: View {
                 Text("Nothing logged this week.")
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.secondaryText)
+                    // Lines up with the card-row header above it.
+                    .padding(.horizontal, VESSRowCard.headerInset)
             } else {
                 VESSRowGroup {
                     ForEach(logs) { log in
