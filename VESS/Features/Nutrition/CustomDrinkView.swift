@@ -42,6 +42,9 @@ struct CustomDrinkView: View {
         _preset = State(initialValue: preset)
         _volumeText = State(initialValue: VESSFormat.milliliters(volume))
         _time = State(initialValue: time)
+        #if DEBUG
+        if CaptureFlags.opensNewDrink { _savesDrink = State(initialValue: true) }
+        #endif
     }
 
     /// Edit a saved drink.

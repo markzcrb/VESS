@@ -49,7 +49,7 @@ struct RootTabView: View {
     /// With `-uiTesting` also `country` (Where you shop's country picker),
     /// `productCheck` (the demo product's check; `-captureProductCheckScrolled`),
     /// `supplement` (the supplement editor), `addIngredient`
-    /// and `cycleDay` (Log a cycle day).
+    /// `cycleDay` (Log a cycle day), `pantryItem` and `groceryItem`.
     private static var captureSheet: String? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-captureSheet"), index + 1 < arguments.count else { return nil }
@@ -316,6 +316,12 @@ struct RootTabView: View {
             // Log a cycle day for today, down to its multiline note.
             case "cycleDay" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
                 CycleDaySheet(date: AppClock.now)
+            // Add to pantry and Add to the grocery list; nothing is saved
+            // unless Add is tapped.
+            case "pantryItem" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
+                AddPantryItemSheet()
+            case "groceryItem" where ProcessInfo.processInfo.arguments.contains("-uiTesting"):
+                AddGroceryItemSheet()
             default:
                 NumberEditSheet(title: "Calories", unit: "kcal", value: 2250, range: 1200...6000, step: 50) { _ in }
             }

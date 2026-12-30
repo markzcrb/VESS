@@ -151,6 +151,10 @@ struct AddDrinkSheet: View {
             guard !Task.isCancelled else { return }
             PushDemo.openedMoreDrinks = true
             showMore = true
+            // `-captureNewDrink`: on to New drink, saved as my drink.
+            guard CaptureFlags.opensNewDrink else { return }
+            await PushDemo.wait(2)
+            showNewDrink = true
         }
         .onAppear {
             guard PushDemo.isOn, embedded, !PushDemo.startedDrink else { return }
