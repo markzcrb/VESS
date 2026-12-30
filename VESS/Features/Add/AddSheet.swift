@@ -98,6 +98,12 @@ struct AddSheet: View {
                         .vessSheetPush(route.title, onClose: { dismiss() })
                 }
                 #if DEBUG
+                // `-captureCreateFood` (with `-captureAdd`): Create a food, once.
+                .onAppear {
+                    guard CaptureFlags.opensCreateFood, !isPrewarm, current == .food, !CaptureFlags.openedCreateFood else { return }
+                    CaptureFlags.openedCreateFood = true
+                    path = [.createFood(barcode: nil)]
+                }
                 .onAppear {
                     guard PushDemo.isOn, !isPrewarm, current == .food, !PushDemo.startedFood else { return }
                     PushDemo.startedFood = true

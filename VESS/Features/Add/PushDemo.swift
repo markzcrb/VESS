@@ -55,6 +55,10 @@ enum CaptureFlags {
         }
     }
 
+    /// `-captureCreateFood` with `-captureAdd`: the Add sheet pushes Create a food.
+    static var opensCreateFood: Bool { ProcessInfo.processInfo.arguments.contains("-captureCreateFood") }
+    static var openedCreateFood = false
+
     /// `-captureAddIngredient`: Add ingredient over the app.
     static var opensAddIngredient: Bool { ProcessInfo.processInfo.arguments.contains("-captureAddIngredient") }
     /// `-captureAddToSlot`: Plan's Add to dinner over the app.
