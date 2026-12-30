@@ -62,7 +62,9 @@ struct VESSPickTile: View {
             .frame(maxWidth: .infinity, minHeight: Self.height)
             .modifier(Surface(hue: hue, isSelected: isSelected, tint: tint, shape: shape))
             .contentShape(shape)
-            .animation(hue == nil || reduceMotion ? nil : VESSMotion.selection, value: isSelected)
+            // Hued tiles only: without a hue the value never changes, so the
+            // caller's own animation passes through.
+            .animation(reduceMotion ? nil : VESSMotion.selection, value: hue == nil ? false : isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)

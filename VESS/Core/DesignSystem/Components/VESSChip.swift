@@ -41,7 +41,9 @@ struct VESSChip: View {
                 .modifier(HueSurface(hue: hue, isSelected: isSelected,
                                      tint: hue?.opacity(VESSAddTypeTile.fillOpacity(for: colorScheme))))
                 .contentShape(Capsule())
-                .animation(hue == nil || reduceMotion ? nil : VESSMotion.selection, value: isSelected)
+                // Hued chips only: without a hue the value never changes, so the
+                // caller's own animation (such as a chip row's fade) passes through.
+                .animation(reduceMotion ? nil : VESSMotion.selection, value: hue == nil ? false : isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
