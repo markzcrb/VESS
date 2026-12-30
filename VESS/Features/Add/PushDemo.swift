@@ -41,6 +41,11 @@ enum CaptureFlags {
         value(after: "-captureAddType").flatMap(AddType.init(rawValue:))
     }
 
+    /// `-captureEditDrink` with `-captureAddType drink -openDrinksDay`:
+    /// Today's drinks opens Edit drink on its newest drink.
+    static var opensEditDrink: Bool { ProcessInfo.processInfo.arguments.contains("-captureEditDrink") }
+    static var openedEditDrink = false
+
     /// `-captureNutritionRoute favourites|myFoods`: Nutrition › that screen.
     static var nutritionRoute: NutritionRoute? {
         switch value(after: "-captureNutritionRoute") {

@@ -6,31 +6,77 @@ import SwiftUI
 ///
 /// `isBordered: false` is an overhaul proposal (opt-in, no screen uses it
 /// yet): the unselected chip without its hairline, set apart by tone only.
+///
+/// With a `hue` (the drink sizes, in the water colour) the chip is Liquid
+/// Glass (a raised fill below iOS 26) and the selected one is tinted and
+/// outlined in the hue, its text in primary ink; the change animates
+/// (`VESSMotion.selection`, instant with Reduce Motion).
 struct VESSChip: View {
     let title: LocalizedStringResource
     let isSelected: Bool
     var isBordered = true
+    /// The metric hue of the selected state; `nil`: the accent capsule.
+    var hue: Color?
     let action: () -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
             Text(title)
                 .vessTextStyle(.bodyS)
-                .foregroundStyle(isSelected ? VESSColor.onAccent : VESSColor.text)
+                .foregroundStyle(isSelected && hue == nil ? VESSColor.onAccent : VESSColor.text)
                 .padding(.horizontal, VESSSpacing.sm + 2)
                 .padding(.vertical, VESSSpacing.xs)
                 .frame(minHeight: VESSHitTarget.minimum)
                 .background {
-                    Capsule()
-                        .fill(isSelected ? VESSColor.accentFill : VESSColor.fill)
-                        .overlay(Capsule().strokeBorder(isSelected || !isBordered ? Color.clear : VESSColor.divider))
-                        .padding(.vertical, VESSSpacing.xxs)
+                    if hue == nil {
+                        Capsule()
+                            .fill(isSelected ? VESSColor.accentFill : VESSColor.fill)
+                            .overlay(Capsule().strokeBorder(isSelected || !isBordered ? Color.clear : VESSColor.divider))
+                            .padding(.vertical, VESSSpacing.xxs)
+                    }
                 }
+                .modifier(HueSurface(hue: hue, isSelected: isSelected,
+                                     tint: hue?.opacity(VESSAddTypeTile.fillOpacity(for: colorScheme))))
                 .contentShape(Capsule())
+                .animation(hue == nil || reduceMotion ? nil : VESSMotion.selection, value: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .vessHaptic(.selection, trigger: isSelected)
+    }
+}
+
+/// A hued chip's capsule: glass, tinted and outlined in the hue when
+/// selected; 4 pt inside the 44 pt hit area, as the plain chip.
+private struct HueSurface: ViewModifier {
+    let hue: Color?
+    let isSelected: Bool
+    let tint: Color?
+
+    func body(content: Content) -> some View {
+        if let hue {
+            let shape = Capsule()
+            let border = shape.strokeBorder(isSelected ? hue : Color.clear, lineWidth: 1)
+            if #available(iOS 26, *) {
+                content
+                    .padding(.vertical, -VESSSpacing.xxs)
+                    .glassEffect(.regular.tint(isSelected ? tint : nil).interactive(), in: shape)
+                    .overlay(border)
+                    .padding(.vertical, VESSSpacing.xxs)
+            } else {
+                content
+                    .padding(.vertical, -VESSSpacing.xxs)
+                    .background((isSelected ? tint : nil) ?? VESSColor.fill, in: shape)
+                    .overlay(isSelected ? nil : shape.strokeBorder(VESSColor.divider))
+                    .overlay(border)
+                    .padding(.vertical, VESSSpacing.xxs)
+            }
+        } else {
+            content
+        }
     }
 }
 

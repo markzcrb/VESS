@@ -49,14 +49,16 @@ struct EditDrinkSheet: View {
                     VStack(alignment: .leading, spacing: VESSSpacing.md) {
                         VESSSectionHeader(title: "Amount")
                         HStack(spacing: VESSSpacing.md) {
-                            VESSIconButton(systemImage: "minus", label: "Less") { volume = max(Self.range.lowerBound, volume - Self.step) }
+                            VESSIconButton(systemImage: "minus", label: "Less", variant: .glass) { volume = max(Self.range.lowerBound, volume - Self.step) }
                                 .disabled(volume <= Self.range.lowerBound)
                             Text("\(VESSFormat.milliliters(volume))\u{00A0}ml")
-                                .vessTextStyle(.numberRow)
+                                .vessTextStyle(.displayM)
                                 .foregroundStyle(VESSColor.text)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
                                 .vessNumericText(value: volume)
                                 .frame(maxWidth: .infinity)
-                            VESSIconButton(systemImage: "plus", label: "More") { volume = min(Self.range.upperBound, volume + Self.step) }
+                            VESSIconButton(systemImage: "plus", label: "More", variant: .glass) { volume = min(Self.range.upperBound, volume + Self.step) }
                                 .disabled(volume >= Self.range.upperBound)
                         }
                         .accessibilityElement(children: .contain)
@@ -65,22 +67,33 @@ struct EditDrinkSheet: View {
                         .vessHaptic(.selection, trigger: volume)
                     }
 
-                    DrinkTimeRow(time: $time, isExpanded: $showTime, range: DrinkTime.range(on: day, calendar: calendar), identifier: "editDrink.time")
-
-                    Button("Delete this drink", action: delete)
-                        .buttonStyle(.vessQuiet)
-                        .frame(maxWidth: .infinity)
-                        .accessibilityIdentifier("editDrink.delete")
+                    VESSRowGroup {
+                        DrinkTimeRow(time: $time, isExpanded: $showTime, range: DrinkTime.range(on: day, calendar: calendar), identifier: "editDrink.time")
+                    }
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.top, VESSSpacing.md)
                 .padding(.bottom, VESSSpacing.xl)
             }
             .background(VESSColor.card)
+            // Cards on the sheet, as the diary's rows; headers go sentence case with them.
+            .vessRowStyle(.cards, onCardSurface: true)
             .vessBottomAction {
-                Button("Save", action: save)
-                    .buttonStyle(.vessPrimary)
-                    .accessibilityIdentifier("editDrink.save")
+                VStack(spacing: VESSSpacing.xs) {
+                    Button("Save", action: save)
+                        .buttonStyle(.vessPrimary)
+                        .accessibilityIdentifier("editDrink.save")
+                    // As Edit entry's "Delete entry"; the 44 pt frame is on the label.
+                    Button(role: .destructive, action: delete) {
+                        Text("Delete this drink")
+                            .font(.body)
+                            .foregroundStyle(VESSColor.criticalText)
+                            .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("editDrink.delete")
+                }
             }
             .toolbar(.hidden, for: .navigationBar)
             .vessHaptic(.success, trigger: saved)

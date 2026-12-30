@@ -196,7 +196,8 @@ struct AddDrinkSheet: View {
         LazyVGrid(columns: VESSPickTile.columns(for: dynamicTypeSize), spacing: VESSSpacing.xs) {
             ForEach(DrinkFacts.sheetPresets, id: \.self) { option in
                 VESSPickTile(title: Text(DrinkFacts.chipTitle(option)), systemImage: option.symbol,
-                             isSelected: saved == nil && preset == option, action: { select(option) }, image: option.icon)
+                             isSelected: saved == nil && preset == option, action: { select(option) }, image: option.icon,
+                             hue: VESSColor.water)
                     .accessibilityIdentifier("addDrink.type.\(option.rawValue)")
             }
             moreTile
@@ -207,7 +208,8 @@ struct AddDrinkSheet: View {
         let fromList = saved != nil || !DrinkFacts.sheetPresets.contains(preset)
         let title: Text = if let saved { Text(verbatim: saved.name) } else if fromList { Text(DrinkFacts.chipTitle(preset)) } else { Text("More") }
         return VESSPickTile(title: title, systemImage: fromList ? (saved?.basedOn ?? preset).symbol : "ellipsis",
-                            isSelected: fromList, action: { showMore = true }, image: fromList ? (saved?.basedOn ?? preset).icon : nil)
+                            isSelected: fromList, action: { showMore = true }, image: fromList ? (saved?.basedOn ?? preset).icon : nil,
+                            hue: VESSColor.water)
             .accessibilityHint("Shows every drink")
             .accessibilityIdentifier("addDrink.more")
     }
@@ -219,14 +221,15 @@ struct AddDrinkSheet: View {
         return VStack(alignment: .leading, spacing: VESSSpacing.md) {
             VESSChipFlow(spacing: VESSSpacing.xs) {
                 ForEach(options, id: \.self) { size in
-                    VESSChip(title: "\(DrinkFacts.sizeTitle(size, for: saved == nil ? preset : nil))", isSelected: !isCustom && volume == size) {
+                    VESSChip(title: "\(DrinkFacts.sizeTitle(size, for: saved == nil ? preset : nil))", isSelected: !isCustom && volume == size,
+                             hue: VESSColor.water) {
                         showCustomSize = false
                         setVolume(size)
                     }
                     .accessibilityIdentifier("addDrink.size.\(Int(size))")
                 }
                 VESSChip(title: options.contains(volume) ? "Custom" : "\(VESSFormat.milliliters(volume))\u{00A0}ml",
-                         isSelected: isCustom) {
+                         isSelected: isCustom, hue: VESSColor.water) {
                     withAnimation(reduceMotion ? nil : VESSMotion.selection) { showCustomSize = true }
                 }
                 .accessibilityLabel(isCustom ? Text("Custom, \(VESSFormat.milliliters(volume))\u{00A0}ml") : Text("Custom"))
@@ -235,14 +238,16 @@ struct AddDrinkSheet: View {
             if isCustom {
                 let step = DrinkFacts.step(for: preset)
                 HStack(spacing: VESSSpacing.md) {
-                    VESSIconButton(systemImage: "minus", label: "Smaller amount") { setVolume(max(step, volume - step)) }
+                    VESSIconButton(systemImage: "minus", label: "Smaller amount", variant: .glass) { setVolume(max(step, volume - step)) }
                         .disabled(volume <= step)
                     Text("\(VESSFormat.milliliters(volume))\u{00A0}ml")
-                        .vessTextStyle(.numberRow)
+                        .vessTextStyle(.displayM)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .foregroundStyle(VESSColor.text)
                         .vessNumericText(value: volume)
                         .frame(maxWidth: .infinity)
-                    VESSIconButton(systemImage: "plus", label: "Larger amount") { setVolume(min(CustomDrinkView.volumeRange.upperBound, volume + step)) }
+                    VESSIconButton(systemImage: "plus", label: "Larger amount", variant: .glass) { setVolume(min(CustomDrinkView.volumeRange.upperBound, volume + step)) }
                         .disabled(volume >= CustomDrinkView.volumeRange.upperBound)
                 }
                 .vessHaptic(.selection, trigger: volume)
@@ -593,6 +598,15 @@ private struct DrinksDayView: View {
         }
         .sheet(item: $editing) { log in EditDrinkSheet(log: log, day: day) }
         .vessErrorAlert(isPresented: $showError)
+        #if DEBUG
+        .task {
+            guard CaptureFlags.opensEditDrink, !CaptureFlags.openedEditDrink else { return }
+            await PushDemo.wait(1)
+            guard !Task.isCancelled else { return }
+            CaptureFlags.openedEditDrink = true
+            editing = logs.sorted(by: HydrationLog.isNewerFirst).first
+        }
+        #endif
     }
 
     private func delete(_ log: HydrationLog) {
@@ -863,6 +877,8 @@ struct DrinkTimeRow: View {
             }
             .frame(maxWidth: .infinity, minHeight: VESSSize.rowHeight, alignment: .leading)
             .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? VESSSpacing.sm : 0)
+            // A card's insets in a card row group (Edit drink); none in a hairline list.
+            .vessRowCardInsets(hasSubtitle: false)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

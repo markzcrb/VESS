@@ -4,6 +4,12 @@ import SwiftUI
 /// grid of four. The selected tile is raised and outlined in greyscale (a
 /// choice, not data). Grows with Dynamic Type; callers drop to fewer
 /// columns at larger sizes.
+///
+/// With a `hue` (the drink sheet's types, in the water colour) the tile is
+/// Liquid Glass like the Add sheet's type tiles (`VESSAddTypeTile`; a
+/// solid fill below iOS 26), and the selected tile is tinted in the hue
+/// with its icon in the hue. The change animates (`VESSMotion.selection`;
+/// instant with Reduce Motion).
 struct VESSPickTile: View {
     let title: Text
     let systemImage: String
@@ -12,6 +18,11 @@ struct VESSPickTile: View {
     /// A custom template icon instead of the symbol (Sober's own art),
     /// sized and tinted like the symbols beside it.
     var image: Image?
+    /// The metric hue of the selected state; `nil`: the greyscale tile.
+    var hue: Color?
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// One height for every symbol, so names line up across tiles.
     @ScaledMetric(relativeTo: .title3) private var iconHeight: CGFloat = 26
@@ -38,7 +49,7 @@ struct VESSPickTile: View {
                             .frame(height: iconHeight)
                     }
                 }
-                .foregroundStyle(isSelected ? VESSColor.text : VESSColor.secondaryText)
+                .foregroundStyle(iconColor)
                 .accessibilityHidden(true)
                 title
                     .vessTextStyle(.bodyS)
@@ -49,15 +60,53 @@ struct VESSPickTile: View {
             .padding(.vertical, VESSSpacing.sm)
             .padding(.horizontal, VESSSpacing.xs)
             .frame(maxWidth: .infinity, minHeight: Self.height)
-            .background(isSelected ? VESSColor.borderStrong : VESSColor.fill, in: shape)
-            .overlay(shape.strokeBorder(isSelected ? VESSColor.secondaryText : VESSColor.divider, lineWidth: 1))
+            .modifier(Surface(hue: hue, isSelected: isSelected, tint: tint, shape: shape))
             .contentShape(shape)
+            .animation(hue == nil || reduceMotion ? nil : VESSMotion.selection, value: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .vessHaptic(.selection, trigger: isSelected)
+    }
+
+    private var iconColor: Color {
+        guard isSelected else { return VESSColor.secondaryText }
+        return hue ?? VESSColor.text
+    }
+
+    private var tint: Color? {
+        guard isSelected, let hue else { return nil }
+        return hue.opacity(VESSAddTypeTile.fillOpacity(for: colorScheme))
+    }
+
+    /// Greyscale raised tile, or (with a hue) glass tinted when selected.
+    private struct Surface: ViewModifier {
+        let hue: Color?
+        let isSelected: Bool
+        let tint: Color?
+        let shape: RoundedRectangle
+
+        func body(content: Content) -> some View {
+            if let hue {
+                let border = shape.strokeBorder(isSelected ? hue : Color.clear, lineWidth: 1)
+                if #available(iOS 26, *) {
+                    content
+                        .glassEffect(.regular.tint(tint).interactive(), in: shape)
+                        .overlay(border)
+                } else {
+                    content
+                        .background(tint ?? VESSColor.fill, in: shape)
+                        .overlay(isSelected ? nil : shape.strokeBorder(VESSColor.divider, lineWidth: 1))
+                        .overlay(border)
+                }
+            } else {
+                content
+                    .background(isSelected ? VESSColor.borderStrong : VESSColor.fill, in: shape)
+                    .overlay(shape.strokeBorder(isSelected ? VESSColor.secondaryText : VESSColor.divider, lineWidth: 1))
+            }
+        }
     }
 
     /// Four across; three from the xxLarge text size; two at accessibility sizes.

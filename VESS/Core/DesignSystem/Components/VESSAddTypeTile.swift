@@ -17,9 +17,14 @@ struct VESSAddTypeTile: View {
     @Environment(\.colorScheme) private var colorScheme
 
     static let size: CGFloat = 72
-    /// Tile fill opacity of the type colour.
+    /// Tile fill opacity of the type colour (also the selected drink
+    /// tile's and size chip's tint, `VESSPickTile` and `VESSChip` `hue`).
     private static let fillOpacityDark = 0.20
     private static let fillOpacityLight = 0.14
+
+    static func fillOpacity(for colorScheme: ColorScheme) -> Double {
+        colorScheme == .dark ? fillOpacityDark : fillOpacityLight
+    }
 
     var body: some View {
         Image(systemName: systemImage)
@@ -46,7 +51,7 @@ struct VESSAddTypeTile: View {
 
     private var fill: Color {
         guard let hue else { return VESSColor.fill }
-        return hue.opacity(colorScheme == .dark ? Self.fillOpacityDark : Self.fillOpacityLight)
+        return hue.opacity(Self.fillOpacity(for: colorScheme))
     }
 }
 
