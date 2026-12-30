@@ -71,7 +71,9 @@ struct VESSTextField: View {
 
     var body: some View {
         let isCapsule = surface == .capsule
-        let shape = RoundedRectangle(cornerRadius: isCapsule ? VESSHitTarget.control / 2 : VESSRadius.control,
+        // The capsule's radius is clamped to half the height, so it stays a
+        // capsule when large text makes the field taller than `control`.
+        let shape = RoundedRectangle(cornerRadius: isCapsule ? VESSHitTarget.control * 4 : VESSRadius.control,
                                      style: .continuous)
 
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
