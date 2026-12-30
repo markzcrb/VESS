@@ -167,7 +167,7 @@ struct CycleDayForm: View {
     }
 
     private var noteField: some View {
-        let shape = RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: VESSInput.multilineRadius, style: .continuous)
         return VStack(alignment: .leading, spacing: VESSSpacing.md) {
             VESSSectionHeader(title: "Note")
             TextField("Note", text: $note, prompt: Text("Add a note (optional)").foregroundStyle(VESSColor.tertiaryText), axis: .vertical)
@@ -175,8 +175,7 @@ struct CycleDayForm: View {
                 .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.text)
                 .padding(VESSSpacing.md)
-                .background(VESSColor.fill, in: shape)
-                .overlay(shape.strokeBorder(VESSColor.divider))
+                .vessInputSurface(in: shape)
                 .accessibilityIdentifier("cycleDay.note")
         }
     }

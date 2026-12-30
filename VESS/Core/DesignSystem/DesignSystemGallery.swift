@@ -25,6 +25,7 @@ struct DesignSystemGallery: View {
     @State private var email = ""
     @State private var searchQuery = "Skyr"
     @State private var calories = ""
+    @State private var note = "Slept badly, more cravings in the afternoon."
     @State private var allergies: Set<Allergen> = [.nuts]
     @State private var goal: WellnessGoal? = .maintainWeight
     @State private var showsConfirm = false
@@ -238,6 +239,13 @@ struct DesignSystemGallery: View {
                 .keyboardType(.decimalPad)
             VESSTextField("Calories", text: $calories, unit: "kcal", error: Text("Add calories to save."))
                 .keyboardType(.numberPad)
+            // A multiline note: a large rounded rectangle, same material.
+            TextField("Note", text: $note, axis: .vertical)
+                .lineLimit(3...6)
+                .vessTextStyle(.bodyM)
+                .foregroundStyle(VESSColor.text)
+                .padding(VESSSpacing.md)
+                .vessInputSurface(in: RoundedRectangle(cornerRadius: VESSInput.multilineRadius, style: .continuous))
             VESSNumberField("Age", text: $age, unit: "years", spokenValue: "\(age) years")
                 .keyboardType(.numberPad)
             VESSTextField("Email", text: $email, surface: .capsule)

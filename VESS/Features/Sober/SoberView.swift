@@ -850,7 +850,7 @@ private struct SoberReasonSheet: View {
                     .foregroundStyle(VESSColor.text)
                     .focused($isFocused)
                     .padding(VESSSpacing.md)
-                    .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous))
+                    .vessInputSurface(in: RoundedRectangle(cornerRadius: VESSInput.multilineRadius, style: .continuous))
                     .accessibilityIdentifier("sober.reasonField")
                 Text("Only you see this. It stays on this iPhone and is never sent to Coach.")
                     .vessTextStyle(.caption)
