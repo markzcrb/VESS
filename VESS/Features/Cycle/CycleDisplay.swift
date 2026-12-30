@@ -39,6 +39,9 @@ enum CycleCopy {
     static let allExcluded: LocalizedStringResource = "Your logged cycles are shorter than 15 or longer than 60 days, which usually means a period wasn't logged."
     /// The Today row and Cycle screen icon.
     static let symbol = "calendar"
+    /// The Add menu's Cycle tile: filled like the other tiles (there is
+    /// no `calendar.fill`). Today keeps the outlined `symbol`.
+    static let addMenuSymbol = "calendar.circle.fill"
 
     /// "4–7 November", or "29 October – 1 November" across months.
     static func window(_ estimate: CyclePrediction.Estimate, calendar: Calendar) -> String {

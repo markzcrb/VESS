@@ -29,7 +29,7 @@ extension AddType {
         case .workout: "dumbbell.fill"
         case .habits: "checkmark.circle.fill"
         case .weight: "scalemass.fill"
-        case .cycle: "calendar.circle.fill"
+        case .cycle: CycleCopy.addMenuSymbol
         }
     }
 
