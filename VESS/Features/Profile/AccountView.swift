@@ -163,7 +163,9 @@ struct AccountSignInForm: View {
 
     private var emailStep: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            VESSTextField("Email", text: $email, submitLabel: .send)
+            // A capsule like Coach's input, among the glass buttons; "Email"
+            // inside it (and to VoiceOver), no caps label above.
+            VESSTextField("Email", text: $email, submitLabel: .send, surface: .capsule)
                 .keyboardType(.emailAddress)
                 .textContentType(.emailAddress)
                 .textInputAutocapitalization(.never)

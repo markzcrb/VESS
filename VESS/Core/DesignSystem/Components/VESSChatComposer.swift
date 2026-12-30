@@ -50,13 +50,17 @@ struct VESSChatComposer<Field: View>: View {
     }
 }
 
-/// The composer's surface: glass on iOS 26, a solid `fill` before.
-private struct VESSComposerSurface<S: Shape>: ViewModifier {
+/// The composer's surface: glass on iOS 26, a solid `fill` before. Also the
+/// capsule `VESSTextField`'s.
+struct VESSComposerSurface<S: Shape>: ViewModifier {
     let shape: S
+    /// Tints the glass, so text on it keeps its contrast over a coloured
+    /// backdrop (the capsule text field on the brand gradient).
+    var tint: Color?
 
     func body(content: Content) -> some View {
         if #available(iOS 26, *) {
-            content.glassEffect(.regular, in: shape)
+            content.glassEffect(.regular.tint(tint), in: shape)
         } else {
             content.background(VESSColor.fill, in: shape)
         }
