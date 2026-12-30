@@ -20,6 +20,7 @@ struct VESSRecipeCard: View {
     @ScaledMetric(relativeTo: .body) private var largePhoto: CGFloat = 180
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.vessRowStyle) private var rowStyle
+    @Environment(\.vessRowCardRadius) private var rowCardRadius
 
     var body: some View {
         Group {
@@ -69,7 +70,8 @@ struct VESSRecipeCard: View {
         .padding(.vertical, rowStyle == .cards ? VESSRowCard.photoInset : VESSSpacing.md)
         .padding(.horizontal, rowStyle == .cards ? VESSRowCard.photoInset : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
+        // Taps and the press follow the card's rounded corners.
+        .contentShape(RoundedRectangle(cornerRadius: rowStyle == .cards ? rowCardRadius : 0, style: .continuous))
     }
 
     private var text: some View {
