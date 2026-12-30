@@ -284,7 +284,10 @@ struct ReceiptScanSheet: View {
     private func loadRemaining() async {
         guard account.isSignedIn, remainingToday == nil else { return }
         let limit = await planStore.limit(.photo)
-        if let left = try? await account.remainingToday(kind: "photo", limit: limit) { setRemaining(left) }
+        guard let left = try? await account.remainingToday(kind: "photo", limit: limit) else { return }
+        // The plan changed while this was asked: the onChange reload has the right count.
+        guard planStore.knownLimit(.photo) == limit else { return }
+        setRemaining(left)
     }
 
     // MARK: Actions
