@@ -303,6 +303,9 @@ enum VESSMotion {
     /// fades in, no bounce.
     static let restCompleteScale: CGFloat = 1.05
     static let restCompleteHold: Duration = .milliseconds(700)
+    /// W02's ring redraws at most 30 times a second: smooth for a slow
+    /// drain and the pulse, without running at 120 Hz for a whole rest.
+    static let restFrameInterval: TimeInterval = 1.0 / 30
     /// Metric and status rows fade and rise `rowRise`, 40 ms apart.
     static let rowStagger: Double = 0.04
     static let rowAppear = Animation.easeOut(duration: 0.35)

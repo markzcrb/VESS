@@ -29,6 +29,9 @@ struct StrengthRestSheet: View {
     /// through, and when (real time, so it eases under the demo clock too).
     @State private var adjustment: (offset: Double, at: Date)?
     @State private var isComplete = false
+    /// The next set's line, kept from while the rest ran: at zero the
+    /// engine's next set no longer knows which exercise rested.
+    @State private var nextLine: String?
     @AppStorage(Self.lockScreenNoteSeenKey) private var lockScreenNoteSeen = false
     /// Read once, so the note stays for the whole first visit.
     @State private var showsLockScreenNote = !UserDefaults.standard.bool(forKey: Self.lockScreenNoteSeenKey)
@@ -41,15 +44,16 @@ struct StrengthRestSheet: View {
                     .foregroundStyle(VESSColor.text)
                     .accessibilityAddTraits(.isHeader)
                 if let rest = engine.rest ?? shownRest {
-                    // Every frame, or once a second with Reduce Motion.
-                    TimelineView(.animation(minimumInterval: reduceMotion ? 1 : nil)) { context in
+                    // A capped frame rate (smooth for a slow drain, kinder to
+                    // the battery than 120 Hz), or once a second with Reduce Motion.
+                    TimelineView(.animation(minimumInterval: reduceMotion ? 1 : VESSMotion.restFrameInterval)) { context in
                         ring(rest, now: AppClock.now, frame: context.date)
                     }
                 }
                 buttons
                 VStack(spacing: VESSSpacing.lg) {
-                    if let next = engine.nextSet {
-                        Text(verbatim: display.nextSetFull(next.set, in: next.exercise))
+                    if let nextLine {
+                        Text(verbatim: nextLine)
                             .vessTextStyle(.bodyM)
                             .foregroundStyle(VESSColor.secondaryText)
                             .multilineTextAlignment(.center)
@@ -81,7 +85,10 @@ struct StrengthRestSheet: View {
                     let carried = adjustment.map { $0.offset * Self.remainingEase(since: $0.at, now: .now) } ?? 0
                     adjustment = (old.fractionLeft(at: now) + carried - new.fractionLeft(at: now), .now)
                 }
+                // A new rest during the completion hold starts over.
+                if new.setID != shownRest?.setID { isComplete = false }
                 shownRest = new
+                nextLine = engine.nextSet.map { display.nextSetFull($0.set, in: $0.exercise) }
             } else if let shownRest, shownRest.isOver(at: AppClock.now) {
                 complete()
             } else {
@@ -98,17 +105,19 @@ struct StrengthRestSheet: View {
             }
             complete()
         }
+        // The hold after the fill; cancelled with the view or a new rest.
+        .task(id: isComplete) {
+            guard isComplete else { return }
+            do { try await Task.sleep(for: VESSMotion.restCompleteHold) } catch { return }
+            dismiss()
+        }
         .vessFloatingSheet("strength.rest", contentHeight: contentHeight)
     }
 
-    /// The ring fills and settles, then the sheet goes.
+    /// The ring fills and settles, then the sheet goes (see the hold task).
     private func complete() {
         guard !isComplete else { return }
         withAnimation(reduceMotion ? VESSMotion.reducedCrossfade : VESSMotion.fade) { isComplete = true }
-        Task {
-            try? await Task.sleep(for: VESSMotion.restCompleteHold)
-            dismiss()
-        }
     }
 
     /// The share of an adjustment's easing still to go: 1 at `at`, 0 after
@@ -216,6 +225,8 @@ struct StrengthRestSheet: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
+        // Over: nothing left to adjust or skip during the fill.
+        .disabled(isComplete)
     }
 }
 
