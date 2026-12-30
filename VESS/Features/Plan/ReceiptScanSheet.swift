@@ -144,6 +144,11 @@ struct ReceiptScanSheet: View {
                 .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
+            Text("Cover or crop out card numbers and loyalty codes first; only the product lines are needed.")
+                .vessTextStyle(.bodyS)
+                .foregroundStyle(VESSColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("receipt.cropTip")
             if isOutOfEstimates {
                 outOfEstimates
             } else {

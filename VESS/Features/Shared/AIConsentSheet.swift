@@ -134,7 +134,7 @@ struct AIConsentSheet: View {
             // Built from `CoachDisclosure`, which a test keeps equal to what is sent.
             Text("Your question, the conversation so far, and a summary made on this iPhone: \(CoachDisclosure.summary()). Nothing else from your log.")
         case .photo:
-            Text("A photo of a meal, a menu or a grocery receipt, made smaller and without location or other details from the camera. From a receipt only food and drink items come back, never prices or payment details.")
+            Text("A photo of a meal, a menu or a grocery receipt, made smaller and without location or other details from the camera. The whole photo goes to the AI processor, and a receipt can show prices, the store, the date, and card or loyalty numbers. UMEVA asks it to return only food and drink items.")
         case .chef:
             Text("Your pantry list (names, and which to use soon), your choices for the recipe, your diet, the ingredients you don't eat, your allergies, and today's protein gap. Nothing else from your log. Nutrition is worked out on this iPhone, not by the AI.")
         }

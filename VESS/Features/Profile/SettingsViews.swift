@@ -207,7 +207,7 @@ struct PrivacyView: View {
             VESSRowGroup {
                 fact("On this iPhone", "Everything you log: meals, drinks, workouts, pantry, plans, supplements, habits, cycle days, the Coach conversation and your profile.")
                 fact("Coach", "Only when you ask: your question, the conversation so far and a summary of recent logs go to the AI processor through UMEVA's server, once. UMEVA doesn't store them.")
-                fact("Photo estimates", "Only when you take or pick a photo of a meal, a menu or a grocery receipt: the photo, made smaller and without location or camera details, goes to the AI processor once. UMEVA doesn't store it. From a receipt only food and drink items come back, never prices or payment details. Nothing is logged or added to your pantry until you confirm.")
+                fact("Photo estimates", "Only when you take or pick a photo of a meal, a menu or a grocery receipt: the whole photo, made smaller and without location or camera details, goes to the AI processor once. UMEVA doesn't store it. A receipt can show prices, the store, the date, and card or loyalty numbers; UMEVA asks the processor to return only food and drink items. Nothing is logged or added to your pantry until you confirm.")
                 fact("AI Chef", "Only when you create a recipe: your pantry list, the choices you made, your diet, the ingredients you don't eat, your allergies and today's protein gap go to the AI processor once. UMEVA doesn't store them, nutrition is calculated on this iPhone, and the recipe is saved only if you save it.")
                 fact("Account", "Only for Coach, photo estimates and AI Chef: your email or Apple ID, a daily count of AI uses and the times of your requests from the last 24 hours, to stop abuse (never what you asked), and with UMEVA+ your subscription. Besides that, the server keeps anonymous daily totals of AI usage, with no link to you. Delete your account any time in Account.")
                 fact("Cycle tracking", "Off unless you turn it on. Cycle days stay on this iPhone and are never shared with Apple Health. Coach gets your cycle day and next estimated window only if you turn on Share cycle with Coach.")
@@ -227,7 +227,7 @@ struct PrivacyView: View {
                 VESSSectionHeader(title: "AI features")
                 VESSRowGroup {
                     consentToggle(.coach, title: "Coach", detail: "Sends your question and a summary of recent logs.")
-                    consentToggle(.photo, title: "Photo estimates", detail: "Sends the photo you take or pick: a meal, a menu or a receipt.")
+                    consentToggle(.photo, title: "Photo estimates", detail: "Sends the whole photo you take or pick: a meal, a menu or a receipt. A receipt can show prices, the store, the date, and card or loyalty numbers; only food and drink items are asked for.")
                     consentToggle(.chef, title: "AI Chef", detail: "Sends your pantry list, recipe choices, diet, avoid list and allergies.")
                 }
                 .vessHairlineBottom()

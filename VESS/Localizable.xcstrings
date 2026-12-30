@@ -2670,7 +2670,7 @@
     "a pack" : {
 
     },
-    "A photo of a meal, a menu or a grocery receipt, made smaller and without location or other details from the camera. From a receipt only food and drink items come back, never prices or payment details." : {
+    "A photo of a meal, a menu or a grocery receipt, made smaller and without location or other details from the camera. The whole photo goes to the AI processor, and a receipt can show prices, the store, the date, and card or loyalty numbers. UMEVA asks it to return only food and drink items." : {
 
     },
     "a pod" : {
@@ -3994,6 +3994,9 @@
 
     },
     "counts as %@ ml water" : {
+
+    },
+    "Cover or crop out card numbers and loyalty codes first; only the product lines are needed." : {
 
     },
     "Cramps" : {
@@ -7215,7 +7218,7 @@
     "Only when you create a recipe: your pantry list, the choices you made, your diet, the ingredients you don't eat, your allergies and today's protein gap go to the AI processor once. UMEVA doesn't store them, nutrition is calculated on this iPhone, and the recipe is saved only if you save it." : {
 
     },
-    "Only when you take or pick a photo of a meal, a menu or a grocery receipt: the photo, made smaller and without location or camera details, goes to the AI processor once. UMEVA doesn't store it. From a receipt only food and drink items come back, never prices or payment details. Nothing is logged or added to your pantry until you confirm." : {
+    "Only when you take or pick a photo of a meal, a menu or a grocery receipt: the whole photo, made smaller and without location or camera details, goes to the AI processor once. UMEVA doesn't store it. A receipt can show prices, the store, the date, and card or loyalty numbers; UMEVA asks the processor to return only food and drink items. Nothing is logged or added to your pantry until you confirm." : {
 
     },
     "Only you see this" : {
@@ -8141,7 +8144,7 @@
     "Sending…" : {
 
     },
-    "Sends the photo you take or pick: a meal, a menu or a receipt." : {
+    "Sends the whole photo you take or pick: a meal, a menu or a receipt. A receipt can show prices, the store, the date, and card or loyalty numbers; only food and drink items are asked for." : {
 
     },
     "Sends your pantry list, diet and avoid list and these choices to %@ through UMEVA's server. Nothing else from your log. You review the recipe before it's saved." : {
