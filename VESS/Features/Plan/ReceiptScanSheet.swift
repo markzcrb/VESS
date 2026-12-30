@@ -109,6 +109,9 @@ struct ReceiptScanSheet: View {
         .onDisappear { sendTask?.cancel() }
         .vessErrorAlert(isPresented: $showError, retry: add)
         .task { await loadRemaining() }
+        // A purchase sync that lands after UMEVA+ closed clears the cached
+        // count; ask again with the new limit.
+        .onChange(of: planStore.knownLimit(.photo)) { Task { await loadRemaining() } }
         #if DEBUG
         .task { await Self.captureReview(send: send) }
         #endif
