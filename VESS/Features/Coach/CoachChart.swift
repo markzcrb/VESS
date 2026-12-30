@@ -62,8 +62,8 @@ struct CoachChartSeries {
         case .weight:
             let weights = profile.map { Self.weights(profile: $0, health: health, from: start, calendar: calendar) } ?? []
             return .init(request: request, points: days.map { day in (day, weights.last { calendar.isDate($0.measuredAt, inSameDayAs: day) }?.kilograms) },
-                         // No goal weight during pregnancy (`WeightTrend.shows`).
-                         target: profile.flatMap { WeightTrend.shows(profile: $0) ? $0.goalWeightKilograms : nil }, style: .line)
+                         // No goal weight under 18 or during pregnancy (`BodyRules.effectiveTargetWeight`).
+                         target: profile.flatMap { BodyRules.effectiveTargetWeight(profile: $0, now: now, calendar: calendar) }, style: .line)
         case .restingHeartRate:
             return .init(request: request, points: days.map { day in (day, health.flatMap { HeartRules.value(on: day, $0.restingHeartRate, calendar: calendar) }) },
                          target: nil, style: .line)

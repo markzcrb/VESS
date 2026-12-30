@@ -462,7 +462,7 @@ struct YouStatistics: View {
             ) {
                 if showsChart {
                     VESSMiniChart(style: .line(line.map(\.value), markers: true), hue: VESSColor.text,
-                                  reference: profile.goalWeightKilograms, summary: chartSummary ?? Text(verbatim: ""))
+                                  reference: BodyRules.effectiveTargetWeight(profile: profile, now: now, calendar: calendar), summary: chartSummary ?? Text(verbatim: ""))
                 }
             }
             .youZoomSource(.weight, in: zoom)

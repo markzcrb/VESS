@@ -207,11 +207,12 @@ struct BodyView: View {
                         } else {
                             edit(.weight, "scalemass", "Weight", "\(VESSFormat.quantity(profile.weightKilograms))\u{00A0}kg")
                         }
-                        // No target during pregnancy, as the weight trend (`WeightTrend.shows`).
-                        if WeightTrend.shows(profile: profile) {
+                        // No target under 18 or during pregnancy; "Not set" when the
+                        // stored one is now below the floor for the height.
+                        if BodyRules.showsTarget(profile: profile, now: now, calendar: calendar) {
                             Button { editing = .target } label: {
                                 VESSListRow(systemImage: "flag", title: Text("Target weight"),
-                                            value: profile.goalWeightKilograms.map { Text(verbatim: "\(VESSFormat.quantity($0))\u{00A0}kg") } ?? Text("Not set"))
+                                            value: BodyRules.effectiveTargetWeight(profile: profile, now: now, calendar: calendar).map { Text(verbatim: "\(VESSFormat.quantity($0))\u{00A0}kg") } ?? Text("Not set"))
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)

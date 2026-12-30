@@ -96,4 +96,55 @@ struct BodyMetricsTests {
     func minimumTargetWeightUnknownHeight() {
         #expect(BodyRules.minimumTargetWeight(heightCentimeters: 0) == nil)
     }
+
+    @Test("A target weight shows for an adult")
+    func effectiveTargetAdult() throws {
+        let now = try TestClock.date(2026, 3, 10)
+        var profile = MockData(now: now, calendar: TestClock.utc).profile
+        profile.heightCentimeters = 178
+        profile.goalWeightKilograms = 70
+        #expect(BodyRules.effectiveTargetWeight(profile: profile, now: now, calendar: TestClock.utc) == 70)
+    }
+
+    @Test("No target weight under 18")
+    func effectiveTargetUnder18() throws {
+        let now = try TestClock.date(2026, 3, 10)
+        var profile = MockData(now: now, calendar: TestClock.utc).profile
+        profile.goalWeightKilograms = 70
+        profile.dateOfBirth = try TestClock.date(2009, 6, 1)
+        #expect(!BodyRules.showsTarget(profile: profile, now: now, calendar: TestClock.utc))
+        #expect(BodyRules.effectiveTargetWeight(profile: profile, now: now, calendar: TestClock.utc) == nil)
+        #expect(profile.goalWeightKilograms == 70, "The stored value stays")
+    }
+
+    @Test("No target weight during pregnancy")
+    func effectiveTargetPregnant() throws {
+        let now = try TestClock.date(2026, 3, 10)
+        var profile = MockData(now: now, calendar: TestClock.utc).profile
+        profile.goalWeightKilograms = 70
+        profile.sex = .female
+        profile.isPregnant = true
+        #expect(BodyRules.effectiveTargetWeight(profile: profile, now: now, calendar: TestClock.utc) == nil)
+    }
+
+    @Test("A target below the floor after a height change isn't shown")
+    func effectiveTargetBelowFloorAfterHeightChange() throws {
+        let now = try TestClock.date(2026, 3, 10)
+        var profile = MockData(now: now, calendar: TestClock.utc).profile
+        profile.heightCentimeters = 170
+        profile.goalWeightKilograms = 55
+        #expect(BodyRules.effectiveTargetWeight(profile: profile, now: now, calendar: TestClock.utc) == 55)
+        // The floor at 190 cm is 66.8 kg.
+        profile.heightCentimeters = 190
+        #expect(BodyRules.effectiveTargetWeight(profile: profile, now: now, calendar: TestClock.utc) == nil)
+    }
+
+    @Test("Without a height there's no floor check")
+    func effectiveTargetUnknownHeight() throws {
+        let now = try TestClock.date(2026, 3, 10)
+        var profile = MockData(now: now, calendar: TestClock.utc).profile
+        profile.heightCentimeters = 0
+        profile.goalWeightKilograms = 40
+        #expect(BodyRules.effectiveTargetWeight(profile: profile, now: now, calendar: TestClock.utc) == 40)
+    }
 }

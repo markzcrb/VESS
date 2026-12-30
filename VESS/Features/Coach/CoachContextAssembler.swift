@@ -80,7 +80,7 @@ enum CoachContextAssembler {
             sleepTargetMinutes: profile.dailySleepTargetMinutes,
             weightKilograms: profile.weightKilograms,
             weightSavedAt: profile.weightSavedAt,
-            goalWeightKilograms: profile.goalWeightKilograms,
+            goalWeightKilograms: BodyRules.effectiveTargetWeight(profile: profile, now: now, calendar: calendar),
             bmi: BodyRules.showsBMI(profile: profile, now: now, calendar: calendar) ? BodyRules.bmi(profile: profile, health: health?.latestWeight) : nil,
             habitCompletion7d: habitDays > 0 ? Double(habitDaysDone) / Double(habitDays) : nil,
             plannedMealsToday: store.plannedMeals(from: today, to: tomorrow),

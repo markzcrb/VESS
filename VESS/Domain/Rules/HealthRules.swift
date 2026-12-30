@@ -354,6 +354,23 @@ nonisolated enum BodyRules {
         return true
     }
 
+    /// A target weight is offered to adults only, and not during pregnancy.
+    /// An unknown age doesn't hide it, as with BMI (`showsBMI`).
+    static func showsTarget(profile: UserProfile, now: Date, calendar: Calendar) -> Bool {
+        guard WeightTrend.shows(profile: profile) else { return false }
+        if let age = profile.age(on: now, calendar: calendar), age < minimumAge { return false }
+        return true
+    }
+
+    /// The stored target weight, when it may be shown or sent to the Coach:
+    /// `nil` under 18, during pregnancy, or when it's below the BMI 18.5
+    /// floor for the current height. The stored value is left as it is.
+    static func effectiveTargetWeight(profile: UserProfile, now: Date, calendar: Calendar) -> Double? {
+        guard let goal = profile.goalWeightKilograms, showsTarget(profile: profile, now: now, calendar: calendar) else { return nil }
+        if let floor = minimumTargetWeight(heightCentimeters: profile.heightCentimeters), goal < floor { return nil }
+        return goal
+    }
+
     /// The weight to use: the newest weighing wins, Apple Health's latest or
     /// the one entered in the profile.
     static func weight(profile: UserProfile, health: BodyMassSample?) -> Double {

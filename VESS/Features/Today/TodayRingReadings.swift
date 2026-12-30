@@ -291,9 +291,9 @@ struct TodayRingReading: Identifiable {
             guard weight > 0 else { return none(ring) }
             let value = VESSFormat.quantity(weight)
             // Toward the goal from the earliest weight in the last 12 weeks;
-            // no arc without a goal, or during pregnancy.
+            // no arc without a goal, under 18 or during pregnancy.
             var progress = 0.0
-            if let goal = input.profile.goalWeightKilograms, !input.profile.pregnant,
+            if let goal = BodyRules.effectiveTargetWeight(profile: input.profile, now: input.now, calendar: input.calendar),
                let start = input.snapshot?.weights.first?.kilograms ?? Optional(input.profile.weightKilograms), start != goal {
                 progress = min(max((start - weight) / (start - goal), 0), 1)
             }
