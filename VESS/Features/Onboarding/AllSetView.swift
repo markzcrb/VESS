@@ -5,10 +5,10 @@ import SwiftUI
 /// once Health is connected or where there's no Health). R06's structure: a centred
 /// kicker, title and kcal hero, then the targets as in
 /// all-set-target-ready.png: protein, water and steps as three tiles, sleep
-/// as a card row, the note centred under them. The hero sits in an open
-/// arc in the energy hue that sweeps in once per appearance; the arc is the
-/// target itself, not progress. No macro shares, no goal date: nothing
-/// UMEVA didn't calculate.
+/// as a card row, the note centred under them. The hero sits in a full
+/// ring in Today's style, one segment per target in its hue, drawn in once
+/// per appearance; a legend, not progress. No macro shares, no goal date:
+/// nothing UMEVA didn't calculate.
 struct AllSetView: View {
     let profile: UserProfile
     /// Restored from the user's iCloud: "Welcome back" and the targets.
@@ -19,16 +19,16 @@ struct AllSetView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    /// The reveal on each appearance: title, then the energy hero (the arc
-    /// sweeps, the number counts up), then the rows.
+    /// The reveal on each appearance: title, then the energy hero (the
+    /// segments draw in, the number counts up), then the rows.
     @State private var isRevealed = false
-    /// The arc's sweep, 0...1, and the kcal the hero shows while counting.
-    @State private var gaugeProgress: Double = 0
+    /// The kcal the hero shows while counting.
     @State private var shownKcal: Double = 0
 
     var body: some View {
         // The page fits on one screen without scrolling where it can: with
-        // the arc and the roomy spacing, then tighter, then without the arc.
+        // Today's ring size and the roomy spacing, then tighter, then a
+        // smaller ring, then without the ring.
         // Only past that, and at accessibility sizes, it scrolls. Open Today
         // stays docked at the bottom, so it is on screen at every text size.
         // A stack rather than a safe-area inset: the page ends above the
@@ -37,14 +37,16 @@ struct AllSetView: View {
         VStack(spacing: 0) {
             Group {
                 if dynamicTypeSize.isAccessibilitySize {
-                    scrolling(page(showsArc: false, spacing: VESSSpacing.xl))
+                    scrolling(page(ring: nil, spacing: VESSSpacing.xl))
                 } else {
                     ViewThatFits(in: .vertical) {
-                        page(showsArc: true, spacing: VESSSpacing.xl)
-                        page(showsArc: true, spacing: VESSSpacing.md)
-                        page(showsArc: false, spacing: VESSSpacing.md)
-                        page(showsArc: false, spacing: VESSSpacing.sm)
-                        scrolling(page(showsArc: false, spacing: VESSSpacing.sm))
+                        page(ring: VESSSize.heroRing, spacing: VESSSpacing.xl)
+                        page(ring: VESSSize.heroRing, spacing: VESSSpacing.md)
+                        page(ring: VESSSize.allSetRing, spacing: VESSSpacing.md)
+                        page(ring: VESSSize.allSetRing, spacing: VESSSpacing.sm)
+                        page(ring: nil, spacing: VESSSpacing.md)
+                        page(ring: nil, spacing: VESSSpacing.sm)
+                        scrolling(page(ring: nil, spacing: VESSSpacing.sm))
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
                 }
@@ -65,16 +67,14 @@ struct AllSetView: View {
         .animation(reveal(delay: 0), value: isRevealed)
         .onAppear {
             isRevealed = true
-            // The arc animates on its own spring (below); the number counts
-            // with VESSNumberWithUnit's numeric text. Reduce Motion: both
-            // are simply there, and the hero fades in.
-            gaugeProgress = 1
+            // The segments draw in on their own springs (VESSSegmentRing);
+            // the number counts with VESSNumberWithUnit's numeric text.
+            // Reduce Motion: the ring and number fade in.
             shownKcal = energy ?? 0
         }
         // Once per appearance: back to the start for the next one.
         .onDisappear {
             isRevealed = false
-            gaugeProgress = 0
             shownKcal = 0
         }
     }
@@ -82,12 +82,12 @@ struct AllSetView: View {
     /// Title, energy hero and targets, `spacing` apart and inset by it at
     /// the top; at the bottom at least the fade above the dock, so the note
     /// is never under it.
-    private func page(showsArc: Bool, spacing: CGFloat) -> some View {
+    private func page(ring diameter: CGFloat?, spacing: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: spacing) {
             titleBlock
                 .opacity(isRevealed ? 1 : 0)
             if let energy {
-                hero(kcal: energy, showsArc: showsArc)
+                hero(kcal: energy, ringDiameter: diameter)
                     .opacity(isRevealed ? 1 : 0)
                     .offset(y: isRevealed || reduceMotion ? 0 : VESSSpacing.xs)
                     .animation(reveal(delay: VESSMotion.rowStagger), value: isRevealed)
@@ -130,28 +130,25 @@ struct AllSetView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Daily energy, the one big number, inside the open arc in the energy
-    /// hue. From larger text sizes on the number would crowd the arc, and
-    /// where the page wouldn't fit on the screen there's no room for it, so
-    /// the number stands alone.
+    /// Daily energy, the one big number, inside Today's hero ring split
+    /// into one segment per target (energy first). From larger text sizes
+    /// on the number would crowd the ring, and where the page wouldn't fit
+    /// on the screen there's no room for it, so the number stands alone.
     @ViewBuilder
-    private func hero(kcal: Double, showsArc: Bool) -> some View {
-        if !showsArc || dynamicTypeSize >= .xxxLarge {
-            heroText(kcal: kcal)
-        } else {
-            let diameter = VESSGauge.allSetDiameter
+    private func hero(kcal: Double, ringDiameter: CGFloat?) -> some View {
+        if let diameter = ringDiameter, dynamicTypeSize < .xxxLarge {
             let lineWidth = VESSRing.lineWidth(diameter: diameter)
             ZStack {
-                VESSGaugeArc(progress: gaugeProgress, tint: VESSMetricKind.energy.tint, lineWidth: lineWidth)
-                    .animation(reduceMotion ? nil : VESSMotion.ringSweep, value: gaugeProgress)
+                VESSSegmentRing(tints: AllSetTargets.rows(for: profile).map(hue),
+                                lineWidth: lineWidth, isDrawn: isRevealed, delay: VESSMotion.rowStagger)
                 heroText(kcal: kcal)
                     // The inner circle, less 16 pt.
                     .frame(maxWidth: diameter - 2 * lineWidth - VESSSpacing.md)
             }
             .frame(width: diameter, height: diameter)
-            // Only as tall as the arc: its open bottom takes no extra room.
-            .frame(height: VESSGauge.height(diameter: diameter, lineWidth: lineWidth), alignment: .top)
             .frame(maxWidth: .infinity)
+        } else {
+            heroText(kcal: kcal)
         }
     }
 
@@ -162,7 +159,10 @@ struct AllSetView: View {
             Text("Daily energy")
                 .vessTextStyle(.labelCaps)
                 .foregroundStyle(VESSColor.secondaryText)
-            VESSNumberWithUnit(String(localized: "\(shown)\u{00A0}kcal"), number: shown, style: .display)
+            // "kcal" on the number's line, never under it: the line shrinks
+            // to fit instead.
+            VESSNumberWithUnit(String(localized: "\(shown)\u{00A0}kcal"), numbers: [shown], style: .display,
+                               stacksAtAccessibilitySizes: false)
                 // The target, never a number mid-count.
                 .accessibilityLabel(Text(verbatim: String(localized: "\(number)\u{00A0}kcal")))
             // A restored profile's targets may have been set by hand.
@@ -187,7 +187,10 @@ struct AllSetView: View {
         let sleep = rows.first { ring(for: $0) == .sleep }
         return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                // Flush with the tiles' leading edge, not inset as over cards.
                 VESSSectionHeader(title: "Daily targets")
+                    .vessRowStyle(.hairline)
+                    .vessSentenceCaseHeaders()
                     .opacity(isRevealed ? 1 : 0)
                     .animation(reveal(delay: rowDelay(0)), value: isRevealed)
                 if !tiles.isEmpty {
@@ -311,6 +314,11 @@ struct AllSetView: View {
         case .steps: Text("Steps")
         case .sleep: Text("Sleep")
         }
+    }
+
+    /// A target's segment hue: its Today ring's, as on the tiles.
+    private func hue(_ row: AllSetTargets.Kind) -> Color {
+        (ring(for: row) ?? .energy).metric.tint
     }
 
     /// Today's ring for a target: its icon and hue.

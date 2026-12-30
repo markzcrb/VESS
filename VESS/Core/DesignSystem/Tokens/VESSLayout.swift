@@ -44,6 +44,9 @@ enum VESSRadius {
 /// Fixed component sizes from the design (402 pt wide screen).
 enum VESSSize {
     static let heroRing: CGFloat = 248
+    /// All set's segmented ring where Today's size would make the page
+    /// scroll (an iPhone 17 with Health still to connect).
+    static let allSetRing: CGFloat = 216
     static let stripRing: CGFloat = 52
     /// The rest timer's ring (W02).
     static let restRing: CGFloat = 220
@@ -265,22 +268,10 @@ enum VESSRing {
     /// Below this a ring draws no arc, so a round cap never shows as a lone
     /// dot at ~0 (a rest timer's last moment).
     static let minimumVisibleProgress: Double = 0.002
-}
 
-/// An open gauge arc (`VESSGaugeArc`), such as All set's daily energy.
-enum VESSGauge {
-    /// Degrees of the arc; the rest is the gap, centred at the bottom.
-    static let sweep: Double = 240
-    /// All set's arc: smaller than the hero ring, so the page fits an
-    /// iPhone 17 without scrolling, still wide enough for "2 400 kcal".
-    static let allSetDiameter: CGFloat = 232
-
-    /// The height the arc takes: down to its lowest point, the ends' caps.
-    static func height(diameter: CGFloat, lineWidth: CGFloat) -> CGFloat {
-        let radius = diameter / 2 - lineWidth / 2
-        let halfGap = (360 - sweep) / 2 * .pi / 180
-        return diameter / 2 + radius * cos(halfGap) + lineWidth / 2
-    }
+    /// The gap between two segments of a segmented ring (`VESSSegmentRing`),
+    /// measured along the ring's centre line.
+    static let segmentGap: CGFloat = 5
 }
 
 /// Motion tokens (`Redesign/docs/MOTION.md`). Callers pass `nil` instead
