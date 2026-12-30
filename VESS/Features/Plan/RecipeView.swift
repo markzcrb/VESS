@@ -64,7 +64,6 @@ struct RecipeView: View {
                     VESSRowGroup {
                         NavigationLink {
                             RecipeNutritionFactsView(name: recipe.name, nutrition: cooked.nutrition)
-                                .vessRowStyle(.hairline)
                                 .vessSentenceCaseHeaders(false)
                         } label: {
                             VESSListRow(systemImage: "list.bullet.clipboard", title: Text("Nutrition facts"), subtitle: Text("Per serving · vitamins, minerals and more"))

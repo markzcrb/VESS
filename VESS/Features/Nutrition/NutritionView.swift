@@ -89,7 +89,6 @@ struct NutritionView: View {
                     VESSRowGroup {
                         NavigationLink {
                             NutrientsView(day: selectedDay)
-                                .vessRowStyle(.hairline)
                                 .vessSentenceCaseHeaders(false)
                         } label: {
                             VESSListRow(systemImage: "list.bullet.clipboard", title: Text("Nutrients"), subtitle: Text("Vitamins, minerals and more"))
