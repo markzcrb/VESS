@@ -255,7 +255,7 @@ struct AllSetView: View {
             value(row, style: .numberRow)
         })
         .accessibilityElement(children: .combine)
-        .vessRowCardBackground()
+        .vessCardRow()
     }
 
     private var actions: some View {

@@ -158,7 +158,7 @@ struct CycleDayForm: View {
             .accessibilityHint("Shows a calendar")
             .accessibilityIdentifier("cycleDay.date")
             // A card row on the sheet's surface (settings-rows.png).
-            .vessRowCardBackground()
+            .vessCardRow()
             .vessRowStyle(.cards, onCardSurface: true)
     }
 

@@ -75,6 +75,17 @@ extension View {
     func vessRowCardBackground() -> some View {
         modifier(VESSRowCardBackground())
     }
+
+    /// One card row outside a `VESSRowGroup`, wired as the group wires each
+    /// of its rows: the card behind it and the press that shrinks row and
+    /// card as one. The row components (`VESSListRow`, `VESSRow`,
+    /// `VESSDateRow`, `ProfileToggleRow`, `ProfileCheckRow`) pad themselves
+    /// with `vessRowCardInsets`, so this adds none. Use it where rows can't
+    /// sit in a group, such as a lazy list or rows between footnotes; on a
+    /// sheet, set `vessRowStyle(.cards, onCardSurface: true)` above it.
+    func vessCardRow() -> some View {
+        vessRowCardBackground().modifier(VESSRowCardPress())
+    }
 }
 
 private struct VESSRowCardBackground: ViewModifier {
@@ -194,7 +205,7 @@ struct VESSRowGroup<Content: View>: View {
         if subview.containerValues.vessDrawsOwnRowCard {
             subview
         } else {
-            subview.vessRowCardBackground().modifier(VESSRowCardPress())
+            subview.vessCardRow()
         }
     }
 

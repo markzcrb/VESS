@@ -72,18 +72,19 @@ struct CountryPickerSheet: View {
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
                     VESSSearchField(prompt: "Search countries", text: $query)
                     // One card per country; lazy, as the list is long, so
-                    // each row draws its own card instead of a VESSRowGroup.
+                    // each row is its own card row instead of a VESSRowGroup.
                     LazyVStack(spacing: VESSRowCard.gap) {
                         ForEach(shown, id: \.code) { country in
                             ProfileCheckRow(title: Text(verbatim: country.name), flagCode: country.code, isSelected: selection == country.code) {
                                 selection = country.code
                                 dismiss()
                             }
-                            .vessRowCardBackground()
+                            .vessCardRow()
                             .accessibilityIdentifier("shop.country.\(country.code)")
                         }
                     }
-                    .vessRowStyle(.cards)
+                    // On the sheet's card surface, as the other sheets.
+                    .vessRowStyle(.cards, onCardSurface: true)
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .vessContentTop(VESSSpacing.md)

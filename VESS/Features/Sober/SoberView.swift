@@ -556,7 +556,7 @@ struct SoberSupportSheet: View {
                             VESSListRow(systemImage: "phone.bubble", title: Text("Find a helpline"), subtitle: Text("findahelpline.com: free, confidential helplines in your country"))
                         }
                         .buttonStyle(.plain)
-                        .vessRowCardBackground()
+                        .vessCardRow()
                         .accessibilityIdentifier("sober.helpline")
                     }
                 }

@@ -399,7 +399,7 @@ struct AddHabitSheet: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .vessRowCardBackground()
+            .vessCardRow()
             .accessibilityIdentifier("habitSheet.reminder")
             if showReminder {
                 ProfileToggleRow(
@@ -407,10 +407,10 @@ struct AddHabitSheet: View {
                     subtitle: Text("On this habit's days, only if it isn't done. Never in quiet hours (\(quietText))."),
                     isOn: $reminderOn
                 )
-                .vessRowCardBackground()
+                .vessCardRow()
                 if reminderOn {
                     VESSDateRow(title: Text("Time"), date: $reminderTime, components: .hourAndMinute, sheetTitle: "Reminder time")
-                        .vessRowCardBackground()
+                        .vessCardRow()
                         .accessibilityIdentifier("habitSheet.reminderTime")
                     if quiet.contains(reminderTime, calendar: calendar) {
                         ActivityFootnote(text: Text("This time is in quiet hours, so no reminder will be sent."))

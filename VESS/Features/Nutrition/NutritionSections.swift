@@ -334,7 +334,7 @@ struct DrinksDiarySection: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .vessRowCardBackground()
+                .vessCardRow()
                 .accessibilityIdentifier("nutrition.caffeine")
             }
             .vessRowStyle(.cards)
