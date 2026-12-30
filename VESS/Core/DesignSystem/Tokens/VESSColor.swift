@@ -190,6 +190,9 @@ enum VESSColor {
     static let strokeLink = Color(.vessStrokeLink)
     static let strokeWater = Color(.vessStrokeWater)
     static let surfaceGlass = Color(.vessSurfaceGlass)
+    /// The light along a glass control's top edge (the Add menu tiles),
+    /// fading out toward the bottom. The same in both modes.
+    static let glassHighlight = Color.white.opacity(0.22)
     static let scrimNav = Color(.vessScrimNav)
     static let scrimComposer = Color(.vessScrimComposer)
 

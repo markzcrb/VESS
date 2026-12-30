@@ -16,17 +16,20 @@ extension AddType {
         }
     }
 
+    /// One filled family (wave 6). Fork and knife and the checkmark have
+    /// no fill variant: the fork and knife is solid already; Habits and
+    /// Cycle use their filled circle forms (there is no `calendar.fill`).
     var symbol: String {
         switch self {
-        case .photo: "camera"
-        case .quickAdd: "bolt"
+        case .photo: "camera.fill"
+        case .quickAdd: "bolt.fill"
         case .food: "fork.knife"
-        case .drink: "waterbottle"
-        case .supplements: "pills"
-        case .workout: "dumbbell"
-        case .habits: "checkmark"
-        case .weight: "scalemass"
-        case .cycle: CycleCopy.symbol
+        case .drink: "waterbottle.fill"
+        case .supplements: "pills.fill"
+        case .workout: "dumbbell.fill"
+        case .habits: "checkmark.circle.fill"
+        case .weight: "scalemass.fill"
+        case .cycle: "calendar.circle.fill"
         }
     }
 
@@ -121,7 +124,7 @@ struct AddTypeCarousel: View {
                         ForEach(types, id: \.self) { type in
                             let isSelected = type == selection
                             Button { tap(type) } label: {
-                                VESSAddTypeTile(systemImage: type.symbol, hue: type.hue)
+                                VESSAddTypeTile(systemImage: type.symbol, hue: type.hue, isSelected: isSelected)
                                     // 0 at the centre, 1 a slot or more away.
                                     .visualEffect { content, proxy in
                                         let t: CGFloat

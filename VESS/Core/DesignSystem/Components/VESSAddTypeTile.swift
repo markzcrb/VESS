@@ -9,14 +9,28 @@ import SwiftUI
 /// colour. Neutral types (`hue == nil`) use the plain fill and text colour.
 /// The size doesn't scale with Dynamic Type: the name under the carousel
 /// does.
+///
+/// Wave 6: every glyph is a filled symbol at one size in one frame, with
+/// hierarchical rendering in the type colour. The glass gets a thin edge
+/// with a light along its top; on iOS 18 and with Reduce Transparency the
+/// fill is solid with a plain hairline edge. The glyph bounces once when
+/// its tile becomes the selection (not with Reduce Motion).
 struct VESSAddTypeTile: View {
     let systemImage: String
     /// The metric hue, or `nil` for Photo, Habits and Weight.
     let hue: Color?
+    /// The centred tile: becoming it bounces the glyph once.
+    var isSelected = false
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var bounce = 0
 
     static let size: CGFloat = 72
+    /// Every glyph's point size and the square it's centred in, so wide
+    /// (dumbbell, pills) and tall (fork and knife) symbols weigh the same.
+    static let symbolSize: CGFloat = 28
+    static let symbolFrame: CGFloat = 36
     /// Tile fill opacity of the type colour (also the selected drink
     /// tile's and size chip's tint, `VESSPickTile` and `VESSChip` `hue`).
     private static let fillOpacityDark = 0.20
@@ -28,23 +42,43 @@ struct VESSAddTypeTile: View {
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.system(size: 28, weight: .regular))
+            .font(.system(size: Self.symbolSize, weight: .medium))
+            .symbolRenderingMode(.hierarchical)
             .foregroundStyle(hue ?? VESSColor.text)
+            .frame(width: Self.symbolFrame, height: Self.symbolFrame)
+            .symbolEffect(.bounce, options: .nonRepeating, value: bounce)
             .frame(width: Self.size, height: Self.size)
             .modifier(Surface(fill: fill))
             .accessibilityHidden(true)
+            .onChange(of: isSelected) { _, selected in
+                if selected, !reduceMotion { bounce += 1 }
+            }
     }
 
-    /// Tinted glass where the system has it, the same tint as a solid fill
-    /// on iOS 18. Not interactive: the carousel owns the gestures.
+    /// Tinted glass with a thin edge lit at the top where the system has
+    /// it; the same tint as a solid fill with a hairline edge on iOS 18 and
+    /// with Reduce Transparency. Not interactive: the carousel owns the
+    /// gestures.
     private struct Surface: ViewModifier {
         let fill: Color
 
+        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
         func body(content: Content) -> some View {
-            if #available(iOS 26, *) {
-                content.glassEffect(.regular.tint(fill), in: Circle())
+            if !reduceTransparency, #available(iOS 26, *) {
+                content
+                    .glassEffect(.regular.tint(fill), in: Circle())
+                    .overlay(
+                        Circle().strokeBorder(
+                            LinearGradient(colors: [VESSColor.glassHighlight, VESSColor.borderStrong.opacity(0)],
+                                           startPoint: .top, endPoint: .bottom),
+                            lineWidth: VESSSize.hairline
+                        )
+                    )
             } else {
-                content.background(fill, in: Circle())
+                content
+                    .background(fill, in: Circle())
+                    .overlay(Circle().strokeBorder(VESSColor.borderStrong, lineWidth: VESSSize.hairlineThin))
             }
         }
     }
@@ -57,10 +91,11 @@ struct VESSAddTypeTile: View {
 
 #Preview("Tiles") {
     HStack(spacing: VESSSpacing.sm) {
-        VESSAddTypeTile(systemImage: "camera", hue: nil).scaleEffect(0.78)
-        VESSAddTypeTile(systemImage: "bolt", hue: VESSColor.carbs).scaleEffect(0.78)
-        VESSAddTypeTile(systemImage: "fork.knife", hue: VESSColor.calories)
-        VESSAddTypeTile(systemImage: "waterbottle", hue: VESSColor.water).scaleEffect(0.78)
+        VESSAddTypeTile(systemImage: "camera.fill", hue: nil).scaleEffect(0.78)
+        VESSAddTypeTile(systemImage: "bolt.fill", hue: VESSColor.carbs).scaleEffect(0.78)
+        VESSAddTypeTile(systemImage: "fork.knife", hue: VESSColor.calories, isSelected: true)
+        VESSAddTypeTile(systemImage: "waterbottle.fill", hue: VESSColor.water).scaleEffect(0.78)
+        VESSAddTypeTile(systemImage: "pills.fill", hue: VESSColor.fat).scaleEffect(0.78)
     }
     .padding()
     .background(VESSColor.background)
