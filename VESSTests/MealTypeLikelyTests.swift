@@ -19,4 +19,25 @@ struct MealTypeLikelyTests {
         let date = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 30, hour: hour, minute: minute)))
         #expect(MealType.likely(at: date, calendar: calendar) == expected)
     }
+
+    @Test("An empty day at 01:30 still nudges towards breakfast, not a snack")
+    func emptyDayAfterMidnight() throws {
+        let userID = UUID()
+        let history = try (1...3).map { day in
+            FoodLogEntry(
+                id: UUID(), userID: userID, foodID: nil, foodName: "Oats", mealType: .breakfast,
+                quantity: 1, servingUnit: .serving, nutrition: .zero,
+                loggedAt: try TestClock.date(2026, 12, day, 8)
+            )
+        }
+        let now = try TestClock.date(2026, 12, 30, 1, 30)
+        let summary = DaySummary(
+            entries: [], hydrationLogs: [],
+            targets: NutritionTargets(calories: 2000, proteinGrams: 100, carbohydrateGrams: 250, fatGrams: 70),
+            waterTargetMilliliters: 2000, day: now, now: now, calendar: calendar
+        )
+        let content = try #require(TodayInsight.content(summary: summary, entries: [], history: history, now: now, calendar: calendar))
+        #expect(content.logMeal == .breakfast)
+        #expect(content.text.contains(String(localized: MealType.breakfast.title).lowercased()))
+    }
 }
