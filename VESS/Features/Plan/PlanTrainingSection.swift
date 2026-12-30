@@ -34,6 +34,14 @@ struct PlanTrainingSection: View {
                 .accessibilityIdentifier("plan.training.addTemplate")
         }
         .id(PlanTrainingSection.anchor)
+        #if DEBUG
+        .task {
+            guard PlanDemo.opensTrainingEditor, !PlanDemo.openedTrainingEditor else { return }
+            PlanDemo.openedTrainingEditor = true
+            try? await Task.sleep(for: .seconds(1))
+            showEdit = true
+        }
+        #endif
         .sheet(isPresented: $showEdit) {
             TrainingWeekEditor(plan: store.trainingPlan, templates: templates)
         }
@@ -196,6 +204,8 @@ struct TrainingWeekEditor: View {
     @State private var names: [Int: String]
     @State private var minutes: [Int: String]
     @State private var showError = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var pillHeight = VESSSize.iconButton
 
     private let calendar = Calendar.current
     static let minutesRange = 1...600
@@ -226,16 +236,22 @@ struct TrainingWeekEditor: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: VESSSpacing.lg) {
-                    Text("Each day repeats every week. Pick a template, another activity or rest.")
-                        .vessTextStyle(.bodyM)
-                        .foregroundStyle(VESSColor.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                        summary
+                            .vessTextStyle(.bodyMStrong)
+                            .foregroundStyle(VESSColor.text)
+                            .contentTransition(.numericText())
+                        Text("Each day repeats every week. Pick a template, another activity or rest.")
+                            .vessTextStyle(.bodyM)
+                            .foregroundStyle(VESSColor.secondaryText)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                     VESSRowGroup {
                         ForEach(TrainingWeek.orderedWeekdays(calendar), id: \.self) { weekday in
                             dayRow(weekday)
                         }
                     }
-                    .vessHairlineBottom()
+                    .vessRowStyle(.cards, onCardSurface: true)
                 }
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.top, VESSSpacing.md)
@@ -256,25 +272,48 @@ struct TrainingWeekEditor: View {
         .presentationCornerRadius(VESSRadius.sheet)
     }
 
+    /// "3 training days, 4 rest", from the choices as they stand.
+    private var summary: Text {
+        let training = (1...7).filter { (choices[$0] ?? .rest) != .rest }.count
+        return Text("\(training) training days, \(7 - training) rest")
+    }
+
+    /// One card per weekday: the choice's icon (activity hue for training,
+    /// grey for rest), the day (secondary ink on rest), TODAY on today, and
+    /// the choice as a glass pill; an activity's name and minutes below.
     private func dayRow(_ weekday: Int) -> some View {
         let choice = choices[weekday] ?? .rest
         let dayName = calendar.standaloneWeekdaySymbols[weekday - 1]
+        let isTraining = choice != .rest
+        let isToday = calendar.component(.weekday, from: AppClock.now) == weekday
+        let isLarge = dynamicTypeSize.isAccessibilitySize
+        let layout = isLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.xs))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: VESSSpacing.xs))
 
         return VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: VESSSpacing.md) {
-                    Text(verbatim: dayName)
-                        .vessTextStyle(.bodyMStrong)
-                        .foregroundStyle(VESSColor.text)
-                    Spacer(minLength: VESSSpacing.xs)
-                    menu(weekday, choice: choice, dayName: dayName)
+            layout {
+                HStack(spacing: VESSRowCard.iconGap) {
+                    // Icons go at accessibility sizes, as on other card rows.
+                    if !isLarge {
+                        VESSRowIcon(systemImage: Self.symbol(choice), tint: isTraining ? VESSColor.activity : VESSColor.tertiaryText)
+                    }
+                    let nameLayout = isLarge
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.xxs))
+                        : AnyLayout(HStackLayout(spacing: VESSSpacing.xs))
+                    nameLayout {
+                        Text(verbatim: dayName)
+                            .vessTextStyle(.rowCardTitle)
+                            .foregroundStyle(isTraining ? VESSColor.text : VESSColor.secondaryText)
+                        if isToday {
+                            VESSTag(text: Text("Today"), tone: .accent)
+                        }
+                    }
                 }
-                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                    Text(verbatim: dayName)
-                        .vessTextStyle(.bodyMStrong)
-                        .foregroundStyle(VESSColor.text)
-                    menu(weekday, choice: choice, dayName: dayName)
+                if !isLarge {
+                    Spacer(minLength: 0)
                 }
+                menu(weekday, choice: choice, dayName: dayName)
             }
             if choice == .activity {
                 VESSTextField("Activity", text: nameBinding(weekday), prompt: Text("Easy walk"))
@@ -285,11 +324,24 @@ struct TrainingWeekEditor: View {
             }
         }
         .padding(.vertical, VESSSpacing.sm)
-        .frame(minHeight: VESSSize.rowHeight)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .vessRowCardInsets(hasSubtitle: false)
     }
 
+    /// Outlined symbols: a template is strength, another activity a walk.
+    private static func symbol(_ choice: Choice) -> String {
+        switch choice {
+        case .rest: "moon.zzz"
+        case .template: "dumbbell"
+        case .activity: "figure.walk"
+        }
+    }
+
+    /// The day's choice as a glass capsule (material below iOS 26, as
+    /// `VESSIconButton`'s glass), opening the list of choices.
     private func menu(_ weekday: Int, choice: Choice, dayName: String) -> some View {
-        Menu {
+        let isTraining = choice != .rest
+        return Menu {
             Picker(selection: Binding(get: { choices[weekday] ?? .rest }, set: { choices[weekday] = $0 })) {
                 Text("Rest").tag(Choice.rest)
                 ForEach(templates) { template in
@@ -302,18 +354,25 @@ struct TrainingWeekEditor: View {
         } label: {
             HStack(spacing: VESSSpacing.xxs) {
                 choiceTitle(choice)
-                    .vessTextStyle(.bodyM)
-                    .lineLimit(2)
+                    .vessTextStyle(.bodyMStrong)
+                    .fontWeight(.semibold)
+                    .lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption.weight(.semibold))
                     .accessibilityHidden(true)
             }
-            .foregroundStyle(VESSColor.accent)
+            .foregroundStyle(isTraining ? VESSColor.text : VESSColor.secondaryText)
+            .padding(.horizontal, VESSSpacing.md)
+            .frame(minHeight: min(pillHeight, VESSSize.iconButton * 1.4))
+            .modifier(VESSIconButtonSurface(variant: .glass, shape: Capsule()))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .frame(minHeight: VESSHitTarget.minimum)
             .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: dayName))
         .accessibilityValue(choiceTitle(choice))
+        .accessibilityShowsLargeContentViewer { choiceTitle(choice) }
         .accessibilityIdentifier("plan.training.day.\(weekday)")
     }
 

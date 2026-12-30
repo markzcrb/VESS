@@ -834,7 +834,10 @@ enum PlanDemo {
     /// `-planMonth`: Plan › Week with the month grid open.
     static let opensMonth = ProcessInfo.processInfo.arguments.contains("-planMonth")
     static var openedMonth = false
-    static var isOn: Bool { isSegmentDemo || weekOffset != nil || scrollsToTraining || opensMonth }
+    /// `-planTrainingEdit`: Plan › Week with the Training week sheet open.
+    static let opensTrainingEditor = ProcessInfo.processInfo.arguments.contains("-planTrainingEdit")
+    static var openedTrainingEditor = false
+    static var isOn: Bool { isSegmentDemo || weekOffset != nil || scrollsToTraining || opensMonth || opensTrainingEditor }
     static var played = false
 }
 #endif

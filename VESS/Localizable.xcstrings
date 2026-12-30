@@ -1993,6 +1993,59 @@
     "%lld to use in the next few days." : {
 
     },
+    "%lld training days, %lld rest" : {
+      "comment" : "Training week sheet: how many weekdays hold a template or activity, and how many are rest, such as 3 training days, 4 rest.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@training@, %#@rest@"
+          },
+          "substitutions" : {
+            "rest" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg rest"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg rest"
+                    }
+                  }
+                }
+              }
+            },
+            "training" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg training day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg training days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld years" : {
       "comment" : "An age, such as 29 years.",
       "localizations" : {
