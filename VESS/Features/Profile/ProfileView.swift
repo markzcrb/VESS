@@ -131,6 +131,12 @@ struct ProfileView: View {
                             RecipeView(recipe: recipe)
                         }
                     case .addToSlot: AddToSlotView(day: AppClock.now, meal: .dinner)
+                    case .nutrients: NutrientsView(day: AppClock.now)
+                    case .foodDetail:
+                        // The most recent food, as Add's Recent opens it. Nothing is logged.
+                        if let food = store.recentFoods(limit: 1, now: AppClock.now).first {
+                            FoodDetailView(food: food, day: AppClock.now, meal: .constant(.dinner), onLogged: {})
+                        }
                     case .recipeList:
                         // A collection's list: the recipes that fit the user.
                         if let profile = store.profile {
@@ -197,7 +203,7 @@ struct ProfileView: View {
     #if DEBUG
     /// Screens outside the You stack's own routes, pushed for captures.
     enum CaptureScreen: Hashable {
-        case cycle, recipe, pantry, addToSlot, recipeList
+        case cycle, recipe, pantry, addToSlot, recipeList, nutrients, foodDetail
     }
 
     private static var captureRouteScrollAnchor: UnitPoint? {
@@ -230,6 +236,10 @@ struct ProfileView: View {
         case "pantry": path.append(CaptureScreen.pantry)
         case "addToSlot": path.append(CaptureScreen.addToSlot)
         case "recipeList": path.append(CaptureScreen.recipeList)
+        case "nutrients": path.append(CaptureScreen.nutrients)
+        case "foodDetail": path.append(CaptureScreen.foodDetail)
+        case "hydration": path.append(HydrationRoute.hydration)
+        case "hydrationHistory": path.append(HydrationRoute.history)
         case "supplements": path.append(ProfileRoute.supplements)
         case "habits": path.append(ProfileRoute.habits)
         case "weight": path.append(ProfileRoute.weight)
