@@ -31,7 +31,6 @@ struct DesignSystemGallery: View {
     @State private var showsConfirm = false
     @State private var mealFilter = "all"
     @State private var currentRange = 1
-    @State private var proposedRange = 1
     @State private var rowToggle = true
     @State private var rowChoice = 0
     @State private var swipeRows = ["Vitamin D3", "Omega-3"]
@@ -519,14 +518,11 @@ struct DesignSystemGallery: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// VESSSegmented: today's `selection` animation, then the `fade` proposal.
+    /// VESSSegmented: the native segmented control.
     private var segmentedStates: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             caption("Segmented · current · selection")
             VESSSegmented(selection: $currentRange, options: [(0, "Day"), (1, "Week"), (2, "Month")])
-            caption("Segmented · proposed · fade")
-            VESSSegmented(selection: $proposedRange, options: [(0, "Day"), (1, "Week"), (2, "Month")],
-                          animation: VESSMotion.fade)
         }
     }
 
