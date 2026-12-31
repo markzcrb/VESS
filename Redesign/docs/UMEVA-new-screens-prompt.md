@@ -26,6 +26,8 @@ Start this only after the bug-fix round (`UMEVA-bugfix-prompt.md`) is fully comm
 | `atmos/alcohol` | #261C22 | #F2E8ED | |
 | `status/optimal` | | | Sober (existing token) |
 
+`atmos/alcohol`: *Superseded by Wave 9 section gradients (2026-12-31), see CLAUDE.md rule 2 / design-overhaul/01-language.md.*
+
 ## 1. W01 Hydration (pushed detail page)
 **Entry points**
 - Today › the Hydration section header ("Hydration ›");

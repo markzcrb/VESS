@@ -11,7 +11,7 @@ Method: screenshots read against the brief's anti-slop checklist, plus a grep of
 - Real data in all captures; estimates are labelled ("≈ 209 kcal · Estimate", "e1RM").
 - Greyscale chrome, hairline lists in Daily goals and the summary's exercise list, a clear left edge on all screens in scope.
 - Tokens are almost fully respected: in the audited views there are no `Color.white/black` literals, no `cornerRadius:` literals and only 11 `.font(.…)` calls (mostly `.body`).
-- One decorative gradient (insight border) and one glass use (`VESSDockedBar`, `glassEffect`). The `atmos*` top tint on You and Coach is a second, soft gradient (see cross-cutting 3).
+- One decorative gradient (insight border) and one glass use (`VESSDockedBar`, `glassEffect`). The `atmos*` top tint on You and Coach is a second, soft gradient (see cross-cutting 3). *Superseded by Wave 9 section gradients (2026-12-31), see CLAUDE.md rule 2 / design-overhaul/01-language.md.*
 
 ## Cross-cutting findings
 

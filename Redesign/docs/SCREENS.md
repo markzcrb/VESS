@@ -76,6 +76,8 @@ L01 Today light · L06 Food detail light. Every other screen uses the same token
 
 Notes: new tokens `metric/cycle`, `atmos/cycle`, `tint/cycle` (Dark + Light). Habit dot colour = the metric of its category (water, protein, activity, energy); others use text/primary. No streaks anywhere. Cycle copy always says estimates can be off, not medical advice, not contraception. No fertile window or ovulation.
 
+`atmos/cycle`: *Superseded by Wave 9 section gradients (2026-12-31), see CLAUDE.md rule 2 / design-overhaul/01-language.md.*
+
 ## M · Plan calendar and Drinks sheet (new, Figma section "New · Plan calendar and Drinks")
 | File | Screen | Tab | Reached from | Key components |
 |---|---|---|---|---|

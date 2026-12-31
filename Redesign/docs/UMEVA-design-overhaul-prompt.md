@@ -18,7 +18,7 @@ Hard rules (unchanged from the project)
 3. Write `Redesign/docs/DESIGN-LANGUAGE.md` and update tokens to match it:
    - Surfaces: 3 levels of near-black / near-white, no pure #000 cards on #000.
    - Type scale: max 5 sizes. Display numbers SF Pro Rounded heavy, tabular digits, tight tracking; unit after the number in a lighter, smaller, muted weight ("72 BPM", "1,963 kcal"). Small caps labels with tracking for section headers only.
-   - Colour: one accent; category colours (food, water, sleep, strength, heart) used only for data, never for chrome. No purple-to-blue gradients.
+   - Colour: one accent; category colours (food, water, sleep, strength, heart) used only for data, never for chrome. No purple-to-blue gradients. (Top-of-screen gradients: superseded by Wave 9 section gradients (2026-12-31), see CLAUDE.md rule 2 / design-overhaul/01-language.md.)
    - Radius / spacing: 8-pt grid, 3 radii (chips, cards, sheets), consistent card padding.
    - Iconography: one SF Symbol weight and size per context; custom glyphs only where SF has none.
    - Motion tokens: spring(response 0.35, damping 0.86) default, 0.25 s ease for fades, stagger ≤ 40 ms, numericText transitions for every changing number, matchedGeometry for card → detail, haptic pairs (light on select, success on complete). All interruptible. Reduce Motion → fades.
