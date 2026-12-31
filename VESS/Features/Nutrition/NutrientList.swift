@@ -13,7 +13,7 @@ struct NutrientList: View {
             VESSRow(title: Text("Calories")) {
                 if nutrition.isReported(.calories) {
                     Text("\(VESSFormat.calories(nutrition.calories))\u{00A0}kcal")
-                        .font(.body.monospacedDigit())
+                        .vessTextStyle(.rowCardValue)
                         .foregroundStyle(VESSColor.text)
                 } else {
                     Text("Not reported")
@@ -41,7 +41,7 @@ struct NutrientList: View {
         VESSRow(title: Text(nutrient.title)) {
             if nutrition.isReported(nutrient) {
                 Text("\(VESSFormat.quantity(grams))\u{00A0}g")
-                    .font(.body.monospacedDigit())
+                    .vessTextStyle(.rowCardValue)
                     .foregroundStyle(VESSColor.text)
             } else {
                 Text("Not reported")
@@ -54,7 +54,7 @@ struct NutrientList: View {
     private func optionalRow(_ title: LocalizedStringKey, value: String) -> some View {
         VESSRow(title: Text(title)) {
             Text(value)
-                .font(.body.monospacedDigit())
+                .vessTextStyle(.rowCardValue)
                 .foregroundStyle(VESSColor.secondaryText)
         }
         .accessibilityElement(children: .combine)
