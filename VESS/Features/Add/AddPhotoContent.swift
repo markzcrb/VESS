@@ -1101,6 +1101,7 @@ private struct EstimatedItemRow: View {
                     let calories = VESSFormat.calories(nutrition.calories)
                     VESSNumberWithUnit(String(localized: "\(calories)\u{00A0}kcal"), numbers: [calories],
                                        style: .rowCardValue, stacksAtAccessibilitySizes: false)
+                        .accessibilityValue(Text("Estimated"))
                 }
             }
 
