@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The system switch, so iOS 26 draws it in Liquid Glass and iOS 18 in its
-/// own style, with the system's motion, Reduce Motion handling and
-/// accessibility. On is the link accent (a selected state): the system knob
+/// own style, with the system's motion, Reduce Motion handling,
+/// accessibility and haptic. On is the link accent (a selected state): the system knob
 /// is always white, and on `accentFill` (near white in Dark) it vanished.
 /// At least 44 pt tall to tap, even without a visible label.
 struct VESSToggleStyle: ToggleStyle {
@@ -11,7 +11,6 @@ struct VESSToggleStyle: ToggleStyle {
             .toggleStyle(.switch)
             .tint(VESSColor.accent)
             .frame(minHeight: VESSHitTarget.minimum)
-            .vessHaptic(.selection, trigger: configuration.isOn)
     }
 }
 
