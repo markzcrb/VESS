@@ -603,8 +603,8 @@ struct ProfilePage<Content: View>: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
         }
-        // A plain canvas on all of You's pages; the metric tint stays only
-        // on metric detail screens.
+        // The brand band on all of You's pages; section gradients stay on
+        // their sections' screens.
         .vessScreenBackground()
         .vessDetailTitle(title)
         .vessHidesTabBar()

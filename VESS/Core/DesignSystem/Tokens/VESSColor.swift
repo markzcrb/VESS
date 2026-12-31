@@ -67,7 +67,7 @@ enum VESSColor {
 
     /// The user's chat bubble: `fill` in Dark, a step lighter than Coach's
     /// `card`; in Light the `divider` ink (8 % black, about 1.2:1 on the
-    /// background and the same over the screen's atmosphere), since `fill`
+    /// background and about the same over the screen's top band), since `fill`
     /// there is about 1.05:1. Text on it is `text`.
     static let bubbleUser = dynamic(dark: .vessFill, light: .vessDivider)
     /// Coach's bubble: the `card` surface in both modes (dark in Dark, white
@@ -160,9 +160,10 @@ enum VESSColor {
     static let sectionEnergy = Color(.vessSectionEnergy)
 
     // MARK: Brand mesh (`VESSBrandGradient`)
-    // A colour exception Mark asked for (polish round, item 12): only behind
+    // A colour exception Mark asked for (polish round, item 12): behind
     // onboarding welcome and All set, the paywall hero and the sign-in
-    // sheet. Light matches `gradient.png`: a saturated salmon-coral and a
+    // sheet, and (Wave 9) faded out at the top of every screen without a
+    // section gradient (`Placement.screenTop`). Light matches `gradient.png`: a saturated salmon-coral and a
     // strong cyan on an icy field; Dark the same hues dimmed but clearly
     // coloured, on a near-black field. The blobs are too strong for text, so
     // `VESSBrandGradient.Placement` keeps them where a screen has none. The

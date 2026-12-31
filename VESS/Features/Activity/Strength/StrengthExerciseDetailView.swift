@@ -13,7 +13,7 @@ struct StrengthExerciseRoute: Hashable, Identifiable {
 struct StrengthExerciseDetailView: View {
     let exerciseId: String
     let exerciseName: String
-    /// In a sheet: the card background instead of the screen atmosphere, no tab bar to hide.
+    /// In a sheet: the card background instead of the screen's section gradient, no tab bar to hide.
     var inSheet = false
 
     @Environment(LocalStore.self) private var store
@@ -280,7 +280,7 @@ struct StrengthExerciseDetailView: View {
     }
 }
 
-/// Tab bar and atmosphere for the pushed screen; nothing extra in a sheet.
+/// Tab bar and section gradient for the pushed screen; nothing extra in a sheet.
 private struct DetailChrome: ViewModifier {
     let inSheet: Bool
 
