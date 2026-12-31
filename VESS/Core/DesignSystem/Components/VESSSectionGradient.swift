@@ -44,21 +44,27 @@ enum VESSSectionGradient {
     /// (capped at 0.85) at which `text` (#141514 Light, #EDEEEA Dark) and
     /// `secondaryText` (#5C605C, #9A9E9A) on the hue over the canvas
     /// (#F6F6F3, #0B0C0D) both keep 4.5:1, since ring captions and
-    /// subtitles sit on the centre. Contrast there, text / secondary:
+    /// subtitles sit on the centre, and the screen's hero ring (its metric
+    /// tint) keeps 3:1 there (WCAG 1.4.11). Contrast at the centre, text /
+    /// secondary / ring:
     ///
-    /// | Section   | Light α | Light       | Dark α | Dark        |
-    /// |-----------|---------|-------------|--------|-------------|
-    /// | sleep     | 0.14    | 13.3 / 4.66 | 0.85   | 12.2 / 5.23 |
-    /// | heart     | 0.15    | 13.2 / 4.62 | 0.85   | 11.2 / 4.82 |
-    /// | stress    | 0.14    | 13.2 / 4.60 | 0.85   | 13.7 / 5.88 |
-    /// | steps     | 0.25    | 13.2 / 4.62 | 0.56   | 10.8 / 4.64 |
-    /// | workout   | 0.15    | 13.3 / 4.63 | 0.85   | 13.5 / 5.81 |
-    /// | hydration | 0.26    | 13.2 / 4.61 | 0.54   | 10.8 / 4.63 |
-    /// | caffeine  | 0.85    | 13.8 / 4.81 | 0.37   | 10.7 / 4.61 |
-    /// | alcohol   | 0.12    | 13.4 / 4.68 | 0.85   | 14.8 / 6.33 |
-    /// | sober     | 0.85    | 15.6 / 5.44 | 0.34   | 10.7 / 4.61 |
-    /// | cycle     | 0.17    | 13.3 / 4.64 | 0.70   | 10.8 / 4.62 |
-    /// | energy    | 0.34    | 13.2 / 4.60 | 0.48   | 10.8 / 4.63 |
+    /// | Section   | Light α | Light              | Dark α | Dark               |
+    /// |-----------|---------|--------------------|--------|--------------------|
+    /// | sleep     | 0.14    | 13.3 / 4.66 / 4.73 | 0.85   | 12.2 / 5.23 / 5.68 |
+    /// | heart     | 0.15    | 13.2 / 4.62 / 3.83 | 0.85   | 11.2 / 4.82 / 5.15 |
+    /// | stress    | 0.14    | 13.2 / 4.60 / 3.57 | 0.85   | 13.7 / 5.88 / 6.28 |
+    /// | steps     | 0.25    | 13.2 / 4.62 / 3.10 | 0.56   | 10.8 / 4.64 / 6.34 |
+    /// | workout   | 0.15    | 13.3 / 4.63 / 3.11 | 0.85   | 13.5 / 5.81 / 7.94 |
+    /// | hydration | 0.26    | 13.2 / 4.61 / 3.58 | 0.54   | 10.8 / 4.63 / 4.95 |
+    /// | caffeine  | 0.41    | 15.1 / 5.28 / 3.05 | 0.37   | 10.7 / 4.61 / 6.75 |
+    /// | alcohol   | 0.12    | 13.4 / 4.68 / 4.62 | 0.85   | 14.7 / 6.33 / 6.36 |
+    /// | sober     | 0.85    | 15.6 / 5.44 / 3.19 | 0.34   | 10.7 / 4.61 / 6.71 |
+    /// | cycle     | 0.17    | 13.3 / 4.64 / 3.84 | 0.70   | 10.8 / 4.62 / 4.78 |
+    /// | energy    | 0.17    | 14.9 / 5.21 / 3.06 | 0.48   | 10.8 / 4.63 / 5.85 |
+    ///
+    /// Rings: sleep, heart, alcohol, cycle in their own hue; stress and
+    /// hydration water; steps and workout activity; caffeine carbs; sober
+    /// statusOptimal; energy calories.
     fileprivate func peakOpacity(_ scheme: ColorScheme) -> Double {
         switch (self, scheme) {
         case (.sleep, .light), (.stress, .light): 0.14
@@ -66,8 +72,8 @@ enum VESSSectionGradient {
         case (.steps, .light): 0.25
         case (.hydration, .light): 0.26
         case (.alcohol, .light): 0.12
-        case (.cycle, .light): 0.17
-        case (.energy, .light): 0.34
+        case (.cycle, .light), (.energy, .light): 0.17
+        case (.caffeine, .light): 0.41
         case (.steps, .dark): 0.56
         case (.hydration, .dark): 0.54
         case (.caffeine, .dark): 0.37
