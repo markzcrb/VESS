@@ -75,6 +75,7 @@ struct DesignSystemGallery: View {
                         calendarDays
                         habitRows
                         pickTiles
+                        actionTiles
                         statCards
                     }
                     if shows(5) {
@@ -366,6 +367,17 @@ struct DesignSystemGallery: View {
                 VESSPickTile(title: Text(verbatim: "Sparkling"), systemImage: "humidity", isSelected: false) {}
                 VESSPickTile(title: Text(verbatim: "Espresso"), systemImage: "cup.and.heat.waves", isSelected: false) {}
                 VESSPickTile(title: Text(verbatim: "More"), systemImage: "ellipsis", isSelected: false) {}
+            }
+        }
+    }
+
+    /// ActionTile: Pantry's Scan barcode and Scan receipt.
+    private var actionTiles: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            VESSSectionHeader(title: "Action tile")
+            VESSActionTileGroup {
+                VESSActionTile(title: Text(verbatim: "Scan barcode"), subtitle: Text(verbatim: "One item at a time"), systemImage: "barcode.viewfinder") {}
+                VESSActionTile(title: Text(verbatim: "Scan receipt"), subtitle: Text(verbatim: "Several items from one photo"), systemImage: "doc.viewfinder.fill") {}
             }
         }
     }

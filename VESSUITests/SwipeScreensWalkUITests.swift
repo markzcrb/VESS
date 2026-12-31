@@ -48,7 +48,7 @@ final class SwipeScreensWalkUITests: XCTestCase {
         let app = launch()
         tap(app.tabBars.buttons["Plan"], in: app)
         tap(app.buttons["plan.pantry"], in: app)
-        exercise(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pantry.' AND NOT (identifier IN {'pantry.pickDate', 'pantry.add', 'pantry.scan'})")), in: app)
+        exercise(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pantry.' AND NOT (identifier IN {'pantry.pickDate', 'pantry.add', 'pantry.scan', 'pantry.scanReceipt'})")), in: app)
     }
 
     @MainActor

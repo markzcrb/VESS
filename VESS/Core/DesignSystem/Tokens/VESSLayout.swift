@@ -93,6 +93,9 @@ enum VESSSize {
     /// growing with Dynamic Type.
     static let sheetSymbol: CGFloat = 34
     static let sheetSymbolMaxScale: CGFloat = 1.6
+    /// The symbol in an action tile's top corner (`VESSActionTile`), scaled
+    /// with Dynamic Type.
+    static let actionTileIcon: CGFloat = 28
 }
 
 /// A country flag (`VESSFlag`): 5:4, corners 1/6 of its height, a border

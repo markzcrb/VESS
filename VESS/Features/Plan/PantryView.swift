@@ -215,17 +215,22 @@ struct PantryView: View {
         .padding(.top, VESSSpacing.huge * 2)
     }
 
+    /// The two scans as tiles (`pantry-top-tiles.png`), Add item under them.
     @ViewBuilder
     private func addButtons(primary: Bool) -> some View {
+        VESSActionTileGroup {
+            VESSActionTile(title: Text("Scan barcode"), subtitle: Text("One item at a time"), systemImage: "barcode.viewfinder") {
+                showScanner = true
+            }
+            .accessibilityIdentifier("pantry.scan")
+            VESSActionTile(title: Text("Scan receipt"), subtitle: Text("Several items from one photo"), systemImage: "doc.viewfinder.fill") {
+                showReceipt = true
+            }
+            .accessibilityIdentifier("pantry.scanReceipt")
+        }
         Button("Add item") { addRequest = AddPantryRequest() }
             .buttonStyle(primary ? .vessPrimary : .vessSecondary)
             .accessibilityIdentifier("pantry.add")
-        Button("Scan barcode") { showScanner = true }
-            .buttonStyle(.vessSecondary)
-            .accessibilityIdentifier("pantry.scan")
-        Button("Scan receipt") { showReceipt = true }
-            .buttonStyle(.vessSecondary)
-            .accessibilityIdentifier("pantry.scanReceipt")
     }
 }
 
