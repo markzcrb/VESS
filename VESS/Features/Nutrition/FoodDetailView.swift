@@ -166,11 +166,16 @@ struct FoodDetailView: View {
         )
     }
 
-    /// Serving chips, then the amount with − and +.
+    /// Serving chips, the amount with − and +, and its nutrition, in one
+    /// card (`VESSAmountCard`).
     private var serving: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
             VESSSectionHeader(title: "Serving")
-            VESSChipFlow {
+            VESSAmountCard(
+                canDecrease: (portion?.count ?? 0) > stepSize,
+                decrease: { step(by: -1) },
+                increase: { step(by: 1) }
+            ) {
                 ForEach(servingChoices) { choice in
                     VESSChip(title: choice.title, isSelected: selectedChoice == choice) {
                         select(choice)
@@ -179,12 +184,7 @@ struct FoodDetailView: View {
                 VESSChip(title: "Custom", isSelected: selectedChoice == nil) {
                     selectCustom()
                 }
-            }
-
-            HStack(spacing: VESSSpacing.md) {
-                VESSIconButton(systemImage: "minus", label: "Less") { step(by: -1) }
-                    .disabled((portion?.count ?? 0) <= stepSize)
-                Spacer(minLength: 0)
+            } amount: {
                 HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xxs) {
                     // No placeholder, so the field is as wide as the number.
                     TextField(text: $countText) { EmptyView() }
@@ -203,16 +203,20 @@ struct FoodDetailView: View {
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
                 }
-                Spacer(minLength: 0)
-                VESSIconButton(systemImage: "plus", label: "More") { step(by: 1) }
+            } footer: {
+                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                    if let portion, !portion.option.isBaseUnit {
+                        Text(portion.text(unit: food.servingUnit))
+                            .vessTextStyle(.caption)
+                            .foregroundStyle(VESSColor.tertiaryText)
+                    }
+                    if portion != nil, [CoreNutrient.calories, .protein, .carbohydrates, .fat].allSatisfy(nutrition.isReported) {
+                        Text("\(VESSFormat.calories(nutrition.calories))\u{00A0}kcal · \(VESSFormat.grams(nutrition.proteinGrams))\u{00A0}g protein · \(VESSFormat.grams(nutrition.carbohydrateGrams))\u{00A0}g carbs · \(VESSFormat.grams(nutrition.fatGrams))\u{00A0}g fat")
+                            .vessNumericText(value: nutrition.calories)
+                    }
+                }
             }
             .vessHaptic(.selection, trigger: amountSteps)
-            if let portion, !portion.option.isBaseUnit {
-                Text(portion.text(unit: food.servingUnit))
-                    .vessTextStyle(.caption)
-                    .foregroundStyle(VESSColor.tertiaryText)
-                    .frame(maxWidth: .infinity)
-            }
         }
     }
 

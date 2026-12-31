@@ -410,55 +410,41 @@ struct AddIngredientSheet: View {
 
     // MARK: Amount
 
+    /// The unit choices, the amount with − and +, and its nutrition, in
+    /// one card (`VESSAmountCard`).
     @ViewBuilder
     private var amountCard: some View {
         if let selected {
             let units = selected.units
             let unit = units[min(unitIndex, units.count - 1)]
             let ingredient = selected.ingredient(count: count, unit: unit)
-                VStack(alignment: .leading, spacing: VESSSpacing.md) {
-                    Text(selected.name)
-                        .vessTextStyle(.labelCapsS)
-                        .foregroundStyle(VESSColor.tertiaryText)
-                        .lineLimit(2)
-                    HStack {
-                        VESSIconButton(systemImage: "minus", label: "Less") { count = max(step(unit), count - step(unit)) }
-                            .disabled(count <= step(unit))
-                        Spacer()
-                        Text("\(VESSFormat.quantity(count)) \(Text(IngredientChoice.unitTitle(unit, milliliters: selected.isMilliliters)).font(.body).foregroundStyle(VESSColor.secondaryText))")
-                            .vessTextStyle(.displayM)
-                            .foregroundStyle(VESSColor.text)
-                            .monospacedDigit()
-                        Spacer()
-                        VESSIconButton(systemImage: "plus", label: "More") { count += step(unit) }
-                    }
-                    if units.count > 1 {
-                        VESSBleedingRow {
-                            HStack(spacing: VESSSpacing.xs) {
-                                ForEach(units.indices, id: \.self) { index in
-                                    VESSChip(
-                                        title: LocalizedStringResource(stringLiteral: IngredientChoice.unitTitle(units[index], milliliters: selected.isMilliliters)),
-                                        isSelected: index == unitIndex
-                                    ) { selectUnit(index, units: units) }
-                                }
-                            }
-                        }
-                    }
-                    if let per100 = selected.per100 {
-                        let facts = per100.scaled(by: (ingredient.grams ?? 0) / 100)
-                        Text("\(VESSFormat.calories(facts.calories))\u{00A0}kcal · \(VESSFormat.grams(facts.proteinGrams))\u{00A0}g protein · \(VESSFormat.grams(facts.carbohydrateGrams))\u{00A0}g carbs · \(VESSFormat.grams(facts.fatGrams))\u{00A0}g fat")
-                            .vessTextStyle(.bodyS)
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        Text("No nutrition data. It's added, and the recipe's total says Partial.")
-                            .vessTextStyle(.bodyS)
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
+            VESSAmountCard(
+                title: Text(selected.name),
+                canDecrease: count > step(unit),
+                decrease: { count = max(step(unit), count - step(unit)) },
+                increase: { count += step(unit) }
+            ) {
+                if units.count > 1 {
+                    ForEach(units.indices, id: \.self) { index in
+                        VESSChip(
+                            title: LocalizedStringResource(stringLiteral: IngredientChoice.unitTitle(units[index], milliliters: selected.isMilliliters)),
+                            isSelected: index == unitIndex
+                        ) { selectUnit(index, units: units) }
                     }
                 }
-                .padding(VESSSpacing.lg)
-                .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+            } amount: {
+                Text("\(VESSFormat.quantity(count)) \(Text(IngredientChoice.unitTitle(unit, milliliters: selected.isMilliliters)).font(.body).foregroundStyle(VESSColor.secondaryText))")
+                    .vessTextStyle(.displayM)
+                    .foregroundStyle(VESSColor.text)
+                    .monospacedDigit()
+            } footer: {
+                if let per100 = selected.per100 {
+                    let facts = per100.scaled(by: (ingredient.grams ?? 0) / 100)
+                    Text("\(VESSFormat.calories(facts.calories))\u{00A0}kcal · \(VESSFormat.grams(facts.proteinGrams))\u{00A0}g protein · \(VESSFormat.grams(facts.carbohydrateGrams))\u{00A0}g carbs · \(VESSFormat.grams(facts.fatGrams))\u{00A0}g fat")
+                } else {
+                    Text("No nutrition data. It's added, and the recipe's total says Partial.")
+                }
+            }
         }
     }
 
