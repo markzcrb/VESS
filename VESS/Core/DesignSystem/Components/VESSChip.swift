@@ -29,7 +29,7 @@ struct VESSChip: View {
                 .foregroundStyle(isSelected && hue == nil ? VESSColor.onAccent : VESSColor.text)
                 .padding(.horizontal, VESSSpacing.sm + 2)
                 .padding(.vertical, VESSSpacing.xs)
-                .frame(minHeight: VESSHitTarget.minimum)
+                .frame(minWidth: VESSSize.chipMinWidth, minHeight: VESSHitTarget.minimum)
                 .background {
                     if hue == nil {
                         Capsule()

@@ -56,6 +56,9 @@ enum VESSSize {
     /// MetricRow and StatusRow.
     static let rowHeight: CGFloat = 56
     static let iconButton: CGFloat = 40
+    /// A chip's narrowest capsule, so a one-letter chip ("g") stays a
+    /// capsule beside long ones instead of turning into a circle.
+    static let chipMinWidth: CGFloat = 52
     /// `VESSCapsuleButton`'s small size, inside a row (its hit area stays 44).
     static let capsuleButtonSmall: CGFloat = 32
     /// The label inside a system glass icon or capsule button
