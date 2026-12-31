@@ -71,7 +71,7 @@ print("Release check passed: no launch arguments or DEBUG-only screens outside "
 BINARY_STRINGS = [b"-siteCaptures", b"-strengthDemo", b"-strengthRestDemo", b"-strengthRestEnding", b"-strengthStatsDemo", b"-strengthScreen", b"-strengthUnit", b"-strengthStatsScroll", b"-strengthPlanDemo", b"-planTraining", b"-strengthShareDemo", b"-pushDemo", b"-headerTrace", b"-swipeDemo", b"-swipeTrace", b"-planSegmentDemo", b"-planWeekOffset", b"-openDrinksDay", b"-captureEditDrink", b"-captureEditEntry",
                   b"-launchTiming",
                   # Polish round capture switches.
-                  b"-captureSheet", b"-captureRoute", b"-captureTarget", b"-capturePantry", b"-captureReceiptReview", b"-captureReceiptCamera", b"-strengthFoldDemo", b"-planMonth", b"-planGrocery", b"-planGrocery40", b"-planRecipes", b"-demoWeekday", b"-captureCreateFood", b"-captureNewDrink",
+                  b"-captureSheet", b"-captureRoute", b"-captureTarget", b"-capturePantry", b"-captureReceiptReview", b"-captureReceiptCamera", b"-strengthFoldDemo", b"-planMonth", b"-planGrocery", b"-planGrocery40", b"-planRecipes", b"-demoWeekday", b"-captureCreateFood", b"-captureNewDrink", b"-capturePickIngredient",
                   # The swipe clip's frame and event logs.
                   b"swipe-frames.txt", b"swipe-events.txt", b"swipe-trace.txt", b"SWIPE-TRACE-BEGIN"]
 

@@ -68,6 +68,11 @@ enum CaptureFlags {
     /// `-captureAddToSlot`: Plan's Add to dinner over the app.
     static var opensAddToSlot: Bool { ProcessInfo.processInfo.arguments.contains("-captureAddToSlot") }
 
+    /// `-capturePickIngredient` with `-captureSheet addIngredient
+    /// -captureQuery <text>`: Add ingredient picks the first generic food
+    /// found, so its amount card shows. Nothing is added.
+    static var picksIngredient: Bool { ProcessInfo.processInfo.arguments.contains("-capturePickIngredient") }
+
     private static func value(after flag: String) -> String? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }

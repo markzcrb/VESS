@@ -247,6 +247,13 @@ struct AddIngredientSheet: View {
             #if DEBUG
             // `-captureQuery <text>`, for captures.
             .onAppear { if query.isEmpty { query = CaptureFlags.query } }
+            .task {
+                guard CaptureFlags.picksIngredient, selected == nil else { return }
+                await foods.load()
+                if let food = foods.search(CaptureFlags.query, limit: 1).first {
+                    choose(IngredientChoice(kind: .generic(food)))
+                }
+            }
             #endif
             .sheet(isPresented: $showsScanner) { scanner }
         }
