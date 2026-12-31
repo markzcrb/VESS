@@ -22,7 +22,8 @@ struct ReceiptCameraView: View {
 
     @State private var camera = PhotoCameraController.shared
     @State private var pickerItem: PhotosPickerItem?
-    /// Set by the shutter or a pick, so a second tap can't send twice.
+    /// On from the shutter's tap or a pick's start until the photo is
+    /// handed over, so a second tap or pick can't send twice.
     @State private var isTaking = false
     /// The shutter's capture or a pick's load in flight; cancelled when
     /// the camera closes, so a photo finished after ✕ is dropped.
@@ -65,11 +66,14 @@ struct ReceiptCameraView: View {
             camera.release()
         }
         .onChange(of: pickerItem) { _, item in
-            guard let item else { return }
+            guard let item, !isTaking else { return }
+            isTaking = true
             takeTask = Task {
                 let data = try? await item.loadTransferable(type: Data.self)
                 pickerItem = nil
                 guard !Task.isCancelled else { return }
+                // Unreadable: the camera can be used again meanwhile.
+                if data == nil { isTaking = false }
                 finish(data)
             }
         }
@@ -266,7 +270,6 @@ struct ReceiptCameraView: View {
 
     /// The camera stops and the photo goes back; the caller closes this.
     private func finish(_ data: Data?) {
-        isTaking = true
         camera.release()
         onPhoto(data)
     }
