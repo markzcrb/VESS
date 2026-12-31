@@ -14,6 +14,7 @@ struct ReceiptCameraView: View {
     let onPhoto: (Data?) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -67,7 +68,7 @@ struct ReceiptCameraView: View {
             preview
                 .frame(maxWidth: .infinity, minHeight: previewHeight, maxHeight: previewHeight ?? .infinity)
             notes
-            controls
+            if isLive || state == .interrupted { controls } else { noCamera }
         }
         .padding(.horizontal, VESSSpacing.screenInset)
         .padding(.top, VESSSpacing.xs)
@@ -75,7 +76,11 @@ struct ReceiptCameraView: View {
     }
 
     private var title: LocalizedStringResource {
-        "Fit the whole receipt in the frame"
+        switch state {
+        case .denied: "The camera is off for UMEVA"
+        case .unavailable: "Scanning isn't available here"
+        case .running, .idle, .interrupted: "Fit the whole receipt in the frame"
+        }
     }
 
     // MARK: Camera
@@ -172,7 +177,36 @@ struct ReceiptCameraView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
+    /// Camera access off (denied or restricted), or no camera (the
+    /// Simulator): why, Settings where it helps, and the library.
+    private var noCamera: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            Text(state == .denied
+                 ? "UMEVA needs the camera to read a receipt. You can turn it on in Settings, or choose a photo instead."
+                 : "The camera isn't available here. Pick a photo instead.")
+                .vessTextStyle(.bodyM)
+                .foregroundStyle(VESSColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("receiptCamera.noAccess")
+            if state == .denied {
+                Button("Open Settings", action: openSettings)
+                    .buttonStyle(.vessPrimary)
+                    .accessibilityIdentifier("receiptCamera.openSettings")
+            }
+            PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
+                Text("Choose photo")
+            }
+            .buttonStyle(state == .denied ? .vessSecondary : .vessPrimary)
+            .disabled(isTaking)
+            .accessibilityIdentifier("receipt.library")
+        }
+    }
+
     // MARK: Actions
+
+    private func openSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+    }
 
     private func shoot() {
         guard canShoot else { return }
