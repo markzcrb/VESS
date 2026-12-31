@@ -29,6 +29,10 @@ struct ReceiptCameraView: View {
     /// The shutter's capture or a pick's load in flight; cancelled when
     /// the camera closes, so a photo finished after ✕ is dropped.
     @State private var takeTask: Task<Void, Never>?
+    /// Below accessibility sizes: the page fits on one screen with the
+    /// preview at its least height; otherwise it scrolls. Measured by a
+    /// hidden copy without the camera, so the live preview is drawn once.
+    @State private var fitsOneScreen = true
 
     /// The preview's height at accessibility sizes, where the page scrolls.
     private static let accessibilityPreviewHeight: CGFloat = 360
@@ -42,9 +46,23 @@ struct ReceiptCameraView: View {
             } else {
                 // One screen while the preview keeps its least height;
                 // otherwise (large text on an SE) the page scrolls.
-                ViewThatFits(in: .vertical) {
-                    page(previewHeight: nil)
-                    scrolling(previewHeight: VESSSize.cameraPreviewMinimum)
+                Group {
+                    if fitsOneScreen {
+                        page(previewHeight: nil)
+                    } else {
+                        scrolling(previewHeight: VESSSize.cameraPreviewMinimum)
+                    }
+                }
+                .background {
+                    // Measures only: no camera inside, never drawn.
+                    ViewThatFits(in: .vertical) {
+                        page(previewHeight: nil, isMeasuring: true)
+                            .onAppear { fitsOneScreen = true }
+                        Color.clear
+                            .onAppear { fitsOneScreen = false }
+                    }
+                    .hidden()
+                    .accessibilityHidden(true)
                 }
             }
         }
@@ -91,7 +109,7 @@ struct ReceiptCameraView: View {
 
     /// `previewHeight`: fixed, in a scrolling page; `nil`: the preview takes
     /// what's left of the screen, never less than its minimum.
-    private func page(previewHeight: CGFloat?) -> some View {
+    private func page(previewHeight: CGFloat?, isMeasuring: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.lg) {
             VESSSheetCloseButton { dismiss() }
                 .accessibilityIdentifier("receiptCamera.close")
@@ -103,7 +121,7 @@ struct ReceiptCameraView: View {
             // At accessibility sizes the empty frame of a missing camera
             // would only push the way out below the fold.
             if hasCamera || previewHeight == nil {
-                preview
+                preview(isMeasuring: isMeasuring)
                     // The ideal height is the minimum, so ViewThatFits measures
                     // the page by it (the camera's own view has no size of its own).
                     .frame(
@@ -158,7 +176,8 @@ struct ReceiptCameraView: View {
     private var hasCamera: Bool { isLive || state == .interrupted }
 
     /// The camera inside a rounded card, the guide on top.
-    private var preview: some View {
+    /// `isMeasuring`: the same frame with no camera or feed in it.
+    private func preview(isMeasuring: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous)
         return ZStack {
             shape.fill(VESSColor.card)
@@ -166,12 +185,14 @@ struct ReceiptCameraView: View {
             case .running, .idle:
                 // Black until the first frame, then the preview fades in.
                 Color.black
-                #if DEBUG
-                if Self.captureMode == "mock" { MockReceiptFeed() }
-                #endif
-                CameraPreview(camera: camera)
-                    .opacity(camera.hasFrame ? 1 : 0)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: camera.hasFrame)
+                if !isMeasuring {
+                    #if DEBUG
+                    if Self.captureMode == "mock" { MockReceiptFeed() }
+                    #endif
+                    CameraPreview(camera: camera)
+                        .opacity(camera.hasFrame ? 1 : 0)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: camera.hasFrame)
+                }
                 guide
             case .interrupted:
                 Color.black
