@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// A capsule segmented control whose selected pill slides between options.
-/// Used for Day / Week / Month and Week / Recipes / Grocery.
+/// The system segmented control (a segmented `Picker`), so iOS 26 draws
+/// it in Liquid Glass and iOS 18 in its own style. Used for Day / Week /
+/// Month, Week / Recipes / Grocery, units and other short exclusive choices.
 ///
-/// `animation` moves the pill; today's screens use `VESSMotion.selection`.
-/// Overhaul proposal (opt-in, no screen uses it yet): `VESSMotion.fade`.
-/// The pill still slides, on the fade's easeInOut curve; it does not cross-fade.
+/// `animation` animates what the new selection changes on the page; today's
+/// screens use `VESSMotion.selection`. The control's own thumb moves as the
+/// system's does. Like the system control, the labels stop growing at
+/// accessibility sizes and a long press shows the Large Content Viewer.
 /// `identifier` gives each segment its own accessibility identifier (UI tests).
 struct VESSSegmented<Value: Hashable>: View {
     @Binding var selection: Value
@@ -13,45 +15,29 @@ struct VESSSegmented<Value: Hashable>: View {
     var animation: Animation = VESSMotion.selection
     var identifier: ((Value) -> String)?
 
-    @Namespace private var namespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 0) {
+        Picker(selection: animatedSelection) {
             ForEach(options, id: \.value) { option in
-                let isSelected = selection == option.value
-                Button {
-                    withAnimation(reduceMotion ? nil : animation) { selection = option.value }
-                } label: {
-                    // Like the system segmented control, the labels stop
-                    // growing at accessibility sizes; a long press shows
-                    // the Large Content Viewer instead of a broken word.
-                    Text(option.title)
-                        .vessTextStyle(.bodyS)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .padding(.horizontal, VESSSpacing.xs)
-                        .foregroundStyle(isSelected ? VESSColor.text : VESSColor.secondaryText)
-                        .frame(maxWidth: .infinity, minHeight: VESSHitTarget.minimum)
-                        .background {
-                            if isSelected {
-                                Capsule()
-                                    .fill(VESSColor.borderStrong)
-                                    .matchedGeometryEffect(id: "selection", in: namespace)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityShowsLargeContentViewer { Text(option.title) }
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-                .modifier(OptionalIdentifier(identifier: identifier?(option.value)))
+                Text(option.title)
+                    .modifier(OptionalIdentifier(identifier: identifier?(option.value)))
+                    .tag(option.value)
             }
+        } label: {
+            EmptyView()
         }
-        .padding(3)
-        .background(Capsule().fill(VESSColor.fill))
+        .pickerStyle(.segmented)
+        .labelsHidden()
         .vessHaptic(.selection, trigger: selection)
+    }
+
+    /// Sets the selection inside the caller's animation (none with Reduce Motion).
+    private var animatedSelection: Binding<Value> {
+        Binding(
+            get: { selection },
+            set: { value in withAnimation(reduceMotion ? nil : animation) { selection = value } }
+        )
     }
 }
 
