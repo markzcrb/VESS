@@ -56,6 +56,8 @@ struct VESSActionTile: View {
         // Title and subtitle read as one label: a hint can be turned off.
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+        // Disabled while checking: VoiceOver says why.
+        .accessibilityValue(isBusy ? Text("Checking…") : Text(verbatim: ""))
     }
 }
 
