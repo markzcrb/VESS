@@ -4,7 +4,14 @@ import SwiftUI
 struct RecipesContent: View {
     enum Tab: Hashable { case mine, discover, chef }
 
-    @State private var tab: Tab = .discover
+    @State private var tab: Tab = Self.initialTab
+
+    #if DEBUG
+    /// `-captureChef` with `-planRecipes`: opens on AI Chef.
+    private static var initialTab: Tab { ProcessInfo.processInfo.arguments.contains("-captureChef") ? .chef : .discover }
+    #else
+    private static let initialTab: Tab = .discover
+    #endif
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.lg) {

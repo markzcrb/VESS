@@ -171,6 +171,13 @@ struct AddPhotoContent: View {
             try? await Task.sleep(for: .seconds(2))
             camera.cycleLight()
         }
+        // `-capturePhotoResult` with `-aiMock`: the sample photo is sent at
+        // once, so captures open on the result list.
+        .task {
+            guard !isPrewarm, ProcessInfo.processInfo.arguments.contains("-capturePhotoResult"), case .camera = phase else { return }
+            try? await Task.sleep(for: .seconds(1))
+            use(Self.samplePhoto())
+        }
         #endif
         .onDisappear { camera.release() }
     }
@@ -274,6 +281,10 @@ struct AddPhotoContent: View {
         // One session for all three modes: switching never restarts it.
         .task(id: CameraUse(isOutOfEstimates: isOutOfEstimates, isActive: scenePhase == .active)) {
             guard !isPrewarm else { return }
+            #if DEBUG
+            // Captures of the result list: no camera, so no permission alert.
+            if ProcessInfo.processInfo.arguments.contains("-capturePhotoResult") { return }
+            #endif
             if isOutOfEstimates || scenePhase != .active { camera.release() } else { await camera.acquire() }
         }
         .onDisappear { camera.release() }
@@ -1005,6 +1016,10 @@ struct PhotoReviewView: View {
             .padding(.bottom, VESSSpacing.xl)
         }
         .scrollDismissesKeyboard(.interactively)
+        #if DEBUG
+        // `-capturePhotoResultBottom`: opens scrolled to the last item and the total.
+        .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-capturePhotoResultBottom") ? .bottom : nil)
+        #endif
         .vessKeyboardDoneButton()
         .vessBottomAction {
             Button(action: onSave) { Text(meal.addTitle) }
