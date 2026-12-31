@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Items" : {
+      "comment" : "Photo estimate results: the section title over the estimated items."
+    },
     "Fit the whole receipt in the frame" : {
 
     },

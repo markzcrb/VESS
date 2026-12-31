@@ -959,20 +959,27 @@ struct PhotoReviewView: View {
                     .foregroundStyle(VESSColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
 
+                // The model's note: calm secondary text, not a warning.
                 if let note {
                     Text(verbatim: note)
                         .vessTextStyle(.bodyS)
-                        .foregroundStyle(VESSColor.warningText)
+                        .foregroundStyle(VESSColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                VStack(spacing: VESSSpacing.sm) {
-                    ForEach($items) { $item in
-                        EstimatedItemRow(item: $item) {
-                            items.removeAll { $0.id == item.id }
+                // "Estimated" once over the list, not a badge on every card;
+                // items added by hand aren't estimates.
+                VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+                    VESSSectionHeader(title: "Items", detail: items.contains { !$0.isManual } ? Text("Estimated") : nil)
+                    VStack(spacing: VESSRowCard.gap) {
+                        ForEach($items) { $item in
+                            EstimatedItemRow(item: $item) {
+                                items.removeAll { $0.id == item.id }
+                            }
                         }
                     }
                 }
+                .vessRowStyle(.cards)
 
                 Button("Add item") {
                     items.append(EstimatedItem(name: "", amount: 100, isMilliliters: false,
@@ -1009,13 +1016,17 @@ struct PhotoReviewView: View {
     }
 }
 
-/// One estimated item: name, amount stepper, kcal and macros, confidence,
-/// delete. Low confidence is framed and labelled "Check this".
+/// One estimated item as a compact card row: the name and delete; the
+/// amount between glass − and + with the kcal on the right; the macros in
+/// secondary text, with "Drink" and "Check this" when they apply. Low
+/// confidence is framed too. At accessibility sizes the kcal goes under
+/// the stepper.
 private struct EstimatedItemRow: View {
     @Binding var item: EstimatedItem
     let onDelete: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.vessRowCardRadius) private var radius
     @State private var kcalText = ""
 
     /// Items added by hand: kcal typed, not an estimate.
@@ -1023,13 +1034,12 @@ private struct EstimatedItemRow: View {
 
     var body: some View {
         let nutrition = item.nutrition
-        let shape = RoundedRectangle(cornerRadius: VESSRadius.control, style: .continuous)
-        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            HStack(alignment: .top, spacing: VESSSpacing.sm) {
+        let isLarge = dynamicTypeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            HStack(alignment: isLarge ? .top : .center, spacing: VESSSpacing.xs) {
                 TextField("Name", text: $item.name, prompt: Text("What is it?").foregroundStyle(VESSColor.tertiaryText), axis: .vertical)
-                    .vessTextStyle(.bodyMStrong)
+                    .vessTextStyle(.rowCardTitle)
                     .foregroundStyle(VESSColor.text)
-                    .padding(.top, VESSSpacing.sm)
                     .accessibilityLabel("Name")
                 Button(role: .destructive, action: onDelete) {
                     Image(systemName: "trash")
@@ -1039,35 +1049,30 @@ private struct EstimatedItemRow: View {
                 .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
                 .contentShape(Rectangle())
                 .accessibilityLabel(item.name.isEmpty ? Text("Remove item") : Text("Remove \(item.name)"))
+                // The glyph lines up with the kcal; its 44 pt target runs into the padding.
+                .padding(.trailing, -VESSSpacing.sm)
             }
 
-            if !isManual {
-                HStack(spacing: VESSSpacing.xs) {
-                    VessTagLabel(text: "Estimated", warning: false)
-                    // Saved as a drink: it counts in Hydration (and Caffeine or Alcohol).
-                    if item.drink != nil { VessTagLabel(text: "Drink", warning: false) }
-                    if item.needsCheck { VessTagLabel(text: "Check this", warning: true) }
-                }
-            }
-
-            let layout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.sm))
+            let layout = isLarge
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.xs))
                 : AnyLayout(HStackLayout(alignment: .center, spacing: VESSSpacing.sm))
             layout {
-                HStack(spacing: VESSSpacing.sm) {
-                    VESSIconButton(systemImage: "minus", label: "Less") { item.amount = PhotoEstimateRules.stepped(item.amount, by: -1) }
+                HStack(spacing: VESSSpacing.xs) {
+                    VESSIconButton(systemImage: "minus", label: "Less", variant: .glass) { item.amount = PhotoEstimateRules.stepped(item.amount, by: -1) }
                         .disabled(item.amount <= EstimatedItem.step)
                     Text("\(VESSFormat.quantity(item.amount)) \(item.isMilliliters ? "ml" : "g")")
                         .vessTextStyle(.numberS)
                         .monospacedDigit()
                         .foregroundStyle(VESSColor.text)
+                        .lineLimit(1)
+                        .fixedSize()
                         .frame(minWidth: 64)
                         .accessibilityLabel(Text("Amount \(VESSFormat.quantity(item.amount)) \(item.isMilliliters ? "millilitres" : "grams")"))
-                    VESSIconButton(systemImage: "plus", label: "More") { item.amount = PhotoEstimateRules.stepped(item.amount, by: 1) }
+                    VESSIconButton(systemImage: "plus", label: "More", variant: .glass) { item.amount = PhotoEstimateRules.stepped(item.amount, by: 1) }
                 }
-                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                if !isLarge { Spacer(minLength: 0) }
                 if isManual {
-                    VESSTextField("Energy", text: $kcalText, unit: "kcal", titleInside: true)
+                    VESSTextField("Energy", text: $kcalText, unit: "kcal", titleInside: true, compact: true)
                         .keyboardType(.numberPad)
                         .frame(maxWidth: 140)
                         .onChange(of: kcalText) { _, text in
@@ -1075,27 +1080,59 @@ private struct EstimatedItemRow: View {
                             item.perUnit = NutritionFacts(calories: kcal / max(item.amount, 1), proteinGrams: 0, carbohydrateGrams: 0, fatGrams: 0)
                         }
                 } else {
-                    Text("\(VESSFormat.calories(nutrition.calories))\u{00A0}kcal")
-                        .vessTextStyle(.numberS)
-                        .foregroundStyle(VESSColor.text)
+                    let calories = VESSFormat.calories(nutrition.calories)
+                    VESSNumberWithUnit(String(localized: "\(calories)\u{00A0}kcal"), numbers: [calories],
+                                       style: .rowCardValue, stacksAtAccessibilitySizes: false)
                 }
             }
 
             if !isManual {
-                Text("\(VESSFormat.grams(nutrition.proteinGrams))\u{00A0}g protein · \(VESSFormat.grams(nutrition.carbohydrateGrams))\u{00A0}g carbs · \(VESSFormat.grams(nutrition.fatGrams))\u{00A0}g fat")
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                // The tags beside the macros when both fit, else under them.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: VESSSpacing.xs) {
+                        macros(nutrition).fixedSize()
+                        Spacer(minLength: 0)
+                        tags
+                    }
+                    VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+                        macros(nutrition)
+                        tags
+                    }
+                }
             }
         }
-        .padding(VESSSpacing.md)
-        .background(VESSColor.fill, in: shape)
-        .overlay(shape.strokeBorder(item.needsCheck ? VESSColor.warning : VESSColor.divider, lineWidth: item.needsCheck ? 1.5 : 1))
+        .padding(.horizontal, VESSSpacing.md)
+        .padding(.vertical, VESSSpacing.sm)
+        .vessRowCardBackground()
+        .overlay {
+            if item.needsCheck {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(VESSColor.warning, lineWidth: 1.5)
+            }
+        }
         .accessibilityElement(children: .contain)
+    }
+
+    private func macros(_ nutrition: NutritionFacts) -> some View {
+        Text("\(VESSFormat.grams(nutrition.proteinGrams))\u{00A0}g protein · \(VESSFormat.grams(nutrition.carbohydrateGrams))\u{00A0}g carbs · \(VESSFormat.grams(nutrition.fatGrams))\u{00A0}g fat")
+            .vessTextStyle(.rowCardSubtitle)
+            .foregroundStyle(VESSColor.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Saved as a drink: it counts in Hydration (and Caffeine or Alcohol).
+    @ViewBuilder private var tags: some View {
+        if item.drink != nil || item.needsCheck {
+            HStack(spacing: VESSSpacing.xs) {
+                if item.drink != nil { VessTagLabel(text: "Drink", warning: false) }
+                if item.needsCheck { VessTagLabel(text: "Check this", warning: true) }
+            }
+            .fixedSize()
+        }
     }
 }
 
-/// A small tag: "Estimated", or amber "Check this".
+/// A small tag: "Drink", or amber "Check this".
 private struct VessTagLabel: View {
     let text: LocalizedStringResource
     let warning: Bool
