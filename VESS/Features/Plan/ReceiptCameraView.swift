@@ -37,18 +37,14 @@ struct ReceiptCameraView: View {
     var body: some View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
-                // The page scrolls; the shutter row stays in reach at the bottom.
-                ScrollView { page(previewHeight: Self.accessibilityPreviewHeight) }
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        if hasCamera {
-                            controls
-                                .padding(.horizontal, VESSSpacing.screenInset)
-                                .padding(.vertical, VESSSpacing.xs)
-                                .background(VESSColor.background)
-                        }
-                    }
+                scrolling(previewHeight: Self.accessibilityPreviewHeight)
             } else {
-                page(previewHeight: nil)
+                // One screen while the preview keeps its least height;
+                // otherwise (large text on an SE) the page scrolls.
+                ViewThatFits(in: .vertical) {
+                    page(previewHeight: nil)
+                    scrolling(previewHeight: VESSSize.cameraPreviewMinimum)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -79,6 +75,21 @@ struct ReceiptCameraView: View {
         }
     }
 
+    /// The page scrolls; the shutter row stays in reach at the bottom.
+    private func scrolling(previewHeight: CGFloat) -> some View {
+        ScrollView { page(previewHeight: previewHeight) }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if hasCamera {
+                    controls
+                        .padding(.horizontal, VESSSpacing.screenInset)
+                        .padding(.vertical, VESSSpacing.xs)
+                        .background(VESSColor.background)
+                }
+            }
+    }
+
+    /// `previewHeight`: fixed, in a scrolling page; `nil`: the preview takes
+    /// what's left of the screen, never less than its minimum.
     private func page(previewHeight: CGFloat?) -> some View {
         VStack(alignment: .leading, spacing: VESSSpacing.lg) {
             VESSSheetCloseButton { dismiss() }
@@ -92,7 +103,14 @@ struct ReceiptCameraView: View {
             // would only push the way out below the fold.
             if hasCamera || previewHeight == nil {
                 preview
-                    .frame(maxWidth: .infinity, minHeight: previewHeight, maxHeight: previewHeight ?? .infinity)
+                    // The ideal height is the minimum, so ViewThatFits measures
+                    // the page by it (the camera's own view has no size of its own).
+                    .frame(
+                        maxWidth: .infinity,
+                        minHeight: previewHeight ?? VESSSize.cameraPreviewMinimum,
+                        idealHeight: previewHeight ?? VESSSize.cameraPreviewMinimum,
+                        maxHeight: previewHeight ?? .infinity
+                    )
             }
             // No camera: the way out comes before the tip.
             if !hasCamera { noCamera }
