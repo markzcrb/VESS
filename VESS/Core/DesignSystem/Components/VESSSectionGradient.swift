@@ -13,6 +13,9 @@ enum VESSSectionGradient {
     /// Every screen without a section of its own, Today and the tab roots
     /// included: the brand mesh (`VESSBrandGradient`, top band layout).
     case brand
+    /// No gradient: the plain canvas, for a screen whose top is a photo
+    /// (a recipe's hero), where a band would only show below the photo.
+    case plain
     case sleep, heart, stress, steps, workout, hydration, caffeine, alcohol, sober, cycle, energy
 
     /// The band's height from the top of the screen (status bar included).
@@ -22,7 +25,7 @@ enum VESSSectionGradient {
     /// The section's hue: Mark's colour in Light, the same at 55 % in Dark.
     fileprivate var hue: Color? {
         switch self {
-        case .brand: nil
+        case .brand, .plain: nil
         case .sleep: VESSColor.sectionSleep
         case .heart: VESSColor.sectionHeart
         case .stress: VESSColor.sectionStress
@@ -82,7 +85,7 @@ struct VESSSectionGradientBand: View {
                     VESSGrain()
                         .mask { Self.blob(.black) }
                 }
-            } else {
+            } else if gradient == .brand {
                 VESSBrandGradient(placement: .screenTop)
             }
         }

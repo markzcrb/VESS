@@ -125,7 +125,7 @@ struct RecipeView: View {
         .modifier(RecipeTopFadeIfPhoto(hasPhoto: photo != nil, isScrolled: scrolledUnderBar))
         // Only the photo runs under the bar; without one the content stops
         // at it, so the name fading into the bar never sits on text.
-        .vessScreenBackground(clipsUnderBar: photo == nil)
+        .vessScreenBackground(photo == nil ? .brand : .plain, clipsUnderBar: photo == nil)
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(Text(recipe.name))
         .toolbar {
