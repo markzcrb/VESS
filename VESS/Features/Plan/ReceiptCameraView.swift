@@ -33,7 +33,16 @@ struct ReceiptCameraView: View {
     var body: some View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
+                // The page scrolls; the shutter row stays in reach at the bottom.
                 ScrollView { page(previewHeight: Self.accessibilityPreviewHeight) }
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        if hasCamera {
+                            controls
+                                .padding(.horizontal, VESSSpacing.screenInset)
+                                .padding(.vertical, VESSSpacing.xs)
+                                .background(VESSColor.background)
+                        }
+                    }
             } else {
                 page(previewHeight: nil)
             }
@@ -68,10 +77,16 @@ struct ReceiptCameraView: View {
                 .foregroundStyle(VESSColor.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            preview
-                .frame(maxWidth: .infinity, minHeight: previewHeight, maxHeight: previewHeight ?? .infinity)
+            // At accessibility sizes the empty frame of a missing camera
+            // would only push the way out below the fold.
+            if hasCamera || previewHeight == nil {
+                preview
+                    .frame(maxWidth: .infinity, minHeight: previewHeight, maxHeight: previewHeight ?? .infinity)
+            }
+            // No camera: the way out comes before the tip.
+            if !hasCamera { noCamera }
             notes
-            if isLive || state == .interrupted { controls } else { noCamera }
+            if hasCamera, previewHeight == nil { controls }
         }
         .padding(.horizontal, VESSSpacing.screenInset)
         .padding(.top, VESSSpacing.xs)
@@ -100,6 +115,9 @@ struct ReceiptCameraView: View {
     }
 
     private var isLive: Bool { state == .running || state == .idle }
+
+    /// There is a camera (it may be busy): the shutter row, not the way out.
+    private var hasCamera: Bool { isLive || state == .interrupted }
 
     /// The camera inside a rounded card, the guide on top.
     private var preview: some View {
