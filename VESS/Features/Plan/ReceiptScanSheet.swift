@@ -511,6 +511,8 @@ final class ReceiptPhoto {
 }
 
 /// Resumes a continuation the first time it's asked; later calls do nothing.
+/// In the count's race the losing task runs on to its end (a late count
+/// is still stored) and its `resume()` is a no-op.
 private final class ResumeOnce {
     var continuation: CheckedContinuation<Void, Never>?
 

@@ -87,7 +87,8 @@ struct ReceiptCameraView: View {
                 let data = try? await item.loadTransferable(type: Data.self)
                 pickerItem = nil
                 guard !Task.isCancelled else { return }
-                // Unreadable: the camera can be used again meanwhile.
+                // Unreadable: the flag goes off, and `nil` goes back; the
+                // caller closes the camera and shows the generic error.
                 if data == nil { isTaking = false }
                 finish(data)
             }
