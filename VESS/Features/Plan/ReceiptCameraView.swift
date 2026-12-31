@@ -182,7 +182,15 @@ struct ReceiptCameraView: View {
         }
         .clipShape(shape)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Camera preview")
+        .accessibilityLabel(previewLabel)
+        // No camera: the empty frame says nothing the title doesn't.
+        .accessibilityHidden(!hasCamera)
+    }
+
+    private var previewLabel: Text {
+        state == .interrupted
+            ? Text("The camera is in use by another app or a call. It comes back when that ends.")
+            : Text("Camera preview")
     }
 
     /// A tall receipt shape in the middle of the frame, in light ink over
