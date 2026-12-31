@@ -1,114 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Scan receipt" : {
-
-    },
-    "Scanning a receipt needs an account. Your pantry stays on this iPhone." : {
-
-    },
-    "Take a photo of a grocery receipt. Food and drink items come back for you to check; prices and payment details are left out." : {
-
-    },
-    "Choose photo" : {
-
-    },
-    "Reading the receipt…" : {
-
-    },
-    "Check the items. Only the ones ticked are added." : {
-
-    },
-    "No food items found on this receipt." : {
-
-    },
-    "Add %lld items" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Add %lld item"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Add %lld items"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Keep items" : {
-
-    },
-    "Not set" : {
-
-    },
-    "Remove all" : {
-
-    },
-    "Remove all %lld items from your pantry?" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Remove %lld item from your pantry?"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Remove all %lld items from your pantry?"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Remove target" : {
-
-    },
-    "Removed %lld items" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Removed %lld item"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Removed %lld items"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Target weight" : {
-
-    },
-    "Targets start at %@ kg for your height." : {
-
-    },
-    "You can undo this right after." : {
-
-    },
     "—" : {
 
     },
@@ -266,16 +158,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · %2$@."
-          }
-        }
-      }
-    },
-    "%@ · %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$lld"
           }
         }
       }
@@ -777,6 +659,9 @@
     "%@ kcal left" : {
 
     },
+    "%@ kcal target" : {
+
+    },
     "%@ kcal today" : {
 
     },
@@ -805,9 +690,6 @@
           }
         }
       }
-    },
-    "%@ kcal target" : {
-
     },
     "%@ kilocalories" : {
 
@@ -2880,6 +2762,28 @@
     "Add %@ ml" : {
 
     },
+    "Add %lld items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Add %lld‑minute %@" : {
       "localizations" : {
         "en" : {
@@ -3744,6 +3648,9 @@
     "Check access" : {
 
     },
+    "Check the items. Only the ones ticked are added." : {
+
+    },
     "Check the pack: labels change, and the product data can be out of date." : {
 
     },
@@ -3784,6 +3691,9 @@
 
     },
     "Choose food" : {
+
+    },
+    "Choose photo" : {
 
     },
     "Choose the food that matches %@. UMEVA remembers it for next time." : {
@@ -5769,6 +5679,9 @@
     "Keep it here" : {
 
     },
+    "Keep items" : {
+
+    },
     "Kept data stays hidden and comes back when you turn tracking on again." : {
 
     },
@@ -6267,6 +6180,9 @@
     "Meal timing is the one to watch so far." : {
 
     },
+    "Meal, menu and receipt photos use AI." : {
+
+    },
     "Meal: %@" : {
 
     },
@@ -6706,6 +6622,9 @@
     "No food found. Try another photo or search instead." : {
 
     },
+    "No food items found on this receipt." : {
+
+    },
     "No food logged" : {
 
     },
@@ -6905,6 +6824,9 @@
 
     },
     "Not reported" : {
+
+    },
+    "Not set" : {
 
     },
     "Not shared · check access" : {
@@ -7483,9 +7405,6 @@
     "Photo and menu estimates · %@" : {
 
     },
-    "Meal, menu and receipt photos use AI." : {
-
-    },
     "Photo estimates" : {
 
     },
@@ -7787,6 +7706,9 @@
     "Reading the menu…" : {
 
     },
+    "Reading the receipt…" : {
+
+    },
     "Reads the dishes, estimates each one. The photo is then deleted." : {
 
     },
@@ -7859,6 +7781,31 @@
     "Remove %@ from selection" : {
 
     },
+    "Remove all" : {
+
+    },
+    "Remove all %lld items from your pantry?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remove %lld item from your pantry?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remove all %lld items from your pantry?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Remove from favorites" : {
 
     },
@@ -7877,11 +7824,36 @@
     "Remove step %lld" : {
 
     },
+    "Remove target" : {
+
+    },
     "Removed %@" : {
       "comment" : "W01: the Undo toast after an exercise is removed from the workout, with its name."
     },
     "Removed %@ from Favourites" : {
 
+    },
+    "Removed %lld items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Removed %lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Removed %lld items"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Repeat last" : {
 
@@ -8057,7 +8029,13 @@
     "Scan barcode" : {
 
     },
+    "Scan receipt" : {
+
+    },
     "Scan to check" : {
+
+    },
+    "Scanning a receipt needs an account. Your pantry stays on this iPhone." : {
 
     },
     "Scanning isn't available here" : {
@@ -8849,6 +8827,9 @@
     "tablet" : {
 
     },
+    "Take a photo of a grocery receipt. Food and drink items come back for you to check; prices and payment details are left out." : {
+
+    },
     "Take another photo" : {
 
     },
@@ -8900,6 +8881,12 @@
           }
         }
       }
+    },
+    "Target weight" : {
+
+    },
+    "Targets start at %@ kg for your height." : {
+
     },
     "tbsp" : {
 
@@ -10150,6 +10137,9 @@
 
     },
     "You can turn this off any time in You › Privacy and data." : {
+
+    },
+    "You can undo this right after." : {
 
     },
     "You fell asleep %@ earlier than usual." : {
