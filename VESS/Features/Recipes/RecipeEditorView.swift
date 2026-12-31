@@ -338,9 +338,16 @@ struct RecipeEditorView: View {
                         .frame(width: stepCircle, height: stepCircle)
                         .overlay(Circle().strokeBorder(VESSColor.divider))
                         .accessibilityHidden(true)
-                    TextField("Step \(index + 1)", text: $steps[index], axis: .vertical)
+                    // The shared input style: a multiline field is the
+                    // large rounded rectangle (wave 6), the prompt drawn
+                    // at a readable contrast.
+                    TextField("Step \(index + 1)", text: $steps[index],
+                              prompt: Text("Step \(index + 1)").foregroundStyle(VESSColor.tertiaryText),
+                              axis: .vertical)
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.text)
+                        .padding(VESSSpacing.md)
+                        .vessInputSurface(in: RoundedRectangle(cornerRadius: VESSInput.multilineRadius, style: .continuous))
                         .accessibilityLabel(Text("Step \(index + 1)"))
                     if steps.count > 1 {
                         Button { steps.remove(at: index) } label: {
@@ -353,15 +360,9 @@ struct RecipeEditorView: View {
                     }
                 }
             }
-            Button { steps.append("") } label: {
-                Text("Add step")
-                    .vessTextStyle(.labelCapsLink)
-                    .foregroundStyle(VESSColor.accent)
-                    .frame(minHeight: VESSHitTarget.minimum, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("editor.addStep")
+            Button("Add step") { steps.append("") }
+                .buttonStyle(.vessSecondary)
+                .accessibilityIdentifier("editor.addStep")
         }
         .vessListChanges(steps.count)
     }
@@ -383,21 +384,30 @@ struct RecipeEditorView: View {
             .vessTextStyle(.labelCaps)
             .foregroundStyle(VESSColor.secondaryText)
             VStack(alignment: .leading, spacing: VESSSpacing.md) {
-                HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
-                    Text(VESSFormat.calories(nutrition.calories))
-                        .vessTextStyle(.displayM)
-                        .foregroundStyle(VESSColor.text)
-                    Text("kcal")
+                if ingredients.isEmpty {
+                    // Not rows of zeros: there's nothing to add up yet.
+                    Text("Add ingredients to see nutrition")
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
-                }
-                RecipeMacroKey(nutrition: nutrition)
-                if let fiber = nutrition.fiberGrams {
-                    HStack(spacing: VESSSpacing.xs) {
-                        Circle().fill(VESSColor.secondaryText).frame(width: 6, height: 6).accessibilityHidden(true)
-                        Text("\(VESSFormat.grams(fiber))\u{00A0}g fibre")
-                            .vessTextStyle(.bodyS)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("editor.noNutrition")
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
+                        Text(VESSFormat.calories(nutrition.calories))
+                            .vessTextStyle(.displayM)
+                            .foregroundStyle(VESSColor.text)
+                        Text("kcal")
+                            .vessTextStyle(.bodyM)
                             .foregroundStyle(VESSColor.secondaryText)
+                    }
+                    RecipeMacroKey(nutrition: nutrition)
+                    if let fiber = nutrition.fiberGrams {
+                        HStack(spacing: VESSSpacing.xs) {
+                            Circle().fill(VESSColor.secondaryText).frame(width: 6, height: 6).accessibilityHidden(true)
+                            Text("\(VESSFormat.grams(fiber))\u{00A0}g fibre")
+                                .vessTextStyle(.bodyS)
+                                .foregroundStyle(VESSColor.secondaryText)
+                        }
                     }
                 }
                 if !missingNutrition.isEmpty {
