@@ -64,7 +64,7 @@ Glass: only the tab bar, the W01 dock (`VESSDockedBar`, `glassEffect`) and circu
 
 Note: the `atmos*` tints (7 colours) put a blue-grey top gradient behind You and Coach in the captures. Decision for Mark: keep for metric detail screens only. *Superseded by Wave 9 below; `atmos*` removed.*
 
-**Section gradients (approved palette addition, Wave 9, 2026-12-31, Mark).** Every screen on `vessScreenBackground` draws a top band (480 pt from the top of the screen, faded out into `background` at the bottom and sides, no edge, no layout change), replacing the `atmos*` tints and any earlier gradient rule:
+**Section gradients (approved palette addition, Wave 9, 2026-12-31, Mark).** Every screen on `vessScreenBackground` draws a top band (480 pt from the top of the screen, faded out into `background` at the bottom, soft but not zero at the sides, no edge, no layout change), replacing the `atmos*` tints and any earlier gradient rule:
 
 | Section | Token | Light | Dark (55 %) | Peak α Light / Dark | Screens |
 |---|---|---|---|---|---|

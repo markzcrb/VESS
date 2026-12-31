@@ -3,8 +3,8 @@ import SwiftUI
 /// The soft gradient at the top of a screen (Wave 9, 2026-12-31, Mark): a
 /// section's hue as one round, off-centre blob with fine grain
 /// (`Redesign/References/gradients/`), or the brand's coral and cyan on
-/// every other screen. It fades into `VESSColor.background` at the bottom
-/// and the sides, so it has no edge. Drawn by `vessScreenBackground`; static
+/// every other screen. It fades out into `VESSColor.background` at the
+/// bottom, so it has no edge; at the sides it is soft, not zero. Drawn by `vessScreenBackground`; static
 /// and decorative, so it ignores touches and VoiceOver and moves no layout.
 ///
 /// Section hues are a palette addition, not metric hues: rings, bars and
