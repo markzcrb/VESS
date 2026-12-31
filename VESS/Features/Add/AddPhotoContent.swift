@@ -1061,11 +1061,11 @@ private struct EstimatedItemRow: View {
                         .foregroundStyle(VESSColor.secondaryText)
                 }
                 .buttonStyle(.plain)
-                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum)
+                // The glyph sits at the trailing edge, in line with the kcal;
+                // its 44 pt target extends towards the name.
+                .frame(minWidth: VESSHitTarget.minimum, minHeight: VESSHitTarget.minimum, alignment: .trailing)
                 .contentShape(Rectangle())
                 .accessibilityLabel(item.name.isEmpty ? Text("Remove item") : Text("Remove \(item.name)"))
-                // The glyph lines up with the kcal; its 44 pt target runs into the padding.
-                .padding(.trailing, -VESSSpacing.sm)
             }
 
             let layout = isLarge
@@ -1075,13 +1075,16 @@ private struct EstimatedItemRow: View {
                 HStack(spacing: VESSSpacing.xs) {
                     VESSIconButton(systemImage: "minus", label: "Less", variant: .glass) { item.amount = PhotoEstimateRules.stepped(item.amount, by: -1) }
                         .disabled(item.amount <= EstimatedItem.step)
+                    // One line between − and +: it shrinks before it overflows
+                    // the card at accessibility sizes.
                     Text("\(VESSFormat.quantity(item.amount)) \(item.isMilliliters ? "ml" : "g")")
                         .vessTextStyle(.numberS)
                         .monospacedDigit()
                         .foregroundStyle(VESSColor.text)
                         .lineLimit(1)
-                        .fixedSize()
-                        .frame(minWidth: 64)
+                        .minimumScaleFactor(0.6)
+                        .frame(minWidth: 64, maxWidth: isLarge ? .infinity : nil)
+                        .layoutPriority(1)
                         .accessibilityLabel(Text("Amount \(VESSFormat.quantity(item.amount)) \(item.isMilliliters ? "millilitres" : "grams")"))
                     VESSIconButton(systemImage: "plus", label: "More", variant: .glass) { item.amount = PhotoEstimateRules.stepped(item.amount, by: 1) }
                 }
