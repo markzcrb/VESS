@@ -60,9 +60,27 @@ Chevrons (reference pass): full-width You stat cards carry a small grey chevron 
 
 Borders: **none by default, to be proven first.** Light card `#FFFFFF` on canvas `#F6F6F3` is a thin step, so Phase 1 contrast-checks borderless cards in both modes and keeps `vessElevation()` or a hairline where they fail. Dark canvas `#0B0C0D`, card `#16181A`, fill `#1E2123` (not pure black) already give three levels. Today almost every card has a 1 pt `divider` stroke; new components separate by tone (level 1 on 0). Rows: settings, navigation, value, toggle and selection rows outside Today are one card per row (`settings-rows.png`): no hairlines, 8 pt between cards, radius 26; data tables, timelines and Today stay hairline lists (see `04-rows.md`). `borderStrong` stays for selected states. Light mode keeps the soft `vessElevation()`; dark none.
 
-Glass: only the tab bar, the W01 dock (`VESSDockedBar`, `glassEffect`) and circular icon buttons that float over scrolling content. No gradient other than `insightBorder` (existing).
+Glass: only the tab bar, the W01 dock (`VESSDockedBar`, `glassEffect`) and circular icon buttons that float over scrolling content. No gradient other than `insightBorder` (existing), the brand mesh and the Wave 9 section gradients (below).
 
-Note: the `atmos*` tints (7 colours) put a blue-grey top gradient behind You and Coach in the captures. Decision for Mark: keep for metric detail screens only.
+Note: the `atmos*` tints (7 colours) put a blue-grey top gradient behind You and Coach in the captures. Decision for Mark: keep for metric detail screens only. *Superseded by Wave 9 below; `atmos*` removed.*
+
+**Section gradients (approved palette addition, Wave 9, 2026-12-31, Mark).** Every screen on `vessScreenBackground` draws a top band (480 pt from the top of the screen, faded out into `background` at the bottom and sides, no edge, no layout change), replacing the `atmos*` tints and any earlier gradient rule:
+
+| Section | Token | Light | Dark (55 %) | Peak α Light / Dark | Screens |
+|---|---|---|---|---|---|
+| sleep | `sectionSleep` | #7617F1 | #410D85 | 0.68 / 0.85 | Sleep |
+| heart | `sectionHeart` | #D11A1A | #730E0E | 0.75 / 0.85 | Heart |
+| stress | `sectionStress` | #192BD0 | #0E1872 | 0.62 / 0.85 | Stress |
+| steps | `sectionSteps` | #1FB028 | #116116 | 0.85 / 0.85 | Steps |
+| workout | `sectionWorkout` | #324F1C | #1C2B0F | 0.67 / 0.85 | Activity, workout detail, history, statistics, Add workout, strength stats and exercise detail |
+| hydration | `sectionHydration` | #03A6FF | #025B8C | 0.85 / 0.85 | Hydration, Hydration history |
+| caffeine | `sectionCaffeine` | #FFDB05 | #8C7803 | 0.85 / 0.85 | Caffeine |
+| alcohol | `sectionAlcohol` | #7E032E | #450219 | 0.57 / 0.85 | Alcohol |
+| sober | `sectionSober` | #B9FF85 | #668C49 | 0.85 / 0.80 | Sober |
+| cycle | `sectionCycle` | #FF226A | #8C133A | 0.85 / 0.85 | Cycle |
+| energy | `sectionEnergy` | #FF9605 | #8C5203 | 0.85 / 0.85 | Energy |
+
+Shape (`VESSSectionGradient`, drawn in code, not the PNGs): one round radial blob centred at 58 % across and 38 % down the band, with fine static grain (a seeded noise tile at about 10 %). Peak opacities keep `text` at 4.5:1 or more on the blob's centre in both modes (table in `VESSSectionGradient.peakOpacity`). Every other screen, Today and the tab roots included, gets the brand mesh in the top-band layout (`VESSBrandGradient(.screenTop)`), faded out the same way; a recipe with a hero photo keeps the plain canvas (`.plain`). Welcome, All set, the paywall hero and sign-in keep their own brand placements. Ring, bar and chart colours do not change: section hues are never data colours.
 
 ## 5. Colour roles
 
@@ -82,7 +100,7 @@ Proposed changes:
 2. **Done and records.** `activity` green marks completed sets and "NEW BEST" at once. Completed sets become neutral with a check; a new best keeps one green mark, an exception Mark must accept because CLAUDE.md limits metric hues to rings, bars, deltas and icons.
 3. No purple-to-blue gradients, glowing borders or neon shadows (none exist today).
 
-Remove after migration: `tintLink` (alias of `accentSoft`); unused `atmos*`.
+Remove after migration: `tintLink` (alias of `accentSoft`). (`atmos*` removed in Wave 9.)
 
 ## 6. Iconography
 
@@ -135,5 +153,5 @@ Short, specific, calm; no "Unlock", "Elevate", "Journey", "Seamless"; exclamatio
 1. Palette kept by decision, 18 Dec.
 2. Remove the 13 legacy type aliases now (Phase 1) or only as each screen is rebuilt.
 3. Cards without borders by default (recommended).
-4. Atmosphere tints for metric detail screens only.
+4. Atmosphere tints for metric detail screens only. (Superseded: section gradients, Wave 9.)
 5. Stat values in SF Pro Rounded heavy (Today's hero stays SF Pro bold, per the locked ring layout).
