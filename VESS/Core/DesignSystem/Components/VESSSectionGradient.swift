@@ -65,6 +65,9 @@ enum VESSSectionGradient {
     /// Rings: sleep, heart, alcohol, cycle in their own hue; stress and
     /// hydration water; steps and workout activity; caffeine carbs; sober
     /// statusOptimal; energy calories.
+    ///
+    /// Not safe on a section band in Light: `accent` (4.24–4.43:1) and
+    /// `tertiaryText` (about 3.7–4.0:1). Use `text` or `secondaryText` there.
     fileprivate func peakOpacity(_ scheme: ColorScheme) -> Double {
         switch (self, scheme) {
         case (.sleep, .light), (.stress, .light): 0.14
