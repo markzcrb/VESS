@@ -391,7 +391,9 @@ private struct VESSScreenAtmosphere: ViewModifier {
         content.background(alignment: .top) {
             ZStack(alignment: .top) {
                 VESSColor.background
-                VESSSectionGradientBand(gradient: gradient)
+                if gradient != .plain {
+                    VESSSectionGradientBand(gradient: gradient)
+                }
             }
             .ignoresSafeArea()
         }
