@@ -105,6 +105,9 @@ struct RecipeEditorView: View {
                 .vessSentenceCaseHeaders()
             }
             .scrollDismissesKeyboard(.interactively)
+            #if DEBUG
+            .defaultScrollAnchor(CaptureFlags.recipeEditorAnchor)
+            #endif
             // On the scroll view itself, so the header sees it scroll and gets
             // the bar material once content (Method, the card) goes under it.
             .vessSheetHeader(recipe == nil ? "New recipe" : "Edit recipe", leading: .close {

@@ -73,6 +73,15 @@ enum CaptureFlags {
     /// found, so its amount card shows. Nothing is added.
     static var picksIngredient: Bool { ProcessInfo.processInfo.arguments.contains("-capturePickIngredient") }
 
+    /// `-captureRecipeNew` with `-captureRecipeEditor`: the editor on a new,
+    /// empty recipe. Nothing is saved unless Save is tapped.
+    static var opensNewRecipe: Bool { ProcessInfo.processInfo.arguments.contains("-captureRecipeNew") }
+    /// `-captureRecipeEditorBottom`: the recipe editor opens scrolled to
+    /// its end (Method and the per-serving card).
+    static var recipeEditorAnchor: UnitPoint? {
+        ProcessInfo.processInfo.arguments.contains("-captureRecipeEditorBottom") ? .bottom : nil
+    }
+
     private static func value(after flag: String) -> String? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }

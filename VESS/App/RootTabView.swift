@@ -728,7 +728,9 @@ private struct CaptureRecipeEditor: View {
     @Environment(LocalStore.self) private var store
 
     var body: some View {
-        if let recipe = store.userRecipes.first {
+        if CaptureFlags.opensNewRecipe {
+            RecipeEditorView(recipe: nil)
+        } else if let recipe = store.userRecipes.first {
             RecipeEditorView(recipe: recipe)
         }
     }
