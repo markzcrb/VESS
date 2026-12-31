@@ -130,7 +130,7 @@ struct CoachView: View {
         // Messages fade out at the nav bar instead of running under COACH.
         .vessFadeUnderNavBar()
         .safeAreaInset(edge: .bottom, spacing: 0) { composer(isEmpty: messages.isEmpty) }
-        .vessScreenBackground(.fuel, clipsUnderBar: false)
+        .vessScreenBackground(clipsUnderBar: false)
         .vessDetailTitle("Coach")
         .vessHidesTabBar()
         .toolbar {

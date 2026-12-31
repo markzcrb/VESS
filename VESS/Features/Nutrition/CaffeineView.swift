@@ -55,7 +55,7 @@ struct CaffeineView: View {
             // Every section header bold and in sentence case.
             .vessSentenceCaseHeaders()
         }
-        .vessScreenBackground(.carbs)
+        .vessScreenBackground(.caffeine)
         .vessDetailTitle("Caffeine")
         .vessHidesTabBar()
         .vessErrorAlert(isPresented: $showError)

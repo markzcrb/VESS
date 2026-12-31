@@ -53,7 +53,7 @@ struct NutrientsView: View {
             .vessContentTop(VESSSpacing.md)
             .padding(.bottom, VESSSpacing.huge)
         }
-        .vessScreenBackground(nil)
+        .vessScreenBackground()
         .vessDetailTitle("Nutrients")
         .vessHidesTabBar()
         .fullScreenCover(isPresented: $showsPlus) { VESSPlusView() }

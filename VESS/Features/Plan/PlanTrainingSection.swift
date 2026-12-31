@@ -459,7 +459,7 @@ struct TrainingWeekEditor: View {
         TrainingDayCard(card: .init(date: day(4), title: "Easy walk", kind: .activity(minutes: 40), status: .planned))
     }
     .padding(VESSSpacing.screenInset)
-    .vessScreenBackground()
+    .vessScreenBackground(.workout)
     .preferredColorScheme(.dark)
 }
 #endif

@@ -141,17 +141,6 @@ enum VESSColor {
     /// stays for grid lines; on its own it all but vanishes in Light.)
     static let chartGoal = decorative
 
-    // MARK: Atmosphere
-    // Top-of-screen tint behind a metric's detail screen.
-
-    static let atmosNeutral = Color(.vessAtmosNeutral)
-    static let atmosEnergy = Color(.vessAtmosEnergy)
-    static let atmosWater = Color(.vessAtmosWater)
-    static let atmosActivity = Color(.vessAtmosActivity)
-    static let atmosProtein = Color(.vessAtmosProtein)
-    static let atmosCycle = Color(.vessAtmosCycle)
-    static let atmosAlcohol = Color(.vessAtmosAlcohol)
-
     // MARK: Section gradients (`VESSSectionGradient`)
     // An approved palette addition (Wave 9, 2026-12-31, Mark): the soft blob
     // at the top of a section's screens. Light is Mark's hue; Dark the same
@@ -227,7 +216,7 @@ enum VESSColor {
     )
 }
 
-/// Which metric a view is about. Drives its hue and screen atmosphere.
+/// Which metric a view is about. Drives its hue.
 enum VESSMetricKind {
     case fuel, energy, protein, carbs, fat, water, activity, cycle, sleep, heart, alcohol
     /// Sober (S01): the streak ring and calendar, in status/optimal.
@@ -247,18 +236,6 @@ enum VESSMetricKind {
         case .heart: VESSColor.heart
         case .alcohol: VESSColor.alcohol
         case .sober: VESSColor.statusOptimal
-        }
-    }
-
-    var atmosphere: Color {
-        switch self {
-        case .fuel, .carbs, .fat, .sleep, .heart, .sober: VESSColor.atmosNeutral
-        case .energy: VESSColor.atmosEnergy
-        case .protein: VESSColor.atmosProtein
-        case .water: VESSColor.atmosWater
-        case .activity: VESSColor.atmosActivity
-        case .cycle: VESSColor.atmosCycle
-        case .alcohol: VESSColor.atmosAlcohol
         }
     }
 }

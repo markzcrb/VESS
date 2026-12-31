@@ -71,7 +71,7 @@ struct HabitsView: View {
             .vessSentenceCaseHeaders()
         }
         .vessSwipeActionsGroup()
-        .vessScreenBackground(.fuel)
+        .vessScreenBackground()
         .vessDetailTitle("Habits")
         .vessHidesTabBar()
         .toolbar {

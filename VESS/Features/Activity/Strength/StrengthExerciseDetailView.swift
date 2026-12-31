@@ -289,7 +289,7 @@ private struct DetailChrome: ViewModifier {
             content
         } else {
             content
-                .vessScreenBackground(.activity, clipsUnderBar: false)
+                .vessScreenBackground(.workout, clipsUnderBar: false)
                 .vessScrollEdgeEffect(.soft, for: .top)
                 .vessHidesTabBar()
         }

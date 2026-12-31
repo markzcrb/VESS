@@ -266,18 +266,19 @@ extension View {
             }
     }
 
-    /// The screen background: the canvas, with a metric-tinted atmosphere
-    /// fading out over the top 440 pt. `nil` draws the plain canvas.
+    /// The screen background: the canvas, with the section's gradient
+    /// (`VESSSectionGradient`) fading out at the top; the brand band unless
+    /// the screen belongs to a section.
     ///
     /// Content is clipped at the top of the safe area, so text scrolled up
     /// never shows through behind the navigation bar's buttons; it still
-    /// runs under the tab bar, and the atmosphere runs under both bars.
+    /// runs under the tab bar, and the gradient runs under both bars.
     /// Pass `clipsUnderBar: false` to let content run under the bar and use
     /// the system's soft scroll-edge effect instead of a hard edge.
     ///
     /// Inside the Add sheet it draws nothing: the sheet has one background.
-    func vessScreenBackground(_ metric: VESSMetricKind? = .fuel, clipsUnderBar: Bool = true) -> some View {
-        modifier(VESSScreenBackground(metric: metric, clipsUnderBar: clipsUnderBar))
+    func vessScreenBackground(_ gradient: VESSSectionGradient = .brand, clipsUnderBar: Bool = true) -> some View {
+        modifier(VESSScreenBackground(gradient: gradient, clipsUnderBar: clipsUnderBar))
     }
 
     /// Content stops at the bottom of the nav bar and fades in over 24 pt
@@ -351,7 +352,7 @@ private struct TitleLargeContentViewer: ViewModifier {
 }
 
 private struct VESSScreenBackground: ViewModifier {
-    let metric: VESSMetricKind?
+    let gradient: VESSSectionGradient
     let clipsUnderBar: Bool
     @Environment(\.vessInAddSheet) private var inAddSheet
 
@@ -366,9 +367,9 @@ private struct VESSScreenBackground: ViewModifier {
                 .mask {
                     Rectangle().ignoresSafeArea(edges: .bottom)
                 }
-                .modifier(VESSScreenAtmosphere(metric: metric))
+                .modifier(VESSScreenAtmosphere(gradient: gradient))
         } else {
-            content.modifier(VESSScreenAtmosphere(metric: metric))
+            content.modifier(VESSScreenAtmosphere(gradient: gradient))
         }
     }
 }
@@ -382,22 +383,15 @@ private struct VESSContentTop: ViewModifier {
     }
 }
 
-/// The canvas with a metric-tinted atmosphere over the top 440 pt.
+/// The canvas with the section's gradient at the top.
 private struct VESSScreenAtmosphere: ViewModifier {
-    let metric: VESSMetricKind?
+    let gradient: VESSSectionGradient
 
     func body(content: Content) -> some View {
         content.background(alignment: .top) {
             ZStack(alignment: .top) {
                 VESSColor.background
-                if let metric {
-                    LinearGradient(
-                        colors: [metric.atmosphere, metric.atmosphere.opacity(0)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .frame(height: 440)
-                }
+                VESSSectionGradientBand(gradient: gradient)
             }
             .ignoresSafeArea()
         }

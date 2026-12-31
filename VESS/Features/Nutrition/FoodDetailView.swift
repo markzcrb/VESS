@@ -63,7 +63,7 @@ struct FoodDetailView: View {
             .padding(.bottom, VESSSpacing.xl)
         }
         .scrollDismissesKeyboard(.interactively)
-        .vessScreenBackground(.energy)
+        .vessScreenBackground()
         .vessBottomAction(background: VESSColor.background) { addBar }
         .vessDetailTitle("Food")
         .vessHeaderAccessory { favoriteButton }

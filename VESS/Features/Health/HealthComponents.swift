@@ -165,7 +165,7 @@ struct HealthInfoSheet: View {
 /// The scroll page H01–H03 use: hero ring first, then sections.
 struct HealthPage<Content: View>: View {
     let title: LocalizedStringResource
-    let metric: VESSMetricKind
+    let gradient: VESSSectionGradient
     let infoLabel: LocalizedStringResource
     let info: HealthInfoSheet
     /// Section headers in sentence case (the card-row header); opt-in.
@@ -186,7 +186,7 @@ struct HealthPage<Content: View>: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
         }
-        .vessScreenBackground(metric)
+        .vessScreenBackground(gradient)
         .vessDetailTitle(title)
         .vessHidesTabBar()
         .toolbar {

@@ -102,7 +102,7 @@ struct ProfileView: View {
                 #endif
                 // Back from a pushed screen keeps the list where it was.
                 .vessStableBottomInset()
-                .vessScreenBackground(nil, clipsUnderBar: false)
+                .vessScreenBackground(clipsUnderBar: false)
                 .vessScrollsToTopOnReselect()
                 .vessTabBarFade()
                 // The centred YOU title appears once the profile row has
@@ -605,7 +605,7 @@ struct ProfilePage<Content: View>: View {
         }
         // A plain canvas on all of You's pages; the metric tint stays only
         // on metric detail screens.
-        .vessScreenBackground(nil)
+        .vessScreenBackground()
         .vessDetailTitle(title)
         .vessHidesTabBar()
     }

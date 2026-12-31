@@ -113,7 +113,7 @@ struct RecipeEditorView: View {
             .vessSheetHeader(recipe == nil ? "New recipe" : "Edit recipe", leading: .close {
                 if hasChanges { confirmsDiscard = true } else { dismiss() }
             })
-            .vessScreenBackground(nil, clipsUnderBar: false)
+            .vessScreenBackground(clipsUnderBar: false)
             .vessSwipeActionsGroup()
             // Above Save: a removed ingredient can be put back for 4 s.
             .vessFoodUndoToast()

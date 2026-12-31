@@ -697,7 +697,7 @@ struct RecipeNutritionFactsView: View {
             .vessContentTop(VESSSpacing.md)
             .padding(.bottom, VESSSpacing.huge)
         }
-        .vessScreenBackground(nil)
+        .vessScreenBackground()
         .vessDetailTitle("Nutrition facts")
         .vessHidesTabBar()
     }

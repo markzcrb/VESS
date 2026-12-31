@@ -36,7 +36,7 @@ struct StepsDetailView: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
         }
-        .vessScreenBackground(.activity)
+        .vessScreenBackground(.steps)
         .vessDetailTitle("Steps")
         .vessHidesTabBar()
     }
@@ -206,7 +206,7 @@ struct WorkoutDetailView: View {
                 Color.clear
             }
         }
-        .vessScreenBackground(.activity)
+        .vessScreenBackground(.workout)
         .vessDetailTitle("Workout")
         .vessHidesTabBar()
         .vessErrorAlert(isPresented: $showError)
@@ -342,7 +342,7 @@ struct ActivityHistoryView: View {
             .padding(.bottom, VESSSpacing.huge)
         }
         .vessSwipeActionsGroup()
-        .vessScreenBackground(.activity)
+        .vessScreenBackground(.workout)
         .vessDetailTitle("History")
         .vessHidesTabBar()
     }
@@ -468,7 +468,7 @@ struct ActivityStatisticsView: View {
             .padding(.top, VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.huge)
         }
-        .vessScreenBackground(.activity)
+        .vessScreenBackground(.workout)
         .vessDetailTitle("Statistics")
         .vessHidesTabBar()
     }

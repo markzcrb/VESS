@@ -28,7 +28,7 @@ struct MacrosDetailView: View {
                 content(profile: profile, now: AppClock.now)
             }
         }
-        .vessScreenBackground(.protein)
+        .vessScreenBackground()
         .vessDetailTitle("Macros")
         .vessHidesTabBar()
         .toolbar {

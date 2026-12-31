@@ -196,7 +196,7 @@ struct TodayView: View {
         // the content), so Meals and Hydration are in frame. For captures.
         .defaultScrollAnchor(Self.captureScrollAnchor, for: .initialOffset)
         #endif
-        .vessScreenBackground(.fuel)
+        .vessScreenBackground()
         // Pull down to read Apple Health again.
         .refreshable { await health.refresh(stepsTarget: profile.dailyStepsTarget) }
         .vessScrollsToTopOnReselect()

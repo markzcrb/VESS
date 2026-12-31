@@ -88,7 +88,7 @@ struct HydrationView: View {
             .defaultScrollAnchor(SwipeDemo.isOn ? UnitPoint(x: 0.5, y: 0.62) : nil, for: .initialOffset)
             #endif
             .vessSwipeActionsGroup()
-            .vessScreenBackground(.water)
+            .vessScreenBackground(.hydration)
             .vessDetailTitle("Hydration")
             .vessHidesTabBar()
             .sheet(item: $editing) { log in EditDrinkSheet(log: log, day: now) }
@@ -404,7 +404,7 @@ struct HydrationHistoryView: View {
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.bottom, VESSSpacing.huge)
         }
-        .vessScreenBackground(.water)
+        .vessScreenBackground(.hydration)
         .vessDetailTitle("History")
         .vessHidesTabBar()
     }

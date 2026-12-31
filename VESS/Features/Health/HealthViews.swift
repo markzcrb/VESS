@@ -96,7 +96,7 @@ struct HealthHubView: View {
             .padding(.bottom, VESSSpacing.huge)
             .vessSentenceCaseHeaders()
         }
-        .vessScreenBackground(.fuel)
+        .vessScreenBackground()
         .vessDetailTitle("Health")
         .vessHidesTabBar()
     }
@@ -176,7 +176,7 @@ struct SleepView: View {
         let night = readings?.lastNight
 
         HealthPage(
-            title: "Sleep", metric: .sleep, infoLabel: "About sleep",
+            title: "Sleep", gradient: .sleep, infoLabel: "About sleep",
             info: HealthInfoSheet(title: "How Sleep is read", notes: [
                 "Last night is your main sleep that ended between 03:00 and 14:00 today. Naps don't count.",
                 "When your Apple Watch and another app both recorded the same time, the Watch is used.",
@@ -367,7 +367,7 @@ struct HeartView: View {
         let readings = snapshot.map { HealthReadings(snapshot: $0, now: now, calendar: calendar) }
 
         HealthPage(
-            title: "Heart", metric: .heart, infoLabel: "About heart",
+            title: "Heart", gradient: .heart, infoLabel: "About heart",
             info: HealthInfoSheet(title: "How Heart is read", notes: [
                 "The ring shows where today's resting heart rate sits within your usual range: the middle 80\u{00A0}% of your last 30 days. It isn't a score.",
                 "Heart rate variability is the overnight value Apple Watch records, compared with your 30-day average.",
@@ -527,7 +527,7 @@ struct StressView: View {
         let readings = snapshot.map { HealthReadings(snapshot: $0, now: now, calendar: calendar) }
 
         HealthPage(
-            title: "Stress", metric: .water, infoLabel: "About this estimate",
+            title: "Stress", gradient: .stress, infoLabel: "About this estimate",
             info: HealthInfoSheet(title: "How the estimate works", notes: [
                 "Your baseline is the middle value of 28 days of overnight HRV and resting heart rate. It needs 14 days before there's an estimate.",
                 "Elevated: HRV at least 15\u{00A0}% below your baseline and resting heart rate at least 5\u{00A0}% above. High: at least 30\u{00A0}% and 10\u{00A0}%.",

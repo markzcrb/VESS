@@ -42,7 +42,7 @@ struct ActivityView: View {
             .vessSentenceCaseHeaders()
         }
         .vessSwipeActionsGroup()
-        .vessScreenBackground(.activity)
+        .vessScreenBackground(.workout)
         .vessDetailTitle("Activity")
         .vessHidesTabBar()
         .toolbar {

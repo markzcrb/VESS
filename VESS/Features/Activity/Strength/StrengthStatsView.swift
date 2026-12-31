@@ -65,7 +65,7 @@ struct StrengthStatsView: View {
         }
         #endif
         }
-        .vessScreenBackground(.activity, clipsUnderBar: false)
+        .vessScreenBackground(.workout, clipsUnderBar: false)
         .vessScrollEdgeEffect(.soft, for: .top)
         .vessDetailTitle("Strength")
         .vessHidesTabBar()

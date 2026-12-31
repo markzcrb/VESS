@@ -115,7 +115,7 @@ struct DesignSystemGallery: View {
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.bottom, 140)
             }
-            .vessScreenBackground(.fuel)
+            .vessScreenBackground()
             .vessDetailTitle("Design system", subtitle: page.map { Text(verbatim: "Page \($0 + 1) of \(Self.pageCount)") }
                 ?? Text("Tokens and components"))
         }

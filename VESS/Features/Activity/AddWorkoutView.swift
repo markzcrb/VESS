@@ -69,7 +69,7 @@ struct AddWorkoutView: View {
             .vessContentTop(VESSSpacing.xs)
             .padding(.bottom, VESSSpacing.xl)
         }
-        .vessScreenBackground(.activity)
+        .vessScreenBackground(.workout)
         .vessStandaloneTitle("Add workout", embedded: embedded)
         .vessBottomAction(background: VESSColor.background) {
             VStack(alignment: .leading, spacing: VESSSpacing.sm) {
