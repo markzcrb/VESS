@@ -57,10 +57,11 @@ struct PantryView: View {
         // `-capturePantry bottom|confirm|undo`: the end of the list with
         // Remove all, its confirmation, or its Undo (after the splash, as
         // the toast lasts 4 s), for captures. `-captureReceiptReview`
-        // opens Scan receipt's review with the mock's items.
+        // opens Scan receipt's review with the mock's items;
+        // `-captureReceiptCamera mock|denied` its camera.
         .defaultScrollAnchor(Self.captureMode == "bottom" ? .bottom : nil)
         .task {
-            if ProcessInfo.processInfo.arguments.contains("-captureReceiptReview") {
+            if ProcessInfo.processInfo.arguments.contains("-captureReceiptReview") || ReceiptCameraView.captureMode != nil {
                 try? await Task.sleep(for: .seconds(5))
                 showReceipt = true
                 return

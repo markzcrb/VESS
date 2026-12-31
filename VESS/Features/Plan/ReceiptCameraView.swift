@@ -43,6 +43,9 @@ struct ReceiptCameraView: View {
         .statusBarHidden()
         .onAppear { camera.switchMode("receipt", barcode: false) }
         .task(id: scenePhase == .active) {
+            #if DEBUG
+            if Self.captureMode != nil { return }
+            #endif
             if scenePhase == .active { await camera.acquire() } else { camera.release() }
         }
         .onDisappear { camera.release() }
@@ -85,7 +88,16 @@ struct ReceiptCameraView: View {
 
     // MARK: Camera
 
-    private var state: PhotoCameraController.State { camera.state }
+    private var state: PhotoCameraController.State {
+        #if DEBUG
+        switch Self.captureMode {
+        case "mock": return .running
+        case "denied": return .denied
+        default: break
+        }
+        #endif
+        return camera.state
+    }
 
     private var isLive: Bool { state == .running || state == .idle }
 
@@ -98,6 +110,9 @@ struct ReceiptCameraView: View {
             case .running, .idle:
                 // Black until the first frame, then the preview fades in.
                 Color.black
+                #if DEBUG
+                if Self.captureMode == "mock" { MockReceiptFeed() }
+                #endif
                 CameraPreview(camera: camera)
                     .opacity(camera.hasFrame ? 1 : 0)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: camera.hasFrame)
@@ -212,6 +227,9 @@ struct ReceiptCameraView: View {
         guard canShoot else { return }
         isTaking = true
         haptics.play(.selection)
+        #if DEBUG
+        if Self.captureMode == "mock" { return finish(Self.mockPhoto()) }
+        #endif
         Task { finish(await camera.capture()) }
     }
 
@@ -224,6 +242,49 @@ struct ReceiptCameraView: View {
 }
 
 #if DEBUG
+extension ReceiptCameraView {
+    /// `-captureReceiptCamera mock|denied` (Pantry opens Scan receipt; with
+    /// `-aiMock -aiConsentGranted` it goes straight to the camera): the
+    /// Simulator has no camera, so `mock` shows a stand-in feed and its
+    /// shutter sends a blank photo; `denied` shows camera access off.
+    /// DEBUG only.
+    static var captureMode: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-captureReceiptCamera"), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
+
+    static func mockPhoto() -> Data? {
+        UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        }
+        .jpegData(compressionQuality: 0.8)
+    }
+}
+
+/// A stand-in camera feed for captures: a paper slip with printed lines
+/// on a dim counter. DEBUG only.
+private struct MockReceiptFeed: View {
+    var body: some View {
+        ZStack {
+            Color.white.opacity(0.12)
+            VStack(alignment: .leading, spacing: VESSSpacing.sm) {
+                ForEach(0..<14, id: \.self) { line in
+                    Capsule()
+                        .fill(Color.black.opacity(0.35))
+                        .frame(width: line % 3 == 0 ? 70 : 120, height: 5)
+                }
+            }
+            .padding(VESSSpacing.lg)
+            .frame(width: 170, height: 330, alignment: .topLeading)
+            .background(Color.white.opacity(0.88))
+            .rotationEffect(.degrees(-3))
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 #Preview("Receipt camera") {
     ReceiptCameraView(quota: "Uses 1 photo estimate · 9 left today · resets 1:00") { _ in }
         .preferredColorScheme(.dark)
