@@ -113,52 +113,28 @@ struct AIChefContent: View {
 
     // MARK: Parts
 
-    /// "USE SOON · 3" with each item and when it's due.
+    /// Use soon: a sentence-case header with a "Pantry ›" link, then one
+    /// card row per item with its day as a small tag ("Tomorrow").
     private func useSoonCard(_ items: [InventoryItem], now: Date) -> some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-            // Side by side, or the link under the label at large text sizes.
-            ViewThatFits(in: .horizontal) {
-                HStack { useSoonLabel(items.count); Spacer(); pantryLink }
-                VStack(alignment: .leading, spacing: 0) { useSoonLabel(items.count); pantryLink }
+        VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
+            VESSSectionHeader(title: "Use soon") {
+                NavigationLink { PantryView() } label: {
+                    VESSHeaderActionLabel(title: "Pantry")
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("chef.pantry")
             }
-            VESSChipFlow(spacing: VESSSpacing.xs) {
+            VESSRowGroup {
                 ForEach(items, id: \.id) { item in
-                    VESSTag(text: Text("\(item.name) · \(Self.when(item, now: now, calendar: calendar))"), tone: .accent)
+                    VESSRow(
+                        title: Text(item.name),
+                        tag: item.expirationStatus(now: now, calendar: calendar).relativeText.map { VESSTag(text: $0, tone: .accent) }
+                    ) { EmptyView() }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
-        .padding(VESSSpacing.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous).strokeBorder(VESSColor.divider))
-    }
-
-    private func useSoonLabel(_ count: Int) -> some View {
-        Text("Use soon · \(count)")
-            .vessTextStyle(.labelCaps)
-            .foregroundStyle(VESSColor.secondaryText)
-            .fixedSize()
-    }
-
-    private var pantryLink: some View {
-        NavigationLink { PantryView() } label: {
-            Text("Pantry")
-                .vessTextStyle(.labelCapsLink)
-                .foregroundStyle(VESSColor.accent)
-                .fixedSize()
-                .frame(minHeight: VESSHitTarget.minimum)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// "tomorrow", "Thu", "today".
-    static func when(_ item: InventoryItem, now: Date, calendar: Calendar) -> String {
-        switch item.expirationStatus(now: now, calendar: calendar) {
-        case .today: String(localized: "today")
-        case .tomorrow: String(localized: "tomorrow")
-        default: item.expirationDate?.formatted(.dateTime.weekday(.abbreviated)) ?? ""
-        }
+        .vessRowStyle(.cards)
     }
 
     private func filterChips(meal: MealType) -> some View {
