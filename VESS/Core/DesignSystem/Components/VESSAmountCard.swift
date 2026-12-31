@@ -8,7 +8,9 @@ import SwiftUI
 /// The choices wrap (`VESSChipFlow`) and stack one per line at
 /// accessibility sizes. The card is a card row's surface
 /// (`vessRowCardBackground`): `card` tone, or `fill` on a card surface.
-/// Callers keep their own haptics and accessibility on the amount.
+/// Callers keep their own haptics and accessibility on the amount. The
+/// choices and the footer drop out when empty; footer lines stack
+/// `xxs` apart.
 struct VESSAmountCard<Choices: View, Amount: View, Footer: View>: View {
     var title: Text?
     var decreaseLabel: LocalizedStringResource = "Less"
@@ -31,14 +33,20 @@ struct VESSAmountCard<Choices: View, Amount: View, Footer: View>: View {
                     .foregroundStyle(VESSColor.tertiaryText)
                     .lineLimit(2)
             }
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: VESSSpacing.xs) { choices }
-                } else {
-                    VESSChipFlow { choices }
+            // Each section only when it has content, so an empty one leaves
+            // no gap in the card's spacing.
+            Group(subviews: choices) { chips in
+                if !chips.isEmpty {
+                    Group {
+                        if dynamicTypeSize.isAccessibilitySize {
+                            VStack(alignment: .leading, spacing: VESSSpacing.xs) { chips }
+                        } else {
+                            VESSChipFlow { chips }
+                        }
+                    }
+                    .accessibilityElement(children: .contain)
                 }
             }
-            .accessibilityElement(children: .contain)
 
             HStack(spacing: VESSSpacing.md) {
                 VESSIconButton(systemImage: "minus", label: decreaseLabel, variant: .glass, action: decrease)
@@ -50,10 +58,14 @@ struct VESSAmountCard<Choices: View, Amount: View, Footer: View>: View {
                     .disabled(!canIncrease)
             }
 
-            footer
-                .vessTextStyle(.bodyS)
-                .foregroundStyle(VESSColor.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
+            Group(subviews: footer) { lines in
+                if !lines.isEmpty {
+                    VStack(alignment: .leading, spacing: VESSSpacing.xxs) { lines }
+                        .vessTextStyle(.bodyS)
+                        .foregroundStyle(VESSColor.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(VESSSpacing.lg)

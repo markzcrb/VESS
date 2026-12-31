@@ -204,16 +204,15 @@ struct FoodDetailView: View {
                         .foregroundStyle(VESSColor.secondaryText)
                 }
             } footer: {
-                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                    if let portion, !portion.option.isBaseUnit {
-                        Text(portion.text(unit: food.servingUnit))
-                            .vessTextStyle(.caption)
-                            .foregroundStyle(VESSColor.tertiaryText)
-                    }
-                    if portion != nil, [CoreNutrient.calories, .protein, .carbohydrates, .fat].allSatisfy(nutrition.isReported) {
-                        Text("\(VESSFormat.calories(nutrition.calories))\u{00A0}kcal · \(VESSFormat.grams(nutrition.proteinGrams))\u{00A0}g protein · \(VESSFormat.grams(nutrition.carbohydrateGrams))\u{00A0}g carbs · \(VESSFormat.grams(nutrition.fatGrams))\u{00A0}g fat")
-                            .vessNumericText(value: nutrition.calories)
-                    }
+                // Lines only when they apply; with none the card has no footer gap.
+                if let portion, !portion.option.isBaseUnit {
+                    Text(portion.text(unit: food.servingUnit))
+                        .vessTextStyle(.caption)
+                        .foregroundStyle(VESSColor.tertiaryText)
+                }
+                if portion != nil, [CoreNutrient.calories, .protein, .carbohydrates, .fat].allSatisfy(nutrition.isReported) {
+                    Text("\(VESSFormat.calories(nutrition.calories))\u{00A0}kcal · \(VESSFormat.grams(nutrition.proteinGrams))\u{00A0}g protein · \(VESSFormat.grams(nutrition.carbohydrateGrams))\u{00A0}g carbs · \(VESSFormat.grams(nutrition.fatGrams))\u{00A0}g fat")
+                        .vessNumericText(value: nutrition.calories)
                 }
             }
             .vessHaptic(.selection, trigger: amountSteps)
