@@ -2,8 +2,9 @@ import SwiftUI
 
 /// The brand's coral and cyan field (`gradient.png`): a saturated
 /// salmon-coral blob and a strong cyan blob, blending through grey, on an
-/// icy field. A colour exception, used only behind onboarding welcome and
-/// All set, the paywall hero and the sign-in sheet. Static (nothing moves,
+/// icy field. A colour exception, used behind onboarding welcome and
+/// All set, the paywall hero and the sign-in sheet, and (Wave 9) faded out
+/// at the top of every screen without a section hue. Static (nothing moves,
 /// so nothing to stop under Reduce Motion) and without grain. Decorative:
 /// hidden from VoiceOver.
 ///
@@ -69,13 +70,17 @@ struct VESSBrandGradient: View {
         /// is, which keeps 4.5:1 on them too; the field starts before the
         /// secondary line under the title.
         case topBand
+        /// The top of every ordinary screen (`vessScreenBackground(.brand)`):
+        /// the top band's layout filling the frame, with no field below;
+        /// `VESSSectionGradient` fades it out into the canvas.
+        case screenTop
 
         /// The height of a fixed band at the top that holds the blobs, or
         /// `nil` when they're placed in the whole frame.
         fileprivate var band: CGFloat? {
             switch self {
             case .topBand: VESSGradientBand.height
-            case .welcome, .hero, .allSet: nil
+            case .welcome, .hero, .allSet, .screenTop: nil
             }
         }
 
@@ -104,7 +109,7 @@ struct VESSBrandGradient: View {
                     .ice, .ice, .ice, .ice, .ice,
                     .ice, .ice, .ice, .ice, .ice,
                 ])
-            case .topBand:
+            case .topBand, .screenTop:
                 Layout(columns: [0, 0.3, 0.72, 1], rows: [0, 0.4, 1], tones: [
                     .coral, .coral, .cyan, .cyan,
                     .mist, .coral, .cyan, .cyan,

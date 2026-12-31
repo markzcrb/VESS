@@ -152,6 +152,24 @@ enum VESSColor {
     static let atmosCycle = Color(.vessAtmosCycle)
     static let atmosAlcohol = Color(.vessAtmosAlcohol)
 
+    // MARK: Section gradients (`VESSSectionGradient`)
+    // An approved palette addition (Wave 9, 2026-12-31, Mark): the soft blob
+    // at the top of a section's screens. Light is Mark's hue; Dark the same
+    // hue at 55 % brightness. Never on rings, bars or charts: those keep the
+    // metric hues.
+
+    static let sectionSleep = Color(.vessSectionSleep)
+    static let sectionHeart = Color(.vessSectionHeart)
+    static let sectionStress = Color(.vessSectionStress)
+    static let sectionSteps = Color(.vessSectionSteps)
+    static let sectionWorkout = Color(.vessSectionWorkout)
+    static let sectionHydration = Color(.vessSectionHydration)
+    static let sectionCaffeine = Color(.vessSectionCaffeine)
+    static let sectionAlcohol = Color(.vessSectionAlcohol)
+    static let sectionSober = Color(.vessSectionSober)
+    static let sectionCycle = Color(.vessSectionCycle)
+    static let sectionEnergy = Color(.vessSectionEnergy)
+
     // MARK: Brand mesh (`VESSBrandGradient`)
     // A colour exception Mark asked for (polish round, item 12): only behind
     // onboarding welcome and All set, the paywall hero and the sign-in
