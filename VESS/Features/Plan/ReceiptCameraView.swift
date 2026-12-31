@@ -1,0 +1,197 @@
+import PhotosUI
+import SwiftUI
+
+/// Pantry › Scan receipt's camera (Wave 8): full screen, in the barcode
+/// scanner's language: ✕ top left, a title, the live camera in a rounded
+/// card with a tall receipt-shaped guide, the short tip and the day's
+/// estimates, then the photo library, the shutter and an empty slot that
+/// keeps the shutter centred. Uses the app's one camera
+/// (`PhotoCameraController`). A taken or picked photo goes to `onPhoto`
+/// (`nil`: it couldn't be read) and nothing else keeps it.
+struct ReceiptCameraView: View {
+    /// "Uses 1 photo estimate · 9 left today · resets 1:00".
+    let quota: String
+    let onPhoto: (Data?) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.vessHaptics) private var haptics
+
+    @State private var camera = PhotoCameraController.shared
+    @State private var pickerItem: PhotosPickerItem?
+    /// Set by the shutter or a pick, so a second tap can't send twice.
+    @State private var isTaking = false
+
+    /// The preview's height at accessibility sizes, where the page scrolls.
+    private static let accessibilityPreviewHeight: CGFloat = 360
+    /// Width over height of the guide: a long till receipt.
+    private static let guideAspectRatio: CGFloat = 0.5
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                ScrollView { page(previewHeight: Self.accessibilityPreviewHeight) }
+            } else {
+                page(previewHeight: nil)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .vessScreenBackground()
+        .statusBarHidden()
+        .onAppear { camera.switchMode("receipt", barcode: false) }
+        .task(id: scenePhase == .active) {
+            if scenePhase == .active { await camera.acquire() } else { camera.release() }
+        }
+        .onDisappear { camera.release() }
+        .onChange(of: pickerItem) { _, item in
+            guard let item else { return }
+            Task {
+                let data = try? await item.loadTransferable(type: Data.self)
+                pickerItem = nil
+                finish(data)
+            }
+        }
+    }
+
+    private func page(previewHeight: CGFloat?) -> some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.lg) {
+            VESSSheetCloseButton { dismiss() }
+                .accessibilityIdentifier("receiptCamera.close")
+            Text(title)
+                .vessTextStyle(.editorialL)
+                .foregroundStyle(VESSColor.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            preview
+                .frame(maxWidth: .infinity, minHeight: previewHeight, maxHeight: previewHeight ?? .infinity)
+            notes
+            controls
+        }
+        .padding(.horizontal, VESSSpacing.screenInset)
+        .padding(.top, VESSSpacing.xs)
+        .padding(.bottom, VESSSpacing.md)
+    }
+
+    private var title: LocalizedStringResource {
+        "Fit the whole receipt in the frame"
+    }
+
+    // MARK: Camera
+
+    private var state: PhotoCameraController.State { camera.state }
+
+    private var isLive: Bool { state == .running || state == .idle }
+
+    /// The camera inside a rounded card, the guide on top.
+    private var preview: some View {
+        let shape = RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous)
+        return ZStack {
+            shape.fill(VESSColor.card)
+            switch state {
+            case .running, .idle:
+                // Black until the first frame, then the preview fades in.
+                Color.black
+                CameraPreview(camera: camera)
+                    .opacity(camera.hasFrame ? 1 : 0)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: camera.hasFrame)
+                guide
+            case .interrupted:
+                Color.black
+                Text("The camera is in use by another app or a call. It comes back when that ends.")
+                    .vessTextStyle(.bodyS)
+                    .foregroundStyle(VESSColor.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, VESSSpacing.lg)
+                    .environment(\.colorScheme, .dark)
+            case .unavailable, .denied:
+                Image(systemName: "camera")
+                    .font(.largeTitle)
+                    .foregroundStyle(VESSColor.decorative)
+                    .accessibilityHidden(true)
+            }
+        }
+        .clipShape(shape)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Camera preview")
+    }
+
+    /// A tall receipt shape in the middle of the frame, in light ink over
+    /// the feed in either appearance. Still: nothing moves.
+    private var guide: some View {
+        RoundedRectangle(cornerRadius: VESSRadius.thumbnail, style: .continuous)
+            .strokeBorder(VESSColor.text, lineWidth: 1.5)
+            .aspectRatio(Self.guideAspectRatio, contentMode: .fit)
+            .padding(VESSSpacing.xl)
+            .environment(\.colorScheme, .dark)
+            .accessibilityHidden(true)
+    }
+
+    // MARK: Notes and controls
+
+    private var notes: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            Text("Cover or crop out card numbers and loyalty codes first; only the product lines are needed.")
+                .vessTextStyle(.bodyS)
+                .foregroundStyle(VESSColor.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("receipt.cropTip")
+            Text(quota)
+                .vessTextStyle(.bodyS)
+                .foregroundStyle(VESSColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("receipt.quota")
+        }
+    }
+
+    private var canShoot: Bool { state == .running && !isTaking }
+
+    private var controls: some View {
+        HStack {
+            PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
+                VESSCameraSideButton(title: "Choose photo", systemImage: "photo.on.rectangle")
+            }
+            .disabled(isTaking)
+            .accessibilityLabel("Choose photo")
+            .accessibilityIdentifier("receipt.library")
+            Spacer()
+            Button(action: shoot) { VESSCameraShutter() }
+                .buttonStyle(.plain)
+                .disabled(!canShoot)
+                .opacity(canShoot ? 1 : 0.4)
+                .accessibilityLabel("Take photo")
+                .accessibilityIdentifier("receipt.shutter")
+            Spacer()
+            // Keeps the shutter centred.
+            Color.clear.frame(width: VESSSize.addButton, height: VESSSize.addButton)
+                .accessibilityHidden(true)
+        }
+        // The symbols stop growing so they stay inside their circles.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    // MARK: Actions
+
+    private func shoot() {
+        guard canShoot else { return }
+        isTaking = true
+        haptics.play(.selection)
+        Task { finish(await camera.capture()) }
+    }
+
+    /// The camera stops and the photo goes back; the caller closes this.
+    private func finish(_ data: Data?) {
+        isTaking = true
+        camera.release()
+        onPhoto(data)
+    }
+}
+
+#if DEBUG
+#Preview("Receipt camera") {
+    ReceiptCameraView(quota: "Uses 1 photo estimate · 9 left today · resets 1:00") { _ in }
+        .preferredColorScheme(.dark)
+}
+#endif

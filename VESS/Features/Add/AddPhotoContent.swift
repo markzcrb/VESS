@@ -451,12 +451,7 @@ struct AddPhotoContent: View {
     private var controls: some View {
         HStack {
             PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
-                Label("Photos", systemImage: "photo.on.rectangle")
-                    .labelStyle(.iconOnly)
-                    .font(.title3)
-                    .foregroundStyle(VESSColor.text)
-                    .frame(width: VESSSize.addButton, height: VESSSize.addButton)
-                    .background(VESSColor.fill, in: Circle())
+                VESSCameraSideButton(title: "Photos", systemImage: "photo.on.rectangle")
             }
             .disabled(isOutOfEstimates)
             .opacity(isOutOfEstimates ? 0.4 : 1)
@@ -464,12 +459,7 @@ struct AddPhotoContent: View {
             .accessibilityIdentifier("photo.pick")
             Spacer()
             // Barcode mode reads on its own: no shutter (its space stays).
-            Button(action: shoot) {
-                Circle()
-                    .fill(VESSColor.accentFill)
-                    .frame(width: 72, height: 72)
-                    .overlay(Circle().strokeBorder(VESSColor.borderStrong, lineWidth: 4).padding(-6))
-            }
+            Button(action: shoot) { VESSCameraShutter() }
             .buttonStyle(.plain)
             .disabled(!canShoot || isOutOfEstimates || mode == .barcode)
             .opacity(mode == .barcode ? 0 : (canShoot && !isOutOfEstimates ? 1 : 0.4))

@@ -65,6 +65,8 @@ enum VESSSize {
     /// The monogram in an empty state (Coach).
     static let emptyStateMark: CGFloat = 48
     static let addButton: CGFloat = 62
+    /// The camera's round shutter, inside its ring (`VESSCameraShutter`).
+    static let cameraShutter: CGFloat = 72
     static let rowIcon: CGFloat = 20
     /// The rounded-square tile before a meal on Today, and its symbol.
     static let mealTile: CGFloat = 44
