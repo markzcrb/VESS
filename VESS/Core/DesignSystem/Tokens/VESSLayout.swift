@@ -333,12 +333,6 @@ enum VESSMotion {
     static let press = Animation.spring(response: 0.22, dampingFraction: 0.75)
     static let pressedScale: CGFloat = 0.97
     static let pressedOpacity: Double = 0.7
-    /// The switch (`VESSToggleStyle`): while pressed the knob stretches to
-    /// `toggleKnobStretch` of its width toward where it will go (on `press`),
-    /// then slides and settles on `toggleSettle`, a slight overshoot.
-    /// Reduce Motion: no stretch, no slide.
-    static let toggleKnobStretch: CGFloat = 1.25
-    static let toggleSettle = Animation.spring(response: 0.35, dampingFraction: 0.68)
     /// Plan's selected-day marker sliding to a newly picked day.
     static let planDaySlide = Animation.spring(response: 0.38, dampingFraction: 0.8)
     /// A Plan calendar page (week or month) sliding in, and a dragged page
