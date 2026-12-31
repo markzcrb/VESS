@@ -445,14 +445,7 @@ private struct ReceiptScanFlow: ViewModifier {
         isChecking = true
         defer { isChecking = false }
         guard account.isSignedIn else { showSignIn = true; return }
-        if remainingToday == nil {
-            await withTaskGroup(of: Void.self) { group in
-                group.addTask { await loadRemaining() }
-                group.addTask { try? await Task.sleep(for: Self.quotaWait) }
-                await group.next()
-                group.cancelAll()
-            }
-        }
+        if remainingToday == nil { await loadRemaining(within: Self.quotaWait) }
         if remainingToday == 0 {
             request = Request(start: .outOfEstimates)
             return
@@ -479,11 +472,39 @@ private struct ReceiptScanFlow: ViewModifier {
         showCamera = true
     }
 
+    /// Waits for the count at most `limit`: whichever comes first, the
+    /// answer or the time. A slower answer still lands later (the camera's
+    /// line shows it).
+    private func loadRemaining(within limit: Duration) async {
+        let gate = ResumeOnce()
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            gate.continuation = continuation
+            Task {
+                await loadRemaining()
+                gate.resume()
+            }
+            Task {
+                try? await Task.sleep(for: limit)
+                gate.resume()
+            }
+        }
+    }
+
     private func loadRemaining() async {
         guard account.isSignedIn, remainingToday == nil else { return }
         guard let left = await ReceiptQuota.load(account: account, planStore: planStore) else { return }
         remaining = left
         remainingDay = CoachView.serverDay(AppClock.now)
+    }
+}
+
+/// Resumes a continuation the first time it's asked; later calls do nothing.
+private final class ResumeOnce {
+    var continuation: CheckedContinuation<Void, Never>?
+
+    func resume() {
+        continuation?.resume()
+        continuation = nil
     }
 }
 
