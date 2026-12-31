@@ -116,6 +116,8 @@ struct VESSSectionGradientBand: View {
             )
         }
         .frame(height: VESSSectionGradient.height)
+        // Blob or mesh, grain and masks rasterised once as one layer.
+        .drawingGroup()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
