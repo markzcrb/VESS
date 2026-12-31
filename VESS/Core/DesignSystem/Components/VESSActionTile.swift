@@ -53,9 +53,8 @@ struct VESSActionTile: View {
         }
         .buttonStyle(.vessPress)
         .disabled(isBusy)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityHint(subtitle)
+        // Title and subtitle read as one label: a hint can be turned off.
+        .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
 }
