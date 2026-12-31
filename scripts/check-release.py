@@ -68,7 +68,7 @@ print("Release check passed: no launch arguments or DEBUG-only screens outside "
 # The Release binary itself: capture switches must not be in it at all.
 # Pass the built app with --app PATH; otherwise the newest Release build in
 # Xcode's DerivedData is used. No Release build found: the check says so.
-BINARY_STRINGS = [b"-siteCaptures", b"-strengthDemo", b"-strengthRestDemo", b"-strengthRestEnding", b"-strengthStatsDemo", b"-strengthScreen", b"-strengthUnit", b"-strengthStatsScroll", b"-strengthPlanDemo", b"-planTraining", b"-strengthShareDemo", b"-pushDemo", b"-headerTrace", b"-swipeDemo", b"-swipeTrace", b"-planSegmentDemo", b"-planWeekOffset", b"-openDrinksDay", b"-captureEditDrink",
+BINARY_STRINGS = [b"-siteCaptures", b"-strengthDemo", b"-strengthRestDemo", b"-strengthRestEnding", b"-strengthStatsDemo", b"-strengthScreen", b"-strengthUnit", b"-strengthStatsScroll", b"-strengthPlanDemo", b"-planTraining", b"-strengthShareDemo", b"-pushDemo", b"-headerTrace", b"-swipeDemo", b"-swipeTrace", b"-planSegmentDemo", b"-planWeekOffset", b"-openDrinksDay", b"-captureEditDrink", b"-captureEditEntry",
                   b"-launchTiming",
                   # Polish round capture switches.
                   b"-captureSheet", b"-captureRoute", b"-captureTarget", b"-capturePantry", b"-captureReceiptReview", b"-strengthFoldDemo", b"-planMonth", b"-planGrocery", b"-planGrocery40", b"-planRecipes", b"-demoWeekday", b"-captureCreateFood", b"-captureNewDrink",

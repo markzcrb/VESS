@@ -36,6 +36,13 @@ struct NutritionView: View {
             try? await Task.sleep(for: .seconds(2))
             path.append(route)
         }
+        // `-captureEditEntry` (with `-captureNutrition`): Edit entry on
+        // today's first logged food. Nothing changes unless Save is tapped.
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-captureEditEntry"), editing == nil else { return }
+            try? await Task.sleep(for: .seconds(2))
+            editing = store.foodEntries(on: AppClock.now, calendar: .current).first
+        }
         #endif
     }
 
