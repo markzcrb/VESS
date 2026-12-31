@@ -45,6 +45,8 @@ struct ReceiptScanSheet: View {
     /// camera covered it for another photo.
     @State private var didStart = false
     @State private var showCamera = false
+    /// What the camera gave back, used once the camera has gone.
+    @State private var retaken: Start?
     @State private var showConsent = false
     @State private var showSignIn = false
     @State private var showPlus = false
@@ -104,15 +106,21 @@ struct ReceiptScanSheet: View {
             Task { await loadRemaining() }
         }) { VESSPlusView() }
         // Try another photo: the camera again, over the sheet.
-        .fullScreenCover(isPresented: $showCamera) {
+        // The photo is used once the camera has gone, so the consent (if
+        // it's still needed) can show.
+        .fullScreenCover(isPresented: $showCamera, onDismiss: {
+            let result = retaken
+            retaken = nil
+            switch result {
+            case .photo(let data): use(data)
+            // Not silent: the generic "Something went wrong" message.
+            case .unreadablePhoto: phase = .failed(.badRequest("bad_image"))
+            case .outOfEstimates, nil: break
+            }
+        }) {
             ReceiptCameraView(quota: ReceiptQuota.line(remainingToday)) { data in
+                retaken = data.map { .photo($0) } ?? .unreadablePhoto
                 showCamera = false
-                if let data {
-                    use(data)
-                } else {
-                    // Not silent: the generic "Something went wrong" message.
-                    phase = .failed(.badRequest("bad_image"))
-                }
             }
         }
         .vessAIConsent(.photo, isPresented: $showConsent) {
@@ -146,7 +154,7 @@ struct ReceiptScanSheet: View {
                     outOfEstimates
                 } else {
                     // UMEVA+ (or a new day) brought estimates back.
-                    Button("Take photo") { showCamera = true }
+                    Button("Take photo", action: openCamera)
                         .buttonStyle(.vessPrimary)
                         .accessibilityIdentifier("receipt.camera")
                 }
@@ -276,7 +284,12 @@ struct ReceiptScanSheet: View {
 
     /// Another photo: the camera, unless today's estimates ran out meanwhile.
     private func retake() {
-        if isOutOfEstimates { phase = .outOfEstimates } else { showCamera = true }
+        if isOutOfEstimates { phase = .outOfEstimates } else { openCamera() }
+    }
+
+    private func openCamera() {
+        retaken = nil
+        showCamera = true
     }
 
     /// Asks for consent once; then sends.
@@ -457,6 +470,7 @@ private struct ReceiptScanFlow: ViewModifier {
             return
         }
         #endif
+        taken = nil
         showCamera = true
     }
 

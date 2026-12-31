@@ -24,6 +24,9 @@ struct ReceiptCameraView: View {
     @State private var pickerItem: PhotosPickerItem?
     /// Set by the shutter or a pick, so a second tap can't send twice.
     @State private var isTaking = false
+    /// The shutter's capture or a pick's load in flight; cancelled when
+    /// the camera closes, so a photo finished after ✕ is dropped.
+    @State private var takeTask: Task<Void, Never>?
 
     /// The preview's height at accessibility sizes, where the page scrolls.
     private static let accessibilityPreviewHeight: CGFloat = 360
@@ -57,12 +60,16 @@ struct ReceiptCameraView: View {
             #endif
             if scenePhase == .active { await camera.acquire() } else { camera.release() }
         }
-        .onDisappear { camera.release() }
+        .onDisappear {
+            takeTask?.cancel()
+            camera.release()
+        }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
-            Task {
+            takeTask = Task {
                 let data = try? await item.loadTransferable(type: Data.self)
                 pickerItem = nil
+                guard !Task.isCancelled else { return }
                 finish(data)
             }
         }
@@ -250,7 +257,11 @@ struct ReceiptCameraView: View {
         #if DEBUG
         if Self.captureMode == "mock" { return finish(Self.mockPhoto()) }
         #endif
-        Task { finish(await camera.capture()) }
+        takeTask = Task {
+            let data = await camera.capture()
+            guard !Task.isCancelled else { return }
+            finish(data)
+        }
     }
 
     /// The camera stops and the photo goes back; the caller closes this.
