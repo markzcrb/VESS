@@ -4,13 +4,15 @@ import UIKit
 /// Pantry › Scan receipt after the camera (`vessReceiptScan`): sends the
 /// photo once (after AI consent, as for photo estimates; it uses one of
 /// them), then the food items found to check. Nothing goes into the pantry
-/// until "Add N items". The photo is dropped once the answer is in. Opened
-/// without a photo when no estimates are left today.
+/// until "Add N items". The sheet takes the photo out of its hand-over
+/// when it sends it, so neither the flow nor the sheet keeps the bytes
+/// while the review is open; the request lets go of them once it's done.
+/// Opened without a photo when no estimates are left today.
 struct ReceiptScanSheet: View {
     /// What the sheet opens with.
-    enum Start: Equatable {
+    enum Start {
         /// Taken or picked: sent straight away.
-        case photo(Data)
+        case photo(ReceiptPhoto)
         /// The picked photo couldn't be read.
         case unreadablePhoto
         /// No estimates left today: the reset time and UMEVA+.
@@ -41,9 +43,6 @@ struct ReceiptScanSheet: View {
     @State private var phase: Phase
     @State private var drafts: [ReceiptItemDraft] = []
     @State private var pendingPhoto: Data?
-    /// The start's photo went out; the sheet can appear again after the
-    /// camera covered it for another photo.
-    @State private var didStart = false
     @State private var showCamera = false
     /// What the camera gave back, used once the camera has gone.
     @State private var retaken: Start?
@@ -112,14 +111,14 @@ struct ReceiptScanSheet: View {
             let result = retaken
             retaken = nil
             switch result {
-            case .photo(let data): use(data)
+            case .photo(let photo): if let data = photo.take() { use(data) }
             // Not silent: the generic "Something went wrong" message.
             case .unreadablePhoto: phase = .failed(.badRequest("bad_image"))
             case .outOfEstimates, nil: break
             }
         }) {
             ReceiptCameraView(quota: ReceiptQuota.line(remainingToday)) { data in
-                retaken = data.map { .photo($0) } ?? .unreadablePhoto
+                retaken = data.map { .photo(ReceiptPhoto($0)) } ?? .unreadablePhoto
                 showCamera = false
             }
         }
@@ -131,9 +130,9 @@ struct ReceiptScanSheet: View {
             if !isShown, !consent.isGranted(.photo) { pendingPhoto = nil }
         }
         .task {
-            guard !didStart else { return }
-            didStart = true
-            if case .photo(let data) = start { use(data) }
+            // Taken out once: the sheet can appear again after the camera
+            // covered it for another photo, and nothing is sent twice.
+            if case .photo(let photo) = start, let data = photo.take() { use(data) }
         }
         .onDisappear { sendTask?.cancel() }
         .vessErrorAlert(isPresented: $showError, retry: add)
@@ -430,7 +429,7 @@ private struct ReceiptScanFlow: ViewModifier {
                 taken = nil
             }) {
                 ReceiptCameraView(quota: ReceiptQuota.line(remainingToday)) { data in
-                    taken = data.map { .photo($0) } ?? .unreadablePhoto
+                    taken = data.map { .photo(ReceiptPhoto($0)) } ?? .unreadablePhoto
                     showCamera = false
                 }
                 // The count, if it wasn't in before the camera opened.
@@ -464,7 +463,7 @@ private struct ReceiptScanFlow: ViewModifier {
                 UIColor.white.setFill()
                 context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
             }
-            if let data = image.jpegData(compressionQuality: 0.8) { request = Request(start: .photo(data)) }
+            if let data = image.jpegData(compressionQuality: 0.8) { request = Request(start: .photo(ReceiptPhoto(data))) }
             return
         }
         #endif
@@ -495,6 +494,19 @@ private struct ReceiptScanFlow: ViewModifier {
         guard let left = await ReceiptQuota.load(account: account, planStore: planStore) else { return }
         remaining = left
         remainingDay = CoachView.serverDay(AppClock.now)
+    }
+}
+
+/// A receipt photo on its way to the sheet: taken out once, then empty,
+/// so whoever still holds the hand-over doesn't hold the bytes.
+final class ReceiptPhoto {
+    private var data: Data?
+
+    init(_ data: Data) { self.data = data }
+
+    func take() -> Data? {
+        defer { data = nil }
+        return data
     }
 }
 
