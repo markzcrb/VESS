@@ -15,6 +15,8 @@ struct PantryView: View {
     @State private var scanned: Food?
     @State private var confirmsRemoveAll = false
     @State private var showReceipt = false
+    /// Scan receipt's checks are waiting for the server.
+    @State private var isCheckingReceipt = false
 
     private let calendar = Calendar.current
 
@@ -78,7 +80,7 @@ struct PantryView: View {
         .sheet(item: $addRequest) { request in
             AddPantryItemSheet(product: request.product)
         }
-        .vessReceiptScan(isPresented: $showReceipt)
+        .vessReceiptScan(isPresented: $showReceipt, isChecking: $isCheckingReceipt)
         .fullScreenCover(isPresented: $showScanner, onDismiss: {
             // A scanned product opens Add with its name filled in.
             if let scanned { addRequest = AddPantryRequest(product: scanned) }
@@ -224,7 +226,7 @@ struct PantryView: View {
                 showScanner = true
             }
             .accessibilityIdentifier("pantry.scan")
-            VESSActionTile(title: Text("Scan receipt"), subtitle: Text("Several items from one photo"), systemImage: "doc.viewfinder.fill") {
+            VESSActionTile(title: Text("Scan receipt"), subtitle: Text("Several items from one photo"), systemImage: "doc.viewfinder.fill", isBusy: isCheckingReceipt) {
                 showReceipt = true
             }
             .accessibilityIdentifier("pantry.scanReceipt")

@@ -4,11 +4,14 @@ import SwiftUI
 /// something, such as Pantry's Scan barcode and Scan receipt. A large
 /// filled symbol top left, a bold title and a secondary line under it.
 /// Tiles sit in a `VESSActionTileGroup`, side by side with the card gap
-/// and of one height; at accessibility sizes they stack.
+/// and of one height; at accessibility sizes they stack. While `isBusy`
+/// (a check before the action opens) a spinner takes the symbol's place
+/// and the tile can't be tapped again.
 struct VESSActionTile: View {
     let title: Text
     let subtitle: Text
     let systemImage: String
+    var isBusy = false
     let action: () -> Void
 
     @ScaledMetric(relativeTo: .title2) private var iconSize = VESSSize.actionTileIcon
@@ -20,12 +23,18 @@ struct VESSActionTile: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                Image(systemName: systemImage)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: iconSize, height: iconSize)
-                    .foregroundStyle(VESSColor.text)
-                    .accessibilityHidden(true)
+                Group {
+                    if isBusy {
+                        ProgressView()
+                    } else {
+                        Image(systemName: systemImage)
+                            .resizable()
+                            .scaledToFit()
+                    }
+                }
+                .frame(width: iconSize, height: iconSize)
+                .foregroundStyle(VESSColor.text)
+                .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
                     title
                         .vessTextStyle(.rowCardTitle)
@@ -43,6 +52,7 @@ struct VESSActionTile: View {
             .contentShape(shape)
         }
         .buttonStyle(.vessPress)
+        .disabled(isBusy)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityHint(subtitle)

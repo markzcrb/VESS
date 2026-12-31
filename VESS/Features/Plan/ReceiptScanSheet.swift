@@ -373,14 +373,16 @@ extension View {
     /// straight away. Signed out: sign in. Out of estimates today: the
     /// sheet with the reset time and UMEVA+, no camera. No photo consent
     /// yet: the consent. Then the full-screen camera; its photo opens the
-    /// sheet, which sends it and shows the review.
-    func vessReceiptScan(isPresented: Binding<Bool>) -> some View {
-        modifier(ReceiptScanFlow(isPresented: isPresented))
+    /// sheet, which sends it and shows the review. `isChecking` is on while
+    /// the checks wait for the server; taps meanwhile are ignored.
+    func vessReceiptScan(isPresented: Binding<Bool>, isChecking: Binding<Bool>) -> some View {
+        modifier(ReceiptScanFlow(isPresented: isPresented, isChecking: isChecking))
     }
 }
 
 private struct ReceiptScanFlow: ViewModifier {
     @Binding var isPresented: Bool
+    @Binding var isChecking: Bool
 
     @Environment(AccountStore.self) private var account
     @Environment(AIConsentStore.self) private var consent
@@ -439,6 +441,9 @@ private struct ReceiptScanFlow: ViewModifier {
 
     /// The checks in order: account, today's estimates, consent.
     private func begin() async {
+        guard !isChecking else { return }
+        isChecking = true
+        defer { isChecking = false }
         guard account.isSignedIn else { showSignIn = true; return }
         if remainingToday == nil {
             await withTaskGroup(of: Void.self) { group in
