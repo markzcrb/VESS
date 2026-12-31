@@ -4,11 +4,14 @@ import SwiftUI
 /// it in Liquid Glass and iOS 18 in its own style. Used for Day / Week /
 /// Month, Week / Recipes / Grocery, units and other short exclusive choices.
 ///
-/// `animation` animates what the new selection changes on the page; today's
-/// screens use `VESSMotion.selection`. The control's own thumb moves as the
-/// system's does. Like the system control, the labels stop growing at
-/// accessibility sizes and a long press shows the Large Content Viewer.
-/// `identifier` gives each segment its own accessibility identifier (UI tests).
+/// `animation` only animates what the new selection changes on the page
+/// (default `VESSMotion.selection`); the thumb always moves natively.
+/// `.large` control size: 48 pt tall on iOS 26 (31 pt at the regular size).
+/// The system control's labels stop growing at accessibility sizes (seen
+/// at AX5); the system control brings the Large Content Viewer. The selection
+/// haptic is ours: the system segmented control plays none.
+/// `identifier` gives each segment its own accessibility identifier (UI
+/// tests); it reaches the segments' buttons.
 struct VESSSegmented<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, title: LocalizedStringResource)]
@@ -29,6 +32,7 @@ struct VESSSegmented<Value: Hashable>: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
+        .controlSize(.large)
         .vessHaptic(.selection, trigger: selection)
     }
 
@@ -44,19 +48,10 @@ struct VESSSegmented<Value: Hashable>: View {
 #if DEBUG
 private struct VESSSegmentedSample: View {
     @State private var current = 0
-    @State private var proposed = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            Text(verbatim: "Current · selection")
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
             VESSSegmented(selection: $current, options: [(0, "Day"), (1, "Week"), (2, "Month")])
-            Text(verbatim: "Proposed · fade")
-                .vessTextStyle(.labelCaps)
-                .foregroundStyle(VESSColor.secondaryText)
-            VESSSegmented(selection: $proposed, options: [(0, "Day"), (1, "Week"), (2, "Month")],
-                          animation: VESSMotion.fade)
         }
         .padding(VESSSpacing.screenInset)
         .frame(maxHeight: .infinity, alignment: .top)
