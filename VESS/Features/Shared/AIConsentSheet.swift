@@ -153,9 +153,10 @@ extension AIFeature: Identifiable {
 }
 
 extension View {
-    /// Presents the consent sheet; `onAllow` runs after Allow.
-    func vessAIConsent(_ feature: AIFeature, isPresented: Binding<Bool>, onAllow: @escaping () -> Void) -> some View {
-        sheet(isPresented: isPresented) {
+    /// Presents the consent sheet; `onAllow` runs after Allow, `onDismiss`
+    /// once the sheet has gone (either way).
+    func vessAIConsent(_ feature: AIFeature, isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, onAllow: @escaping () -> Void) -> some View {
+        sheet(isPresented: isPresented, onDismiss: onDismiss) {
             AIConsentSheet(feature: feature, onAllow: onAllow)
         }
     }

@@ -77,7 +77,7 @@ struct PantryView: View {
         .sheet(item: $addRequest) { request in
             AddPantryItemSheet(product: request.product)
         }
-        .sheet(isPresented: $showReceipt) { ReceiptScanSheet() }
+        .vessReceiptScan(isPresented: $showReceipt)
         .fullScreenCover(isPresented: $showScanner, onDismiss: {
             // A scanned product opens Add with its name filled in.
             if let scanned { addRequest = AddPantryRequest(product: scanned) }

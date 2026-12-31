@@ -1,12 +1,24 @@
-import PhotosUI
 import SwiftUI
 import UIKit
 
-/// Pantry › Scan receipt: take or pick a photo of a grocery receipt, send it
-/// once (after AI consent, as for photo estimates; it uses one of them), then
-/// check the food items found. Nothing goes into the pantry until "Add N
-/// items". The photo is dropped once the answer is in.
+/// Pantry › Scan receipt after the camera (`vessReceiptScan`): sends the
+/// photo once (after AI consent, as for photo estimates; it uses one of
+/// them), then the food items found to check. Nothing goes into the pantry
+/// until "Add N items". The photo is dropped once the answer is in. Opened
+/// without a photo when no estimates are left today.
 struct ReceiptScanSheet: View {
+    /// What the sheet opens with.
+    enum Start: Equatable {
+        /// Taken or picked: sent straight away.
+        case photo(Data)
+        /// The picked photo couldn't be read.
+        case unreadablePhoto
+        /// No estimates left today: the reset time and UMEVA+.
+        case outOfEstimates
+    }
+
+    let start: Start
+
     @Environment(AccountStore.self) private var account
     @Environment(AIConsentStore.self) private var consent
     @Environment(PlanStore.self) private var planStore
@@ -19,17 +31,19 @@ struct ReceiptScanSheet: View {
     @AppStorage("photo.remainingDay") private var remainingDay = ""
 
     private enum Phase: Equatable {
-        case choose
+        case outOfEstimates
         case reading
         case review
         case empty
         case failed(BackendError)
     }
 
-    @State private var phase: Phase = .choose
+    @State private var phase: Phase
     @State private var drafts: [ReceiptItemDraft] = []
-    @State private var pickerItem: PhotosPickerItem?
     @State private var pendingPhoto: Data?
+    /// The start's photo went out; the sheet can appear again after the
+    /// camera covered it for another photo.
+    @State private var didStart = false
     @State private var showCamera = false
     @State private var showConsent = false
     @State private var showSignIn = false
@@ -39,6 +53,15 @@ struct ReceiptScanSheet: View {
     @State private var isSaved = false
     /// The request in flight; cancelled when the sheet goes away.
     @State private var sendTask: Task<Void, Never>?
+
+    init(start: Start) {
+        self.start = start
+        switch start {
+        case .photo: _phase = State(initialValue: .reading)
+        case .unreadablePhoto: _phase = State(initialValue: .failed(.badRequest("bad_image")))
+        case .outOfEstimates: _phase = State(initialValue: .outOfEstimates)
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -80,12 +103,17 @@ struct ReceiptScanSheet: View {
             remaining = -1
             Task { await loadRemaining() }
         }) { VESSPlusView() }
+        // Try another photo: the camera again, over the sheet.
         .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker { data in
+            ReceiptCameraView(quota: ReceiptQuota.line(remainingToday)) { data in
                 showCamera = false
-                if let data { use(data) }
+                if let data {
+                    use(data)
+                } else {
+                    // Not silent: the generic "Something went wrong" message.
+                    phase = .failed(.badRequest("bad_image"))
+                }
             }
-            .ignoresSafeArea()
         }
         .vessAIConsent(.photo, isPresented: $showConsent) {
             if let pendingPhoto { send(pendingPhoto) }
@@ -94,17 +122,10 @@ struct ReceiptScanSheet: View {
             // "Don't allow": nothing is sent, and the photo is dropped.
             if !isShown, !consent.isGranted(.photo) { pendingPhoto = nil }
         }
-        .onChange(of: pickerItem) { _, item in
-            guard let item else { return }
-            Task {
-                if let data = try? await item.loadTransferable(type: Data.self) {
-                    use(data)
-                } else {
-                    // Not silent: the generic "Something went wrong" message.
-                    phase = .failed(.badRequest("bad_image"))
-                }
-                pickerItem = nil
-            }
+        .task {
+            guard !didStart else { return }
+            didStart = true
+            if case .photo(let data) = start { use(data) }
         }
         .onDisappear { sendTask?.cancel() }
         .vessErrorAlert(isPresented: $showError, retry: add)
@@ -112,9 +133,6 @@ struct ReceiptScanSheet: View {
         // A purchase sync that lands after UMEVA+ closed clears the cached
         // count; ask again with the new limit.
         .onChange(of: planStore.knownLimit(.photo)) { Task { await loadRemaining() } }
-        #if DEBUG
-        .task { await Self.captureReview(send: send) }
-        #endif
     }
 
     @ViewBuilder
@@ -123,7 +141,15 @@ struct ReceiptScanSheet: View {
             signedOut
         } else {
             switch phase {
-            case .choose: choose
+            case .outOfEstimates:
+                if isOutOfEstimates {
+                    outOfEstimates
+                } else {
+                    // UMEVA+ (or a new day) brought estimates back.
+                    Button("Take photo") { showCamera = true }
+                        .buttonStyle(.vessPrimary)
+                        .accessibilityIdentifier("receipt.camera")
+                }
             case .reading: reading
             case .review: review
             case .empty: emptyResult
@@ -143,40 +169,6 @@ struct ReceiptScanSheet: View {
             Button("Sign in") { showSignIn = true }
                 .buttonStyle(.vessPrimary)
                 .accessibilityIdentifier("receipt.signIn")
-        }
-    }
-
-    private var choose: some View {
-        VStack(alignment: .leading, spacing: VESSSpacing.lg) {
-            Text("Take a photo of a grocery receipt. Food and drink items come back for you to check; prices and payment details are left out.")
-                .vessTextStyle(.bodyM)
-                .foregroundStyle(VESSColor.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            Text("Cover or crop out card numbers and loyalty codes first; only the product lines are needed.")
-                .vessTextStyle(.bodyS)
-                .foregroundStyle(VESSColor.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("receipt.cropTip")
-            if isOutOfEstimates {
-                outOfEstimates
-            } else {
-                Text(quotaLine)
-                    .vessTextStyle(.bodyS)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .accessibilityIdentifier("receipt.quota")
-                VStack(spacing: VESSSpacing.sm) {
-                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                        Button("Take photo") { showCamera = true }
-                            .buttonStyle(.vessPrimary)
-                            .accessibilityIdentifier("receipt.camera")
-                    }
-                    PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
-                        Text("Choose photo")
-                    }
-                    .buttonStyle(.vessSecondary)
-                    .accessibilityIdentifier("receipt.library")
-                }
-            }
         }
     }
 
@@ -234,7 +226,7 @@ struct ReceiptScanSheet: View {
                 .foregroundStyle(VESSColor.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("receipt.empty")
-            Button("Try another photo") { phase = .choose }
+            Button("Try another photo", action: retake)
                 .buttonStyle(.vessPrimary)
         }
     }
@@ -256,7 +248,7 @@ struct ReceiptScanSheet: View {
                 }
             } else if error != .notConfigured {
                 // The photo is already gone; a new one is taken for a retry.
-                Button("Try another photo") { phase = .choose }
+                Button("Try another photo", action: retake)
                     .buttonStyle(.vessPrimary)
                     .aiRetryCooldown(error)
                     .accessibilityIdentifier("receipt.retry")
@@ -266,18 +258,9 @@ struct ReceiptScanSheet: View {
 
     // MARK: Quota
 
-    private var remainingToday: Int? {
-        remaining >= 0 && remainingDay == CoachView.serverDay(AppClock.now) ? remaining : nil
-    }
+    private var remainingToday: Int? { ReceiptQuota.remainingToday(remaining, day: remainingDay) }
 
     private var isOutOfEstimates: Bool { remainingToday == 0 }
-
-    /// "Uses 1 photo estimate · 9 left today · resets 1:00".
-    private var quotaLine: String {
-        let left = remainingToday.map { String(localized: "\($0) left today") }
-        let parts = [String(localized: "Uses 1 photo estimate")] + [left].compactMap { $0 } + [AIQuotaText.resetsShort(after: AppClock.now)]
-        return parts.joined(separator: " · ")
-    }
 
     private func setRemaining(_ value: Int) {
         remaining = value
@@ -286,14 +269,15 @@ struct ReceiptScanSheet: View {
 
     private func loadRemaining() async {
         guard account.isSignedIn, remainingToday == nil else { return }
-        let limit = await planStore.limit(.photo)
-        guard let left = try? await account.remainingToday(kind: "photo", limit: limit) else { return }
-        // The plan changed while this was asked: the onChange reload has the right count.
-        guard planStore.knownLimit(.photo) == limit else { return }
-        setRemaining(left)
+        if let left = await ReceiptQuota.load(account: account, planStore: planStore) { setRemaining(left) }
     }
 
     // MARK: Actions
+
+    /// Another photo: the camera, unless today's estimates ran out meanwhile.
+    private func retake() {
+        if isOutOfEstimates { phase = .outOfEstimates } else { showCamera = true }
+    }
 
     /// Asks for consent once; then sends.
     private func use(_ data: Data) {
@@ -344,19 +328,144 @@ struct ReceiptScanSheet: View {
             showError = true
         }
     }
+}
 
-    #if DEBUG
-    /// `-captureReceiptReview` (with `-aiMock -aiConsentGranted`): sends a
-    /// blank stand-in photo so the mock's receipt shows in review. DEBUG only.
-    private static func captureReview(send: (Data) -> Void) async {
-        guard ProcessInfo.processInfo.arguments.contains("-captureReceiptReview") else { return }
-        let image = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { context in
-            UIColor.white.setFill()
-            context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
-        }
-        if let data = image.jpegData(compressionQuality: 0.8) { send(data) }
+/// The photo estimates' daily count, shared by the flow, its camera and
+/// the sheet (receipts use the same limit as meal and menu photos).
+enum ReceiptQuota {
+    /// The cached count when it's today's (server day), else `nil`.
+    static func remainingToday(_ remaining: Int, day: String) -> Int? {
+        remaining >= 0 && day == CoachView.serverDay(AppClock.now) ? remaining : nil
     }
-    #endif
+
+    /// "Uses 1 photo estimate · 9 left today · resets 1:00".
+    static func line(_ remainingToday: Int?) -> String {
+        let left = remainingToday.map { String(localized: "\($0) left today") }
+        let parts = [String(localized: "Uses 1 photo estimate")] + [left].compactMap { $0 } + [AIQuotaText.resetsShort(after: AppClock.now)]
+        return parts.joined(separator: " · ")
+    }
+
+    /// Asks the server; `nil` when it can't say, or the plan changed
+    /// meanwhile (a reload on the plan's change has the right count).
+    static func load(account: AccountStore, planStore: PlanStore) async -> Int? {
+        let limit = await planStore.limit(.photo)
+        guard let left = try? await account.remainingToday(kind: "photo", limit: limit) else { return nil }
+        guard planStore.knownLimit(.photo) == limit else { return nil }
+        return left
+    }
+}
+
+extension View {
+    /// Pantry › Scan receipt (Wave 8): the checks first, then the camera
+    /// straight away. Signed out: sign in. Out of estimates today: the
+    /// sheet with the reset time and UMEVA+, no camera. No photo consent
+    /// yet: the consent. Then the full-screen camera; its photo opens the
+    /// sheet, which sends it and shows the review.
+    func vessReceiptScan(isPresented: Binding<Bool>) -> some View {
+        modifier(ReceiptScanFlow(isPresented: isPresented))
+    }
+}
+
+private struct ReceiptScanFlow: ViewModifier {
+    @Binding var isPresented: Bool
+
+    @Environment(AccountStore.self) private var account
+    @Environment(AIConsentStore.self) private var consent
+    @Environment(PlanStore.self) private var planStore
+
+    @AppStorage("photo.remaining") private var remaining = -1
+    @AppStorage("photo.remainingDay") private var remainingDay = ""
+
+    /// The sheet, with what it opens with.
+    private struct Request: Identifiable {
+        let id = UUID()
+        let start: ReceiptScanSheet.Start
+    }
+
+    @State private var showSignIn = false
+    @State private var showConsent = false
+    @State private var showCamera = false
+    @State private var request: Request?
+    /// What the camera gave back, for the sheet once the camera has gone.
+    @State private var taken: ReceiptScanSheet.Start?
+
+    /// How long the tap waits for an unknown count before opening the
+    /// camera anyway (the server still says no when none are left).
+    private static let quotaWait: Duration = .seconds(2)
+
+    private var remainingToday: Int? { ReceiptQuota.remainingToday(remaining, day: remainingDay) }
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: isPresented) { _, shown in
+                guard shown else { return }
+                isPresented = false
+                Task { await begin() }
+            }
+            // Signed in: on to the next check. Closed without: nothing.
+            .sheet(isPresented: $showSignIn, onDismiss: {
+                if account.isSignedIn { Task { await begin() } }
+            }) { AISignInSheet() }
+            // Allowed: the camera, once the consent has gone. "Don't allow": nothing.
+            .vessAIConsent(.photo, isPresented: $showConsent, onDismiss: {
+                if consent.isGranted(.photo) { openCamera() }
+            }, onAllow: {})
+            .fullScreenCover(isPresented: $showCamera, onDismiss: {
+                if let taken { request = Request(start: taken) }
+                taken = nil
+            }) {
+                ReceiptCameraView(quota: ReceiptQuota.line(remainingToday)) { data in
+                    taken = data.map { .photo($0) } ?? .unreadablePhoto
+                    showCamera = false
+                }
+                // The count, if it wasn't in before the camera opened.
+                .task { await loadRemaining() }
+            }
+            .sheet(item: $request) { ReceiptScanSheet(start: $0.start) }
+    }
+
+    /// The checks in order: account, today's estimates, consent.
+    private func begin() async {
+        guard account.isSignedIn else { showSignIn = true; return }
+        if remainingToday == nil {
+            await withTaskGroup(of: Void.self) { group in
+                group.addTask { await loadRemaining() }
+                group.addTask { try? await Task.sleep(for: Self.quotaWait) }
+                await group.next()
+                group.cancelAll()
+            }
+        }
+        if remainingToday == 0 {
+            request = Request(start: .outOfEstimates)
+            return
+        }
+        guard consent.isGranted(.photo) else { showConsent = true; return }
+        openCamera()
+    }
+
+    private func openCamera() {
+        #if DEBUG
+        // `-captureReceiptReview` (with `-aiMock -aiConsentGranted`): a
+        // blank stand-in photo instead of the camera, so the mock's
+        // receipt shows in review. DEBUG only.
+        if ProcessInfo.processInfo.arguments.contains("-captureReceiptReview") {
+            let image = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { context in
+                UIColor.white.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+            }
+            if let data = image.jpegData(compressionQuality: 0.8) { request = Request(start: .photo(data)) }
+            return
+        }
+        #endif
+        showCamera = true
+    }
+
+    private func loadRemaining() async {
+        guard account.isSignedIn, remainingToday == nil else { return }
+        guard let left = await ReceiptQuota.load(account: account, planStore: planStore) else { return }
+        remaining = left
+        remainingDay = CoachView.serverDay(AppClock.now)
+    }
 }
 
 /// One found item: include it, edit the name, amount and place, or remove
