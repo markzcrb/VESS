@@ -395,17 +395,18 @@ struct PlanView: View {
 
     private func headerControls(isAway: Bool, today: Date) -> some View {
         HStack(spacing: VESSSpacing.xxs) {
+            // Glass buttons of one height on iOS 26; solid ones on iOS 18
+            // and with Reduce Transparency.
             if isAway {
-                Button("Today") { goToToday(today) }
-                    .buttonStyle(.vessQuick)
+                VESSCapsuleButton(title: "Today", variant: .systemGlass) { goToToday(today) }
                     .fixedSize()
                     .accessibilityIdentifier("plan.today")
             }
-            VESSIconButton(systemImage: "chevron.left", label: showMonth ? "Previous month" : "Previous week") {
+            VESSIconButton(systemImage: "chevron.left", label: showMonth ? "Previous month" : "Previous week", variant: .systemGlass) {
                 page(by: -1)
             }
             .accessibilityIdentifier("plan.previousWeek")
-            VESSIconButton(systemImage: "chevron.right", label: showMonth ? "Next month" : "Next week") {
+            VESSIconButton(systemImage: "chevron.right", label: showMonth ? "Next month" : "Next week", variant: .systemGlass) {
                 page(by: 1)
             }
             .accessibilityIdentifier("plan.nextWeek")

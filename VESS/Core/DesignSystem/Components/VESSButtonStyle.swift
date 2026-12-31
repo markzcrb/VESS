@@ -176,6 +176,10 @@ struct VESSIconButton: View {
         case glass
         /// The glyph alone, no circle (R04's inline back chevron).
         case plain
+        /// The system glass button (`.buttonStyle(.glass)`) on iOS 26;
+        /// `standard` on iOS 18 and with Reduce Transparency. Icon and
+        /// capsule buttons in this variant share one height.
+        case systemGlass
     }
 
     let systemImage: String
@@ -185,8 +189,31 @@ struct VESSIconButton: View {
     let action: () -> Void
 
     @ScaledMetric(relativeTo: .body) private var size = VESSSize.iconButton
+    @ScaledMetric(relativeTo: .body) private var glassSide = VESSSize.systemGlassLabel
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
+        if #available(iOS 26, *), variant == .systemGlass, !reduceTransparency {
+            Button(action: action) {
+                Image(systemName: systemImage)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(VESSColor.text)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .frame(width: min(glassSide, VESSSize.systemGlassLabel * 1.4),
+                           height: min(glassSide, VESSSize.systemGlassLabel * 1.4))
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel(Text(label))
+            .accessibilityShowsLargeContentViewer {
+                Label { Text(label) } icon: { Image(systemName: systemImage) }
+            }
+        } else {
+            solidBody
+        }
+    }
+
+    private var solidBody: some View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.body.weight(.medium))
@@ -216,7 +243,7 @@ struct VESSIconButtonSurface<S: InsettableShape>: ViewModifier {
 
     func body(content: Content) -> some View {
         switch variant {
-        case .standard:
+        case .standard, .systemGlass:
             content
                 .background(shape.fill(isFilled ? VESSColor.accentFill : VESSColor.fill))
                 .overlay(shape.strokeBorder(VESSColor.divider))
@@ -274,12 +301,32 @@ struct VESSCapsuleButton: View {
     var variant: VESSIconButton.Variant = .standard
     let action: () -> Void
 
+    @ScaledMetric(relativeTo: .body) private var glassHeight = VESSSize.systemGlassLabel
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     var body: some View {
-        Button(role: role, action: action) {
-            VESSCapsuleLabel(title: title, size: size, isDestructive: role == .destructive, variant: variant)
+        if #available(iOS 26, *), variant == .systemGlass, !reduceTransparency {
+            Button(role: role, action: action) {
+                Text(title)
+                    .vessTextStyle(.bodyMStrong)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(role == .destructive ? VESSColor.criticalText : VESSColor.text)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    // The circle's height, so the two glass buttons match.
+                    .frame(minHeight: min(glassHeight, VESSSize.systemGlassLabel * 1.4))
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.capsule)
+            .accessibilityShowsLargeContentViewer { Text(title) }
+        } else {
+            Button(role: role, action: action) {
+                VESSCapsuleLabel(title: title, size: size, isDestructive: role == .destructive, variant: variant)
+            }
+            .modifier(VESSIconButtonPress(variant: variant))
+            .accessibilityShowsLargeContentViewer { Text(title) }
         }
-        .modifier(VESSIconButtonPress(variant: variant))
-        .accessibilityShowsLargeContentViewer { Text(title) }
     }
 }
 

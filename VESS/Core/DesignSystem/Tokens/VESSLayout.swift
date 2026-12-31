@@ -58,6 +58,10 @@ enum VESSSize {
     static let iconButton: CGFloat = 40
     /// `VESSCapsuleButton`'s small size, inside a row (its hit area stays 44).
     static let capsuleButtonSmall: CGFloat = 32
+    /// The label inside a system glass icon or capsule button
+    /// (`VESSIconButton.Variant.systemGlass`); the glass's own padding
+    /// brings the button to the 44 pt hit target.
+    static let systemGlassLabel: CGFloat = 30
     /// The monogram in an empty state (Coach).
     static let emptyStateMark: CGFloat = 48
     static let addButton: CGFloat = 62
