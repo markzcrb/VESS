@@ -89,7 +89,7 @@ struct ReceiptCameraView: View {
             if hasCamera, previewHeight == nil { controls }
         }
         .padding(.horizontal, VESSSpacing.screenInset)
-        .padding(.top, VESSSpacing.xs)
+        .padding(.top, VESSSpacing.md)
         .padding(.bottom, VESSSpacing.md)
     }
 
@@ -206,6 +206,8 @@ struct ReceiptCameraView: View {
             Color.clear.frame(width: VESSSize.addButton, height: VESSSize.addButton)
                 .accessibilityHidden(true)
         }
+        // The shutter's ring draws outside its circle: room for it.
+        .padding(.vertical, VESSSpacing.xs)
         // The symbols stop growing so they stay inside their circles.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
@@ -288,14 +290,14 @@ private struct MockReceiptFeed: View {
         ZStack {
             Color.white.opacity(0.12)
             VStack(alignment: .leading, spacing: VESSSpacing.sm) {
-                ForEach(0..<14, id: \.self) { line in
+                ForEach(0..<10, id: \.self) { line in
                     Capsule()
                         .fill(Color.black.opacity(0.35))
                         .frame(width: line % 3 == 0 ? 70 : 120, height: 5)
                 }
             }
             .padding(VESSSpacing.lg)
-            .frame(width: 170, height: 330, alignment: .topLeading)
+            .frame(maxWidth: 170, maxHeight: 330, alignment: .topLeading)
             .background(Color.white.opacity(0.88))
             .rotationEffect(.degrees(-3))
         }
