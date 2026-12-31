@@ -444,6 +444,9 @@ struct AddIngredientSheet: View {
                     .vessTextStyle(.displayM)
                     .foregroundStyle(VESSColor.text)
                     .monospacedDigit()
+                    // One line between − and +, however large the text.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
             } footer: {
                 if let per100 = selected.per100 {
                     let facts = per100.scaled(by: (ingredient.grams ?? 0) / 100)

@@ -21,6 +21,8 @@ struct VESSChip: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Grows with the text, so "g" stays a capsule at accessibility sizes.
+    @ScaledMetric(relativeTo: .subheadline) private var minWidth = VESSSize.chipMinWidth
 
     var body: some View {
         Button(action: action) {
@@ -29,7 +31,7 @@ struct VESSChip: View {
                 .foregroundStyle(isSelected && hue == nil ? VESSColor.onAccent : VESSColor.text)
                 .padding(.horizontal, VESSSpacing.sm + 2)
                 .padding(.vertical, VESSSpacing.xs)
-                .frame(minWidth: VESSSize.chipMinWidth, minHeight: VESSHitTarget.minimum)
+                .frame(minWidth: minWidth, minHeight: VESSHitTarget.minimum)
                 .background {
                     if hue == nil {
                         Capsule()
