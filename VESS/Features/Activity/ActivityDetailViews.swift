@@ -436,10 +436,7 @@ struct ActivityStatisticsView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: VESSSpacing.section) {
-                HStack(spacing: VESSSpacing.xs) {
-                    VESSChip(title: "Week", isSelected: period == .week) { period = .week }
-                    VESSChip(title: "Month", isSelected: period == .month) { period = .month }
-                }
+                VESSSegmented(selection: $period, options: [(.week, "Week"), (.month, "Month")])
 
                 Text(period == .week ? "Your week in motion." : "Your month in motion.")
                     .vessTextStyle(.editorialL)
