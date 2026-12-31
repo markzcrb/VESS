@@ -314,6 +314,11 @@ struct VESSRow<Leading: View, Trailing: View>: View {
     var subtitle: Text?
     var titleStyle: VESSTextStyle = .bodyM
     var subtitleLineLimit = 1
+    /// A tag after the title ("MISSING"): on the title's line, at its
+    /// trailing edge, when both fit; else under the title (always at
+    /// accessibility sizes), so the title keeps the width and the tag never
+    /// wraps.
+    var tag: VESSTag? = nil
     @ViewBuilder var leading: Leading
     @ViewBuilder var trailing: Trailing
     /// `false` when a wrapper (`VESSListRow`) applies the card insets itself.
@@ -340,10 +345,7 @@ struct VESSRow<Leading: View, Trailing: View>: View {
             leading
 
             VStack(alignment: .leading, spacing: 2) {
-                title
-                    .vessTextStyle(isCard && titleStyle == .bodyM ? .rowCardTitle : titleStyle)
-                    .foregroundStyle(VESSColor.text)
-                    .lineLimit(isStacked ? nil : 2)
+                titleLine(isCard: isCard, isStacked: isStacked)
                 if let subtitle {
                     subtitle
                         .vessTextStyle(isCard ? .rowCardSubtitle : .bodyS)
@@ -366,6 +368,34 @@ struct VESSRow<Leading: View, Trailing: View>: View {
         .contentShape(Rectangle())
         .modifier(VESSRowCardInsets(hasSubtitle: subtitle != nil, isActive: appliesCardInsets))
     }
+
+    @ViewBuilder
+    private func titleLine(isCard: Bool, isStacked: Bool) -> some View {
+        let styledTitle = title
+            .vessTextStyle(isCard && titleStyle == .bodyM ? .rowCardTitle : titleStyle)
+            .foregroundStyle(VESSColor.text)
+            .lineLimit(isStacked ? nil : 2)
+        if let tag {
+            let below = VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                styledTitle
+                tag
+            }
+            if isStacked {
+                below
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: VESSSpacing.sm) {
+                        styledTitle
+                        Spacer(minLength: 0)
+                        tag
+                    }
+                    below
+                }
+            }
+        } else {
+            styledTitle
+        }
+    }
 }
 
 extension VESSRow where Leading == EmptyView {
@@ -374,6 +404,7 @@ extension VESSRow where Leading == EmptyView {
         subtitle: Text? = nil,
         titleStyle: VESSTextStyle = .bodyM,
         subtitleLineLimit: Int = 1,
+        tag: VESSTag? = nil,
         @ViewBuilder trailing: () -> Trailing
     ) {
         self.init(
@@ -381,6 +412,7 @@ extension VESSRow where Leading == EmptyView {
             subtitle: subtitle,
             titleStyle: titleStyle,
             subtitleLineLimit: subtitleLineLimit,
+            tag: tag,
             leading: { EmptyView() },
             trailing: trailing
         )

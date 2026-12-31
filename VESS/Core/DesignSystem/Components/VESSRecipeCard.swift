@@ -88,8 +88,8 @@ struct VESSRecipeCard: View {
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             if !badges.isEmpty {
-                // In a row when they fit, else one under the other; a long
-                // tag wraps rather than running past the margin.
+                // In a row when they fit, else one under the other; a tag
+                // never wraps (it scales down if a line is too narrow).
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: VESSSpacing.xs) { tags }
                     VStack(alignment: .leading, spacing: VESSSpacing.xs) { tags }
@@ -102,7 +102,6 @@ struct VESSRecipeCard: View {
     private var tags: some View {
         ForEach(badges.indices, id: \.self) { index in
             VESSTag(text: badges[index].text, tone: badges[index].tone)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

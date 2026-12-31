@@ -530,28 +530,32 @@ struct RecipeIngredientRow: View {
     private let calendar = Calendar.current
 
     var body: some View {
+        // The tag ends the name's line, or goes under the name when the
+        // two don't fit side by side.
         VESSRow(
             title: Text(ingredient.name).strikethrough(status == .skipped, color: VESSColor.tertiaryText),
-            subtitle: status == .skipped ? Text("Skipped · you don't eat it") : nil
+            subtitle: status == .skipped ? Text("Skipped · you don't eat it") : nil,
+            tag: tag
         ) {
-            HStack(spacing: VESSSpacing.sm) {
-                switch status {
-                case .inPantry: VESSTag(text: Text("In pantry"))
-                case .useSoon(let item): VESSTag(text: Text(RecipeText.useBy(item, now: now, calendar: calendar)), tone: .accent)
-                case .missing: VESSTag(text: Text("Missing"), tone: .warning)
-                case .missingOptional: VESSTag(text: Text("Missing · optional"), tone: .warning)
-                case .skipped, .plain: EmptyView()
-                }
-                // A fixed column, so the tags line up whatever the amount.
-                Text(ingredient.amountText(scale: scale) ?? "")
-                    .vessTextStyle(.bodyM)
-                    .foregroundStyle(status == .skipped ? VESSColor.tertiaryText : VESSColor.secondaryText)
-                    .strikethrough(status == .skipped, color: VESSColor.tertiaryText)
-                    // Under the name at accessibility sizes, so no column.
-                    .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? nil : amountWidth, alignment: .trailing)
-            }
+            // A fixed column, so the tags line up whatever the amount.
+            Text(ingredient.amountText(scale: scale) ?? "")
+                .vessTextStyle(.bodyM)
+                .foregroundStyle(status == .skipped ? VESSColor.tertiaryText : VESSColor.secondaryText)
+                .strikethrough(status == .skipped, color: VESSColor.tertiaryText)
+                // Under the name at accessibility sizes, so no column.
+                .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? nil : amountWidth, alignment: .trailing)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var tag: VESSTag? {
+        switch status {
+        case .inPantry: VESSTag(text: Text("In pantry"))
+        case .useSoon(let item): VESSTag(text: Text(RecipeText.useBy(item, now: now, calendar: calendar)), tone: .accent)
+        case .missing: VESSTag(text: Text("Missing"), tone: .warning)
+        case .missingOptional: VESSTag(text: Text("Missing · optional"), tone: .warning)
+        case .skipped, .plain: nil
+        }
     }
 }
 

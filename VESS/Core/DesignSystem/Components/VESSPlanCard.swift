@@ -113,8 +113,6 @@ struct VESSPlanCard: View {
     @ViewBuilder private var pill: some View {
         if let badge {
             VESSTag(text: badge, tone: .accent)
-                .lineLimit(1)
-                .fixedSize()
                 .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.tag, style: .continuous))
                 // A zero-height frame centres the pill on the edge.
                 .frame(height: 0)

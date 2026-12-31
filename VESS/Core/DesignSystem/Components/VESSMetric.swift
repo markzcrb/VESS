@@ -67,6 +67,12 @@ struct VESSDotLabel: View {
 
 /// A small tracked-caps tag, such as "Recorded", "Entered", "Use by Thu" or
 /// "New". The text always carries the meaning; tint is secondary.
+///
+/// A tag never wraps ("MISSI / NG"): it takes its own width, so the text
+/// beside it is what gives. Only when even the whole line is too narrow (a
+/// long tag at accessibility sizes) does it scale down, still on one line.
+/// To put a tag under a row's title when the row is narrow, pass it to
+/// `VESSRow(tag:)`.
 struct VESSTag: View {
     enum Tone {
         case neutral
@@ -78,13 +84,24 @@ struct VESSTag: View {
     let text: Text
     var tone: Tone = .neutral
 
+    /// The smallest a tag scales to when its line is narrower than it.
+    private static let minimumScale: CGFloat = 0.6
+
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            label.fixedSize()
+            label.minimumScaleFactor(Self.minimumScale)
+        }
+        .padding(.horizontal, VESSSpacing.xs - 1)
+        .padding(.vertical, VESSSpacing.xxs)
+        .background(background, in: RoundedRectangle(cornerRadius: VESSRadius.tag, style: .continuous))
+    }
+
+    private var label: some View {
         text
             .vessTextStyle(.labelCapsS)
             .foregroundStyle(foreground)
-            .padding(.horizontal, VESSSpacing.xs - 1)
-            .padding(.vertical, VESSSpacing.xxs)
-            .background(background, in: RoundedRectangle(cornerRadius: VESSRadius.tag, style: .continuous))
+            .lineLimit(1)
     }
 
     private var foreground: Color {
