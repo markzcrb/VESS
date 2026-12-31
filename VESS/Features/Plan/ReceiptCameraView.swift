@@ -1,3 +1,4 @@
+import AVFoundation
 import PhotosUI
 import SwiftUI
 
@@ -136,7 +137,7 @@ struct ReceiptCameraView: View {
         #if DEBUG
         switch Self.captureMode {
         case "mock": return .running
-        case "denied": return .denied
+        case "denied", "restricted": return .denied
         default: break
         }
         #endif
@@ -144,6 +145,14 @@ struct ReceiptCameraView: View {
     }
 
     private var isLive: Bool { state == .running || state == .idle }
+
+    /// Off by a restriction (Screen Time, a profile): Settings can't help.
+    private var isRestricted: Bool {
+        #if DEBUG
+        if Self.captureMode == "restricted" { return true }
+        #endif
+        return state == .denied && AVCaptureDevice.authorizationStatus(for: .video) == .restricted
+    }
 
     /// There is a camera (it may be busy): the shutter row, not the way out.
     private var hasCamera: Bool { isLive || state == .interrupted }
@@ -253,14 +262,20 @@ struct ReceiptCameraView: View {
     /// Simulator): why, Settings where it helps, and the library.
     private var noCamera: some View {
         VStack(alignment: .leading, spacing: VESSSpacing.md) {
-            Text(state == .denied
-                 ? "UMEVA needs the camera to read a receipt. You can turn it on in Settings, or choose a photo instead."
-                 : "The camera isn't available here. Pick a photo instead.")
+            Group {
+                if isRestricted {
+                    Text("The camera is restricted on this iPhone. You can choose a photo instead.")
+                } else if state == .denied {
+                    Text("UMEVA needs the camera to read a receipt. You can turn it on in Settings, or choose a photo instead.")
+                } else {
+                    Text("The camera isn't available here. Pick a photo instead.")
+                }
+            }
                 .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("receiptCamera.noAccess")
-            if state == .denied {
+            if state == .denied, !isRestricted {
                 Button("Open Settings", action: openSettings)
                     .buttonStyle(.vessPrimary)
                     .accessibilityIdentifier("receiptCamera.openSettings")
@@ -268,7 +283,7 @@ struct ReceiptCameraView: View {
             PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
                 Text("Choose photo")
             }
-            .buttonStyle(state == .denied ? .vessSecondary : .vessPrimary)
+            .buttonStyle(state == .denied && !isRestricted ? .vessSecondary : .vessPrimary)
             .disabled(isTaking)
             .accessibilityIdentifier("receipt.library")
         }
@@ -303,10 +318,11 @@ struct ReceiptCameraView: View {
 
 #if DEBUG
 extension ReceiptCameraView {
-    /// `-captureReceiptCamera mock|denied` (Pantry opens Scan receipt; with
+    /// `-captureReceiptCamera mock|denied|restricted` (Pantry opens Scan receipt; with
     /// `-aiMock -aiConsentGranted` it goes straight to the camera): the
     /// Simulator has no camera, so `mock` shows a stand-in feed and its
-    /// shutter sends a blank photo; `denied` shows camera access off.
+    /// shutter sends a blank photo; `denied` shows camera access off and
+    /// `restricted` the restricted state.
     /// DEBUG only.
     static var captureMode: String? {
         let arguments = ProcessInfo.processInfo.arguments
