@@ -123,7 +123,8 @@ struct VESSSectionGradientBand: View {
     }
 
     /// One round blob right of centre, as in the references: full at the
-    /// centre, soft, gone at the frame's sides.
+    /// centre and soft, at about 0.3 of its peak at the left edge and 0.6
+    /// at the right; the band's mask fades it out at the bottom.
     private static func blob(_ color: Color) -> some View {
         RadialGradient(
             stops: [
