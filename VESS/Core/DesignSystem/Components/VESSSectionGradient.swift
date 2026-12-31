@@ -40,35 +40,52 @@ enum VESSSectionGradient {
         }
     }
 
-    /// The blob's opacity at its centre, its strongest point. Capped at 0.85
-    /// so the field still reads as a soft tint, and lowered where `text`
-    /// (#141514 Light, #EDEEEA Dark) on the hue over the canvas (#F6F6F3,
-    /// #0B0C0D) would drop below 4.5:1. Contrast at the centre (the nav
-    /// title and header buttons sit on a paler part, about 0.85 of it):
+    /// The blob's opacity at its centre, its strongest point: the highest
+    /// (capped at 0.85) at which `text` (#141514 Light, #EDEEEA Dark) and
+    /// `secondaryText` (#5C605C, #9A9E9A) on the hue over the canvas
+    /// (#F6F6F3, #0B0C0D) both keep 4.5:1, since ring captions and
+    /// subtitles sit on the centre. Contrast there, text / secondary:
     ///
-    /// | Section   | Light α | centre | Dark α | centre |
-    /// |-----------|---------|--------|--------|--------|
-    /// | sleep     | 0.68    | 4.68:1 | 0.85   | 12.2:1 |
-    /// | heart     | 0.75    | 4.60:1 | 0.85   | 11.2:1 |
-    /// | stress    | 0.62    | 4.70:1 | 0.85   | 13.7:1 |
-    /// | steps     | 0.85    | 7.30:1 | 0.85   |  7.8:1 |
-    /// | workout   | 0.67    | 4.64:1 | 0.85   | 13.5:1 |
-    /// | hydration | 0.85    | 7.74:1 | 0.85   |  7.5:1 |
-    /// | caffeine  | 0.85    | 13.8:1 | 0.85   | 4.76:1 |
-    /// | alcohol   | 0.57    | 4.65:1 | 0.85   | 14.8:1 |
-    /// | sober     | 0.85    | 15.6:1 | 0.80   | 4.66:1 |
-    /// | cycle     | 0.85    | 5.47:1 | 0.85   |  9.3:1 |
-    /// | energy    | 0.85    | 9.22:1 | 0.85   |  6.6:1 |
+    /// | Section   | Light α | Light       | Dark α | Dark        |
+    /// |-----------|---------|-------------|--------|-------------|
+    /// | sleep     | 0.14    | 13.3 / 4.66 | 0.85   | 12.2 / 5.23 |
+    /// | heart     | 0.15    | 13.2 / 4.62 | 0.85   | 11.2 / 4.82 |
+    /// | stress    | 0.14    | 13.2 / 4.60 | 0.85   | 13.7 / 5.88 |
+    /// | steps     | 0.25    | 13.2 / 4.62 | 0.56   | 10.8 / 4.64 |
+    /// | workout   | 0.15    | 13.3 / 4.63 | 0.85   | 13.5 / 5.81 |
+    /// | hydration | 0.26    | 13.2 / 4.61 | 0.54   | 10.8 / 4.63 |
+    /// | caffeine  | 0.85    | 13.8 / 4.81 | 0.37   | 10.7 / 4.61 |
+    /// | alcohol   | 0.12    | 13.4 / 4.68 | 0.85   | 14.8 / 6.33 |
+    /// | sober     | 0.85    | 15.6 / 5.44 | 0.34   | 10.7 / 4.61 |
+    /// | cycle     | 0.17    | 13.3 / 4.64 | 0.70   | 10.8 / 4.62 |
+    /// | energy    | 0.34    | 13.2 / 4.60 | 0.48   | 10.8 / 4.63 |
     fileprivate func peakOpacity(_ scheme: ColorScheme) -> Double {
         switch (self, scheme) {
-        case (.sleep, .light): 0.68
-        case (.heart, .light): 0.75
-        case (.stress, .light): 0.62
-        case (.workout, .light): 0.67
-        case (.alcohol, .light): 0.57
-        case (.sober, .dark): 0.80
+        case (.sleep, .light), (.stress, .light): 0.14
+        case (.heart, .light), (.workout, .light): 0.15
+        case (.steps, .light): 0.25
+        case (.hydration, .light): 0.26
+        case (.alcohol, .light): 0.12
+        case (.cycle, .light): 0.17
+        case (.energy, .light): 0.34
+        case (.steps, .dark): 0.56
+        case (.hydration, .dark): 0.54
+        case (.caffeine, .dark): 0.37
+        case (.sober, .dark): 0.34
+        case (.cycle, .dark): 0.70
+        case (.energy, .dark): 0.48
         default: 0.85
         }
+    }
+
+    /// The brand mesh's opacity on ordinary screens. Its coral and cyan
+    /// run behind the top ~200 pt, where date lines, subtitles, section
+    /// headers and links sit, so `text`, `secondaryText` and `accent` must
+    /// keep 4.5:1 on them: coral and cyan over the canvas give, text /
+    /// secondary / accent, Light at 0.18 14.4 / 5.05 / 4.65 or more, Dark at
+    /// 0.45 11.3 / 4.84 / 5.76 or more (ice and mist pass at any opacity).
+    fileprivate static func brandOpacity(_ scheme: ColorScheme) -> Double {
+        scheme == .dark ? 0.45 : 0.18
     }
 }
 
@@ -87,6 +104,7 @@ struct VESSSectionGradientBand: View {
                 }
             } else if gradient == .brand {
                 VESSBrandGradient(placement: .screenTop)
+                    .opacity(VESSSectionGradient.brandOpacity(colorScheme))
             }
         }
         // Gone by the band's end whatever the blob does, so no edge.
@@ -120,31 +138,41 @@ struct VESSSectionGradientBand: View {
     }
 }
 
-/// Fine, static film grain: one small noise tile made once and repeated.
+/// Fine, static film grain: one small noise tile made once and repeated,
+/// as specks of the canvas colour. They only ever move the band toward the
+/// canvas (lighter in Light, darker in Dark), so text contrast on the band
+/// never drops below the `peakOpacity` table.
 private struct VESSGrain: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         if let tile = Self.tile {
-            Image(decorative: tile, scale: 3)
-                .resizable(resizingMode: .tile)
-                .opacity(colorScheme == .dark ? 0.08 : 0.1)
+            VESSColor.background
+                .mask {
+                    Image(decorative: tile, scale: 3)
+                        .resizable(resizingMode: .tile)
+                }
+                .opacity(colorScheme == .dark ? 0.16 : 0.2)
         }
     }
 
-    /// 128 × 128 grey noise from a fixed seed, so it never changes.
+    /// 128 × 128 noise in the alpha channel from a fixed seed, so it never
+    /// changes.
     private static let tile: CGImage? = {
         let side = 128
         var seed: UInt64 = 0x9E37_79B9_7F4A_7C15
-        var pixels = [UInt8](repeating: 0, count: side * side)
-        for index in pixels.indices {
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        for index in 0..<(side * side) {
             seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
-            pixels[index] = UInt8(truncatingIfNeeded: seed >> 56)
+            let value = UInt8(truncatingIfNeeded: seed >> 56)
+            // Premultiplied white: only the alpha is used, by the mask.
+            for channel in 0..<4 { pixels[index * 4 + channel] = value }
         }
         guard let provider = CGDataProvider(data: Data(pixels) as CFData) else { return nil }
         return CGImage(
-            width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: side,
-            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
+            width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: side * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
             provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent
         )
     }()

@@ -68,19 +68,19 @@ Note: the `atmos*` tints (7 colours) put a blue-grey top gradient behind You and
 
 | Section | Token | Light | Dark (55 %) | Peak α Light / Dark | Screens |
 |---|---|---|---|---|---|
-| sleep | `sectionSleep` | #7617F1 | #410D85 | 0.68 / 0.85 | Sleep |
-| heart | `sectionHeart` | #D11A1A | #730E0E | 0.75 / 0.85 | Heart |
-| stress | `sectionStress` | #192BD0 | #0E1872 | 0.62 / 0.85 | Stress |
-| steps | `sectionSteps` | #1FB028 | #116116 | 0.85 / 0.85 | Steps |
-| workout | `sectionWorkout` | #324F1C | #1C2B0F | 0.67 / 0.85 | Activity, workout detail, history, statistics, Add workout, strength stats and exercise detail |
-| hydration | `sectionHydration` | #03A6FF | #025B8C | 0.85 / 0.85 | Hydration, Hydration history |
-| caffeine | `sectionCaffeine` | #FFDB05 | #8C7803 | 0.85 / 0.85 | Caffeine |
-| alcohol | `sectionAlcohol` | #7E032E | #450219 | 0.57 / 0.85 | Alcohol |
-| sober | `sectionSober` | #B9FF85 | #668C49 | 0.85 / 0.80 | Sober |
-| cycle | `sectionCycle` | #FF226A | #8C133A | 0.85 / 0.85 | Cycle |
-| energy | `sectionEnergy` | #FF9605 | #8C5203 | 0.85 / 0.85 | Energy |
+| sleep | `sectionSleep` | #7617F1 | #410D85 | 0.14 / 0.85 | Sleep |
+| heart | `sectionHeart` | #D11A1A | #730E0E | 0.15 / 0.85 | Heart |
+| stress | `sectionStress` | #192BD0 | #0E1872 | 0.14 / 0.85 | Stress |
+| steps | `sectionSteps` | #1FB028 | #116116 | 0.25 / 0.56 | Steps |
+| workout | `sectionWorkout` | #324F1C | #1C2B0F | 0.15 / 0.85 | Activity, workout detail, history, statistics, Add workout, strength stats and exercise detail |
+| hydration | `sectionHydration` | #03A6FF | #025B8C | 0.26 / 0.54 | Hydration, Hydration history |
+| caffeine | `sectionCaffeine` | #FFDB05 | #8C7803 | 0.85 / 0.37 | Caffeine |
+| alcohol | `sectionAlcohol` | #7E032E | #450219 | 0.12 / 0.85 | Alcohol |
+| sober | `sectionSober` | #B9FF85 | #668C49 | 0.85 / 0.34 | Sober |
+| cycle | `sectionCycle` | #FF226A | #8C133A | 0.17 / 0.70 | Cycle |
+| energy | `sectionEnergy` | #FF9605 | #8C5203 | 0.34 / 0.48 | Energy |
 
-Shape (`VESSSectionGradient`, drawn in code, not the PNGs): one round radial blob centred at 58 % across and 38 % down the band, with fine static grain (a seeded noise tile at about 10 %). Peak opacities keep `text` at 4.5:1 or more on the blob's centre in both modes (table in `VESSSectionGradient.peakOpacity`). Every other screen, Today and the tab roots included, gets the brand mesh in the top-band layout (`VESSBrandGradient(.screenTop)`), faded out the same way; a recipe with a hero photo keeps the plain canvas (`.plain`). Welcome, All set, the paywall hero and sign-in keep their own brand placements. Ring, bar and chart colours do not change: section hues are never data colours.
+Shape (`VESSSectionGradient`, drawn in code, not the PNGs): one round radial blob centred at 58 % across and 38 % down the band, with fine static grain (a seeded noise tile of canvas-coloured specks at about 20 % in Light and 16 % in Dark, so it only raises contrast). Peak opacities keep `text` and `secondaryText` at 4.5:1 or more on the blob's centre in both modes (table in `VESSSectionGradient.peakOpacity`); in Light that makes most blobs a pale wash. Every other screen, Today and the tab roots included, gets the brand mesh in the top-band layout (`VESSBrandGradient(.screenTop)`), faded out the same way, at 18 % (Light) and 45 % (Dark) so `text`, `secondaryText` and `accent` keep 4.5:1 on coral and cyan; a recipe with a hero photo keeps the plain canvas (`.plain`). Welcome, All set, the paywall hero and sign-in keep their own brand placements. Ring, bar and chart colours do not change: section hues are never data colours.
 
 ## 5. Colour roles
 
