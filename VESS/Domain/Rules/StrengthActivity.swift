@@ -46,7 +46,7 @@ nonisolated enum StrengthActivity {
         }
     }
 
-    /// A logged session's MET: 3.5, Compendium of Physical Activities 02054
+    /// A logged session's MET: 3.5, Compendium of Physical Activities (2011) 02054
     /// ("resistance training, multiple exercises, 8–15 reps at varied
     /// resistance"; Wave 11, Mark). Sessions record no effort and include
     /// rests between sets. Entered strength workouts keep their own

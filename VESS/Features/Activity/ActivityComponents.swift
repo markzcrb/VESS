@@ -282,7 +282,7 @@ struct ActivityEntryLink: View {
 
 /// "Wed · Upper body [ENTERED] · 52 min · 4 820 kg · ≈ 260 kcal": a finished
 /// strength session, laid out like `ActivityWorkoutRow`. Energy is the
-/// `WorkoutEnergy` estimate, so it always shows "≈".
+/// summary's number (`EnergySplit.shown`), an estimate, so it always shows "≈".
 struct ActivityStrengthRow: View {
     let session: StrengthActivity.Session
     var day: Text?
