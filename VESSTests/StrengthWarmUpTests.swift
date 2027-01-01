@@ -130,4 +130,22 @@ struct StrengthWarmUpMoreTests {
         #expect(sets.count == count)
         #expect(sets.filter(\.isWarmup).count == 2)
     }
+
+    @MainActor
+    @Test("Finishing with only warm-ups done saves nothing and keeps the session open")
+    func finishWarmUpOnly() throws {
+        let store = try LocalStore.inMemory()
+        let engine = StrengthSessionEngine(store: store, now: { Date(timeIntervalSince1970: 1_800_000_000) })
+        engine.start(title: "Upper body")
+        engine.addExercise(bench)
+        let exercise = try #require(engine.session?.exercises.first)
+        let first = try #require(exercise.sets.first)
+        engine.setWeight(80, setID: first.id, exerciseID: exercise.id)
+        engine.addWarmUpSets(exerciseID: exercise.id, unit: .kilograms)
+        for set in try #require(engine.exercise(id: exercise.id)?.sets).filter(\.isWarmup) {
+            _ = engine.toggleDone(setID: set.id, exerciseID: exercise.id)
+        }
+        #expect(try engine.finish() == nil)
+        #expect(engine.session != nil)
+    }
 }

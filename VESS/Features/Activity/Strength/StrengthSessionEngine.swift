@@ -360,12 +360,13 @@ final class StrengthSessionEngine {
 
     // MARK: Finish
 
-    /// Ends and saves the session (done sets only). `nil` with no done sets:
-    /// the view asks first and calls `discard()`. Throws if the save fails;
-    /// the session then stays open, as it is.
+    /// Ends and saves the session (done sets only). `nil` with no done
+    /// working set (warm-ups alone are nothing to save): the view asks first
+    /// and calls `discard()`. Throws if the save fails; the session then
+    /// stays open, as it is.
     @discardableResult
     func finish() throws -> WorkoutSummary? {
-        guard let open = session else { return nil }
+        guard let open = session, StrengthRules.doneSetCount(open) > 0 else { return nil }
         var finished = StrengthRules.trimmedForFinish(open)
         guard !finished.exercises.isEmpty else { return nil }
         let end = now()
