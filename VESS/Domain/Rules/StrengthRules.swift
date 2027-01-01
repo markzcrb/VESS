@@ -103,10 +103,12 @@ nonisolated enum StrengthRules {
 
     /// Why a start and duration can't be saved, or `nil` when they can: the
     /// start not after now, between a minute and 12 hours, ending by now.
-    static func timeEditError(start: Date, duration: TimeInterval, now: Date) -> WorkoutTimeError? {
+    /// Moving only the start keeps the session's own length, whatever it
+    /// is, so `checksLength` is then `false` and only the two ends count.
+    static func timeEditError(start: Date, duration: TimeInterval, now: Date, checksLength: Bool = true) -> WorkoutTimeError? {
         if start > now { return .startInFuture }
-        if duration < minEditedDuration { return .tooShort }
-        if duration > maxEditedDuration { return .tooLong }
+        if checksLength, duration < minEditedDuration { return .tooShort }
+        if checksLength, duration > maxEditedDuration { return .tooLong }
         if start.addingTimeInterval(duration) > now { return .endsInFuture }
         return nil
     }

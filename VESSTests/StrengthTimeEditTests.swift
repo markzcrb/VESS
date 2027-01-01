@@ -40,3 +40,28 @@ struct StrengthTimeEditTests {
         #expect(edited.sessionId == summary.sessionId && edited.totalVolumeKg == 100 && edited.setCount == 2)
     }
 }
+
+@Suite("Editing a workout's times: edges")
+struct StrengthTimeEditEdgeTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    @Test("Ending exactly now is fine; starting exactly now needs a zero length, so only the ends count")
+    func boundaries() {
+        #expect(StrengthRules.timeEditError(start: now.addingTimeInterval(-600), duration: 600, now: now) == nil)
+        #expect(StrengthRules.timeEditError(start: now, duration: 60, now: now) == .endsInFuture)
+        #expect(StrengthRules.timeEditError(start: now, duration: 0, now: now, checksLength: false) == nil)
+        #expect(StrengthRules.timeEditError(start: now.addingTimeInterval(-600), duration: 601, now: now) == .endsInFuture)
+    }
+
+    @Test("Moving only the start keeps a session longer than 12 hours or shorter than a minute")
+    func startKeepsLength() {
+        let long: TimeInterval = 20 * 3_600
+        #expect(StrengthRules.timeEditError(start: now.addingTimeInterval(-long - 60), duration: long, now: now,
+                                            checksLength: false) == nil)
+        #expect(StrengthRules.timeEditError(start: now.addingTimeInterval(-3_600), duration: 30, now: now,
+                                            checksLength: false) == nil)
+        // The Duration sheet still holds the limits.
+        #expect(StrengthRules.timeEditError(start: now.addingTimeInterval(-long - 60), duration: long, now: now) == .tooLong)
+        #expect(StrengthRules.timeEditError(start: now.addingTimeInterval(-3_600), duration: 30, now: now) == .tooShort)
+    }
+}

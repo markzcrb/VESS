@@ -132,11 +132,11 @@ struct StrengthSummarySheet: View {
         return summary.date
     }
 
-    /// Saves the edited start and end on the session, then shows them; on
-    /// failure the summary keeps its times and says so.
+    /// Saves the edited start and end on the finished session (the sheet
+    /// has checked them), then shows them; on failure the summary keeps its
+    /// times and says so.
     private func saveTimes(start: Date, duration: TimeInterval) {
-        guard StrengthRules.timeEditError(start: start, duration: duration, now: AppClock.now) == nil,
-              var session = store.workoutSession(id: summary.sessionId) else {
+        guard var session = store.workoutSession(id: summary.sessionId), session.end != nil else {
             timeSaveFailed = true
             return
         }

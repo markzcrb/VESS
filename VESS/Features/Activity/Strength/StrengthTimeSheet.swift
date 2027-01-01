@@ -17,19 +17,36 @@ struct StrengthTimeSheet: View {
     @State private var start: Date
     @State private var hours: Int
     @State private var minutes: Int
+    /// The wheels turned: only then is the duration theirs.
+    @State private var changedDuration = false
+    /// Set by Save when the times stopped being valid while the sheet was open.
+    @State private var saveError: WorkoutTimeError?
     @State private var contentHeight: CGFloat = 0
+    /// The session's own length, to the second.
+    private let original: TimeInterval
 
     init(field: Field, start: Date, duration: TimeInterval, onSave: @escaping (Date, TimeInterval) -> Void) {
         self.field = field
         self.onSave = onSave
-        let total = min(max(Int((duration / 60).rounded()), 0), Int(StrengthRules.maxEditedDuration / 60))
+        original = duration
+        // Whole minutes, never rounded up, at most the wheels' 12 hours.
+        let total = min(max(Int(duration / 60), 0), Int(StrengthRules.maxEditedDuration / 60))
         _start = State(initialValue: start)
         _hours = State(initialValue: total / 60)
         _minutes = State(initialValue: total % 60)
     }
 
-    private var duration: TimeInterval { TimeInterval(hours * 3_600 + minutes * 60) }
-    private var error: WorkoutTimeError? { StrengthRules.timeEditError(start: start, duration: duration, now: AppClock.now) }
+    /// The Start sheet keeps the length exactly (both ends move); the
+    /// Duration sheet keeps it until a wheel turns.
+    private var duration: TimeInterval {
+        field == .duration && changedDuration ? TimeInterval(hours * 3_600 + minutes * 60) : original
+    }
+
+    private func currentError() -> WorkoutTimeError? {
+        StrengthRules.timeEditError(start: start, duration: duration, now: AppClock.now, checksLength: field == .duration)
+    }
+
+    private var error: WorkoutTimeError? { saveError ?? currentError() }
 
     var body: some View {
         ScrollView {
@@ -62,6 +79,11 @@ struct StrengthTimeSheet: View {
                 .padding(.horizontal, VESSSpacing.screenInset)
                 .padding(.top, VESSSpacing.xs)
             Button("Save") {
+                // Checked again at the tap: time passes while the sheet is open.
+                if let error = currentError() {
+                    saveError = error
+                    return
+                }
                 onSave(start, duration)
                 dismiss()
             }
@@ -73,6 +95,9 @@ struct StrengthTimeSheet: View {
             .padding(.bottom, VESSSpacing.md)
         }
         .padding(.top, VESSSpacing.sm)
+        .onChange(of: hours) { changedDuration = true; saveError = nil }
+        .onChange(of: minutes) { changedDuration = true; saveError = nil }
+        .onChange(of: start) { saveError = nil }
     }
 
     /// Hours (0–12) and minutes side by side, as the system timer's wheel.
