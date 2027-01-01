@@ -27,6 +27,9 @@
     "A workout lasts at least a minute." : {
 
     },
+    "About %@ kilocalories, an estimate, already counted in your daily burn" : {
+      "comment" : "VoiceOver: the workout summary's resting energy, such as About 64 kilocalories, an estimate, already counted in your daily burn."
+    },
     "Add warm-up sets" : {
 
     },

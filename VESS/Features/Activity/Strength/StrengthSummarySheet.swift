@@ -298,7 +298,7 @@ private struct StrengthSummaryEnergySection: View {
                     row(title: "Active", note: Text("Estimate"), kilocalories: split.active, id: "active")
                     if let resting = split.resting {
                         row(title: "Resting", note: Text("Estimate, already counted in your daily burn"),
-                            kilocalories: resting, id: "resting")
+                            kilocalories: resting, id: "resting", alreadyCounted: true)
                         VESSHairline()
                         row(title: "Workout total", note: nil, kilocalories: split.total, id: "total")
                     } else {
@@ -319,7 +319,9 @@ private struct StrengthSummaryEnergySection: View {
 
     /// "Active" on the left and "≈ 326 kcal" on the right (stacked when
     /// they don't fit), its note under them; one VoiceOver element.
-    private func row(title: LocalizedStringResource, note: Text?, kilocalories: Double, id: String) -> some View {
+    /// `alreadyCounted`: VoiceOver also says it's in the daily burn, as the note does.
+    private func row(title: LocalizedStringResource, note: Text?, kilocalories: Double, id: String,
+                     alreadyCounted: Bool = false) -> some View {
         let value = VESSFormat.calories(kilocalories)
         return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             ViewThatFits(in: .horizontal) {
@@ -342,8 +344,11 @@ private struct StrengthSummaryEnergySection: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title))
-        .accessibilityValue(Text("About \(value) kilocalories, an estimate",
-                                 comment: "VoiceOver: the workout summary's energy estimate, such as About 310 kilocalories, an estimate."))
+        .accessibilityValue(alreadyCounted
+            ? Text("About \(value) kilocalories, an estimate, already counted in your daily burn",
+                   comment: "VoiceOver: the workout summary's resting energy, such as About 64 kilocalories, an estimate, already counted in your daily burn.")
+            : Text("About \(value) kilocalories, an estimate",
+                   comment: "VoiceOver: the workout summary's energy estimate, such as About 310 kilocalories, an estimate."))
         .accessibilityIdentifier("strength.summary.energy.\(id)")
     }
 
