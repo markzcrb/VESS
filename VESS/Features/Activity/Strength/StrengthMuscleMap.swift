@@ -60,7 +60,7 @@ private struct StrengthMuscleFigure: View {
     private func color(for group: MuscleGroup?) -> Color {
         guard let group else { return VESSColor.chartTrack }
         if trained.contains(group) { return VESSColor.activity }
-        if trained.contains(.fullBody) { return VESSColor.activity.opacity(0.45) }
+        if trained.contains(.fullBody) { return VESSColor.muscleFullBody }
         return VESSColor.chartTrack
     }
 }

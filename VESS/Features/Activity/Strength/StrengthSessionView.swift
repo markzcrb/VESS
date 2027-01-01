@@ -378,7 +378,7 @@ struct StrengthSessionView: View {
                     // As the figure: softer when only "Full body" trained it.
                     Circle()
                         .fill(trained.contains(group) ? VESSColor.activity
-                              : isTrained ? VESSColor.activity.opacity(0.45) : VESSColor.chartTrack)
+                              : isTrained ? VESSColor.muscleFullBody : VESSColor.chartTrack)
                         .frame(width: VESSSpacing.xs, height: VESSSpacing.xs)
                     Text(group.title)
                         .vessTextStyle(.bodyM)

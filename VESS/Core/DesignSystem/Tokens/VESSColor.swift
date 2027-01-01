@@ -159,6 +159,9 @@ enum VESSColor {
     /// 75 %, 3.25:1 (Light) and 3.50:1 (Dark) on `card`, so the data reads
     /// above its dashed goal line.
     static let chartLine = tertiaryText.opacity(0.75)
+    /// A muscle group W01's muscle map counts only through "Full body":
+    /// the activity hue, softer (the figure and the list beside it).
+    static let muscleFullBody = activity.opacity(0.45)
     /// A dashed goal or guide line over a mini chart: separator-strength
     /// ink, visible in both modes but quieter than the data. (`chartGuide`
     /// stays for grid lines; on its own it all but vanishes in Light.)
