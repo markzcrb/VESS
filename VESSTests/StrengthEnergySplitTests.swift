@@ -41,6 +41,7 @@ struct StrengthEnergySplitTests {
     func underEighteen() throws {
         let split = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: 16), now: now, calendar: calendar))
         #expect(split.resting == nil && !split.missesProfile)
+        #expect(split.shown == split.total)
     }
 
     @Test("Female and unset sex use their own constants")
@@ -86,5 +87,22 @@ struct StrengthEnergySplitTests {
     func shown() {
         #expect(StrengthActivity.EnergySplit(total: 280, resting: 74).shown == 206)
         #expect(StrengthActivity.EnergySplit(total: 280, resting: nil).shown == 280)
+    }
+
+    @MainActor
+    @Test("Activity's list shows the summary's number for a session, capped sessions too")
+    func listMatchesSummary() throws {
+        for minutes: Double in [52, 14 * 60] {
+            let start = now.addingTimeInterval(-minutes * 60 - 3_600)
+            let end = start.addingTimeInterval(minutes * 60)
+            let session = WorkoutSession(title: "Upper body", start: start, end: end, exercises: [])
+            let data = ActivityData(snapshot: nil, entered: [], now: now, calendar: calendar, sessions: [session],
+                                    profile: profile(age: 30))
+            let entry = try #require(data.entries(since: .distantPast).first)
+            let summary = StrengthRules.summary(of: session, history: [], end: end, bodyWeightKg: 80)
+            let split = try #require(StrengthActivity.energySplit(duration: summary.duration, profile: profile(age: 30), now: now,
+                                                                  calendar: calendar))
+            #expect(data.kilocalories(for: entry) == split.shown)
+        }
     }
 }
