@@ -297,14 +297,14 @@ private struct StrengthSummaryEnergySection: View {
             VESSCard {
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
                     if let resting = split.resting {
-                        row(title: "Active", note: Text("Estimate"), kilocalories: split.active, id: "active")
+                        row(title: "Active", note: Text("Estimate"), kilocalories: split.shown, id: "active")
                         row(title: "Resting", note: Text("Estimate. Your body burns this at rest anyway."),
                             kilocalories: resting, id: "resting", isResting: true)
                         VESSHairline()
                         row(title: "Workout total", note: nil, kilocalories: split.total, id: "total")
                     } else {
                         // No split: the whole estimate, never called Active.
-                        row(title: "Workout total", note: Text("Estimate"), kilocalories: split.total, id: "total")
+                        row(title: "Workout total", note: Text("Estimate"), kilocalories: split.shown, id: "total")
                         if split.missesProfile {
                             Text("Resting energy isn't split out without your age and height in your profile.")
                                 .vessTextStyle(.bodyS)

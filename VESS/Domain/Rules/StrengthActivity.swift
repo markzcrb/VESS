@@ -90,6 +90,10 @@ nonisolated enum StrengthActivity {
         /// the summary says so.
         var missesProfile = false
         var active: Double { max(total - (resting ?? 0), 0) }
+        /// The one number a session shows where there's room for one (the
+        /// summary's first row, Activity's list): Active with a split, the
+        /// workout total without one.
+        var shown: Double { resting == nil ? total : active }
     }
 
     /// `nil` without a body weight, as `estimatedKilocalories`.

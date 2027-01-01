@@ -81,4 +81,10 @@ struct StrengthEnergySplitTests {
         #expect(StrengthActivity.EnergySplit(total: 50, resting: 80).active == 0)
         #expect(StrengthActivity.EnergySplit(total: 50, resting: nil).active == 50)
     }
+
+    @Test("The one shown number: Active with a split, the total without")
+    func shown() {
+        #expect(StrengthActivity.EnergySplit(total: 280, resting: 74).shown == 206)
+        #expect(StrengthActivity.EnergySplit(total: 280, resting: nil).shown == 280)
+    }
 }
