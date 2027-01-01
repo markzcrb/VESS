@@ -30,6 +30,9 @@
     "Add warm-up sets" : {
 
     },
+    "Estimate, already counted in your daily burn" : {
+      "comment" : "Workout summary › Energy, under Resting."
+    },
     "Hours" : {
       "comment" : "Editing a workout's duration: the hours wheel, for VoiceOver."
     },
@@ -45,6 +48,9 @@
     "Opens a picker to correct it." : {
       "comment" : "VoiceOver hint on the workout summary's Duration and Start tiles."
     },
+    "Resting energy isn't split out without your age and height in your profile." : {
+      "comment" : "Workout summary › Energy, when the profile has no age or height."
+    },
     "Start" : {
       "comment" : "Editing a finished workout: its start time (tile label and picker title)."
     },
@@ -59,6 +65,9 @@
     },
     "With this start and duration the workout would end after now. Choose an earlier start or a shorter duration." : {
 
+    },
+    "Workout total" : {
+      "comment" : "Workout summary › Energy: active and resting together."
     },
     "—" : {
 
@@ -3261,7 +3270,7 @@
     "An estimate from your last ^[%lld cycle](inflect: true), which vary by more than a week, so it's less certain than usual. It can be off." : {
 
     },
-    "An estimate from your workout's length, a typical value for moderate strength training (MET %@), and your body weight. It's a general average, not a measurement." : {
+    "An estimate from your workout's length, a typical value for moderate strength training (MET %@), and your body weight. It's a general average, not a measurement. Resting is what your body would burn in that time anyway, from your age, height, weight and sex; it's already in your daily burn. Active is the rest." : {
       "comment" : "Workout summary › How we count. The MET is a number such as 5.0."
     },
     "An estimate, not a medical measurement." : {

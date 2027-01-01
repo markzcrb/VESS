@@ -73,6 +73,40 @@ nonisolated enum StrengthActivity {
         }
     }
 
+    /// A session's energy in two parts, display only. `total` is the same
+    /// MET estimate as Activity (`estimatedKilocalories`); it is gross, so it
+    /// already holds what the body burns at rest. `resting` is that share:
+    /// resting energy (Mifflin-St Jeor, from the profile) for the session's
+    /// capped minutes, `nil` without the profile values it needs. `active`
+    /// is the rest of the total.
+    struct EnergySplit: Hashable, Sendable {
+        let total: Double
+        let resting: Double?
+        var active: Double { max(total - (resting ?? 0), 0) }
+    }
+
+    /// `nil` without a body weight, as `estimatedKilocalories`.
+    static func energySplit(duration: TimeInterval, profile: UserProfile?, now: Date,
+                            calendar: Calendar = .current) -> EnergySplit? {
+        guard let profile,
+              let total = estimatedKilocalories(duration: duration, weightKilograms: profile.weightKilograms) else { return nil }
+        return EnergySplit(total: total, resting: restingPerDay(profile, now: now, calendar: calendar).map {
+            min($0 * Double(minutes(duration: duration)) / (24 * 60), total)
+        })
+    }
+
+    /// The profile's resting energy per day, or `nil` without an age, height
+    /// or weight.
+    private static func restingPerDay(_ profile: UserProfile, now: Date, calendar: Calendar) -> Double? {
+        guard let age = profile.age(on: now, calendar: calendar), age > 0,
+              profile.heightCentimeters > 0, profile.weightKilograms > 0 else { return nil }
+        let input = NutritionTargetCalculator.Input(sex: profile.sex, ageYears: age, heightCentimeters: profile.heightCentimeters,
+                                                    weightKilograms: profile.weightKilograms, activityLevel: profile.activityLevel,
+                                                    goal: profile.goal, dietaryPreference: profile.dietaryPreference)
+        let resting = NutritionTargetCalculator.restingEnergy(for: input)
+        return resting > 0 ? resting : nil
+    }
+
     /// `nil` for the open (unfinished) session.
     static func session(_ session: WorkoutSession, weightKilograms: Double?) -> Session? {
         guard let end = session.end else { return nil }

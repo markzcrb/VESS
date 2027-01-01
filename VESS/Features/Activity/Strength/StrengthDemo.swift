@@ -19,7 +19,7 @@ enum StrengthDemo {
     /// its sets not started, so W01 shows the muscle map and the warm-up card.
     static var showsWarmUp: Bool { ProcessInfo.processInfo.arguments.contains("-strengthWarmUpDemo") }
 
-    /// `-strengthSessionScroll <0…1>`: W01 opens scrolled to that anchor.
+    /// `-strengthSessionScroll <0…1>`: W01 (and the summary) open scrolled to that anchor.
     static var sessionScrollAnchor: UnitPoint? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-strengthSessionScroll"), index + 1 < arguments.count,

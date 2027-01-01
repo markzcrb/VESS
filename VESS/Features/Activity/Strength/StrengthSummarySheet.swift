@@ -49,9 +49,8 @@ struct StrengthSummarySheet: View {
                         .accessibilityIdentifier("strength.summary.exercises")
                     }
 
-                    if let kilocalories = StrengthActivity.estimatedKilocalories(duration: summary.duration,
-                                                                                 weightKilograms: store.profile?.weightKilograms) {
-                        StrengthSummaryEnergySection(kilocalories: kilocalories) { showInfo = true }
+                    if let split = StrengthActivity.energySplit(duration: summary.duration, profile: store.profile, now: AppClock.now) {
+                        StrengthSummaryEnergySection(split: split) { showInfo = true }
                     }
 
                     // Step 4: "Save as template" goes here, above Done.
@@ -62,6 +61,10 @@ struct StrengthSummarySheet: View {
                 .padding(.top, VESSSpacing.md)
                 .padding(.bottom, VESSSpacing.huge)
             }
+            #if DEBUG
+            // Captures: `-strengthSessionScroll 1` opens it at the energy.
+            .defaultScrollAnchor(StrengthDemo.sessionScrollAnchor, for: .initialOffset)
+            #endif
             .background(VESSColor.card)
             .vessBottomAction {
                 Button("Done") { dismiss() }
@@ -276,11 +279,13 @@ private struct StrengthSummaryTile: View, Identifiable {
 
 // MARK: - Energy
 
-/// The "Energy" header over the card "≈ 310 kcal · Estimate", from the
-/// same estimate as Activity, and "How we count" under it as a capsule,
-/// where screens put "How it's calculated". Only with a body weight.
+/// The "Energy" header over one card: Active, Resting ("already counted
+/// in your daily burn") and the workout total, each "≈" and an estimate,
+/// from the same estimate as Activity; "How we count" under it. Without
+/// an age and height, only Active (the whole estimate) with a note. Only
+/// with a body weight. Display only.
 private struct StrengthSummaryEnergySection: View {
-    let kilocalories: Double
+    let split: StrengthActivity.EnergySplit
     let showInfo: () -> Void
 
     var body: some View {
@@ -288,35 +293,72 @@ private struct StrengthSummaryEnergySection: View {
             // Inset like "Exercises" above it, which sits over card rows.
             VESSSectionHeader(title: "Energy")
                 .padding(.horizontal, VESSRowCard.headerInset)
-            card
+            VESSCard {
+                VStack(alignment: .leading, spacing: VESSSpacing.md) {
+                    row(title: "Active", note: Text("Estimate"), kilocalories: split.active, id: "active")
+                    if let resting = split.resting {
+                        row(title: "Resting", note: Text("Estimate, already counted in your daily burn"),
+                            kilocalories: resting, id: "resting")
+                        VESSHairline()
+                        row(title: "Workout total", note: nil, kilocalories: split.total, id: "total")
+                    } else {
+                        Text("Resting energy isn't split out without your age and height in your profile.")
+                            .vessTextStyle(.bodyS)
+                            .foregroundStyle(VESSColor.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityIdentifier("strength.summary.energy")
             VESSCapsuleButton(title: "How we count", action: showInfo)
                 .padding(.top, VESSSpacing.md)
                 .accessibilityIdentifier("strength.summary.energy.info")
         }
     }
 
-    private var card: some View {
-        VESSCard {
-            VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                Text(verbatim: "≈\u{00A0}\(value)\u{00A0}" + String(localized: "kcal"))
-                    .vessTextStyle(.numberRow)
-                    .foregroundStyle(VESSColor.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text("Estimate")
+    /// "Active" on the left and "≈ 326 kcal" on the right (stacked when
+    /// they don't fit), its note under them; one VoiceOver element.
+    private func row(title: LocalizedStringResource, note: Text?, kilocalories: Double, id: String) -> some View {
+        let value = VESSFormat.calories(kilocalories)
+        return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.sm) {
+                    titleText(title)
+                    Spacer(minLength: 0)
+                    amount(value)
+                }
+                VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
+                    titleText(title)
+                    amount(value)
+                }
+            }
+            if let note {
+                note
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Energy"))
-            .accessibilityValue(Text("About \(value) kilocalories, an estimate",
-                                     comment: "VoiceOver: the workout summary's energy estimate, such as About 310 kilocalories, an estimate."))
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .accessibilityIdentifier("strength.summary.energy")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(Text("About \(value) kilocalories, an estimate",
+                                 comment: "VoiceOver: the workout summary's energy estimate, such as About 310 kilocalories, an estimate."))
+        .accessibilityIdentifier("strength.summary.energy.\(id)")
     }
 
-    private var value: String { VESSFormat.calories(kilocalories) }
+    private func titleText(_ title: LocalizedStringResource) -> some View {
+        Text(title)
+            .vessTextStyle(.bodyMStrong)
+            .foregroundStyle(VESSColor.text)
+    }
+
+    private func amount(_ value: String) -> some View {
+        Text(verbatim: "≈\u{00A0}\(value)\u{00A0}" + String(localized: "kcal"))
+            .vessTextStyle(.numberRow)
+            .foregroundStyle(VESSColor.text)
+            .lineLimit(1)
+    }
 }
 
 /// What the energy number is, and isn't. The standard sheet header (✕ and
@@ -328,7 +370,7 @@ private struct StrengthSummaryInfoSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                Text("An estimate from your workout's length, a typical value for moderate strength training (MET \(met)), and your body weight. It's a general average, not a measurement.",
+                Text("An estimate from your workout's length, a typical value for moderate strength training (MET \(met)), and your body weight. It's a general average, not a measurement. Resting is what your body would burn in that time anyway, from your age, height, weight and sex; it's already in your daily burn. Active is the rest.",
                      comment: "Workout summary › How we count. The MET is a number such as 5.0.")
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.text)
