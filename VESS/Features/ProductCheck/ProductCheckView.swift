@@ -34,38 +34,27 @@ struct ProductCheckView: View {
     private let calendar = Calendar.current
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: VESSSpacing.section) {
-                header
-                if let unavailable = result.lookup.unavailable {
-                    ProductCheckSavedNote(error: unavailable, savedAt: result.lookup.savedAt)
-                }
-                score
-                forYou
-                    // A conflict is announced first.
-                    .accessibilitySortPriority(result.fit.hasConflict ? 1 : 0)
-                inYourDay
-                nutriScore
-                processing
-                additives
-                ingredients
-                betterSwaps
-                actions
-                footnote
-            }
-            .accessibilityElement(children: .contain)
-            .padding(.horizontal, VESSSpacing.screenInset)
-            .padding(.top, VESSSpacing.xl)
-            .padding(.bottom, VESSSpacing.xl)
-            // One card per row on the sheet's surface, headers in sentence
-            // case (settings-rows.png).
-            .vessRowStyle(.cards, onCardSurface: true)
-            .vessSentenceCaseHeaders()
+        // The header stays put above the scroll view, so nothing scrolls
+        // under the grabber or the ✕, and content fades in below it.
+        VStack(spacing: 0) {
+            VESSSheetHeader(
+                title: "Product check",
+                trailing: AnyView(VESSSheetCloseButton { dismiss() }
+                    .accessibilityIdentifier("productCheck.detailClose"))
+            )
+            .vessOnBand()
+            scrollContent
+                .vessFadeUnderNavBar()
         }
-        #if DEBUG
-        .defaultScrollAnchor(Self.captureScrollAnchor, for: .initialOffset)
-        #endif
-        .background(VESSColor.card)
+        // The brand band at the top of the sheet, Light and Dark (Wave 10).
+        .background(alignment: .top) {
+            ZStack(alignment: .top) {
+                VESSColor.card
+                VESSSectionGradientBand(gradient: .brand)
+            }
+            .ignoresSafeArea()
+        }
+        .environment(\.vessScreenBand, .brand)
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(VESSRadius.sheet)
         .presentationBackground(VESSColor.card)
@@ -89,10 +78,50 @@ struct ProductCheckView: View {
         .onAppear { isOnGroceryList = listedKeys.contains(groceryKey) }
     }
 
+    private var scrollContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: VESSSpacing.section) {
+                // The product and its score sit on the band's strong part.
+                Group {
+                    header
+                    if let unavailable = result.lookup.unavailable {
+                        ProductCheckSavedNote(error: unavailable, savedAt: result.lookup.savedAt)
+                    }
+                    score
+                }
+                .vessOnBand()
+                forYou
+                    // A conflict is announced first.
+                    .accessibilitySortPriority(result.fit.hasConflict ? 1 : 0)
+                inYourDay
+                nutriScore
+                processing
+                additives
+                ingredients
+                betterSwaps
+                actions
+                footnote
+            }
+            .accessibilityElement(children: .contain)
+            .padding(.horizontal, VESSSpacing.screenInset)
+            // Under the pinned header, past the 24 pt fade.
+            .padding(.top, VESSSpacing.xl)
+            .padding(.bottom, VESSSpacing.xl)
+            // One card per row on the sheet's surface, headers in sentence
+            // case (settings-rows.png).
+            .vessRowStyle(.cards, onCardSurface: true)
+            .vessSentenceCaseHeaders()
+        }
+        #if DEBUG
+        .defaultScrollAnchor(Self.captureScrollAnchor, for: .initialOffset)
+        #endif
+    }
+
     // MARK: Header and score
 
     private var header: some View {
-        ProductHeader(result: result, closeIdentifier: "productCheck.detailClose") { dismiss() }
+        // ✕ is in the pinned sheet header.
+        ProductHeader(result: result, closeIdentifier: "productCheck.detailClose", onClose: nil)
     }
 
     /// Side by side; stacked at accessibility sizes.

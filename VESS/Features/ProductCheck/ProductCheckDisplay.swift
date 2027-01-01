@@ -225,7 +225,8 @@ struct ProductCheckSourcesLink: View {
 struct ProductHeader: View {
     let result: ProductCheckResult
     let closeIdentifier: String
-    let onClose: () -> Void
+    /// `nil` when the sheet's pinned header holds ✕ (the full check).
+    let onClose: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -262,8 +263,11 @@ struct ProductHeader: View {
         }
     }
 
+    @ViewBuilder
     private var close: some View {
-        VESSSheetCloseButton(action: onClose)
-            .accessibilityIdentifier(closeIdentifier)
+        if let onClose {
+            VESSSheetCloseButton(action: onClose)
+                .accessibilityIdentifier(closeIdentifier)
+        }
     }
 }
