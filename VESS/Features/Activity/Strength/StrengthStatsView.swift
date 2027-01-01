@@ -33,6 +33,8 @@ struct StrengthStatsView: View {
                             .accessibilityIdentifier("strength.stats.headline")
                     }
                 }
+                // The chips and headline sit on the band's strong part.
+                .vessOnBand()
                 if stats.hasEnoughData {
                     cards(stats, display: display)
                     if !stats.muscleShares.isEmpty { muscleSection(stats.muscleShares).id("muscle") }
@@ -45,6 +47,8 @@ struct StrengthStatsView: View {
                         .foregroundStyle(VESSColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("strength.stats.notEnough")
+                        // Right under the chips, still on the band.
+                        .vessOnBand()
                 }
                 Text("Strength sessions are logged in UMEVA. Runs, rides and other workouts still come from Apple Health.")
                     .vessTextStyle(.caption)

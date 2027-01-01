@@ -40,6 +40,8 @@ struct StrengthExerciseDetailView: View {
                         valueBlock(series: series, display: display)
                     }
                 }
+                // The chips and the value or empty line sit on the band's strong part.
+                .vessOnBand()
                 if !records.isEmpty {
                     chartBlock(series: series, display: display)
                     recordsSection(StrengthProgress.records(from: records), display: display)
