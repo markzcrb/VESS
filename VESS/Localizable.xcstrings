@@ -1,24 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Items" : {
-      "comment" : "Photo estimate results: the section title over the estimated items."
-    },
-    "Fit the whole receipt in the frame" : {
-
-    },
-    "One item at a time" : {
-
-    },
-    "Several items from one photo" : {
-
-    },
-    "The camera is restricted on this iPhone. You can choose a photo instead." : {
-
-    },
-    "UMEVA needs the camera to read a receipt. You can turn it on in Settings, or choose a photo instead." : {
-
-    },
     "—" : {
 
     },
@@ -4793,6 +4775,9 @@
     "Fit the whole plate in the frame." : {
 
     },
+    "Fit the whole receipt in the frame" : {
+
+    },
     "Fitness" : {
 
     },
@@ -5686,6 +5671,9 @@
     },
     "Item" : {
 
+    },
+    "Items" : {
+      "comment" : "Photo estimate results: the section title over the estimated items."
     },
     "Its days are removed too." : {
 
@@ -7178,6 +7166,9 @@
     "One ingredient, such as coriander or blue cheese." : {
 
     },
+    "One item at a time" : {
+
+    },
     "One moment — try again in a few seconds." : {
 
     },
@@ -8244,6 +8235,9 @@
     "Sets you haven't checked aren't saved." : {
       "comment" : "W01 › Finish workout?: unchecked sets are left out of the saved workout."
     },
+    "Several items from one photo" : {
+
+    },
     "Sex" : {
 
     },
@@ -8886,9 +8880,6 @@
     "tablet" : {
 
     },
-    "Take a photo of a grocery receipt. Food and drink items come back for you to check; prices and payment details are left out." : {
-
-    },
     "Take another photo" : {
 
     },
@@ -9097,6 +9088,9 @@
 
     },
     "The camera is off for UMEVA" : {
+
+    },
+    "The camera is restricted on this iPhone. You can choose a photo instead." : {
 
     },
     "The camera isn't available here. Pick a photo instead." : {
@@ -9518,6 +9512,9 @@
 
     },
     "UMEVA is not a medical device and doesn't diagnose or treat. Talk to a doctor." : {
+
+    },
+    "UMEVA needs the camera to read a receipt. You can turn it on in Settings, or choose a photo instead." : {
 
     },
     "UMEVA never estimates steps." : {
