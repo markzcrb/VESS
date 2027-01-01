@@ -56,6 +56,8 @@ struct FuelView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: VESSSpacing.section) {
                     header(fuel: fuel, entries: todayEntries)
+                        // The ring and its lines sit on the band's strong part.
+                        .vessOnBand()
                     if let fuel {
                         whatMakes(fuel)
                     }

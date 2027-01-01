@@ -68,6 +68,8 @@ struct MacrosDetailView: View {
                     isAverage: range != .day
                 )
                 .frame(maxWidth: .infinity)
+                // The rings and their labels sit on the band's strong part.
+                .vessOnBand()
 
                 VStack(spacing: 22) {
                     VESSMacroBar(name: "Protein", value: VESSFormat.grams(protein), target: "/ \(VESSFormat.grams(targets.proteinGrams))\u{00A0}g", adding: fraction(protein, targets.proteinGrams), metric: .protein)

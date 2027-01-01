@@ -30,14 +30,18 @@ struct HabitsView: View {
             VStack(alignment: .leading, spacing: VESSSpacing.section) {
                 if habits.isEmpty {
                     emptyState
+                        .vessOnBand()
                 } else {
                     // One section, so Undo of the last habit opens it as a row.
                     VStack(alignment: .leading, spacing: VESSSpacing.section) {
+                        // The strip, ring and editorial sit on the band's strong part.
                         HabitWeekStrip(habits: habits, today: now, log: log, calendar: calendar)
+                            .vessOnBand()
                         VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                             ring(today, now: now)
                             editorial(HabitRules.recent(habits, today: now, log: log, calendar: calendar))
                         }
+                        .vessOnBand()
                         todayList(habits, now: now, log: log)
                         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
                             VESSSectionHeader(title: "Last 4 weeks")
