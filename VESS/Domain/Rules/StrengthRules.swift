@@ -73,12 +73,18 @@ nonisolated enum StrengthRules {
 
     /// The weight warm-ups build toward: the first working set's weight, else
     /// the top set of last time's. `nil` for a bodyweight exercise, one that
-    /// already has warm-ups, or without any weight to go by.
-    static func warmUpWorkingWeight(for exercise: WorkoutExercise, last: WorkoutExercise?) -> Double? {
+    /// already has warm-ups, without any weight to go by, or at two plate
+    /// steps or less in `unit` (5 kg, 10 lb), where lighter sets say nothing.
+    static func warmUpWorkingWeight(for exercise: WorkoutExercise, last: WorkoutExercise?, unit: WeightUnit) -> Double? {
         guard !exercise.isBodyweight, !exercise.sets.contains(where: \.isWarmup) else { return nil }
-        if let first = exercise.sets.first(where: { !$0.isWarmup })?.weightKg, first > 0 { return first }
-        let lastTop = last?.sets.filter { !$0.isWarmup }.compactMap(\.weightKg).max()
-        return lastTop.flatMap { $0 > 0 ? $0 : nil }
+        let weight: Double?
+        if let first = exercise.sets.first(where: { !$0.isWarmup })?.weightKg, first > 0 {
+            weight = first
+        } else {
+            weight = last?.sets.filter { !$0.isWarmup }.compactMap(\.weightKg).max()
+        }
+        guard let weight, unit.display(fromKilograms: weight) > 2 * plateStep(unit) + 1e-9 else { return nil }
+        return weight
     }
 
     /// The warm-up sets for `workingWeightKg`, undone, each weight rounded to
@@ -91,7 +97,6 @@ nonisolated enum StrengthRules {
         }
     }
 
-    /// The plate step in the display unit: 2.5 kg or 5 lb.
     // MARK: Editing a finished session's times
 
     /// The shortest and longest a finished session may be set to.
@@ -110,6 +115,7 @@ nonisolated enum StrengthRules {
         return nil
     }
 
+    /// The plate step in the display unit: 2.5 kg or 5 lb.
     static func plateStep(_ unit: WeightUnit) -> Double {
         unit == .kilograms ? 2.5 : 5
     }

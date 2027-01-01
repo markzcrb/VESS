@@ -41,19 +41,19 @@ struct StrengthWarmUpTests {
     @Test("The working weight: the first working set's, else last time's top set; none for bodyweight or with warm-ups")
     func workingWeight() {
         let current = exercise(bench, [SetEntry(index: 0, weightKg: 70, reps: 8)])
-        #expect(StrengthRules.warmUpWorkingWeight(for: current, last: nil) == 70)
+        #expect(StrengthRules.warmUpWorkingWeight(for: current, last: nil, unit: .kilograms) == 70)
 
         let empty = exercise(bench, [SetEntry(index: 0)])
         let last = exercise(bench, [SetEntry(index: 0, weightKg: 75, reps: 8, isDone: true),
                                     SetEntry(index: 1, weightKg: 80, reps: 6, isDone: true),
                                     SetEntry(index: 2, weightKg: 100, reps: 5, isDone: true, isWarmup: true)])
-        #expect(StrengthRules.warmUpWorkingWeight(for: empty, last: last) == 80)
-        #expect(StrengthRules.warmUpWorkingWeight(for: empty, last: nil) == nil)
+        #expect(StrengthRules.warmUpWorkingWeight(for: empty, last: last, unit: .kilograms) == 80)
+        #expect(StrengthRules.warmUpWorkingWeight(for: empty, last: nil, unit: .kilograms) == nil)
 
         let warmedUp = exercise(bench, [SetEntry(index: 0, weightKg: 40, reps: 8, isWarmup: true),
                                         SetEntry(index: 1, weightKg: 80, reps: 5)])
-        #expect(StrengthRules.warmUpWorkingWeight(for: warmedUp, last: nil) == nil)
-        #expect(StrengthRules.warmUpWorkingWeight(for: exercise(pullUp, [SetEntry(index: 0, reps: 8)]), last: nil) == nil)
+        #expect(StrengthRules.warmUpWorkingWeight(for: warmedUp, last: nil, unit: .kilograms) == nil)
+        #expect(StrengthRules.warmUpWorkingWeight(for: exercise(pullUp, [SetEntry(index: 0, reps: 8)]), last: nil, unit: .kilograms) == nil)
     }
 
     @Test("Done warm-ups count in no volume, best set, e1RM or working set count")
@@ -87,5 +87,47 @@ struct StrengthWarmUpTests {
         #expect(StrengthRules.doneSetCount(session) == 0)
         #expect(!TrainingWeek.countsAsDone(session))
         #expect(StrengthProgress.records(of: bench.id, in: [session]).isEmpty)
+    }
+}
+
+@Suite("Warm-up sets: light weights and the engine")
+struct StrengthWarmUpMoreTests {
+    private let bench = StrengthExercise(id: "bench-press", name: "Bench press", muscleGroup: .chest, equipment: .barbell,
+                                         isBodyweight: false, isCustom: false)
+
+    @Test("No card at two plate steps or less: 5 kg, 10 lb")
+    func lightWorkingWeight() {
+        let five = WorkoutExercise(exercise: bench, sets: [SetEntry(index: 0, weightKg: 5, reps: 10)])
+        #expect(StrengthRules.warmUpWorkingWeight(for: five, last: nil, unit: .kilograms) == nil)
+        let sevenAndAHalf = WorkoutExercise(exercise: bench, sets: [SetEntry(index: 0, weightKg: 7.5, reps: 10)])
+        #expect(StrengthRules.warmUpWorkingWeight(for: sevenAndAHalf, last: nil, unit: .kilograms) == 7.5)
+        let tenPounds = WorkoutExercise(exercise: bench, sets: [SetEntry(index: 0, weightKg: WeightUnit.pounds.kilograms(fromDisplay: 10), reps: 10)])
+        #expect(StrengthRules.warmUpWorkingWeight(for: tenPounds, last: nil, unit: .pounds) == nil)
+    }
+
+    @Test("With an empty first set, last time's top working set is the weight")
+    func fromLastSession() {
+        let empty = WorkoutExercise(exercise: bench, sets: [SetEntry(index: 0), SetEntry(index: 1)])
+        let last = WorkoutExercise(exercise: bench, sets: [SetEntry(index: 0, weightKg: 60, reps: 8, isDone: true),
+                                                           SetEntry(index: 1, weightKg: 70, reps: 6, isDone: true)])
+        #expect(StrengthRules.warmUpWorkingWeight(for: empty, last: last, unit: .kilograms) == 70)
+    }
+
+    @MainActor
+    @Test("Adding warm-ups twice adds them once")
+    func addTwice() throws {
+        let store = try LocalStore.inMemory()
+        let engine = StrengthSessionEngine(store: store, now: { Date(timeIntervalSince1970: 1_800_000_000) })
+        engine.start(title: "Upper body")
+        engine.addExercise(bench)
+        let exercise = try #require(engine.session?.exercises.first)
+        let first = try #require(exercise.sets.first)
+        engine.setWeight(80, setID: first.id, exerciseID: exercise.id)
+        engine.addWarmUpSets(exerciseID: exercise.id, unit: .kilograms)
+        let count = engine.exercise(id: exercise.id)?.sets.count
+        engine.addWarmUpSets(exerciseID: exercise.id, unit: .kilograms)
+        let sets = try #require(engine.exercise(id: exercise.id)?.sets)
+        #expect(sets.count == count)
+        #expect(sets.filter(\.isWarmup).count == 2)
     }
 }

@@ -168,7 +168,7 @@ struct StrengthExerciseBlock: View {
     /// Offered for a weighted exercise with a working weight to build
     /// toward, until it has warm-ups or a done working set.
     private var showsWarmUpCard: Bool {
-        !exercise.sets.contains { $0.isDone && !$0.isWarmup } && engine.warmUpWorkingWeight(exerciseID: exercise.id) != nil
+        !exercise.sets.contains { $0.isDone && !$0.isWarmup } && engine.warmUpWorkingWeight(exerciseID: exercise.id, unit: display.unit) != nil
     }
 
     /// "Warm-up sets", what they are, and "Add warm-up sets": two lighter

@@ -240,14 +240,14 @@ final class StrengthSessionEngine {
 
     /// The weight "Add warm-up sets" builds toward (`StrengthRules`), or
     /// `nil` when the card isn't offered.
-    func warmUpWorkingWeight(exerciseID: UUID) -> Double? {
+    func warmUpWorkingWeight(exerciseID: UUID, unit: WeightUnit) -> Double? {
         guard let exercise = exercise(id: exerciseID) else { return nil }
-        return StrengthRules.warmUpWorkingWeight(for: exercise, last: lastByExercise[exercise.exerciseId])
+        return StrengthRules.warmUpWorkingWeight(for: exercise, last: lastByExercise[exercise.exerciseId], unit: unit)
     }
 
     /// Puts the two warm-up sets before the working sets.
     func addWarmUpSets(exerciseID: UUID, unit: WeightUnit) {
-        guard let weight = warmUpWorkingWeight(exerciseID: exerciseID) else { return }
+        guard let weight = warmUpWorkingWeight(exerciseID: exerciseID, unit: unit) else { return }
         update(exerciseID: exerciseID) { $0.sets.insert(contentsOf: StrengthRules.warmUpSets(workingWeightKg: weight, unit: unit), at: 0) }
     }
 
