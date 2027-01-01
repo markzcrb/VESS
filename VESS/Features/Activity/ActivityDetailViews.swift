@@ -319,7 +319,7 @@ struct ActivityHistoryView: View {
 
     var body: some View {
         let data = ActivityData(snapshot: health.state.snapshot, entered: store.workouts, now: AppClock.now, calendar: calendar,
-                                sessions: store.finishedWorkoutSessions, weightKilograms: store.profile?.weightKilograms)
+                                sessions: store.finishedWorkoutSessions, profile: store.profile)
         let days = (0..<14).map { data.day(offset: -$0) }
         let workouts = data.entries(since: data.day(offset: -13))
 
@@ -385,7 +385,7 @@ struct ActivityHistoryView: View {
                     VESSRow(title: Text("No workout")) { EmptyView() } trailing: { EmptyView() }
                 } else {
                     ForEach(workouts) { entry in
-                        ActivityEntryLink(entry: entry)
+                        ActivityEntryLink(entry: entry, kilocalories: data.kilocalories(for: entry))
                     }
                 }
             }
@@ -434,7 +434,7 @@ struct ActivityStatisticsView: View {
 
     var body: some View {
         let data = ActivityData(snapshot: health.state.snapshot, entered: store.workouts, now: AppClock.now, calendar: calendar,
-                                sessions: store.finishedWorkoutSessions, weightKilograms: store.profile?.weightKilograms)
+                                sessions: store.finishedWorkoutSessions, profile: store.profile)
         let days = period == .week ? 7 : 30
         let hourly = data.snapshot?.hourlySteps ?? []
         let totals = ActivityTrends.dailyTotals(hourly, days: days, endingOn: data.now, calendar: calendar)

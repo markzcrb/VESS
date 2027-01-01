@@ -10,8 +10,8 @@ struct ActivityData {
     /// Finished strength sessions (`store.finishedWorkoutSessions`). Shown
     /// here only; they never join `entered` (see `StrengthActivity`).
     var sessions: [WorkoutSession] = []
-    /// For the sessions' energy estimate.
-    var weightKilograms: Double? = nil
+    /// For the sessions' volume (bodyweight sets) and energy estimate.
+    var profile: UserProfile? = nil
 
     var today: Date { calendar.startOfDay(for: now) }
 
@@ -22,12 +22,21 @@ struct ActivityData {
     /// or after `start`, newest first: what Activity's lists and counts show.
     func entries(since start: Date) -> [StrengthActivity.Entry] {
         StrengthActivity.entries(workouts: (snapshot?.workouts ?? []) + entered, sessions: sessions,
-                                 since: start, weightKilograms: weightKilograms)
+                                 since: start, weightKilograms: profile?.weightKilograms)
     }
 
     /// Only what the user entered in UMEVA: entered workouts and strength sessions.
     func enteredEntries(since start: Date) -> [StrengthActivity.Entry] {
-        StrengthActivity.entries(workouts: entered, sessions: sessions, since: start, weightKilograms: weightKilograms)
+        StrengthActivity.entries(workouts: entered, sessions: sessions, since: start, weightKilograms: profile?.weightKilograms)
+    }
+
+    /// A strength entry's energy as its summary shows it (`EnergySplit.shown`),
+    /// for this data's `now` and profile; `nil` for other workouts and
+    /// without a body weight.
+    func kilocalories(for entry: StrengthActivity.Entry) -> Double? {
+        guard case .strength(let session) = entry else { return nil }
+        return StrengthActivity.energySplit(duration: session.end.timeIntervalSince(session.start), profile: profile,
+                                            now: now, calendar: calendar)?.shown
     }
 
     func day(offset: Int) -> Date {
@@ -251,6 +260,8 @@ struct ActivityWorkoutRow: View {
 struct ActivityEntryLink: View {
     let entry: StrengthActivity.Entry
     var day: Text?
+    /// A session's energy, from the list (`ActivityData.kilocalories(for:)`).
+    var kilocalories: Double?
 
     @Environment(LocalStore.self) private var store
 
@@ -260,8 +271,7 @@ struct ActivityEntryLink: View {
             ActivityWorkoutLink(workout: workout, day: day)
         case .strength(let session):
             ActivityStrengthRow(session: session, day: day, display: StrengthDisplay(unit: store.profile?.strengthWeightUnit),
-                                kilocalories: StrengthActivity.energySplit(duration: session.end.timeIntervalSince(session.start),
-                                                                           profile: store.profile, now: AppClock.now)?.shown)
+                                kilocalories: kilocalories)
         }
     }
 }

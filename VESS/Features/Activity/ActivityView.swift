@@ -19,7 +19,7 @@ struct ActivityView: View {
 
     var body: some View {
         let data = ActivityData(snapshot: health.state.snapshot, entered: store.workouts, now: AppClock.now, calendar: calendar,
-                                sessions: store.finishedWorkoutSessions, weightKilograms: store.profile?.weightKilograms)
+                                sessions: store.finishedWorkoutSessions, profile: store.profile)
 
         ScrollView {
             VStack(alignment: .leading, spacing: VESSSpacing.section) {
@@ -339,7 +339,7 @@ struct ActivityView: View {
     private func workoutRows(_ workouts: [StrengthActivity.Entry], data: ActivityData) -> some View {
         VESSRowGroup {
             ForEach(workouts) { entry in
-                ActivityEntryLink(entry: entry, day: entry.completedAt.map { data.shortDay($0) })
+                ActivityEntryLink(entry: entry, day: entry.completedAt.map { data.shortDay($0) }, kilocalories: data.kilocalories(for: entry))
             }
         }
     }
