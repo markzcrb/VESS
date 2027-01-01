@@ -108,11 +108,11 @@ nonisolated struct TrendLine: Hashable, Sendable {
 
 nonisolated enum StrengthProgress {
     /// The sessions of one exercise, oldest first. `sessions` may hold any
-    /// sessions; unfinished ones and sessions without done sets are skipped.
+    /// sessions; unfinished ones and sessions without a done working set are skipped.
     static func records(of exerciseId: String, in sessions: [WorkoutSession], bodyWeightKg: Double? = nil) -> [ExerciseSessionRecord] {
         sessions.filter(\.isFinished).compactMap { session in
             let sets = session.exercises.filter { $0.exerciseId == exerciseId }.flatMap(\.sets).filter(\.isDone)
-            return sets.isEmpty ? nil : ExerciseSessionRecord(sessionId: session.id, date: session.start, sets: sets, bodyWeightKg: bodyWeightKg)
+            return !sets.contains { !$0.isWarmup } ? nil : ExerciseSessionRecord(sessionId: session.id, date: session.start, sets: sets, bodyWeightKg: bodyWeightKg)
         }
         .sorted { $0.date < $1.date }
     }

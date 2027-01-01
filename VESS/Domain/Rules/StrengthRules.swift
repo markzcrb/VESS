@@ -58,12 +58,9 @@ nonisolated enum StrengthRules {
         return nil
     }
 
+    /// Done working sets (warm-ups left out): W01's "x of y sets", and
+    /// whether there's anything to save. Only warm-ups done is like none.
     static func doneSetCount(_ session: WorkoutSession) -> Int {
-        session.exercises.reduce(0) { $0 + $1.sets.filter(\.isDone).count }
-    }
-
-    /// Done working sets (warm-ups left out): W01's "x of y sets".
-    static func doneWorkingSetCount(_ session: WorkoutSession) -> Int {
         session.exercises.reduce(0) { $0 + $1.sets.filter { $0.isDone && !$0.isWarmup }.count }
     }
 

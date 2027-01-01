@@ -70,7 +70,22 @@ struct StrengthWarmUpTests {
         #expect(summary.setCount == 1)
         #expect(summary.totalSetCount == 1)
         #expect(StrengthRules.bestSet(of: done, bodyWeightKg: nil)?.weightKg == 60)
-        #expect(StrengthRules.doneWorkingSetCount(session) == 1)
+        #expect(StrengthRules.doneSetCount(session) == 1)
         #expect(sets.prefix(2).allSatisfy { StrengthRules.estimatedOneRepMax($0, bodyWeightKg: nil) == nil })
+    }
+
+    @Test("Only warm-ups done is like nothing done: no save, no DONE day, no record")
+    func warmUpOnly() {
+        let warmUps = StrengthRules.warmUpSets(workingWeightKg: 80, unit: .kilograms).map {
+            var set = $0
+            set.isDone = true
+            return set
+        }
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let session = WorkoutSession(title: "Upper body", start: start, end: start.addingTimeInterval(20 * 60),
+                                     exercises: [exercise(bench, warmUps + [SetEntry(index: 2, weightKg: 80, reps: 5)])])
+        #expect(StrengthRules.doneSetCount(session) == 0)
+        #expect(!TrainingWeek.countsAsDone(session))
+        #expect(StrengthProgress.records(of: bench.id, in: [session]).isEmpty)
     }
 }

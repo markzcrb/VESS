@@ -61,11 +61,11 @@ nonisolated enum TrainingWeek {
     }
 
     /// A finished session that marks its day DONE: at least a minute
-    /// (rounded, as the card shows it) and at least one ticked set.
+    /// (rounded, as the card shows it) and at least one ticked working set.
     static func countsAsDone(_ session: WorkoutSession) -> Bool {
         guard let end = session.end,
               Int(StrengthActivity.cappedMinutes(start: session.start, end: end).rounded()) >= 1 else { return false }
-        return session.exercises.contains { $0.sets.contains(where: \.isDone) }
+        return session.exercises.contains { $0.sets.contains { $0.isDone && !$0.isWarmup } }
     }
 
     /// The cards for the week starting `weekStart`, in day order; days with

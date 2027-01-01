@@ -276,7 +276,7 @@ struct StrengthSessionView: View {
     private func stats(_ session: WorkoutSession) -> some View {
         let sets = session.exercises.flatMap(\.sets)
         // Working sets only: warm-ups don't count ("5 of 9 sets").
-        let done = StrengthRules.doneWorkingSetCount(session)
+        let done = StrengthRules.doneSetCount(session)
         let working = StrengthRules.workingSetCount(session)
         let volume = sets.reduce(0) { $0 + $1.volumeKg(bodyWeightKg: engine.bodyWeightKg) }
         // Done working sets but no volume: bodyweight sets without a body weight.
