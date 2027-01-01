@@ -24,6 +24,8 @@ struct BarcodeLookupView: View {
                         .foregroundStyle(VESSColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // The intro sits on the band's strong part.
+                .vessOnBand()
 
                 VESSTextField("Barcode", text: $code, prompt: "8 to 14 digits")
                     .keyboardType(.numberPad)

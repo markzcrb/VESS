@@ -42,7 +42,9 @@ struct FoodDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: VESSSpacing.section) {
+                // The brand, name, source and kcal sit on the band's strong part.
                 header
+                    .vessOnBand()
                 macros
                 serving
                 ProductPriceLine(item: priceItem, grams: priceGrams, amountText: amountText)

@@ -33,14 +33,18 @@ struct NutrientsView: View {
             VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                 VESSSegmented(selection: $range, options: [(.day, "Day"), (.week, "7 days"), (.month, "30 days")])
                     .accessibilityIdentifier("nutrients.range")
+                // What sits right under the segments is on the band's strong part.
                 if isLocked {
                     locked
+                        .vessOnBand()
                 } else if days == 0 {
                     Text(range == .day ? "Nothing logged on this day yet." : "Nothing logged in these days yet.")
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
+                        .vessOnBand()
                 } else {
                     NutritionFactsBasis(text: basis(days))
+                        .vessOnBand()
                     NutritionFactsList(facts: facts, showsBars: true)
                     Text("From the foods and drinks you logged. Supplements not included. Estimates, not medical advice.")
                         .vessTextStyle(.caption)

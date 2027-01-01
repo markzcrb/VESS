@@ -128,6 +128,8 @@ private struct SavedFoodsList<Row: View>: View {
                         }
                     }
                     .padding(.top, VESSSpacing.huge * 2)
+                    // On the band's strong part, as the intro below.
+                    .vessOnBand()
                     .vessRowAppear(index: 0)
                 } else {
                     // One section, so Undo of the last food opens it as a row.
@@ -140,6 +142,8 @@ private struct SavedFoodsList<Row: View>: View {
                                 .foregroundStyle(VESSColor.secondaryText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
+                        // The title and count sit on the band's strong part.
+                        .vessOnBand()
                         .vessRowAppear(index: 0)
                         VStack(spacing: VESSSpacing.lg) {
                             // Each food its own card, as in the diary.
