@@ -17,8 +17,6 @@ nonisolated enum StrengthActivity {
         let minutes: Int
         /// Done working sets only, as in the summary.
         let volumeKg: Double
-        /// Always an estimate (shown with "≈"); `nil` without a body weight.
-        let estimatedKilocalories: Double?
     }
 
     /// One row in an Activity workout list.
@@ -126,10 +124,10 @@ nonisolated enum StrengthActivity {
         let summary = StrengthRules.summary(of: session, history: [], end: end, bodyWeightKg: weightKilograms)
         // A session left open (overnight, say) counts at most 4 hours in
         // Activity and its energy; the session screen keeps the real time.
+        // Its energy is `energySplit`, asked by the list that shows it.
         let minutes = Self.minutes(duration: summary.duration)
-        let energy = estimatedKilocalories(duration: summary.duration, weightKilograms: weightKilograms)
         return Session(id: session.id, title: session.title, start: session.start, end: end, minutes: minutes,
-                       volumeKg: summary.totalVolumeKg, estimatedKilocalories: energy)
+                       volumeKg: summary.totalVolumeKg)
     }
 
     /// Workouts and finished sessions completed on or after `start`, newest first.

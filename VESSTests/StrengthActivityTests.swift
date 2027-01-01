@@ -36,12 +36,11 @@ struct StrengthActivityTests {
         #expect(item.end == start.addingTimeInterval(52.4 * 60))
     }
 
-    @Test("A session left open overnight counts 4 hours for minutes and energy; its real end stays")
+    @Test("A session left open overnight counts 4 hours; its real end stays")
     func overnightSessionCapped() throws {
         let start = try TestClock.date(2026, 12, 8, 19)
         let item = try #require(StrengthActivity.session(session(start: start, minutes: 14 * 60), weightKilograms: 80))
         #expect(item.minutes == 240)
-        #expect(item.estimatedKilocalories == WorkoutEnergy.estimate(met: StrengthActivity.met, minutes: 240, weightKilograms: 80))
         #expect(item.end == start.addingTimeInterval(14 * 60 * 60))
         // Just under the cap is untouched.
         let normal = try #require(StrengthActivity.session(session(start: start, minutes: 239), weightKilograms: 80))
@@ -50,17 +49,11 @@ struct StrengthActivityTests {
 
     @Test("Energy is the MET estimate at 3.5 (Compendium 02054), and needs a body weight")
     func energyIsAnEstimate() throws {
-        let start = try TestClock.date(2026, 12, 9, 7)
-        let item = try #require(StrengthActivity.session(session(start: start, minutes: 60), weightKilograms: 80))
         #expect(StrengthActivity.met == 3.5)
         let expected = WorkoutEnergy.estimate(met: 3.5, minutes: 60, weightKilograms: 80)
-        #expect(item.estimatedKilocalories == expected)
-        #expect(item.estimatedKilocalories == 280)
+        #expect(expected == 280)
         // Entered strength workouts keep their own moderate MET.
         #expect(WorkoutEnergy.met(for: .strength, effort: .moderate) == 5.0)
-        let noWeight = try #require(StrengthActivity.session(session(start: start, minutes: 60), weightKilograms: nil))
-        #expect(noWeight.estimatedKilocalories == nil)
-        // The workout summary uses the same estimate, from the duration alone.
         #expect(StrengthActivity.estimatedKilocalories(duration: 60 * 60, weightKilograms: 80) == expected)
         #expect(StrengthActivity.estimatedKilocalories(duration: 14 * 60 * 60, weightKilograms: 80)
             == WorkoutEnergy.estimate(met: StrengthActivity.met, minutes: 240, weightKilograms: 80))
