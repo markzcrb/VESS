@@ -898,6 +898,9 @@ struct VESSStatusRow: View {
         }
         .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? VESSSpacing.sm : 0)
         .frame(maxWidth: .infinity, minHeight: VESSSize.rowHeight, alignment: .leading)
+        // As a card row (the product check's levels), the card's insets, so
+        // the icon and value never touch its edges; none on a hairline list.
+        .vessRowCardInsets(hasSubtitle: false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
         .accessibilityValue(level.map { Text("\(value), \(Text($0.name))") } ?? Text(verbatim: value))
