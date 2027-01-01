@@ -66,6 +66,8 @@ struct HabitsView: View {
                         .buttonStyle(habits.isEmpty ? .vessPrimary : .vessSecondary)
                         .accessibilityIdentifier("habits.add")
                     ActivityFootnote(text: Text(HabitCopy.noStreaks))
+                        // With no habits it sits high, on the band.
+                        .vessOnBand(habits.isEmpty)
                 }
             }
             .padding(.horizontal, VESSSpacing.screenInset)
