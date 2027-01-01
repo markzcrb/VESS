@@ -28,6 +28,7 @@ struct BarcodeLookupView: View {
                 .vessOnBand()
 
                 VESSTextField("Barcode", text: $code, prompt: "8 to 14 digits")
+                    .vessTitleOnBand()
                     .keyboardType(.numberPad)
                     .accessibilityIdentifier("barcode.code")
 

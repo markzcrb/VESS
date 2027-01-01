@@ -31,10 +31,13 @@ struct CustomFoodForm: View {
                     .foregroundStyle(VESSColor.text)
                     .fixedSize(horizontal: false, vertical: true)
 
+                // The first fields' titles sit on the band's strong part.
                 VESSTextField("Name", text: $name, prompt: "For example, overnight oats")
+                    .vessTitleOnBand()
                     .textInputAutocapitalization(.sentences)
                     .accessibilityIdentifier("customFood.name")
                 VESSTextField("Brand", text: $brand, prompt: "Optional")
+                    .vessTitleOnBand()
                 if let barcode {
                     VESSRowGroup {
                         VESSListRow(title: Text("Barcode"), value: Text(verbatim: barcode), showsChevron: false)

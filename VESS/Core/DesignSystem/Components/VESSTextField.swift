@@ -39,6 +39,10 @@ struct VESSTextField: View {
     /// rows of several fields (Scan receipt's review). Usually with
     /// `titleInside`.
     var compact = false
+    /// The title above the field sits on the band's strong part
+    /// (`vessTitleOnBand()`): only the title follows `vessOnBand()`; the
+    /// prompt inside the field keeps its ink.
+    private var titleOnBand = false
 
     enum Surface {
         /// The title above the field (or inside it with `titleInside`).
@@ -89,6 +93,7 @@ struct VESSTextField: View {
                 Text(title)
                     .vessTextStyle(sentenceCaseTitle ? .sectionHeader : .labelCaps)
                     .foregroundStyle(sentenceCaseTitle ? VESSColor.text : VESSColor.secondaryText)
+                    .vessOnBand(titleOnBand)
                     .accessibilityHidden(true)
             }
 
@@ -154,6 +159,13 @@ struct VESSTextField: View {
 
     private var borderColor: Color {
         error != nil ? VESSColor.warning : VESSColor.borderStrong
+    }
+
+    /// The title above the field on a screen's top band (Wave 10).
+    func vessTitleOnBand() -> VESSTextField {
+        var field = self
+        field.titleOnBand = true
+        return field
     }
 }
 
