@@ -28,7 +28,7 @@
 
     },
     "about %@ kilocalories, an estimate" : {
-      "comment" : "VoiceOver, Activity's strength row: its energy, such as about 206 kilocalories, an estimate."
+      "comment" : "VoiceOver, Activity's workout rows: estimated energy, such as about 206 kilocalories, an estimate."
     },
     "About %@ kilocalories, an estimate. Your body burns this at rest anyway." : {
       "comment" : "VoiceOver: the workout summary's resting energy, such as About 64 kilocalories, an estimate. Your body burns this at rest anyway."
@@ -2719,9 +2719,6 @@
           }
         }
       }
-    },
-    "about %@ kcal" : {
-
     },
     "About %@ kilocalories, an estimate" : {
       "comment" : "VoiceOver: the workout summary's energy estimate, such as About 310 kilocalories, an estimate."

@@ -138,7 +138,8 @@ struct ActivityWorkoutRow: View {
         .accessibilityLabel(spokenLabel)
     }
 
-    /// "Strength, Monday, 45 min · hard effort, about 353 kcal, Entered":
+    /// "Strength, Monday, 45 min · hard effort, about 353 kilocalories, an
+    /// estimate, Entered":
     /// the type first, and "about" rather than "≈".
     private var spokenLabel: Text {
         var parts = [titleText]
@@ -146,7 +147,10 @@ struct ActivityWorkoutRow: View {
         parts.append(subtitle)
         if let kcal = workout.activeEnergyKilocalories {
             let value = VESSFormat.calories(kcal)
-            parts.append(workout.isRecorded ? Text("\(value)\u{00A0}kcal") : Text("about \(value)\u{00A0}kcal"))
+            parts.append(workout.isRecorded
+                ? Text("\(value) kilocalories", comment: "VoiceOver, Activity's workout rows: measured energy, such as 368 kilocalories.")
+                : Text("about \(value) kilocalories, an estimate",
+                       comment: "VoiceOver, Activity's workout rows: estimated energy, such as about 206 kilocalories, an estimate."))
         }
         parts.append(workout.isRecorded ? Text("Recorded") : Text("Entered"))
         return parts.dropFirst().reduce(parts[0]) { Text("\($0), \($1)") }
@@ -374,14 +378,15 @@ struct ActivityStrengthRow: View {
         kilocalories.map { "≈\u{00A0}\(VESSFormat.calories($0))" }
     }
 
-    /// "Upper body, Wednesday, 52 min · 4 820 kg, about 260 kcal, Entered".
+    /// "Upper body, Wednesday, 52 min · 4 820 kg, about 260 kilocalories, an
+    /// estimate, Entered".
     private var spokenLabel: Text {
         var parts = [Text(verbatim: session.title)]
         if let day { parts.append(day) }
         parts.append(subtitle)
         if let kcal = kilocalories {
             parts.append(Text("about \(VESSFormat.calories(kcal)) kilocalories, an estimate",
-                              comment: "VoiceOver, Activity's strength row: its energy, such as about 206 kilocalories, an estimate."))
+                              comment: "VoiceOver, Activity's workout rows: estimated energy, such as about 206 kilocalories, an estimate."))
         }
         parts.append(Text("Entered"))
         return parts.dropFirst().reduce(parts[0]) { Text("\($0), \($1)") }
