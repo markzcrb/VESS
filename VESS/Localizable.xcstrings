@@ -1,8 +1,37 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A workout can last up to %lld hours." : {
+      "comment" : "Editing a workout's duration: the longest it may be, such as 12 hours.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A workout can last up to %lld hour."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A workout can last up to %lld hours."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A workout lasts at least a minute." : {
+
+    },
     "Add warm-up sets" : {
 
+    },
+    "Hours" : {
+      "comment" : "Editing a workout's duration: the hours wheel, for VoiceOver."
     },
     "Muscles" : {
 
@@ -13,10 +42,22 @@
     "No muscles trained yet" : {
 
     },
+    "Opens a picker to correct it." : {
+      "comment" : "VoiceOver hint on the workout summary's Duration and Start tiles."
+    },
+    "Start" : {
+      "comment" : "Editing a finished workout: its start time (tile label and picker title)."
+    },
+    "The start can't be later than now." : {
+
+    },
     "Two lighter sets first: about half your working weight for 8 reps, then about %@ for 5. They don't count in volume or bests." : {
       "comment" : "W01 warm-up card. The percentage is the second warm-up's share of the working weight, such as 70 %."
     },
     "Warm-up sets" : {
+
+    },
+    "With this start and duration the workout would end after now. Choose an earlier start or a shorter duration." : {
 
     },
     "—" : {

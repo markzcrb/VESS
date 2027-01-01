@@ -98,7 +98,7 @@ struct StrengthTimeSheet: View {
     private var message: some View {
         Group {
             if let error {
-                Text(Self.text(for: error))
+                Self.text(for: error)
                     .foregroundStyle(VESSColor.warningText)
             } else {
                 Text(verbatim: " ")

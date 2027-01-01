@@ -3,9 +3,10 @@ import SwiftUI
 /// Finish (W01): the session just saved (`StrengthSessionEngine.finish()`),
 /// in numbers. The name and date, the duration, two tiles, the exercises
 /// with their best sets (new bests tagged) and the energy estimate. It takes W01's place; Done closes it,
-/// Share makes the card, the trash deletes the saved session.
+/// Share makes the card, the trash deletes the saved session. Duration and
+/// start can be corrected (`StrengthTimeSheet`); the saved session changes with them.
 struct StrengthSummarySheet: View {
-    let summary: WorkoutSummary
+    @State private var summary: WorkoutSummary
     let display: StrengthDisplay
 
     @Environment(LocalStore.self) private var store
@@ -14,12 +15,19 @@ struct StrengthSummarySheet: View {
     @State private var confirmsDelete = false
     @State private var showInfo = false
     @State private var deleteFailed = false
+    @State private var editsTime: StrengthTimeSheet.Field?
+    @State private var timeSaveFailed = false
+
+    init(summary: WorkoutSummary, display: StrengthDisplay) {
+        _summary = State(initialValue: summary)
+        self.display = display
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: VESSSpacing.section) {
-                    StrengthSummaryHeaderCard(summary: summary, display: display)
+                    StrengthSummaryHeaderCard(summary: summary, display: display) { editsTime = $0 }
 
                     if !summary.exercises.isEmpty {
                         VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {
@@ -67,6 +75,13 @@ struct StrengthSummarySheet: View {
             StrengthShareSheet(content: ShareCardContent(summary: summary, unit: display.unit))
         }
         .sheet(isPresented: $showInfo) { StrengthSummaryInfoSheet() }
+        .sheet(item: $editsTime) { field in
+            StrengthTimeSheet(field: field, start: editStart, duration: summary.duration, onSave: saveTimes)
+        }
+        .vessErrorAlert(isPresented: $timeSaveFailed)
+        #if DEBUG
+        .onAppear { if StrengthDemo.editsTime { editsTime = .start } }
+        #endif
         .vessConfirmSheet(
             isPresented: $confirmsDelete,
             systemImage: "trash",
@@ -105,6 +120,33 @@ struct StrengthSummarySheet: View {
         }
     }
 
+    /// The start the time sheet opens with; in DEBUG captures with
+    /// `-strengthTimeEditDemo`, 10 minutes ago, so it shows its message.
+    private var editStart: Date {
+        #if DEBUG
+        if StrengthDemo.editsTime { return AppClock.now.addingTimeInterval(-10 * 60) }
+        #endif
+        return summary.date
+    }
+
+    /// Saves the edited start and end on the session, then shows them; on
+    /// failure the summary keeps its times and says so.
+    private func saveTimes(start: Date, duration: TimeInterval) {
+        guard StrengthRules.timeEditError(start: start, duration: duration, now: AppClock.now) == nil,
+              var session = store.workoutSession(id: summary.sessionId) else {
+            timeSaveFailed = true
+            return
+        }
+        session.start = start
+        session.end = start.addingTimeInterval(duration)
+        do {
+            try store.save(session)
+            summary = summary.retimed(start: start, duration: duration)
+        } catch {
+            timeSaveFailed = true
+        }
+    }
+
     /// "3 sets", and for a new best its estimate: "3 sets · e1RM 94 kg".
     /// The best set itself sits right of the row.
     private func exerciseDetail(_ line: WorkoutSummary.ExerciseLine) -> Text {
@@ -118,12 +160,13 @@ struct StrengthSummarySheet: View {
 // MARK: - Header card
 
 /// "Strength workout" (or the session's own name, such as "Upper body"),
-/// the date line "Thursday, 10 Dec · 3:39 PM", the duration as the one
-/// headline number, and two tiles: volume and sets. Side by side; one
-/// column at accessibility sizes.
+/// the day "Thursday, 10 Dec", and four tiles: duration and start (each
+/// with a pencil, to correct it), volume and sets. Two by two; one column
+/// at accessibility sizes.
 private struct StrengthSummaryHeaderCard: View {
     let summary: WorkoutSummary
     let display: StrengthDisplay
+    let onEdit: (StrengthTimeSheet.Field) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -135,37 +178,21 @@ private struct StrengthSummaryHeaderCard: View {
                         .foregroundStyle(VESSColor.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    Text("\(summary.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))) · \(VESSFormat.time(summary.date))",
-                         comment: "Workout summary: the day and start time, such as Thursday, 10 Dec · 3:39 PM.")
+                    Text(verbatim: summary.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)))
                         .vessTextStyle(.bodyS)
                         .foregroundStyle(VESSColor.secondaryText)
                 }
                 .accessibilityElement(children: .combine)
-
-                duration
 
                 Grid(alignment: .topLeading, horizontalSpacing: VESSSpacing.xs, verticalSpacing: VESSSpacing.xs) {
                     if dynamicTypeSize.isAccessibilitySize {
                         ForEach(tiles) { tile in GridRow { tile } }
                     } else {
                         GridRow { tiles[0]; tiles[1] }
+                        GridRow { tiles[2]; tiles[3] }
                     }
                 }
         }
-    }
-
-    /// "52 min", the number large and the unit smaller, on one line at every size.
-    private var duration: some View {
-        let phrase = StrengthDisplay.duration(summary.duration)
-        return VESSNumberWithUnit(phrase, numbers: phrase.matches(of: /\d+/).map { String($0.output) }, style: .displayL,
-                                  stacksAtAccessibilitySizes: false)
-            // Capped like W01's numbers, so at AX5 the tiles still start on the first screen.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Duration"))
-            .accessibilityValue(Text(verbatim: phrase))
-            .accessibilityIdentifier("strength.summary.duration")
     }
 
     /// A session started without a name is called "Strength": it reads
@@ -178,6 +205,8 @@ private struct StrengthSummaryHeaderCard: View {
 
     private var tiles: [StrengthSummaryTile] {
         [
+            StrengthSummaryTile(id: "duration", label: "Duration", value: StrengthDisplay.duration(summary.duration)) { onEdit(.duration) },
+            StrengthSummaryTile(id: "start", label: "Start", value: VESSFormat.time(summary.date)) { onEdit(.start) },
             summary.isBodyweightOnlyWithoutWeight
                 ? StrengthSummaryTile(id: "volume", label: "Volume", value: "—", caption: "Bodyweight")
                 : StrengthSummaryTile(id: "volume", label: "Volume", value: display.volume(summary.totalVolumeKg)),
@@ -188,22 +217,43 @@ private struct StrengthSummaryHeaderCard: View {
     }
 }
 
-/// One of the two tiles: its own card, a caps label over a large rounded
-/// value (as W01's tiles and hero clock).
+/// One of the tiles: its own card, a caps label over a large rounded
+/// value (as W01's tiles and hero clock). With `onEdit`, the whole tile is
+/// a button with a pencil beside the label.
 private struct StrengthSummaryTile: View, Identifiable {
     let id: String
     let label: LocalizedStringResource
     let value: String
     var caption: LocalizedStringResource?
+    var onEdit: (() -> Void)?
 
     var body: some View {
+        if let onEdit {
+            Button(action: onEdit) { tile }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Opens a picker to correct it."))
+        } else {
+            tile
+        }
+    }
+
+    private var tile: some View {
         VESSCard(padding: VESSSpacing.md) {
             VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
-                Text(label)
-                    .vessTextStyle(.labelCaps)
-                    .foregroundStyle(VESSColor.secondaryText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                HStack(spacing: VESSSpacing.xxs) {
+                    Text(label)
+                        .vessTextStyle(.labelCaps)
+                        .foregroundStyle(VESSColor.secondaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    if onEdit != nil {
+                        Spacer(minLength: 0)
+                        Image(systemName: "pencil")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(VESSColor.tertiaryText)
+                            .accessibilityHidden(true)
+                    }
+                }
                 Text(verbatim: value)
                     .vessTextStyle(.statValue)
                     .foregroundStyle(VESSColor.text)

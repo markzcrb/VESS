@@ -95,6 +95,22 @@ nonisolated enum StrengthRules {
     }
 
     /// The plate step in the display unit: 2.5 kg or 5 lb.
+    // MARK: Editing a finished session's times
+
+    /// The shortest and longest a finished session may be set to.
+    static let minEditedDuration: TimeInterval = 60
+    static let maxEditedDuration: TimeInterval = 12 * 60 * 60
+
+    /// Why a start and duration can't be saved, or `nil` when they can: the
+    /// start not after now, between a minute and 12 hours, ending by now.
+    static func timeEditError(start: Date, duration: TimeInterval, now: Date) -> WorkoutTimeError? {
+        if start > now { return .startInFuture }
+        if duration < minEditedDuration { return .tooShort }
+        if duration > maxEditedDuration { return .tooLong }
+        if start.addingTimeInterval(duration) > now { return .endsInFuture }
+        return nil
+    }
+
     static func plateStep(_ unit: WeightUnit) -> Double {
         unit == .kilograms ? 2.5 : 5
     }
@@ -149,6 +165,11 @@ nonisolated enum StrengthRules {
     }
 }
 
+/// Why an edited start and duration can't be saved (`StrengthRules.timeEditError`).
+nonisolated enum WorkoutTimeError: Error, Hashable, Sendable {
+    case startInFuture, tooShort, tooLong, endsInFuture
+}
+
 /// A finished session in numbers: the Finish sheet now, the share card later.
 nonisolated struct WorkoutSummary: Hashable, Sendable {
     struct ExerciseLine: Hashable, Sendable {
@@ -173,6 +194,12 @@ nonisolated struct WorkoutSummary: Hashable, Sendable {
     let exercises: [ExerciseLine]
 
     var newBests: [ExerciseLine] { exercises.filter(\.isNewBest) }
+
+    /// The same summary with an edited start and duration.
+    func retimed(start: Date, duration: TimeInterval) -> WorkoutSummary {
+        WorkoutSummary(sessionId: sessionId, title: title, date: start, duration: duration, totalVolumeKg: totalVolumeKg,
+                       setCount: setCount, totalSetCount: totalSetCount, exercises: exercises)
+    }
 
     /// Done sets but no volume: every set was bodyweight and no body weight is
     /// set. Volume then reads "—", never "0 kg".
