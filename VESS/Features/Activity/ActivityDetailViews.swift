@@ -296,7 +296,7 @@ struct WorkoutDetailView: View {
             let device = workout.deviceName.map { Text("\($0), via Apple Health") } ?? Text("Apple Health")
             return Text("Source · \(device). Energy is a recorded measurement, not an estimate entered in UMEVA.")
         }
-        return Text("Entered in UMEVA. Energy is the workout's total, estimated from type, duration and effort, not measured.")
+        return Text("Entered in UMEVA. Energy is the workout's total, estimated from type, duration, effort and body weight, not measured.")
     }
 
     private func delete() {
@@ -343,7 +343,7 @@ struct ActivityHistoryView: View {
                                data: data, isOnBand: index < 2)
                 }
 
-                ActivityFootnote(text: Text("Recorded workouts come from Apple Health. Energy for entered workouts is estimated from duration and effort. For logged strength sessions it's estimated from duration, type and body weight, and shows the Active part where your profile allows. Steps always come from a connected source.",
+                ActivityFootnote(text: Text("Recorded workouts come from Apple Health. Energy for entered workouts is the workout's total, estimated from type, duration, effort and body weight. Energy for logged strength sessions is estimated from type, duration and body weight, and shows the Active part where your profile allows. Steps always come from a connected source.",
                                            comment: "Activity › History footnote."))
             }
             .padding(.horizontal, VESSSpacing.screenInset)

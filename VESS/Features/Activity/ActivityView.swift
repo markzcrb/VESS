@@ -136,7 +136,7 @@ struct ActivityView: View {
 
         workoutsSection(workouts: data.entries(since: data.day(offset: -6)), data: data)
 
-        ActivityFootnote(text: Text("Energy for entered workouts is estimated from duration and effort. For logged strength sessions it's estimated from duration, type and body weight, and shows the Active part where your profile allows. Neither is a measurement. UMEVA never estimates steps.",
+        ActivityFootnote(text: Text("Energy for entered workouts is the workout's total, estimated from type, duration, effort and body weight. Energy for logged strength sessions is estimated from type, duration and body weight, and shows the Active part where your profile allows. Neither is a measurement. UMEVA never estimates steps.",
                                     comment: "Activity footnote under the workouts."))
         workoutButtons
     }
@@ -436,8 +436,8 @@ private struct ActivityInfoSheet: View {
                         .vessTextStyle(.editorialM)
                         .foregroundStyle(VESSColor.text)
                     note("Steps, active energy and recorded workouts come from Apple Health. UMEVA only reads them; it never writes to Health.")
-                    note("Workouts you enter are kept in UMEVA. Their energy is an estimate from type, duration and effort, so it's shown with ≈.")
-                    note("Energy for strength sessions you log is estimated from duration, type and body weight, at a lighter rate than for an entered workout because their time includes rests between sets, so it can read lower for the same length. It shows the Active part where your profile allows.")
+                    note("Workouts you enter are kept in UMEVA. Their energy is the workout's total, estimated from type, duration, effort and body weight, so it's shown with ≈.")
+                    note("Energy for strength sessions you log is estimated from type, duration and body weight, at a lighter rate than for an entered workout because their time includes rests between sets, so it can read lower for the same length. It shows the Active part where your profile allows.")
                     note("Arrows compare today with the median of your last four same weekdays, up to the same time. Within 10\u{00A0}% counts as about usual.")
                     note("UMEVA never estimates steps. Without Apple Health, steps show —.")
                 }
