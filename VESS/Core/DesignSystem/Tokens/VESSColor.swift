@@ -81,6 +81,8 @@ enum VESSColor {
 
     /// `resource`, except in Light on the top band (`vessOnBand()`), where
     /// the grey and accent inks don't keep 4.5:1: there it is `text`.
+    /// `onBandResource` (Light; its Dark value is the token's own) for the
+    /// coloured inks that keep their meaning on the band.
     private static func onBand(_ resource: ColorResource, onBandResource: ColorResource = .vessText) -> Color {
         Color(UIColor { traits in
             let isOnBand = traits[VESSOnBandTrait.self] && traits.userInterfaceStyle != .dark
@@ -110,20 +112,26 @@ enum VESSColor {
     /// Heart (H02): the ring, range bars, the hub icon.
     static let heart = Color(.vessHeart)
     /// Alcohol (A01): the day strip and the weekly bars. Never a ring or a goal.
-    static let alcohol = Color(.vessAlcohol)
+    /// On the band (`vessOnBand()`, Light) a darker shade that keeps 3:1
+    /// on the alcohol band (Wave 10).
+    static let alcohol = onBand(.vessAlcohol, onBandResource: .vessAlcoholOnBand)
 
     // MARK: Status
 
     static let statusOptimal = Color(.vessStatusOptimal)
     /// The optimal green for text (tags, kickers): darker in Light so it
     /// reaches 4.5:1 on its tint; the same as `statusOptimal` in Dark.
-    static let statusOptimalText = Color(.vessStatusOptimalText)
+    /// On the band (`vessOnBand()`, Light) a darker green that keeps 4.5:1
+    /// there (Wave 10).
+    static let statusOptimalText = onBand(.vessStatusOptimalText, onBandResource: .vessStatusOptimalTextOnBand)
     static let statusSufficient = Color(.vessStatusSufficient)
     static let statusPoor = Color(.vessStatusPoor)
     /// Soon: dots and lines.
     static let warning = Color(.vessWarning)
     /// Soon: text on `warningTint`.
-    static let warningText = Color(.vessWarningText)
+    /// On the band (`vessOnBand()`, Light) a darker amber that keeps 4.5:1
+    /// there (Wave 10).
+    static let warningText = onBand(.vessWarningText, onBandResource: .vessWarningTextOnBand)
     static let warningTint = Color(.vessWarningTint)
     /// Now (expires today, expired): text on `criticalTint`. Use rarely.
     static let criticalText = Color(.vessCriticalText)

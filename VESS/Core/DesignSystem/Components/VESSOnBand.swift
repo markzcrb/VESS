@@ -5,7 +5,9 @@ import UIKit
 /// (`VESSSectionGradient`) at rest: a screen's header and hero block
 /// (Wave 10, 2027-01-01, Mark). In Light the band is too strong for the
 /// grey inks, so there `secondaryText`, `tertiaryText` and `accent` resolve
-/// to `text`, and a hero ring takes its section's darker arc
+/// to `text`; `warningText`, `statusOptimalText` and `alcohol` take darker
+/// shades that keep their meaning (4.5:1 for the texts, 3:1 for the alcohol
+/// marks); and a hero ring takes its section's darker arc
 /// (`VESSSectionGradient.ringArc`). Dark, and everything off the band, keep
 /// their colours.
 ///

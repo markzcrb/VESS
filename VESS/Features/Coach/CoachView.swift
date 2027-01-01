@@ -205,6 +205,9 @@ struct CoachView: View {
             .vessTextStyle(.caption)
             .foregroundStyle(VESSColor.tertiaryText)
             .monospacedDigit()
+            // The chat runs through the band at rest: primary ink in Light
+            // (Wave 10, Mark), wherever the message sits.
+            .vessOnBand()
             .padding(.horizontal, VESSBubble.horizontalPadding)
             .padding(.trailing, isUser ? VESSBubble.userTrailingInset : 0)
             .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
