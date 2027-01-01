@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A bar docked above the bottom edge, such as W01's workout clock and rest
-/// timer. Liquid Glass on iOS 26, the thin material before it. The only glass
+/// timer. Liquid Glass on a solid backing on iOS 26, solid before it. The only glass
 /// surface besides the tab bar: use it for one live control per screen.
 ///
 ///     .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -32,15 +32,22 @@ struct VESSDockedBar<Content: View>: View {
     }
 }
 
+/// The glass sits on a solid card backing, so text scrolling under the bar
+/// never reads through it; the edge and highlight stay glass. Solid with a
+/// hairline on iOS 18 and with Reduce Transparency.
 private struct DockedGlass: ViewModifier {
     private let shape = RoundedRectangle(cornerRadius: VESSRadius.sheet, style: .continuous)
 
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     func body(content: Content) -> some View {
-        if #available(iOS 26, *) {
-            content.glassEffect(.regular, in: shape)
+        if #available(iOS 26, *), !reduceTransparency {
+            content
+                .glassEffect(.regular, in: shape)
+                .background(VESSColor.card, in: shape)
         } else {
             content
-                .background(.ultraThinMaterial, in: shape)
+                .background(VESSColor.card, in: shape)
                 .overlay(shape.strokeBorder(VESSColor.divider, lineWidth: 1))
         }
     }
