@@ -317,7 +317,11 @@ struct StrengthSessionView: View {
     /// away with a tap; the figure sits beside the list, above it at
     /// accessibility sizes.
     private func muscles(_ session: WorkoutSession) -> some View {
-        let groups = store.strengthExercises.reduce(into: [String: MuscleGroup]()) { $0[$1.id] = $1.muscleGroup }
+        // Only this session's exercises: bundled ones from the library, a
+        // fetch only for custom ones.
+        let groups = Set(session.exercises.map(\.exerciseId)).reduce(into: [String: MuscleGroup]()) { groups, id in
+            groups[id] = store.strengthExercise(id: id)?.muscleGroup
+        }
         let trained = Set(StrengthStats.muscleShares(of: [session], muscleGroups: groups).map(\.group))
         return VStack(alignment: .leading, spacing: VESSSpacing.md) {
             Button {
