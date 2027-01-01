@@ -53,6 +53,9 @@ enum VESSSize {
     static let stripRing: CGFloat = 52
     /// The rest timer's ring (W02).
     static let restRing: CGFloat = 220
+    /// One figure of W01's muscle map (front or back), at its full height;
+    /// it shrinks to fit narrower columns.
+    static let muscleFigure: CGFloat = 176
     /// MetricRow and StatusRow.
     static let rowHeight: CGFloat = 56
     static let iconButton: CGFloat = 40
