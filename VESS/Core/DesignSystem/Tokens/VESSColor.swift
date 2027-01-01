@@ -84,9 +84,12 @@ enum VESSColor {
     /// `onBandResource` (Light; its Dark value is the token's own) for the
     /// coloured inks that keep their meaning on the band.
     private static func onBand(_ resource: ColorResource, onBandResource: ColorResource = .vessText) -> Color {
-        Color(UIColor { traits in
+        // Made once; the closure only picks one per resolve.
+        let base = UIColor(resource: resource)
+        let band = UIColor(resource: onBandResource)
+        return Color(UIColor { traits in
             let isOnBand = traits[VESSOnBandTrait.self] && traits.userInterfaceStyle != .dark
-            return UIColor(resource: isOnBand ? onBandResource : resource)
+            return (isOnBand ? band : base).resolvedColor(with: traits)
         })
     }
 
