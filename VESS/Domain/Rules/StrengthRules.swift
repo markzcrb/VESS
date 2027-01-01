@@ -62,6 +62,51 @@ nonisolated enum StrengthRules {
         session.exercises.reduce(0) { $0 + $1.sets.filter(\.isDone).count }
     }
 
+    /// Done working sets (warm-ups left out): W01's "x of y sets".
+    static func doneWorkingSetCount(_ session: WorkoutSession) -> Int {
+        session.exercises.reduce(0) { $0 + $1.sets.filter { $0.isDone && !$0.isWarmup }.count }
+    }
+
+    // MARK: Warm-up
+
+    /// "Add warm-up sets": about half the working weight for 8, then about
+    /// 70 % for 5, before the working sets. They never count in volume,
+    /// bests or set counts.
+    static let warmUpSteps: [(share: Double, reps: Int)] = [(0.5, 8), (0.7, 5)]
+
+    /// The weight warm-ups build toward: the first working set's weight, else
+    /// the top set of last time's. `nil` for a bodyweight exercise, one that
+    /// already has warm-ups, or without any weight to go by.
+    static func warmUpWorkingWeight(for exercise: WorkoutExercise, last: WorkoutExercise?) -> Double? {
+        guard !exercise.isBodyweight, !exercise.sets.contains(where: \.isWarmup) else { return nil }
+        if let first = exercise.sets.first(where: { !$0.isWarmup })?.weightKg, first > 0 { return first }
+        let lastTop = last?.sets.filter { !$0.isWarmup }.compactMap(\.weightKg).max()
+        return lastTop.flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    /// The warm-up sets for `workingWeightKg`, undone, each weight rounded to
+    /// the nearest plate step in the display unit (2.5 kg or 5 lb), at least
+    /// one step and never above the working weight.
+    static func warmUpSets(workingWeightKg: Double, unit: WeightUnit) -> [SetEntry] {
+        warmUpSteps.map { step in
+            SetEntry(index: 0, weightKg: roundedToPlateStep(workingWeightKg * step.share, unit: unit, cap: workingWeightKg),
+                     reps: step.reps, isWarmup: true)
+        }
+    }
+
+    /// The plate step in the display unit: 2.5 kg or 5 lb.
+    static func plateStep(_ unit: WeightUnit) -> Double {
+        unit == .kilograms ? 2.5 : 5
+    }
+
+    /// `kilograms` rounded to the nearest plate step as the unit shows it,
+    /// back in kilograms; at least one step, at most `cap`.
+    static func roundedToPlateStep(_ kilograms: Double, unit: WeightUnit, cap: Double) -> Double {
+        let step = plateStep(unit)
+        let shown = max((unit.display(fromKilograms: kilograms) / step).rounded() * step, step)
+        return min(unit.kilograms(fromDisplay: shown), cap)
+    }
+
     /// The best done working set: highest e1RM, else (bodyweight) the most
     /// reps; `nil` before one is done. The summary's and W01's card's.
     static func bestSet(of exercise: WorkoutExercise, bodyWeightKg: Double?) -> SetEntry? {
