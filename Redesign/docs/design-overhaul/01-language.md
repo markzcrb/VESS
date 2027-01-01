@@ -123,6 +123,8 @@ Proposed changes:
 
 Remove after migration: `tintLink` (alias of `accentSoft`). (`atmos*` removed in Wave 9.)
 
+Wave 11 (Mark): W01's muscle map, a body diagram, may use the activity hue for trained groups; the warm-up panel inside a W01 exercise card is an allowed nested card. The workout summary keeps its 2×2 tiles; edited times that overlap another session are accepted.
+
 ## 6. Iconography
 
 - SF Symbols only; custom template assets only where SF has none (`UmevaMark`, `milk-carton`).
