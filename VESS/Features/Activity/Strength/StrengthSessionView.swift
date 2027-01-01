@@ -375,8 +375,10 @@ struct StrengthSessionView: View {
             ForEach(MuscleGroup.allCases.filter { $0 != .fullBody }, id: \.self) { group in
                 let isTrained = trained.contains(group) || trained.contains(.fullBody)
                 HStack(spacing: VESSSpacing.xs) {
+                    // As the figure: softer when only "Full body" trained it.
                     Circle()
-                        .fill(isTrained ? VESSColor.activity : VESSColor.chartTrack)
+                        .fill(trained.contains(group) ? VESSColor.activity
+                              : isTrained ? VESSColor.activity.opacity(0.45) : VESSColor.chartTrack)
                         .frame(width: VESSSpacing.xs, height: VESSSpacing.xs)
                     Text(group.title)
                         .vessTextStyle(.bodyM)
