@@ -46,7 +46,7 @@ private struct StrengthMuscleFigure: View {
             let fit = CGAffineTransform(translationX: (size.width - Self.box.width * scale) / 2,
                                         y: (size.height - Self.box.height * scale) / 2)
                 .scaledBy(x: scale, y: scale)
-            let edge = StrokeStyle(lineWidth: 0.75, lineJoin: .round)
+            let edge = StrokeStyle(lineWidth: VESSSize.hairline, lineJoin: .round)
             let outline = StrengthBodyOutline.silhouette.applying(fit)
             context.fill(outline, with: .color(VESSColor.chartTrack))
             for region in StrengthBodyOutline.regions(side) {
