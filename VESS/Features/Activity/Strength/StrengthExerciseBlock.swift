@@ -86,7 +86,8 @@ struct StrengthExerciseBlock: View {
     /// "2 of 3 sets · best 72,5 kg × 9" and the chevron, over one segment
     /// per set. A tap anywhere on it folds or unfolds the card.
     private var summary: some View {
-        let done = exercise.sets.filter(\.isDone).count
+        // Working sets only: warm-ups don't count ("2 of 3 sets").
+        let done = exercise.sets.filter { $0.isDone && !$0.isWarmup }.count
         let best = StrengthRules.bestSet(of: exercise, bodyWeightKg: engine.bodyWeightKg).flatMap(display.load)
         return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             HStack(spacing: VESSSpacing.xs) {
@@ -97,7 +98,7 @@ struct StrengthExerciseBlock: View {
             .contentShape(Rectangle())
             .onTapGesture(perform: toggleExpanded)
             if !exercise.sets.isEmpty {
-                VESSSegmentBar(segments: exercise.sets.map(\.isDone), hue: VESSColor.activity)
+                VESSSegmentBar(segments: exercise.sets.filter { !$0.isWarmup }.map(\.isDone), hue: VESSColor.activity)
             }
         }
         .padding(.leading, VESSSpacing.xxs)
@@ -106,16 +107,18 @@ struct StrengthExerciseBlock: View {
     private func summaryText(done: Int, best: String?) -> some View {
         Group {
                 if let best {
-                    Text("\(done) of \(exercise.sets.count) sets · best \(best)",
+                    Text("\(done) of \(workingCount) sets · best \(best)",
                          comment: "W01: an exercise card's summary: sets done of all, and the best done set, such as 2 of 3 sets · best 72,5 kg × 9.")
                 } else {
-                    Text("\(done) of \(exercise.sets.count) sets")
+                    Text("\(done) of \(workingCount) sets")
                 }
             }
         .vessTextStyle(.bodyS)
         .foregroundStyle(VESSColor.secondaryText)
         .fixedSize(horizontal: false, vertical: true)
     }
+
+    private var workingCount: Int { exercise.sets.filter { !$0.isWarmup }.count }
 
     // MARK: Details
 
@@ -127,6 +130,9 @@ struct StrengthExerciseBlock: View {
                     .vessTextStyle(.bodyS)
                     .foregroundStyle(VESSColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if showsWarmUpCard {
+                warmUpCard
             }
             VStack(spacing: 0) {
                 StrengthSetHeader(display: display, stacks: stacksTable)
@@ -155,6 +161,42 @@ struct StrengthExerciseBlock: View {
             .accessibilityLabel(Text("Add set to \(exercise.exerciseName)"))
             .accessibilityIdentifier("strength.addSet.\(position)")
         }
+    }
+
+    // MARK: Warm-up
+
+    /// Offered for a weighted exercise with a working weight to build
+    /// toward, until it has warm-ups or a done working set.
+    private var showsWarmUpCard: Bool {
+        !exercise.sets.contains { $0.isDone && !$0.isWarmup } && engine.warmUpWorkingWeight(exerciseID: exercise.id) != nil
+    }
+
+    /// "Warm-up sets", what they are, and "Add warm-up sets": two lighter
+    /// sets before the working ones (`StrengthRules.warmUpSets`).
+    private var warmUpCard: some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            Text("Warm-up sets")
+                .vessTextStyle(.bodyMStrong)
+                .foregroundStyle(VESSColor.text)
+            Text("Two lighter sets first: about half your working weight for 8 reps, then about \(StrengthRules.warmUpSteps[1].share.formatted(.percent)) for 5. They don't count in volume or bests.",
+                 comment: "W01 warm-up card. The percentage is the second warm-up's share of the working weight, such as 70 %.")
+                .vessTextStyle(.bodyS)
+                .foregroundStyle(VESSColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            VESSCapsuleButton(title: "Add warm-up sets", size: .small) {
+                if reduceMotion {
+                    engine.addWarmUpSets(exerciseID: exercise.id, unit: display.unit)
+                } else {
+                    withAnimation(VESSMotion.spring) { engine.addWarmUpSets(exerciseID: exercise.id, unit: display.unit) }
+                }
+            }
+            .padding(.top, VESSSpacing.xxs)
+            .accessibilityIdentifier("strength.warmUp.\(position)")
+        }
+        .padding(VESSSpacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(VESSColor.fill, in: RoundedRectangle(cornerRadius: VESSRadius.thumbnail, style: .continuous))
+        .padding(.vertical, VESSSpacing.xxs)
     }
 
     /// The set table in two lines per set, as at accessibility sizes: also

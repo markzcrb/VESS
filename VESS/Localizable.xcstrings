@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Add warm-up sets" : {
+
+    },
     "Muscles" : {
 
     },
@@ -8,6 +11,12 @@
       "comment" : "W01 muscle map for VoiceOver, such as Muscles trained: chest, arms and shoulders."
     },
     "No muscles trained yet" : {
+
+    },
+    "Two lighter sets first: about half your working weight for 8 reps, then about %@ for 5. They don't count in volume or bests." : {
+      "comment" : "W01 warm-up card. The percentage is the second warm-up's share of the working weight, such as 70 %."
+    },
+    "Warm-up sets" : {
 
     },
     "—" : {

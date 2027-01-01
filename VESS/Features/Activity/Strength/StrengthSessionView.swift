@@ -272,7 +272,9 @@ struct StrengthSessionView: View {
     /// the sets done of all under it.
     private func stats(_ session: WorkoutSession) -> some View {
         let sets = session.exercises.flatMap(\.sets)
-        let done = StrengthRules.doneSetCount(session)
+        // Working sets only: warm-ups don't count ("5 of 9 sets").
+        let done = StrengthRules.doneWorkingSetCount(session)
+        let working = StrengthRules.workingSetCount(session)
         let volume = sets.reduce(0) { $0 + $1.volumeKg(bodyWeightKg: engine.bodyWeightKg) }
         // Done working sets but no volume: bodyweight sets without a body weight.
         let bodyweightOnly = volume == 0 && sets.contains { $0.isDone && !$0.isWarmup }
@@ -283,7 +285,7 @@ struct StrengthSessionView: View {
         let layout = isColumn
             ? AnyLayout(VStackLayout(spacing: VESSSpacing.xs))
             : AnyLayout(HStackLayout(spacing: VESSSpacing.xs))
-        let setsDone = Text("\(done) of \(sets.count) sets")
+        let setsDone = Text("\(done) of \(working) sets")
         return layout {
             StrengthDurationTile(start: session.start, isInline: isColumn)
             if bodyweightOnly {
