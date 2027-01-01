@@ -45,7 +45,9 @@ struct FoodDetailView: View {
                 // The brand, name, source and kcal sit on the band's strong part.
                 header
                     .vessOnBand()
+                // The bars' targets reach into the band's strong part too.
                 macros
+                    .vessOnBand()
                 serving
                 ProductPriceLine(item: priceItem, grams: priceGrams, amountText: amountText)
                 details
