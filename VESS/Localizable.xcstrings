@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Muscles" : {
+
+    },
     "Muscles trained: %@" : {
       "comment" : "W01 muscle map for VoiceOver, such as Muscles trained: chest, arms and shoulders."
     },

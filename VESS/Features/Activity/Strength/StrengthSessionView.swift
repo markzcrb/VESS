@@ -47,6 +47,8 @@ struct StrengthSessionView: View {
     @State private var dockHeight: CGFloat = 0
     @State private var successTicks = 0
     @State private var recordTicks = 0
+    /// The muscle map open or folded; remembered between sessions.
+    @AppStorage("strength.musclesExpanded") private var musclesExpanded = true
 
     private var display: StrengthDisplay {
         StrengthDisplay(unit: store.profile?.strengthWeightUnit)
@@ -79,6 +81,9 @@ struct StrengthSessionView: View {
                     VStack(alignment: .leading, spacing: VESSSpacing.xl) {
                         hero(session)
                         stats(session)
+                        if !session.exercises.isEmpty {
+                            muscles(session)
+                        }
                         if session.exercises.isEmpty {
                             emptyState
                         } else {
@@ -298,6 +303,80 @@ struct StrengthSessionView: View {
         // One height for both tiles in a row.
         .fixedSize(horizontal: false, vertical: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    }
+
+    // MARK: Muscles
+
+    /// "Muscles" and a chevron over the map and its list: the groups with
+    /// at least one done working set (`StrengthStats.muscleShares`). Folds
+    /// away with a tap; the figure sits beside the list, above it at
+    /// accessibility sizes.
+    private func muscles(_ session: WorkoutSession) -> some View {
+        let groups = store.strengthExercises.reduce(into: [String: MuscleGroup]()) { $0[$1.id] = $1.muscleGroup }
+        let trained = Set(StrengthStats.muscleShares(of: [session], muscleGroups: groups).map(\.group))
+        return VStack(alignment: .leading, spacing: VESSSpacing.md) {
+            Button {
+                if reduceMotion {
+                    musclesExpanded.toggle()
+                } else {
+                    withAnimation(VESSMotion.spring) { musclesExpanded.toggle() }
+                }
+            } label: {
+                HStack(spacing: VESSSpacing.xs) {
+                    Text("Muscles")
+                        .vessTextStyle(.sectionHeader)
+                        .foregroundStyle(VESSColor.text)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(VESSColor.tertiaryText)
+                        .rotationEffect(.degrees(musclesExpanded ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: VESSHitTarget.minimum)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(musclesExpanded ? Text("Expanded") : Text("Collapsed"))
+            .accessibilityIdentifier("strength.muscles")
+
+            if musclesExpanded {
+                let layout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: VESSSpacing.md))
+                    : AnyLayout(HStackLayout(alignment: .center, spacing: VESSSpacing.lg))
+                layout {
+                    StrengthMuscleMap(trained: trained)
+                        .frame(maxWidth: .infinity)
+                    muscleList(trained)
+                }
+                .transition(.opacity)
+            }
+        }
+        .padding(.horizontal, VESSSpacing.md)
+        .padding(.top, VESSSpacing.xs)
+        .padding(.bottom, musclesExpanded ? VESSSpacing.md : VESSSpacing.xs)
+        .background(VESSColor.card, in: RoundedRectangle(cornerRadius: VESSRadius.large, style: .continuous))
+    }
+
+    /// Every group with a dot, in the hue when trained. The map already
+    /// tells VoiceOver which, so the list is hidden from it.
+    private func muscleList(_ trained: Set<MuscleGroup>) -> some View {
+        VStack(alignment: .leading, spacing: VESSSpacing.xs) {
+            ForEach(MuscleGroup.allCases.filter { $0 != .fullBody }, id: \.self) { group in
+                let isTrained = trained.contains(group) || trained.contains(.fullBody)
+                HStack(spacing: VESSSpacing.xs) {
+                    Circle()
+                        .fill(isTrained ? VESSColor.activity : VESSColor.chartTrack)
+                        .frame(width: VESSSpacing.xs, height: VESSSpacing.xs)
+                    Text(group.title)
+                        .vessTextStyle(.bodyM)
+                        .foregroundStyle(isTrained ? VESSColor.text : VESSColor.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     // MARK: Empty
