@@ -118,6 +118,8 @@ struct TodayView: View {
                                 }
                             }
                         }
+                        // The date, greeting and strip sit on the band's strong part.
+                        .vessOnBand()
 
                         VStack(spacing: VESSSpacing.xl) {
                             // The big ring and the line under it open F01 Fuel;

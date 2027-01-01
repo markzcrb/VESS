@@ -84,6 +84,7 @@ struct CaffeineView: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .vessOnBand()
     }
 
     /// The decay curve as a chart card: the estimate at 22:00 as the

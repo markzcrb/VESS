@@ -111,6 +111,7 @@ struct PantryView: View {
                      : "\(overview.useSoon.count) to use in the next few days.")
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.secondaryText)
+                    .vessOnBand()
                 VStack(spacing: VESSSpacing.sm) {
                     addButtons(primary: false)
                 }

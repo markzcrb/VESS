@@ -209,6 +209,8 @@ struct PlanView: View {
                     page(by: change)
                 }
             }
+            // The title and the week strip sit on the band's strong part.
+            .vessOnBand()
             Group {
                 if showMonth {
                     // The selected day's line replaces the week summary.

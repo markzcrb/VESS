@@ -196,6 +196,7 @@ struct SleepView: View {
                 layout: .centered
             )
             .frame(maxWidth: .infinity)
+            .vessOnBand()
 
             // Checked here too, so an empty group adds no gap.
             if HealthAccessRow.isShown(health.state, kinds: [.sleep]) {
@@ -386,6 +387,7 @@ struct HeartView: View {
                 sublabelDetail: readings?.restingUsual.map { Text("your usual \(HealthFormat.range($0))") }
             )
             .frame(maxWidth: .infinity)
+            .vessOnBand()
 
             // Checked here too, so an empty group adds no gap.
             if HealthAccessRow.isShown(health.state, kinds: [.restingHeartRate, .heartRateVariability, .heartRate]) {
@@ -539,6 +541,7 @@ struct StressView: View {
         ) {
             ring(readings?.stress)
                 .frame(maxWidth: .infinity)
+                .vessOnBand()
 
             if HealthAccessRow.isShown(health.state, kinds: [.heartRateVariability, .restingHeartRate]) {
                 VESSRowGroup {

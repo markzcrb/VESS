@@ -55,6 +55,7 @@ struct StepsDetailView: View {
             caption: isToday ? Text("steps today") : Text("steps on \(day, format: .dateTime.weekday(.wide).day().month(.abbreviated))")
         )
         ActivityHourBars(values: hourly, day: day, calendar: calendar)
+            .vessOnBand()
         if let hour = ActivityTrends.mostActiveHour(hourly, on: day, calendar: calendar) {
             VESSRowGroup {
                 VESSListRow(title: Text("Most active"), value: ActivityView.hourRange(hour), showsChevron: false)
@@ -74,6 +75,7 @@ struct StepsDetailView: View {
             .accessibilityAddTraits(.isHeader)
         bigNumber(ActivityTrends.average(totals).map { VESSFormat.steps($0) } ?? "—", caption: Text("a day"))
         ActivityDayBars(totals: totals, target: target, calendar: calendar)
+            .vessOnBand()
         if !known.isEmpty {
             VESSRowGroup {
                 VESSListRow(title: Text("Total"), value: Text(VESSFormat.steps(known.reduce(0, +))), showsChevron: false)
@@ -87,6 +89,7 @@ struct StepsDetailView: View {
         VESSMetric(value: Text(verbatim: value), context: caption, style: .displayL, contextStyle: .bodyM, spacing: VESSSpacing.sm)
             .foregroundStyle(VESSColor.text)
             .accessibilityElement(children: .combine)
+            .vessOnBand()
     }
 }
 
@@ -327,12 +330,15 @@ struct ActivityHistoryView: View {
                     .foregroundStyle(VESSColor.text)
                     .accessibilityAddTraits(.isHeader)
 
-                ForEach(days, id: \.self) { day in
+                let shown = days.compactMap { day -> (day: Date, steps: Double?, workouts: [StrengthActivity.Entry])? in
                     let steps = ActivityTrends.total(data.snapshot?.hourlySteps ?? [], on: day, calendar: calendar)
                     let dayWorkouts = workouts.filter { $0.completedAt.map { calendar.isDate($0, inSameDayAs: day) } ?? false }
-                    if steps != nil || !dayWorkouts.isEmpty {
-                        daySection(day, steps: steps, workouts: dayWorkouts, data: data)
-                    }
+                    return steps != nil || !dayWorkouts.isEmpty ? (day, steps, dayWorkouts) : nil
+                }
+                ForEach(shown.indices, id: \.self) { index in
+                    // The first two days' headers sit on the band's strong part.
+                    daySection(shown[index].day, steps: shown[index].steps, workouts: shown[index].workouts,
+                               data: data, isOnBand: index < 2)
                 }
 
                 ActivityFootnote(text: Text("Recorded workouts come from Apple Health. Entered energy is approximate; steps always come from a connected source."))
@@ -347,7 +353,8 @@ struct ActivityHistoryView: View {
         .vessHidesTabBar()
     }
 
-    private func daySection(_ day: Date, steps: Double?, workouts: [StrengthActivity.Entry], data: ActivityData) -> some View {
+    private func daySection(_ day: Date, steps: Double?, workouts: [StrengthActivity.Entry], data: ActivityData,
+                            isOnBand: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
                 if let steps {
@@ -369,6 +376,7 @@ struct ActivityHistoryView: View {
                     header(day, data: data) { EmptyView() }
                 }
             }
+            .vessOnBand(isOnBand)
 
             VESSRowGroup {
                 if workouts.isEmpty {
@@ -451,6 +459,8 @@ struct ActivityStatisticsView: View {
                         sentence(Self.comparisonText(comparison, period: period))
                     }
                 }
+                // On the band's strong part, under the title.
+                .vessOnBand()
 
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
                     VESSSectionHeader(title: "Workouts")

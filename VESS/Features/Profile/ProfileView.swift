@@ -45,6 +45,7 @@ struct ProfileView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: VESSSpacing.section) {
                         header(profile)
+                            .vessOnBand()
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
                         YouStatistics(profile: profile, path: $path, zoom: statsZoom)
                         // Settings below the statistics: one card per row.

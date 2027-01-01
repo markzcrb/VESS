@@ -105,6 +105,7 @@ struct AlcoholView: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("alcohol.hero")
+        .vessOnBand()
     }
 
     /// Factual: how many days with a drink and without. Nothing else.

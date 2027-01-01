@@ -91,6 +91,8 @@ struct EnergyDetailView: View {
                     )
                     .frame(maxWidth: .infinity)
                 }
+                // The day and the ring sit on the band's strong part.
+                .vessOnBand()
 
                 VStack(spacing: VESSSpacing.sm + 2) {
                     VESSRowGroup(staggered: true) {

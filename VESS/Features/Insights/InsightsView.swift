@@ -116,6 +116,8 @@ struct InsightsView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Days logged"))
         .accessibilityValue(Text("\(min(days, Self.daysNeeded)) of \(Self.daysNeeded)"))
+        // On the band's strong part, under the title.
+        .vessOnBand()
 
         Group {
             if remaining > 0 {
@@ -175,6 +177,7 @@ struct InsightsView: View {
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .vessOnBand()
 
         VStack(spacing: VESSSpacing.sm) {
             HStack {
@@ -189,6 +192,7 @@ struct InsightsView: View {
             }
             .vessTextStyle(.labelCapsS)
             .accessibilityHidden(true)
+            .vessOnBand()
 
             ForEach(Self.demoRows, id: \.percent) { row in
                 VESSImpactRow(label: row.label, impactPercent: row.percent, isNew: row.isNew)

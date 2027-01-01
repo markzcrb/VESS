@@ -93,6 +93,7 @@ struct CycleView: View {
             metric: .cycle
         )
         .frame(maxWidth: .infinity)
+        .vessOnBand()
         .accessibilityIdentifier("cycle.ring")
     }
 

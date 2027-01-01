@@ -126,6 +126,7 @@ struct HydrationView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity)
+        .vessOnBand()
     }
 
     /// Done, behind or on track, from the same pace rule Today uses.

@@ -32,6 +32,7 @@ struct WeightDetailView: View {
                     )
                     .foregroundStyle(VESSColor.text)
                     .accessibilityElement(children: .combine)
+                    .vessOnBand()
 
                     if WeightTrend.shows(profile: profile) {
                         trend(history, now: now)

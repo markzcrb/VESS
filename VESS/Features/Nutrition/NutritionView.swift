@@ -86,12 +86,15 @@ struct NutritionView: View {
                         calendar: calendar,
                         hasEntries: { loggedDays.contains(calendar.startOfDay(for: $0)) }
                     )
+                    // The strip and the totals sit on the band's strong part.
+                    .vessOnBand()
                     Text(editorialLine(isEmpty: entries.isEmpty && drinks.isEmpty))
                         .vessTextStyle(.editorialL)
                         .foregroundStyle(VESSColor.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     DiaryTotals(summary: summary)
+                        .vessOnBand()
                     // The full label for the day: vitamins, minerals and more.
                     VESSRowGroup {
                         NavigationLink {

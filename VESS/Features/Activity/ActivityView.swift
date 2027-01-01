@@ -82,6 +82,7 @@ struct ActivityView: View {
             sublabelDetail: Text("Apple Health")
         )
         .frame(maxWidth: .infinity)
+        .vessOnBand()
 
         VStack(alignment: .leading, spacing: VESSSpacing.sm) {
             VESSRowGroup(staggered: true) {
@@ -153,6 +154,7 @@ struct ActivityView: View {
     private func disconnected(_ data: ActivityData) -> some View {
         VStack(spacing: VESSSpacing.xl) {
             VESSScoreRing(value: "—", label: "Steps", sublabel: Text("No source connected"), progress: 0, metric: .activity)
+                .vessOnBand()
             Text("UMEVA doesn't guess your steps.")
                 .vessTextStyle(.editorialL)
                 .foregroundStyle(VESSColor.text)
@@ -262,6 +264,7 @@ struct ActivityView: View {
                 sublabelDetail: Text("last updated \(VESSFormat.time(lastKnown.updatedAt))")
             )
             .frame(maxWidth: .infinity)
+            .vessOnBand()
 
             Text("Your movement is still here.")
                 .vessTextStyle(.editorialL)
