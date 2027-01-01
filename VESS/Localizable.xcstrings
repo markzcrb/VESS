@@ -42,6 +42,12 @@
     "An estimate from your workout's length, a typical value for resistance training (MET %@) and your body weight. The rate is lighter than for a workout you enter, because a logged session's time includes rests between sets, so it can read lower for the same length. It's a general average, not a measurement. A workout counts for at most ^[%lld hour](inflect: true). Workout energy doesn't change your daily energy target." : {
       "comment" : "Workout summary › How we count, when the summary shows one workout total (no Resting and Active). The MET is a number such as 3.5; the hours are 4."
     },
+    "Energy for entered workouts is estimated from duration and effort. For logged strength sessions it's estimated from duration, type and body weight, and shows the Active part where your profile allows. Neither is a measurement. UMEVA never estimates steps." : {
+      "comment" : "Activity footnote under the workouts."
+    },
+    "Entered in UMEVA. Energy is the workout's total, estimated from type, duration and effort, not measured." : {
+
+    },
     "Estimate. Your body burns this at rest anyway." : {
       "comment" : "Workout summary › Energy, under Resting."
     },
@@ -66,11 +72,17 @@
     "Opens a picker to correct it." : {
       "comment" : "VoiceOver hint on the workout summary's Duration and Start tiles."
     },
+    "Recorded workouts come from Apple Health. Energy for entered workouts is estimated from duration and effort. For logged strength sessions it's estimated from duration, type and body weight, and shows the Active part where your profile allows. Steps always come from a connected source." : {
+      "comment" : "Activity › History footnote."
+    },
     "Resting energy isn't split out without your age and height in your profile." : {
       "comment" : "Workout summary › Energy, when the profile has no age or height."
     },
     "Start" : {
       "comment" : "Editing a finished workout: its start time (tile label and picker title)."
+    },
+    "Energy for strength sessions you log is estimated from duration, type and body weight, at a lighter rate than for an entered workout because their time includes rests between sets, so it can read lower for the same length. It shows the Active part where your profile allows." : {
+
     },
     "The start can't be later than now." : {
 
@@ -4506,9 +4518,6 @@
     "Energy drink" : {
 
     },
-    "Energy for entered workouts is an estimate from duration and effort, not a measurement. UMEVA never estimates steps." : {
-
-    },
     "Energy for workouts you enter is estimated from type, duration, effort and your weight, so it's shown with ≈. Recorded workouts use Apple Health's measurement." : {
 
     },
@@ -4578,9 +4587,6 @@
 
     },
     "Entered by you" : {
-
-    },
-    "Entered in UMEVA. Energy is estimated from type, duration and effort, not measured." : {
 
     },
     "Entered workouts are saved" : {
@@ -7870,9 +7876,6 @@
 
     },
     "Recorded" : {
-
-    },
-    "Recorded workouts come from Apple Health. Entered energy is approximate; steps always come from a connected source." : {
 
     },
     "Records" : {
