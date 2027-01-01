@@ -89,11 +89,12 @@ struct AddWorkoutView: View {
 
     // MARK: Sections
 
-    /// "≈ 137 kcal active energy · estimate".
+    /// "≈ 137 kcal · estimate": the workout's gross MET total, so not
+    /// called active energy.
     private func estimateLine(_ estimate: Double?) -> some View {
         VESSMetric(
             value: Text(verbatim: estimate.map { "≈\u{00A0}\(VESSFormat.calories($0))" } ?? "—"),
-            context: Text("kcal active energy · estimate"),
+            context: Text("kcal · estimate", comment: "Log a workout: after the energy estimate, such as ≈ 137 kcal · estimate. The workout total, not active energy."),
             style: .numberRow,
             contextStyle: .bodyS
         )

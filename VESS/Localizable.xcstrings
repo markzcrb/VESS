@@ -42,6 +42,9 @@
     "Hours" : {
       "comment" : "Editing a workout's duration: the hours wheel, for VoiceOver."
     },
+    "kcal · estimate" : {
+      "comment" : "Log a workout: after the energy estimate, such as ≈ 137 kcal · estimate. The workout total, not active energy."
+    },
     "Muscles" : {
 
     },
@@ -74,6 +77,9 @@
     },
     "With this start and duration the workout would end after now. Choose an earlier start or a shorter duration." : {
 
+    },
+    "Workout energy" : {
+      "comment" : "Workout detail: the energy row of a workout entered in UMEVA (its total estimate, not active energy)."
     },
     "Workout total" : {
       "comment" : "Workout summary › Energy: active and resting together."
@@ -5780,9 +5786,6 @@
 
     },
     "kcal a day" : {
-
-    },
-    "kcal active energy · estimate" : {
 
     },
     "kcal vs your target" : {

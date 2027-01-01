@@ -237,8 +237,10 @@ struct WorkoutDetailView: View {
                     .accessibilityElement(children: .combine)
 
                 VESSRowGroup {
+                    // Entered energy is the workout's total estimate (gross
+                    // MET), so only recorded workouts say "Active energy".
                     VESSListRow(
-                        title: Text("Active energy"),
+                        title: workout.isRecorded ? Text("Active energy") : Text("Workout energy"),
                         value: Text(ActivityWorkoutRow.energyValue(workout).map { "\($0)\u{00A0}kcal" } ?? "—"),
                         showsChevron: false
                     )
