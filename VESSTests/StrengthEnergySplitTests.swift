@@ -104,5 +104,16 @@ struct StrengthEnergySplitTests {
                                                                   calendar: calendar))
             #expect(data.energy(for: entry) == split)
         }
+        // By hand, 52 min, 80 kg, 30 years, 180 cm, male: total 3.5 × 80 × 52 / 60
+        // = 242.7, rounded 243; resting (10 × 80 + 6.25 × 180 − 5 × 30 + 5 = 1 780
+        // a day) × 52 / 1 440 = 64.28; Active 243 − 64.28 = 178.72.
+        let start = now.addingTimeInterval(-2 * 3_600)
+        let session = WorkoutSession(title: "Upper body", start: start, end: start.addingTimeInterval(52 * 60), exercises: [])
+        let data = ActivityData(snapshot: nil, entered: [], now: now, calendar: calendar, sessions: [session],
+                                profile: profile(age: 30))
+        let entry = try #require(data.entries(since: .distantPast).first)
+        let energy = try #require(data.energy(for: entry))
+        #expect(energy.total == 243)
+        #expect(abs(energy.shown - 178.72) < 0.01)
     }
 }
