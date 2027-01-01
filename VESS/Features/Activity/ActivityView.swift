@@ -340,7 +340,7 @@ struct ActivityView: View {
     private func workoutRows(_ workouts: [StrengthActivity.Entry], data: ActivityData) -> some View {
         VESSRowGroup {
             ForEach(workouts) { entry in
-                ActivityEntryLink(entry: entry, day: entry.completedAt.map { data.shortDay($0) }, kilocalories: data.kilocalories(for: entry))
+                ActivityEntryLink(entry: entry, day: entry.completedAt.map { data.shortDay($0) }, energy: data.energy(for: entry))
             }
         }
     }

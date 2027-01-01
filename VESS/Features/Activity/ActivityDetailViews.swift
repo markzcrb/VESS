@@ -388,7 +388,7 @@ struct ActivityHistoryView: View {
                     VESSRow(title: Text("No workout")) { EmptyView() } trailing: { EmptyView() }
                 } else {
                     ForEach(workouts) { entry in
-                        ActivityEntryLink(entry: entry, kilocalories: data.kilocalories(for: entry))
+                        ActivityEntryLink(entry: entry, energy: data.energy(for: entry))
                     }
                 }
             }

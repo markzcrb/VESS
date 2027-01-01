@@ -27,6 +27,9 @@
     "A workout lasts at least a minute." : {
 
     },
+    "about %@ active kilocalories, an estimate" : {
+      "comment" : "VoiceOver, Activity's strength row with a split: the Active part of a logged session, such as about 206 active kilocalories, an estimate."
+    },
     "about %@ kilocalories, an estimate" : {
       "comment" : "VoiceOver, Activity's workout rows: estimated energy, such as about 206 kilocalories, an estimate."
     },

@@ -30,13 +30,13 @@ struct ActivityData {
         StrengthActivity.entries(workouts: entered, sessions: sessions, since: start, weightKilograms: profile?.weightKilograms)
     }
 
-    /// A strength entry's energy as its summary shows it (`EnergySplit.shown`),
-    /// for this data's `now` and profile; `nil` for other workouts and
-    /// without a body weight.
-    func kilocalories(for entry: StrengthActivity.Entry) -> Double? {
+    /// A strength entry's energy as its summary has it (the row shows
+    /// `EnergySplit.shown`), for this data's `now` and profile; `nil` for
+    /// other workouts and without a body weight.
+    func energy(for entry: StrengthActivity.Entry) -> StrengthActivity.EnergySplit? {
         guard case .strength(let session) = entry else { return nil }
         return StrengthActivity.energySplit(duration: session.end.timeIntervalSince(session.start), profile: profile,
-                                            now: now, calendar: calendar)?.shown
+                                            now: now, calendar: calendar)
     }
 
     func day(offset: Int) -> Date {
@@ -264,8 +264,8 @@ struct ActivityWorkoutRow: View {
 struct ActivityEntryLink: View {
     let entry: StrengthActivity.Entry
     var day: Text?
-    /// A session's energy, from the list (`ActivityData.kilocalories(for:)`).
-    var kilocalories: Double?
+    /// A session's energy, from the list (`ActivityData.energy(for:)`).
+    var energy: StrengthActivity.EnergySplit?
 
     @Environment(LocalStore.self) private var store
 
@@ -275,7 +275,7 @@ struct ActivityEntryLink: View {
             ActivityWorkoutLink(workout: workout, day: day)
         case .strength(let session):
             ActivityStrengthRow(session: session, day: day, display: StrengthDisplay(unit: store.profile?.strengthWeightUnit),
-                                kilocalories: kilocalories)
+                                energy: energy)
         }
     }
 }
@@ -287,9 +287,9 @@ struct ActivityStrengthRow: View {
     let session: StrengthActivity.Session
     var day: Text?
     let display: StrengthDisplay
-    /// The summary's number (`EnergySplit.shown`): Active with a split,
-    /// the workout total without; `nil` without a body weight.
-    let kilocalories: Double?
+    /// The summary's energy; the row shows `shown` (Active with a split,
+    /// the workout total without). `nil` without a body weight.
+    let energy: StrengthActivity.EnergySplit?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -375,18 +375,23 @@ struct ActivityStrengthRow: View {
     }
 
     private var energyValue: String? {
-        kilocalories.map { "≈\u{00A0}\(VESSFormat.calories($0))" }
+        energy.map { "≈\u{00A0}\(VESSFormat.calories($0.shown))" }
     }
 
-    /// "Upper body, Wednesday, 52 min · 4 820 kg, about 260 kilocalories, an
-    /// estimate, Entered".
+    /// "Upper body, Wednesday, 52 min · 4 820 kg, about 206 active
+    /// kilocalories, an estimate, Entered" ("about 280 kilocalories, …"
+    /// without a split).
     private var spokenLabel: Text {
         var parts = [Text(verbatim: session.title)]
         if let day { parts.append(day) }
         parts.append(subtitle)
-        if let kcal = kilocalories {
-            parts.append(Text("about \(VESSFormat.calories(kcal)) kilocalories, an estimate",
-                              comment: "VoiceOver, Activity's workout rows: estimated energy, such as about 206 kilocalories, an estimate."))
+        if let energy {
+            let value = VESSFormat.calories(energy.shown)
+            parts.append(energy.resting == nil
+                ? Text("about \(value) kilocalories, an estimate",
+                       comment: "VoiceOver, Activity's workout rows: estimated energy, such as about 206 kilocalories, an estimate.")
+                : Text("about \(value) active kilocalories, an estimate",
+                       comment: "VoiceOver, Activity's strength row with a split: the Active part of a logged session, such as about 206 active kilocalories, an estimate."))
         }
         parts.append(Text("Entered"))
         return parts.dropFirst().reduce(parts[0]) { Text("\($0), \($1)") }

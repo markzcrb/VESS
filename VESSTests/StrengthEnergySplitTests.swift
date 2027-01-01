@@ -102,7 +102,7 @@ struct StrengthEnergySplitTests {
             let summary = StrengthRules.summary(of: session, history: [], end: end, bodyWeightKg: 80)
             let split = try #require(StrengthActivity.energySplit(duration: summary.duration, profile: profile(age: 30), now: now,
                                                                   calendar: calendar))
-            #expect(data.kilocalories(for: entry) == split.shown)
+            #expect(data.energy(for: entry) == split)
         }
     }
 }
