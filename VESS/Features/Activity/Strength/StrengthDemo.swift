@@ -46,6 +46,10 @@ enum StrengthDemo {
     /// its Start sheet at 10 minutes ago, so the sheet shows its message.
     static var editsTime: Bool { ProcessInfo.processInfo.arguments.contains("-strengthTimeEditDemo") }
 
+    /// `-strengthInfoDemo` with `-strengthSummaryDemo`: the summary opens
+    /// How we count.
+    static var opensInfo: Bool { ProcessInfo.processInfo.arguments.contains("-strengthInfoDemo") }
+
     static func summary(now: Date) -> WorkoutSummary {
         WorkoutSummary(sessionId: UUID(), title: "Upper body", date: now.addingTimeInterval(-52 * 60), duration: 52 * 60,
                        totalVolumeKg: 2_016, setCount: 7, totalSetCount: 9,

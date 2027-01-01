@@ -89,6 +89,13 @@ struct StrengthSummarySheet: View {
         .vessErrorAlert(isPresented: $timeSaveFailed)
         #if DEBUG
         .onAppear { if StrengthDemo.editsTime { editsTime = .start } }
+        .onAppear {
+            if StrengthDemo.opensInfo {
+                infoShowsSplit = StrengthActivity.energySplit(duration: summary.duration, profile: store.profile,
+                                                              now: AppClock.now)?.resting != nil
+                showInfo = true
+            }
+        }
         #endif
         .vessConfirmSheet(
             isPresented: $confirmsDelete,
