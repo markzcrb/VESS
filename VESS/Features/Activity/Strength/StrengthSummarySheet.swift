@@ -365,7 +365,7 @@ private struct StrengthSummaryEnergySection: View {
             ? Text("About \(value) kilocalories, an estimate. Your body burns this at rest anyway.",
                    comment: "VoiceOver: the workout summary's resting energy, such as About 64 kilocalories, an estimate. Your body burns this at rest anyway.")
             : Text("About \(value) kilocalories, an estimate",
-                   comment: "VoiceOver: the workout summary's energy estimate, such as About 310 kilocalories, an estimate."))
+                   comment: "VoiceOver, workout summary: an energy row's spoken value, capitalised because it starts its own sentence, such as About 310 kilocalories, an estimate. Not Activity's lowercase key."))
         .accessibilityIdentifier("strength.summary.energy.\(id)")
     }
 

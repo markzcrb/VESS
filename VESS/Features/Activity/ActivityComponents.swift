@@ -148,9 +148,9 @@ struct ActivityWorkoutRow: View {
         if let kcal = workout.activeEnergyKilocalories {
             let value = VESSFormat.calories(kcal)
             parts.append(workout.isRecorded
-                ? Text("\(value) kilocalories", comment: "VoiceOver, Activity's workout rows: measured energy, such as 368 kilocalories.")
+                ? Text("\(value) kilocalories", comment: "VoiceOver: an energy amount with no estimate wording, such as 368 kilocalories (Today's ring readings and Activity's recorded workout rows).")
                 : Text("about \(value) kilocalories, an estimate",
-                       comment: "VoiceOver, Activity's workout rows: estimated energy, such as about 206 kilocalories, an estimate."))
+                       comment: "VoiceOver, Activity's workout rows: estimated energy, lowercase because it follows the row's other parts after a comma, such as Upper body, Wednesday, about 280 kilocalories, an estimate. Not the summary's capitalised key."))
         }
         parts.append(workout.isRecorded ? Text("Recorded") : Text("Entered"))
         return parts.dropFirst().reduce(parts[0]) { Text("\($0), \($1)") }
@@ -389,7 +389,7 @@ struct ActivityStrengthRow: View {
             let value = VESSFormat.calories(energy.shown)
             parts.append(energy.resting == nil
                 ? Text("about \(value) kilocalories, an estimate",
-                       comment: "VoiceOver, Activity's workout rows: estimated energy, such as about 206 kilocalories, an estimate.")
+                       comment: "VoiceOver, Activity's workout rows: estimated energy, lowercase because it follows the row's other parts after a comma, such as Upper body, Wednesday, about 280 kilocalories, an estimate. Not the summary's capitalised key.")
                 : Text("about \(value) active kilocalories, an estimate",
                        comment: "VoiceOver, Activity's strength row with a split: the Active part of a logged session, such as about 206 active kilocalories, an estimate."))
         }

@@ -248,7 +248,7 @@ struct TodayRingReading: Identifiable {
             let yesterday = input.calendar.date(byAdding: .day, value: -1, to: input.calendar.startOfDay(for: input.now)) ?? input.now
             let usual = ActivityTrends.average(ActivityTrends.dailyTotals(snapshot.hourlyActiveEnergy, days: 7, endingOn: yesterday, calendar: input.calendar))
             return TodayRingReading(ring: ring, value: VESSFormat.calories(kcal), progress: usual.map { $0 > 0 ? min(kcal / $0, 1) : 0 } ?? 0,
-                                    spoken: Text("\(VESSFormat.calories(kcal)) kilocalories"))
+                                    spoken: Text("\(VESSFormat.calories(kcal)) kilocalories", comment: "VoiceOver: an energy amount with no estimate wording, such as 368 kilocalories (Today's ring readings and Activity's recorded workout rows)."))
         case .sleep:
             guard let night = health?.lastNight else { return none(ring) }
             let minutes = Int(night.asleepMinutes.rounded())
