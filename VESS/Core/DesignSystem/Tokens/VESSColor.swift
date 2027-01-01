@@ -27,9 +27,11 @@ enum VESSColor {
     // MARK: Text
 
     static let text = Color(.vessText)
-    static let secondaryText = Color(.vessSecondaryText)
-    /// Tertiary text. At least 4.5:1 on every background in both modes.
-    static let tertiaryText = Color(.vessTertiaryText)
+    /// `text` in Light inside a `vessOnBand()` block (Wave 10).
+    static let secondaryText = onBand(.vessSecondaryText)
+    /// Tertiary text. At least 4.5:1 on every background in both modes;
+    /// `text` in Light inside a `vessOnBand()` block (Wave 10).
+    static let tertiaryText = onBand(.vessTertiaryText)
     /// Axis ticks, dividers and other marks. Never use for text.
     static let decorative = Color(.vessDecorative)
     /// A stat card's unit ("steps", "kcal"): paler than `secondaryText`,
@@ -39,8 +41,9 @@ enum VESSColor {
 
     // MARK: Accent
 
-    /// Link accent: links, CTAs and selected text.
-    static let accent = Color(.vessAccent)
+    /// Link accent: links, CTAs and selected text. `text` in Light inside
+    /// a `vessOnBand()` block (Wave 10).
+    static let accent = onBand(.vessAccent)
 
     // MARK: Brand (UMEVA brand screens only: launch, first launch, welcomes)
 
@@ -75,6 +78,15 @@ enum VESSColor {
     /// Text on it is `text`. Its own name, so a card colour change doesn't
     /// recolour the chat.
     static let bubbleCoach = Color(.vessCard)
+
+    /// `resource`, except in Light on the top band (`vessOnBand()`), where
+    /// the grey and accent inks don't keep 4.5:1: there it is `text`.
+    private static func onBand(_ resource: ColorResource, onBandResource: ColorResource = .vessText) -> Color {
+        Color(UIColor { traits in
+            let isOnBand = traits[VESSOnBandTrait.self] && traits.userInterfaceStyle != .dark
+            return UIColor(resource: isOnBand ? onBandResource : resource)
+        })
+    }
 
     private static func dynamic(dark: ColorResource, light: ColorResource) -> Color {
         Color(UIColor { traits in
@@ -158,6 +170,20 @@ enum VESSColor {
     static let sectionSober = Color(.vessSectionSober)
     static let sectionCycle = Color(.vessSectionCycle)
     static let sectionEnergy = Color(.vessSectionEnergy)
+
+    // MARK: Hero ring arcs on a section band (`VESSSectionGradient.ringArc`)
+    // Wave 10 (2027-01-01, Mark): in Light the stronger bands leave the
+    // metric hue under 3:1, so a hero ring on its band (`vessOnBand()`)
+    // takes a darker arc. Dark is the metric hue unchanged.
+
+    static let ringArcSleep = Color(.vessRingArcSleep)
+    static let ringArcHeart = Color(.vessRingArcHeart)
+    static let ringArcStress = Color(.vessRingArcStress)
+    static let ringArcWorkout = Color(.vessRingArcWorkout)
+    static let ringArcHydration = Color(.vessRingArcHydration)
+    static let ringArcCycle = Color(.vessRingArcCycle)
+    static let ringArcEnergy = Color(.vessRingArcEnergy)
+    static let ringArcCaffeine = Color(.vessRingArcCaffeine)
 
     // MARK: Brand mesh (`VESSBrandGradient`)
     // A colour exception Mark asked for (polish round, item 12): behind

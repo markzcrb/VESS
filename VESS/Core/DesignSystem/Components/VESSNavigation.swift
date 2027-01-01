@@ -231,6 +231,8 @@ extension View {
                     // buttons never squeeze it away; long-press shows it large.
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .fixedSize(horizontal: true, vertical: false)
+                    // The bar sits on the band's strong part.
+                    .vessOnBand()
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                     .modifier(TitleLargeContentViewer(title: title, isEnabled: showsTitle))
@@ -357,6 +359,13 @@ private struct VESSScreenBackground: ViewModifier {
     @Environment(\.vessInAddSheet) private var inAddSheet
 
     func body(content: Content) -> some View {
+        // What `vessOnBand()` blocks and hero rings read: no band in the
+        // Add sheet, which has one plain canvas.
+        screen(content).environment(\.vessScreenBand, inAddSheet ? .plain : gradient)
+    }
+
+    @ViewBuilder
+    private func screen(_ content: Content) -> some View {
         if inAddSheet {
             // The Add sheet's one canvas, opaque and to the edges, so a
             // screen pushed in the sheet never shows the one under it

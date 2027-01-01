@@ -40,43 +40,52 @@ enum VESSSectionGradient {
         }
     }
 
-    /// The blob's opacity at its centre, its strongest point: the highest
-    /// (capped at 0.85) at which `text` (#141514 Light, #EDEEEA Dark) and
-    /// `secondaryText` (#5C605C, #9A9E9A) on the hue over the canvas
-    /// (#F6F6F3, #0B0C0D) both keep 4.5:1, since ring captions and
-    /// subtitles sit on the centre, and the screen's hero ring (its metric
-    /// tint) keeps 3:1 there (WCAG 1.4.11). Contrast at the centre, text /
-    /// secondary / ring:
+    /// The blob's opacity at its centre, its strongest point. Dark (Wave 9):
+    /// the highest (capped at 0.85) at which `text` and `secondaryText`
+    /// keep 4.5:1 and the hero ring 3:1 there. Light (Wave 10, 2027-01-01,
+    /// Mark): as strong as Dark reads, Mark's values; AA is kept by what
+    /// sits on the band, not by fading it. In Light, a screen's header and
+    /// hero block on the band (`vessOnBand()`) draw `secondaryText`,
+    /// `tertiaryText` and `accent` in `text`, and its hero ring takes the
+    /// darker arc (`ringArc`). Below the depth in the table the grey inks
+    /// pass 4.5:1 again; grey text that scrolls up into the band later
+    /// keeps its ink (accepted).
     ///
-    /// | Section   | Light α | Light              | Dark α | Dark               |
-    /// |-----------|---------|--------------------|--------|--------------------|
-    /// | sleep     | 0.14    | 13.3 / 4.66 / 4.73 | 0.85   | 12.2 / 5.23 / 5.68 |
-    /// | heart     | 0.15    | 13.2 / 4.62 / 3.83 | 0.85   | 11.2 / 4.82 / 5.15 |
-    /// | stress    | 0.14    | 13.2 / 4.60 / 3.57 | 0.85   | 13.7 / 5.88 / 6.28 |
-    /// | steps     | 0.25    | 13.2 / 4.62 / 3.10 | 0.56   | 10.8 / 4.64 / 6.34 |
-    /// | workout   | 0.15    | 13.3 / 4.63 / 3.11 | 0.85   | 13.5 / 5.81 / 7.94 |
-    /// | hydration | 0.26    | 13.2 / 4.61 / 3.58 | 0.54   | 10.8 / 4.63 / 4.95 |
-    /// | caffeine  | 0.41    | 15.1 / 5.28 / 3.05 | 0.37   | 10.7 / 4.61 / 6.75 |
-    /// | alcohol   | 0.12    | 13.4 / 4.68 / 4.62 | 0.85   | 14.7 / 6.33 / 6.36 |
-    /// | sober     | 0.85    | 15.6 / 5.44 / 3.19 | 0.34   | 10.7 / 4.61 / 6.71 |
-    /// | cycle     | 0.17    | 13.3 / 4.64 / 3.84 | 0.70   | 10.8 / 4.62 / 4.78 |
-    /// | energy    | 0.17    | 14.9 / 5.21 / 3.06 | 0.48   | 10.8 / 4.63 / 5.85 |
+    /// Light, over the canvas (#F6F6F3) at the centre: text / secondary /
+    /// tertiary / accent; depth (pt from the screen top, at the blob's
+    /// column, no grain) below which secondary / tertiary / accent keep
+    /// 4.5:1; the metric hue and the darker arc against the centre (3:1).
     ///
-    /// Rings: sleep, heart, alcohol, cycle in their own hue; stress and
-    /// hydration water; steps and workout activity; caffeine carbs; sober
-    /// statusOptimal; energy calories.
+    /// | Section   | α    | Contrast at centre         | Depth       | Ring hue       | Light arc      |
+    /// |-----------|------|----------------------------|-------------|----------------|----------------|
+    /// | sleep     | 0.45 | 7.43 / 2.60 / 2.22 / 2.39  | 322/380/350 | #4F52B8 2.64   | #4648A2 3.15   |
+    /// | heart     | 0.45 | 7.78 / 2.72 / 2.33 / 2.51  | 319/378/347 | #B34A3C 2.25   | #8F3B30 3.14   |
+    /// | stress    | 0.45 | 6.98 / 2.44 / 2.09 / 2.25  | 326/382/354 | #3574AA 1.89   | #265279 3.11   |
+    /// | workout   | 0.45 | 7.57 / 2.64 / 2.27 / 2.44  | 318/377/346 | #47884A 1.78   | #315E33 3.13   |
+    /// | alcohol   | 0.45 | 6.34 / 2.21 / 1.90 / 2.04  | 334/387/360 | no ring        |                |
+    /// | steps     | 0.60 | 9.30 / 3.25 / 2.79 / 2.99  | 298/365/330 | no ring        |                |
+    /// | hydration | 0.60 | 9.59 / 3.35 / 2.87 / 3.09  | 294/364/328 | #3574AA 2.60   | #2F6797 3.13   |
+    /// | cycle     | 0.60 | 7.20 / 2.52 / 2.16 / 2.32  | 332/386/359 | #A94E64 2.09   | #803B4C 3.10   |
+    /// | energy    | 0.60 | 10.9 / 3.82 / 3.27 / 3.52  | 266/345/304 | #B5762A 2.24   | #946122 3.14   |
+    /// | caffeine  | 0.85 | 13.8 / 4.81 / 4.12 / 4.43  | 0/287/194   | #9E8228 2.78   | #957A26 3.10   |
+    /// | sober     | 0.85 | 15.6 / 5.44 / 4.66 / 5.01  | 0/0/0       | #23965F 3.19   | the hue        |
     ///
-    /// Not safe on a section band in Light: `accent` (4.24–4.43:1) and
-    /// `tertiaryText` (about 3.7–4.0:1). Use `text` or `secondaryText` there.
+    /// Dark (unchanged), text / secondary / ring at the centre: sleep 0.85
+    /// 12.2 / 5.23 / 5.68; heart 0.85 11.2 / 4.82 / 5.15; stress 0.85
+    /// 13.7 / 5.88 / 6.28; steps 0.56 10.8 / 4.64 / 6.34; workout 0.85
+    /// 13.5 / 5.81 / 7.94; hydration 0.54 10.8 / 4.63 / 4.95; caffeine 0.37
+    /// 10.7 / 4.61 / 6.75; alcohol 0.85 14.7 / 6.33 / 6.36; sober 0.34
+    /// 10.7 / 4.61 / 6.71; cycle 0.70 10.8 / 4.62 / 4.78; energy 0.48
+    /// 10.8 / 4.63 / 5.85.
+    ///
+    /// Rings: sleep, heart, cycle in their own hue; stress and hydration
+    /// water; workout activity; caffeine carbs; sober statusOptimal; energy
+    /// calories. The arcs are tokens (`VESSColor.ringArc…`), Dark = the hue.
     fileprivate func peakOpacity(_ scheme: ColorScheme) -> Double {
         switch (self, scheme) {
-        case (.sleep, .light), (.stress, .light): 0.14
-        case (.heart, .light), (.workout, .light): 0.15
-        case (.steps, .light): 0.25
-        case (.hydration, .light): 0.26
-        case (.alcohol, .light): 0.12
-        case (.cycle, .light), (.energy, .light): 0.17
-        case (.caffeine, .light): 0.41
+        case (.sleep, .light), (.stress, .light), (.heart, .light), (.workout, .light), (.alcohol, .light): 0.45
+        case (.steps, .light), (.hydration, .light), (.cycle, .light), (.energy, .light): 0.6
+        case (.caffeine, .light), (.sober, .light): 0.85
         case (.steps, .dark): 0.56
         case (.hydration, .dark): 0.54
         case (.caffeine, .dark): 0.37
@@ -87,14 +96,31 @@ enum VESSSectionGradient {
         }
     }
 
-    /// The brand mesh's opacity on ordinary screens. Its coral and cyan
-    /// run behind the top ~200 pt, where date lines, subtitles, section
-    /// headers and links sit, so `text`, `secondaryText` and `accent` must
-    /// keep 4.5:1 on them: coral and cyan over the canvas give, text /
-    /// secondary / accent, Light at 0.18 14.4 / 5.05 / 4.65 or more, Dark at
-    /// 0.45 11.3 / 4.84 / 5.76 or more (ice and mist pass at any opacity).
+    /// A hero ring's arc on this band inside `vessOnBand()`: darker than
+    /// the metric hue in Light, the hue itself in Dark; `nil` keeps the
+    /// hue (no ring on the screen, or it already keeps 3:1).
+    var ringArc: Color? {
+        switch self {
+        case .sleep: VESSColor.ringArcSleep
+        case .heart: VESSColor.ringArcHeart
+        case .stress: VESSColor.ringArcStress
+        case .workout: VESSColor.ringArcWorkout
+        case .hydration: VESSColor.ringArcHydration
+        case .cycle: VESSColor.ringArcCycle
+        case .energy: VESSColor.ringArcEnergy
+        case .caffeine: VESSColor.ringArcCaffeine
+        case .brand, .plain, .steps, .alcohol, .sober: nil
+        }
+    }
+
+    /// The brand mesh's opacity on ordinary screens. Dark 0.45: `text`,
+    /// `secondaryText` and `accent` keep 4.5:1 on coral and cyan (11.3 /
+    /// 4.84 / 5.76 or more). Light 0.4 (Wave 10, Mark): text / secondary /
+    /// tertiary / accent 11.8 / 4.12 / 3.53 / 3.80 on coral, 12.3 / 4.30 /
+    /// 3.69 / 3.96 on cyan; they pass again below 220 / 314 / 265 pt, so a
+    /// screen's header and hero above that are `vessOnBand()`.
     fileprivate static func brandOpacity(_ scheme: ColorScheme) -> Double {
-        scheme == .dark ? 0.45 : 0.18
+        scheme == .dark ? 0.45 : 0.4
     }
 }
 

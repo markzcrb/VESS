@@ -295,6 +295,8 @@ struct VESSScoreRing: View {
     enum Layout { case standard, centered }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.vessOnBand) private var isOnBand
+    @Environment(\.vessScreenBand) private var band
     /// Height of the value and caption group (`.centered`), for the chord.
     @State private var groupHeight: CGFloat = 0
 
@@ -338,6 +340,13 @@ struct VESSScoreRing: View {
     }
 
     private var isEmptyWithCaption: Bool { value == Self.empty && emptyCaption != nil }
+
+    /// The metric hue, or its section's darker arc on the band (Light only;
+    /// the arc tokens keep the hue in Dark).
+    private var tint: Color {
+        guard isOnBand, let arc = band.ringArc else { return metric.tint }
+        return arc
+    }
 
     private var accessibilityValue: Text {
         if isEmptyWithCaption, let emptyCaption { return emptyCaption }
@@ -396,7 +405,7 @@ struct VESSScoreRing: View {
 
     private var ring: some View {
         ZStack {
-            VESSSweepRing(id: ringID, progress: progress, tint: metric.tint, lineWidth: VESSRing.lineWidth(diameter: diameter))
+            VESSSweepRing(id: ringID, progress: progress, tint: tint, lineWidth: VESSRing.lineWidth(diameter: diameter))
             VStack(spacing: VESSSpacing.xxs) {
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     if value == Self.empty {
