@@ -36,6 +36,12 @@
     "Add warm-up sets" : {
 
     },
+    "An estimate from your workout's length, a typical value for resistance training (MET %@) and your body weight. The rate is lighter than for a workout you enter, because a logged session's time includes rests between sets, so it can read lower for the same length. It's a general average, not a measurement. A workout counts for at most ^[%lld hour](inflect: true). Resting is what your body would burn in that time anyway, from your age, height, weight and sex (or a midpoint if you haven't set it). Active is the rest. Workout energy doesn't change your daily energy target." : {
+      "comment" : "Workout summary › How we count, when the summary shows Resting and Active. The MET is a number such as 3.5; the hours are 4."
+    },
+    "An estimate from your workout's length, a typical value for resistance training (MET %@) and your body weight. The rate is lighter than for a workout you enter, because a logged session's time includes rests between sets, so it can read lower for the same length. It's a general average, not a measurement. A workout counts for at most ^[%lld hour](inflect: true). Workout energy doesn't change your daily energy target." : {
+      "comment" : "Workout summary › How we count, when the summary shows one workout total (no Resting and Active). The MET is a number such as 3.5; the hours are 4."
+    },
     "Estimate. Your body burns this at rest anyway." : {
       "comment" : "Workout summary › Energy, under Resting."
     },
@@ -3284,9 +3290,6 @@
     },
     "An estimate from your last ^[%lld cycle](inflect: true), which vary by more than a week, so it's less certain than usual. It can be off." : {
 
-    },
-    "An estimate from your workout's length, a typical value for resistance training with rests between sets (MET %@), and your body weight. It's a general average, not a measurement. Resting is what your body would burn in that time anyway, from your age, height, weight and sex (or a midpoint if you haven't set it). Active is the rest. Workout energy doesn't change your daily energy target." : {
-      "comment" : "Workout summary › How we count. The MET is a number such as 3.5."
     },
     "An estimate, not a medical measurement." : {
 

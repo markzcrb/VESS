@@ -14,6 +14,8 @@ struct StrengthSummarySheet: View {
     @State private var showShare = false
     @State private var confirmsDelete = false
     @State private var showInfo = false
+    /// How we count explains Resting and Active only when the summary shows them.
+    @State private var infoShowsSplit = false
     @State private var deleteFailed = false
     @State private var editsTime: StrengthTimeSheet.Field?
     @State private var timeSaveFailed = false
@@ -50,7 +52,10 @@ struct StrengthSummarySheet: View {
                     }
 
                     if let split = StrengthActivity.energySplit(duration: summary.duration, profile: store.profile, now: AppClock.now) {
-                        StrengthSummaryEnergySection(split: split) { showInfo = true }
+                        StrengthSummaryEnergySection(split: split) {
+                            infoShowsSplit = split.resting != nil
+                            showInfo = true
+                        }
                     }
 
                     // Step 4: "Save as template" goes here, above Done.
@@ -77,7 +82,7 @@ struct StrengthSummarySheet: View {
         .sheet(isPresented: $showShare) {
             StrengthShareSheet(content: ShareCardContent(summary: summary, unit: display.unit))
         }
-        .sheet(isPresented: $showInfo) { StrengthSummaryInfoSheet() }
+        .sheet(isPresented: $showInfo) { StrengthSummaryInfoSheet(showsSplit: infoShowsSplit) }
         .sheet(item: $editsTime) { field in
             StrengthTimeSheet(field: field, start: editStart, duration: summary.duration, onSave: saveTimes)
         }
@@ -374,14 +379,16 @@ private struct StrengthSummaryEnergySection: View {
 /// What the energy number is, and isn't. The standard sheet header (✕ and
 /// the caps title), sized to its text.
 private struct StrengthSummaryInfoSheet: View {
+    /// The summary shows Resting and Active (else one workout total).
+    let showsSplit: Bool
+
     @Environment(\.dismiss) private var dismiss
     @State private var textHeight: CGFloat = 0
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                Text("An estimate from your workout's length, a typical value for resistance training with rests between sets (MET \(met)), and your body weight. It's a general average, not a measurement. Resting is what your body would burn in that time anyway, from your age, height, weight and sex (or a midpoint if you haven't set it). Active is the rest. Workout energy doesn't change your daily energy target.",
-                     comment: "Workout summary › How we count. The MET is a number such as 3.5.")
+                explanation
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.text)
                     .fixedSize(horizontal: false, vertical: true)
@@ -400,7 +407,17 @@ private struct StrengthSummaryInfoSheet: View {
         .presentationCornerRadius(VESSRadius.sheet)
     }
 
-    /// "5.0": the MET the estimate uses, from the same rule.
+    /// Whole sentences: the Resting and Active part only with the split.
+    private var explanation: Text {
+        let hours = StrengthActivity.maxMinutes / 60
+        return showsSplit
+            ? Text("An estimate from your workout's length, a typical value for resistance training (MET \(met)) and your body weight. The rate is lighter than for a workout you enter, because a logged session's time includes rests between sets, so it can read lower for the same length. It's a general average, not a measurement. A workout counts for at most ^[\(hours) hour](inflect: true). Resting is what your body would burn in that time anyway, from your age, height, weight and sex (or a midpoint if you haven't set it). Active is the rest. Workout energy doesn't change your daily energy target.",
+                   comment: "Workout summary › How we count, when the summary shows Resting and Active. The MET is a number such as 3.5; the hours are 4.")
+            : Text("An estimate from your workout's length, a typical value for resistance training (MET \(met)) and your body weight. The rate is lighter than for a workout you enter, because a logged session's time includes rests between sets, so it can read lower for the same length. It's a general average, not a measurement. A workout counts for at most ^[\(hours) hour](inflect: true). Workout energy doesn't change your daily energy target.",
+                   comment: "Workout summary › How we count, when the summary shows one workout total (no Resting and Active). The MET is a number such as 3.5; the hours are 4.")
+    }
+
+    /// "3.5": the MET the estimate uses, from the same rule.
     private var met: String {
         VESSFormat.number(StrengthActivity.met, fractionLength: 1...1)
     }
