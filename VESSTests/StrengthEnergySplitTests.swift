@@ -38,4 +38,10 @@ struct StrengthEnergySplitTests {
     func noProfile() {
         #expect(StrengthActivity.energySplit(duration: 3_600, profile: nil, now: now) == nil)
     }
+
+    @Test("Active never goes below zero")
+    func clamp() {
+        #expect(StrengthActivity.EnergySplit(total: 50, resting: 80).active == 0)
+        #expect(StrengthActivity.EnergySplit(total: 50, resting: nil).active == 50)
+    }
 }
