@@ -24,6 +24,15 @@ struct CoachWorkoutBlockTests {
         SetEntry(index: 0, weightKg: kg, reps: reps, isDone: true, isWarmup: warmup)
     }
 
+    @Test("An exercise with only warm-ups done adds no muscle group")
+    func warmUpOnlyGroups() throws {
+        let monday = try TestClock.date(2026, 12, 7, 18)
+        let block = try #require(CoachWorkoutBlock.build(
+            sessions: [session(monday, [(bench, [set(40, 10, warmup: true)]), (row, [set(60, 10)])])],
+            planned: [], muscleGroup: muscleGroup, now: try now, calendar: calendar))
+        #expect(block.sessions.first?.muscleGroups == ["back"])
+    }
+
     @Test("The flag is on, so the block goes with Coach requests")
     func flagOn() {
         #expect(CoachWorkoutBlock.isEnabled)

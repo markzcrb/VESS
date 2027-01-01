@@ -61,7 +61,8 @@ nonisolated enum CoachWorkoutBlock {
             guard let end = session.end, session.start >= weekStart, end <= now else { return nil }
             let summary = StrengthRules.summary(of: session, history: Array(finished[..<offset]), end: end, bodyWeightKg: nil)
             var groups: [String] = []
-            for exercise in session.exercises {
+            // Only exercises with a done working set: warm-ups alone train nothing here.
+            for exercise in session.exercises where exercise.sets.contains(where: { $0.isDone && !$0.isWarmup }) {
                 guard let group = muscleGroup(exercise.exerciseId)?.rawValue, !groups.contains(group) else { continue }
                 groups.append(group)
             }
