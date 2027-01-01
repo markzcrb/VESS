@@ -77,11 +77,15 @@ nonisolated enum StrengthActivity {
     /// MET estimate as Activity (`estimatedKilocalories`); it is gross, so it
     /// already holds what the body burns at rest. `resting` is that share:
     /// resting energy (Mifflin-St Jeor, from the profile) for the session's
-    /// capped minutes, `nil` without the profile values it needs. `active`
-    /// is the rest of the total.
+    /// capped minutes; `nil` without an age or height (`missesProfile`),
+    /// under 18 (adults only, as BMI: `BodyRules.minimumAge`) or when the formula gives nothing.
+    /// `active` is the rest of the total.
     struct EnergySplit: Hashable, Sendable {
         let total: Double
         let resting: Double?
+        /// No split because the profile has no age or height: the one case
+        /// the summary says so.
+        var missesProfile = false
         var active: Double { max(total - (resting ?? 0), 0) }
     }
 
@@ -90,16 +94,18 @@ nonisolated enum StrengthActivity {
                             calendar: Calendar = .current) -> EnergySplit? {
         guard let profile,
               let total = estimatedKilocalories(duration: duration, weightKilograms: profile.weightKilograms) else { return nil }
-        return EnergySplit(total: total, resting: restingPerDay(profile, now: now, calendar: calendar).map {
+        guard let age = profile.age(on: now, calendar: calendar), age > 0, profile.heightCentimeters > 0 else {
+            return EnergySplit(total: total, resting: nil, missesProfile: true)
+        }
+        guard age >= BodyRules.minimumAge else { return EnergySplit(total: total, resting: nil) }
+        return EnergySplit(total: total, resting: restingPerDay(profile, age: age).map {
             min($0 * Double(minutes(duration: duration)) / (24 * 60), total)
         })
     }
 
-    /// The profile's resting energy per day, or `nil` without an age, height
-    /// or weight.
-    private static func restingPerDay(_ profile: UserProfile, now: Date, calendar: Calendar) -> Double? {
-        guard let age = profile.age(on: now, calendar: calendar), age > 0,
-              profile.heightCentimeters > 0, profile.weightKilograms > 0 else { return nil }
+    /// The profile's resting energy per day, or `nil` when the formula gives
+    /// nothing above zero.
+    private static func restingPerDay(_ profile: UserProfile, age: Int) -> Double? {
         let input = NutritionTargetCalculator.Input(sex: profile.sex, ageYears: age, heightCentimeters: profile.heightCentimeters,
                                                     weightKilograms: profile.weightKilograms, activityLevel: profile.activityLevel,
                                                     goal: profile.goal, dietaryPreference: profile.dietaryPreference)

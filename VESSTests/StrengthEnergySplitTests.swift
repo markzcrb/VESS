@@ -7,9 +7,9 @@ struct StrengthEnergySplitTests {
     private let calendar = Calendar(identifier: .gregorian)
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
-    private func profile(age: Int?, weight: Double = 80) -> UserProfile {
+    private func profile(age: Int?, weight: Double = 80, sex: Sex = .male, height: Double = 180) -> UserProfile {
         UserProfile(id: UUID(), name: "", dateOfBirth: age.flatMap { calendar.date(byAdding: .year, value: -$0, to: now) },
-                    sex: .male, heightCentimeters: 180, weightKilograms: weight,
+                    sex: sex, heightCentimeters: height, weightKilograms: weight,
                     goalWeightKilograms: nil, goal: .buildMuscle, activityLevel: .moderate, dietaryPreference: .everything,
                     customDietDescription: nil, allergies: [], otherRestrictions: [], focusAreas: [],
                     nutritionTargets: NutritionTargets(calories: 2400, proteinGrams: 150, carbohydrateGrams: 250, fatGrams: 70),
@@ -27,11 +27,48 @@ struct StrengthEnergySplitTests {
         #expect(abs(split.active - (400 - 1_780.0 / 24)) < 0.01)
     }
 
-    @Test("Without an age there's no resting part; active is the whole estimate")
-    func noAge() throws {
-        let split = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: nil), now: now, calendar: calendar))
-        #expect(split.resting == nil)
-        #expect(split.active == split.total)
+    @Test("Without an age or a height there's no resting part, and the summary says why")
+    func missingProfile() throws {
+        let noAge = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: nil), now: now, calendar: calendar))
+        #expect(noAge.resting == nil && noAge.missesProfile)
+        #expect(noAge.total == 400)
+        let noHeight = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: 30, height: 0), now: now,
+                                                                 calendar: calendar))
+        #expect(noHeight.resting == nil && noHeight.missesProfile)
+    }
+
+    @Test("Under 18 there's no resting part, and no note about the profile")
+    func underEighteen() throws {
+        let split = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: 16), now: now, calendar: calendar))
+        #expect(split.resting == nil && !split.missesProfile)
+    }
+
+    @Test("Female and unset sex use their own constants")
+    func sexes() throws {
+        // 1 780 − 5 − 161 = 1 614 a day; unset is the midpoint, 1 780 − 5 − 78 = 1 697.
+        let female = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: 30, sex: .female), now: now,
+                                                               calendar: calendar)?.resting)
+        #expect(abs(female - 1_614.0 / 24) < 0.01)
+        let unset = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: 30, sex: .notSpecified), now: now,
+                                                              calendar: calendar)?.resting)
+        #expect(abs(unset - 1_697.0 / 24) < 0.01)
+    }
+
+    @Test("A session counts at most 240 minutes, in both parts")
+    func cap() throws {
+        let split = try #require(StrengthActivity.energySplit(duration: 6 * 3_600, profile: profile(age: 30), now: now, calendar: calendar))
+        #expect(split.total == 5.0 * 80 * 4)
+        #expect(abs((split.resting ?? 0) - 1_780.0 / 6) < 0.01)
+    }
+
+    @Test("Resting never exceeds the total, so active stays at zero or more")
+    func restingClamp() throws {
+        // An extreme profile (10 kg, 250 cm): resting 1 577.5 kcal a day,
+        // 1.10 a minute, above the MET total's 0.83.
+        let split = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: 18, weight: 10, height: 250),
+                                                              now: now, calendar: calendar))
+        #expect(split.resting == split.total)
+        #expect(split.active == 0)
     }
 
     @Test("No profile, no split")

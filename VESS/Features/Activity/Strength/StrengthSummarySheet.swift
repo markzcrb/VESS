@@ -282,7 +282,8 @@ private struct StrengthSummaryTile: View, Identifiable {
 /// The "Energy" header over one card: Active, Resting ("already counted
 /// in your daily burn") and the workout total, each "≈" and an estimate,
 /// from the same estimate as Activity; "How we count" under it. Without
-/// an age and height, only Active (the whole estimate) with a note. Only
+/// a split (no age or height, under 18), only the workout total, with a
+/// note when the profile lacks age or height. Only
 /// with a body weight. Display only.
 private struct StrengthSummaryEnergySection: View {
     let split: StrengthActivity.EnergySplit
@@ -295,17 +296,21 @@ private struct StrengthSummaryEnergySection: View {
                 .padding(.horizontal, VESSRowCard.headerInset)
             VESSCard {
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
-                    row(title: "Active", note: Text("Estimate"), kilocalories: split.active, id: "active")
                     if let resting = split.resting {
+                        row(title: "Active", note: Text("Estimate"), kilocalories: split.active, id: "active")
                         row(title: "Resting", note: Text("Estimate, already counted in your daily burn"),
                             kilocalories: resting, id: "resting", alreadyCounted: true)
                         VESSHairline()
                         row(title: "Workout total", note: nil, kilocalories: split.total, id: "total")
                     } else {
-                        Text("Resting energy isn't split out without your age and height in your profile.")
-                            .vessTextStyle(.bodyS)
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
+                        // No split: the whole estimate, never called Active.
+                        row(title: "Workout total", note: Text("Estimate"), kilocalories: split.total, id: "total")
+                        if split.missesProfile {
+                            Text("Resting energy isn't split out without your age and height in your profile.")
+                                .vessTextStyle(.bodyS)
+                                .foregroundStyle(VESSColor.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
