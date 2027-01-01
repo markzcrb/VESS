@@ -55,6 +55,8 @@ struct StrengthStatsView: View {
                     .foregroundStyle(VESSColor.tertiaryText)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("strength.stats.footnote")
+                    // Without enough data it sits high, on the band.
+                    .vessOnBand(!stats.hasEnoughData)
             }
             .padding(.horizontal, VESSSpacing.screenInset)
             .padding(.top, VESSSpacing.xs)
