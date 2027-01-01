@@ -48,6 +48,9 @@
     "No muscles trained yet" : {
 
     },
+    "No working set is checked yet, so there is nothing to save." : {
+      "comment" : "W01 Discard confirm: only warm-ups or nothing is ticked."
+    },
     "Opens a picker to correct it." : {
       "comment" : "VoiceOver hint on the workout summary's Duration and Start tiles."
     },

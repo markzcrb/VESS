@@ -213,7 +213,7 @@ struct StrengthSessionView: View {
             isPresented: $confirmsDiscard,
             systemImage: "trash",
             title: "Discard this workout?",
-            message: "No set is checked yet, so there is nothing to save.",
+            message: "No working set is checked yet, so there is nothing to save.",
             confirmTitle: "Discard",
             role: .destructive,
             confirmIdentifier: "strength.discard.confirm",
@@ -246,7 +246,7 @@ struct StrengthSessionView: View {
             // confirm sheet); from the first checked set on, Finish. Both a
             // quiet outline, so Add exercise stays the one strong action.
             // The finished session too, so the label doesn't flip while W01 goes down.
-            let canSave = (engine.session ?? finishedSession).map(StrengthRules.doneSetCount) ?? 0 > 0
+            let canSave = ((engine.session ?? finishedSession).map(StrengthRules.doneSetCount) ?? 0) > 0
             Button(canSave ? "Finish" : "Discard", action: finish)
                 .buttonStyle(.vessOutline)
                 .fixedSize()
