@@ -68,19 +68,40 @@ Note: the `atmos*` tints (7 colours) put a blue-grey top gradient behind You and
 
 | Section | Token | Light | Dark (55 %) | Peak α Light / Dark | Screens |
 |---|---|---|---|---|---|
-| sleep | `sectionSleep` | #7617F1 | #410D85 | 0.14 / 0.85 | Sleep |
-| heart | `sectionHeart` | #D11A1A | #730E0E | 0.15 / 0.85 | Heart |
-| stress | `sectionStress` | #192BD0 | #0E1872 | 0.14 / 0.85 | Stress |
-| steps | `sectionSteps` | #1FB028 | #116116 | 0.25 / 0.56 | Steps |
-| workout | `sectionWorkout` | #324F1C | #1C2B0F | 0.15 / 0.85 | Activity, workout detail, history, statistics, Add workout, strength stats and exercise detail |
-| hydration | `sectionHydration` | #03A6FF | #025B8C | 0.26 / 0.54 | Hydration, Hydration history |
-| caffeine | `sectionCaffeine` | #FFDB05 | #8C7803 | 0.41 / 0.37 | Caffeine |
-| alcohol | `sectionAlcohol` | #7E032E | #450219 | 0.12 / 0.85 | Alcohol |
+| sleep | `sectionSleep` | #7617F1 | #410D85 | 0.45 / 0.85 | Sleep |
+| heart | `sectionHeart` | #D11A1A | #730E0E | 0.45 / 0.85 | Heart |
+| stress | `sectionStress` | #192BD0 | #0E1872 | 0.45 / 0.85 | Stress |
+| steps | `sectionSteps` | #1FB028 | #116116 | 0.6 / 0.56 | Steps |
+| workout | `sectionWorkout` | #324F1C | #1C2B0F | 0.45 / 0.85 | Activity, workout detail, history, statistics, Add workout, strength stats and exercise detail |
+| hydration | `sectionHydration` | #03A6FF | #025B8C | 0.6 / 0.54 | Hydration, Hydration history |
+| caffeine | `sectionCaffeine` | #FFDB05 | #8C7803 | 0.85 / 0.37 | Caffeine |
+| alcohol | `sectionAlcohol` | #7E032E | #450219 | 0.45 / 0.85 | Alcohol |
 | sober | `sectionSober` | #B9FF85 | #668C49 | 0.85 / 0.34 | Sober |
-| cycle | `sectionCycle` | #FF226A | #8C133A | 0.17 / 0.70 | Cycle |
-| energy | `sectionEnergy` | #FF9605 | #8C5203 | 0.17 / 0.48 | Energy |
+| cycle | `sectionCycle` | #FF226A | #8C133A | 0.6 / 0.70 | Cycle |
+| energy | `sectionEnergy` | #FF9605 | #8C5203 | 0.6 / 0.48 | Energy |
 
-Shape (`VESSSectionGradient`, drawn in code, not the PNGs): one round radial blob centred at 58 % across and 38 % down the band, with fine static grain (a seeded noise tile of canvas-coloured specks at about 20 % in Light and 16 % in Dark, so it only raises contrast). Peak opacities keep `text` and `secondaryText` at 4.5:1 or more, and the screen's hero ring (its metric tint) at 3:1 or more (WCAG 1.4.11), on the blob's centre in both modes (table in `VESSSectionGradient.peakOpacity`); `accent` (4.24–4.43:1) and `tertiaryText` (about 3.7–4.0:1) are not safe on a section band in Light, so text there is `text` or `secondaryText`; in Light that makes most blobs a pale wash. Every other screen, Today and the tab roots included, gets the brand mesh in the top-band layout (`VESSBrandGradient(.screenTop)`), faded out the same way, at 18 % (Light) and 45 % (Dark) so `text`, `secondaryText` and `accent` keep 4.5:1 on coral and cyan; a recipe with a hero photo keeps the plain canvas (`.plain`). Welcome, All set, the paywall hero and sign-in keep their own brand placements. Ring, bar and chart colours do not change: section hues are never data colours.
+Shape (`VESSSectionGradient`, drawn in code, not the PNGs): one round radial blob centred at 58 % across and 38 % down the band, with fine static grain (a seeded noise tile of canvas-coloured specks at about 20 % in Light and 16 % in Dark, so it only raises contrast). Every other screen, Today and the tab roots included, gets the brand mesh in the top-band layout (`VESSBrandGradient(.screenTop)`), faded out the same way, at 40 % (Light) and 45 % (Dark); a recipe with a hero photo keeps the plain canvas (`.plain`). The product check sheet has the brand band too. Welcome, All set, the paywall hero and sign-in keep their own brand placements. Ring, bar and chart colours do not change off the band: section hues are never data colours.
+
+**Contrast on the band (Wave 10, 2027-01-01, Mark).** Dark keeps the Wave 9 rule: the highest peak α (capped at 0.85) at which `text` and `secondaryText` keep 4.5:1 and the hero ring 3:1 at the blob's centre. Light uses Mark's stronger values (table above) and keeps AA by changing what sits on the band, not by fading it. A screen marks its header and hero block with `vessOnBand()` (`VESSOnBand.swift`; the nav bar title has it built in). Inside it, in Light only: `secondaryText`, `tertiaryText` and `accent` draw as `text`; `warningText` and `statusOptimalText` take darker shades (`warningTextOnBand` #804B0E, `statusOptimalTextOnBand` #176440, 4.6:1 or more on coral and cyan at 40 %) so HURTS / HELPS keep their meaning; the alcohol day circles take `alcoholOnBand` #6B3851 (3.14:1 on the alcohol band, was 2.19); and `VESSScoreRing` takes its section's darker arc (`ringArc…`). Coach's message times use `text` in Light wherever they sit. The flag covers blocks, not pixel positions, so at accessibility sizes it moves down with its block. Grey text that scrolls up through the band later keeps its grey ink: accepted (Mark), so the grey hierarchy stays.
+
+Light, at the blob's centre: text / secondary / tertiary / accent; the depth from the screen top below which secondary / tertiary / accent pass 4.5:1 again (what decides which blocks are flagged); the metric hue and the Light arc against the band (3:1):
+
+| Section | α | Contrast at centre | Depth (pt) | Ring hue | Light arc |
+|---|---|---|---|---|---|
+| sleep | 0.45 | 7.43 / 2.60 / 2.22 / 2.39 | 322 / 380 / 350 | #4F52B8 2.64 | `ringArcSleep` #4648A2 3.15 |
+| heart | 0.45 | 7.78 / 2.72 / 2.33 / 2.51 | 319 / 378 / 347 | #B34A3C 2.25 | `ringArcHeart` #8F3B30 3.14 |
+| stress | 0.45 | 6.98 / 2.44 / 2.09 / 2.25 | 326 / 382 / 354 | #3574AA 1.89 | `ringArcStress` #265279 3.11 |
+| workout | 0.45 | 7.57 / 2.64 / 2.27 / 2.44 | 318 / 377 / 346 | #47884A 1.78 | `ringArcWorkout` #315E33 3.13 |
+| alcohol | 0.45 | 6.34 / 2.21 / 1.90 / 2.04 | 334 / 387 / 360 | no ring | |
+| steps | 0.6 | 9.30 / 3.25 / 2.79 / 2.99 | 298 / 365 / 330 | no ring | |
+| hydration | 0.6 | 9.59 / 3.35 / 2.87 / 3.09 | 294 / 364 / 328 | #3574AA 2.60 | `ringArcHydration` #2F6797 3.13 |
+| cycle | 0.6 | 7.20 / 2.52 / 2.16 / 2.32 | 332 / 386 / 359 | #A94E64 2.09 | `ringArcCycle` #803B4C 3.10 |
+| energy | 0.6 | 10.9 / 3.82 / 3.27 / 3.52 | 266 / 345 / 304 | #B5762A 2.24 | `ringArcEnergy` #946122 3.14 |
+| caffeine | 0.85 | 13.8 / 4.81 / 4.12 / 4.43 | 0 / 287 / 194 | #9E8228 2.78 | `ringArcCaffeine` #957A26 3.10 |
+| sober | 0.85 | 15.6 / 5.44 / 4.66 / 5.01 | 0 / 0 / 0 | #23965F 3.19 | the hue |
+| brand | 0.4 | coral 11.8 / 4.12 / 3.53 / 3.80; cyan 12.3 / 4.30 / 3.69 / 3.96 | 220 / 314 / 265 | | |
+
+The arc tokens keep the metric hue in Dark. Computed without grain (which only raises contrast); depths at the blob's column.
 
 ## 5. Colour roles
 
