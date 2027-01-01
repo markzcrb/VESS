@@ -50,6 +50,8 @@ struct PantryItemView: View {
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
                 }
+                // The name and where it's kept sit on the band's strong part.
+                .vessOnBand()
 
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
                     VESSSectionHeader(title: "Quantity")

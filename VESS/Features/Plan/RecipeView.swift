@@ -54,10 +54,13 @@ struct RecipeView: View {
                         }
                     }
                 }
+                // Without a photo the kicker and name sit on the band's strong part.
+                .vessOnBand()
                 .padding(.horizontal, VESSSpacing.screenInset)
 
                 VStack(alignment: .leading, spacing: VESSSpacing.lg) {
                     RecipeStats(minutes: recipe.minutes, extraTime: recipe.extraTime, nutrition: cooked.nutrition)
+                        .vessOnBand()
                     RecipeMacroKey(nutrition: cooked.nutrition, includesProtein: false)
                     RecipePriceSummary(ingredients: cooked.ingredients, missing: use.missing, baseServings: recipe.servings, servings: servings)
                     // The full label per serving: vitamins, minerals and more.
@@ -691,6 +694,8 @@ struct RecipeNutritionFactsView: View {
                     .foregroundStyle(VESSColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 NutritionFactsBasis(text: Text("Per serving, from the ingredients"))
+                    // Under the name, on the band's strong part.
+                    .vessOnBand()
                 NutritionFactsList(facts: nutrition)
             }
             .padding(.horizontal, VESSSpacing.screenInset)

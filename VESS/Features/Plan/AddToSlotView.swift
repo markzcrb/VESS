@@ -44,6 +44,8 @@ struct AddToSlotView: View {
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
+                        // Under the search and segments, still on the band.
+                        .vessOnBand()
                 } else {
                     VESSRowGroup {
                         ForEach(options, id: \.self) { candidate in

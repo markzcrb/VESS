@@ -74,6 +74,8 @@ struct PlannedMealView: View {
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
                 }
+                // Under the photo, still on the band's strong part.
+                .vessOnBand()
 
                 HStack(alignment: .firstTextBaseline, spacing: VESSSpacing.xs) {
                     Text(VESSFormat.calories(meal.nutrition.calories))

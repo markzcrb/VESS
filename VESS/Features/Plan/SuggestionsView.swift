@@ -36,6 +36,8 @@ struct SuggestionsView: View {
                         .foregroundStyle(VESSColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // The intro sits on the band's strong part.
+                .vessOnBand()
 
                 ForEach(Array(suggestions.enumerated()), id: \.offset) { index, suggestion in
                     VStack(alignment: .leading, spacing: VESSRowCard.headerBelow) {

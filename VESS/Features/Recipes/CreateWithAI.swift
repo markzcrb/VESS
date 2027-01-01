@@ -436,6 +436,8 @@ struct AIRecipeReviewView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
                     }
+                    // Without a photo the kicker and name sit on the band's strong part.
+                    .vessOnBand()
                     .padding(.horizontal, VESSSpacing.screenInset)
 
                     banner

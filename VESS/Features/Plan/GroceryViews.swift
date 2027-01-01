@@ -422,6 +422,8 @@ struct GroceryItemView: View {
                         .vessTextStyle(.bodyM)
                         .foregroundStyle(VESSColor.secondaryText)
                 }
+                // The name and what it's for sit on the band's strong part.
+                .vessOnBand()
 
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
                     VESSSectionHeader(title: "Quantity")
