@@ -344,7 +344,7 @@ struct VESSScoreRing: View {
     /// The metric hue, or its section's darker arc on the band (Light only;
     /// the arc tokens keep the hue in Dark).
     private var tint: Color {
-        guard isOnBand, let arc = band.ringArc else { return metric.tint }
+        guard isOnBand, let arc = band.ringArc(for: metric) else { return metric.tint }
         return arc
     }
 

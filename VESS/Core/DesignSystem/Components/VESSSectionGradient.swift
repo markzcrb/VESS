@@ -97,19 +97,20 @@ enum VESSSectionGradient {
     }
 
     /// A hero ring's arc on this band inside `vessOnBand()`: darker than
-    /// the metric hue in Light, the hue itself in Dark; `nil` keeps the
-    /// hue (no ring on the screen, or it already keeps 3:1).
-    var ringArc: Color? {
-        switch self {
-        case .sleep: VESSColor.ringArcSleep
-        case .heart: VESSColor.ringArcHeart
-        case .stress: VESSColor.ringArcStress
-        case .workout: VESSColor.ringArcWorkout
-        case .hydration: VESSColor.ringArcHydration
-        case .cycle: VESSColor.ringArcCycle
-        case .energy: VESSColor.ringArcEnergy
-        case .caffeine: VESSColor.ringArcCaffeine
-        case .brand, .plain, .steps, .alcohol, .sober: nil
+    /// the metric hue in Light, the hue itself in Dark. Only for the ring
+    /// the band was measured with (its section's metric); `nil` keeps the
+    /// hue (another metric, no ring on the screen, or it already keeps 3:1).
+    func ringArc(for metric: VESSMetricKind) -> Color? {
+        switch (self, metric) {
+        case (.sleep, .sleep): VESSColor.ringArcSleep
+        case (.heart, .heart): VESSColor.ringArcHeart
+        case (.stress, .water): VESSColor.ringArcStress
+        case (.workout, .activity): VESSColor.ringArcWorkout
+        case (.hydration, .water): VESSColor.ringArcHydration
+        case (.cycle, .cycle): VESSColor.ringArcCycle
+        case (.energy, .energy): VESSColor.ringArcEnergy
+        case (.caffeine, .carbs): VESSColor.ringArcCaffeine
+        default: nil
         }
     }
 
