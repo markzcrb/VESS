@@ -27,13 +27,13 @@
     "A workout lasts at least a minute." : {
 
     },
-    "About %@ kilocalories, an estimate, already counted in your daily burn" : {
-      "comment" : "VoiceOver: the workout summary's resting energy, such as About 64 kilocalories, an estimate, already counted in your daily burn."
+    "About %@ kilocalories, an estimate. Your body burns this at rest anyway." : {
+      "comment" : "VoiceOver: the workout summary's resting energy, such as About 64 kilocalories, an estimate. Your body burns this at rest anyway."
     },
     "Add warm-up sets" : {
 
     },
-    "Estimate, already counted in your daily burn" : {
+    "Estimate. Your body burns this at rest anyway." : {
       "comment" : "Workout summary › Energy, under Resting."
     },
     "Hours" : {
@@ -3273,7 +3273,7 @@
     "An estimate from your last ^[%lld cycle](inflect: true), which vary by more than a week, so it's less certain than usual. It can be off." : {
 
     },
-    "An estimate from your workout's length, a typical value for moderate strength training (MET %@), and your body weight. It's a general average, not a measurement. Resting is what your body would burn in that time anyway, from your age, height, weight and sex; it's already in your daily burn. Active is the rest." : {
+    "An estimate from your workout's length, a typical value for moderate strength training (MET %@), and your body weight. It's a general average, not a measurement. Resting is what your body would burn in that time anyway, from your age, height, weight and sex (or a midpoint if you haven't set it). Active is the rest. Workout energy doesn't change your daily energy target." : {
       "comment" : "Workout summary › How we count. The MET is a number such as 5.0."
     },
     "An estimate, not a medical measurement." : {

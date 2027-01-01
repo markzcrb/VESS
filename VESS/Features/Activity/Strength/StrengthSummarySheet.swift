@@ -279,8 +279,8 @@ private struct StrengthSummaryTile: View, Identifiable {
 
 // MARK: - Energy
 
-/// The "Energy" header over one card: Active, Resting ("already counted
-/// in your daily burn") and the workout total, each "≈" and an estimate,
+/// The "Energy" header over one card: Active, Resting ("Your body burns
+/// this at rest anyway") and the workout total, each "≈" and an estimate,
 /// from the same estimate as Activity; "How we count" under it. Without
 /// a split (no age or height, under 18), only the workout total, with a
 /// note when the profile lacks age or height. Only
@@ -298,8 +298,8 @@ private struct StrengthSummaryEnergySection: View {
                 VStack(alignment: .leading, spacing: VESSSpacing.md) {
                     if let resting = split.resting {
                         row(title: "Active", note: Text("Estimate"), kilocalories: split.active, id: "active")
-                        row(title: "Resting", note: Text("Estimate, already counted in your daily burn"),
-                            kilocalories: resting, id: "resting", alreadyCounted: true)
+                        row(title: "Resting", note: Text("Estimate. Your body burns this at rest anyway."),
+                            kilocalories: resting, id: "resting", isResting: true)
                         VESSHairline()
                         row(title: "Workout total", note: nil, kilocalories: split.total, id: "total")
                     } else {
@@ -324,9 +324,9 @@ private struct StrengthSummaryEnergySection: View {
 
     /// "Active" on the left and "≈ 326 kcal" on the right (stacked when
     /// they don't fit), its note under them; one VoiceOver element.
-    /// `alreadyCounted`: VoiceOver also says it's in the daily burn, as the note does.
+    /// `isResting`: VoiceOver also says it's burnt at rest anyway, as the note does.
     private func row(title: LocalizedStringResource, note: Text?, kilocalories: Double, id: String,
-                     alreadyCounted: Bool = false) -> some View {
+                     isResting: Bool = false) -> some View {
         let value = VESSFormat.calories(kilocalories)
         return VStack(alignment: .leading, spacing: VESSSpacing.xxs) {
             ViewThatFits(in: .horizontal) {
@@ -349,9 +349,9 @@ private struct StrengthSummaryEnergySection: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title))
-        .accessibilityValue(alreadyCounted
-            ? Text("About \(value) kilocalories, an estimate, already counted in your daily burn",
-                   comment: "VoiceOver: the workout summary's resting energy, such as About 64 kilocalories, an estimate, already counted in your daily burn.")
+        .accessibilityValue(isResting
+            ? Text("About \(value) kilocalories, an estimate. Your body burns this at rest anyway.",
+                   comment: "VoiceOver: the workout summary's resting energy, such as About 64 kilocalories, an estimate. Your body burns this at rest anyway.")
             : Text("About \(value) kilocalories, an estimate",
                    comment: "VoiceOver: the workout summary's energy estimate, such as About 310 kilocalories, an estimate."))
         .accessibilityIdentifier("strength.summary.energy.\(id)")
@@ -380,7 +380,7 @@ private struct StrengthSummaryInfoSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                Text("An estimate from your workout's length, a typical value for moderate strength training (MET \(met)), and your body weight. It's a general average, not a measurement. Resting is what your body would burn in that time anyway, from your age, height, weight and sex; it's already in your daily burn. Active is the rest.",
+                Text("An estimate from your workout's length, a typical value for moderate strength training (MET \(met)), and your body weight. It's a general average, not a measurement. Resting is what your body would burn in that time anyway, from your age, height, weight and sex (or a midpoint if you haven't set it). Active is the rest. Workout energy doesn't change your daily energy target.",
                      comment: "Workout summary › How we count. The MET is a number such as 5.0.")
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.text)
