@@ -131,6 +131,9 @@ struct StrengthSessionView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            #if DEBUG
+            .defaultScrollAnchor(StrengthDemo.sessionScrollAnchor, for: .initialOffset)
+            #endif
             // Undo for a deleted set or exercise, on this sheet.
             .vessFoodUndoToast()
             .vessSwipeActionsGroup()

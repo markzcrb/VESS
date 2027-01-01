@@ -1,6 +1,7 @@
 #if DEBUG
 import Foundation
 import OSLog
+import SwiftUI
 
 /// `-strengthDemo` (DEBUG only, with an in-memory store such as
 /// `-uiTesting -seedSampleData`): W01 as in Figma (274:7160). Two finished
@@ -14,6 +15,17 @@ import OSLog
 /// set not done, 1:12 left of a 2:00 rest after bench set 2.
 enum StrengthDemo {
     static var opensRest: Bool { ProcessInfo.processInfo.arguments.contains("-strengthRestDemo") }
+    /// `-strengthWarmUpDemo` with `-strengthDemo`: an overhead press first,
+    /// its sets not started, so W01 shows the muscle map and the warm-up card.
+    static var showsWarmUp: Bool { ProcessInfo.processInfo.arguments.contains("-strengthWarmUpDemo") }
+
+    /// `-strengthSessionScroll <0…1>`: W01 opens scrolled to that anchor.
+    static var sessionScrollAnchor: UnitPoint? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-strengthSessionScroll"), index + 1 < arguments.count,
+              let y = Double(arguments[index + 1]) else { return nil }
+        return UnitPoint(x: 0.5, y: y)
+    }
     /// `-strengthRestEnding` with `-strengthRestDemo`: 0:07 left, W02 in
     /// its last 10 s (pulse and ticks), for captures.
     static var restIsEnding: Bool { ProcessInfo.processInfo.arguments.contains("-strengthRestEnding") }
@@ -29,6 +41,10 @@ enum StrengthDemo {
     /// `-strengthSummaryDemo`: the workout summary over the app, for
     /// captures: "Upper body", 52 min, bench press a new best.
     static var opensSummary: Bool { ProcessInfo.processInfo.arguments.contains("-strengthSummaryDemo") }
+
+    /// `-strengthTimeEditDemo` with `-strengthSummaryDemo`: the summary opens
+    /// its Start sheet at 10 minutes ago, so the sheet shows its message.
+    static var editsTime: Bool { ProcessInfo.processInfo.arguments.contains("-strengthTimeEditDemo") }
 
     static func summary(now: Date) -> WorkoutSummary {
         WorkoutSummary(sessionId: UUID(), title: "Upper body", date: now.addingTimeInterval(-52 * 60), duration: 52 * 60,
@@ -193,6 +209,9 @@ enum StrengthDemo {
             ])
             var open = WorkoutSession(title: "Upper body", start: now.addingTimeInterval(-(32 * 60 + 15)),
                                       exercises: [benchExercise, pullUpExercise])
+            if showsWarmUp, let press = ExerciseLibrary.exercise(id: "overhead-press") {
+                open.exercises.insert(WorkoutExercise(exercise: press, sets: (0..<3).map { SetEntry(index: $0, weightKg: 42.5, reps: 8) }), at: 0)
+            }
             if opensRest {
                 open.rest = RestTimer(exerciseID: benchExercise.id, setID: benchSet.id,
                                       startedAt: now.addingTimeInterval(restIsEnding ? -113 : -48), seconds: 120)
