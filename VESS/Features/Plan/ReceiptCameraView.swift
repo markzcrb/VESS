@@ -296,6 +296,8 @@ struct ReceiptCameraView: View {
                 .vessTextStyle(.bodyM)
                 .foregroundStyle(VESSColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
+                // Right under the title (higher still at accessibility sizes), on the band.
+                .vessOnBand()
                 .accessibilityIdentifier("receiptCamera.noAccess")
             if state == .denied, !isRestricted {
                 Button("Open Settings", action: openSettings)
