@@ -380,8 +380,8 @@ private struct StrengthSummaryInfoSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                Text("An estimate from your workout's length, a typical value for moderate strength training (MET \(met)), and your body weight. It's a general average, not a measurement. Resting is what your body would burn in that time anyway, from your age, height, weight and sex (or a midpoint if you haven't set it). Active is the rest. Workout energy doesn't change your daily energy target.",
-                     comment: "Workout summary › How we count. The MET is a number such as 5.0.")
+                Text("An estimate from your workout's length, a typical value for resistance training with rests between sets (MET \(met)), and your body weight. It's a general average, not a measurement. Resting is what your body would burn in that time anyway, from your age, height, weight and sex (or a midpoint if you haven't set it). Active is the rest. Workout energy doesn't change your daily energy target.",
+                     comment: "Workout summary › How we count. The MET is a number such as 3.5.")
                     .vessTextStyle(.bodyM)
                     .foregroundStyle(VESSColor.text)
                     .fixedSize(horizontal: false, vertical: true)
@@ -402,7 +402,7 @@ private struct StrengthSummaryInfoSheet: View {
 
     /// "5.0": the MET the estimate uses, from the same rule.
     private var met: String {
-        VESSFormat.number(WorkoutEnergy.met(for: .strength, effort: StrengthActivity.assumedEffort), fractionLength: 1...1)
+        VESSFormat.number(StrengthActivity.met, fractionLength: 1...1)
     }
 }
 

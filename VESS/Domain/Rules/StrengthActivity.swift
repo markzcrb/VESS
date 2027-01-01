@@ -48,9 +48,12 @@ nonisolated enum StrengthActivity {
         }
     }
 
-    /// Sessions record no effort, so the energy estimate uses moderate:
-    /// the middle MET for strength (5.0), neither flattering nor harsh.
-    static let assumedEffort: WorkoutEffort = .moderate
+    /// A logged session's MET: 3.5, Compendium of Physical Activities 02054
+    /// ("resistance training, multiple exercises, 8–15 reps at varied
+    /// resistance"; Wave 11, Mark). Sessions record no effort and include
+    /// rests between sets. Entered strength workouts keep their own
+    /// easy / moderate / hard values (`WorkoutEnergy.met`).
+    static let met = 3.5
 
     /// The most one session counts for in Activity: 4 hours.
     static let maxMinutes = 240
@@ -66,10 +69,10 @@ nonisolated enum StrengthActivity {
     }
 
     /// The energy estimate Activity shows for a session: strength at
-    /// `assumedEffort` for its (capped) minutes. `nil` without a body weight.
+    /// `met` for its (capped) minutes. `nil` without a body weight.
     static func estimatedKilocalories(duration: TimeInterval, weightKilograms: Double?) -> Double? {
         weightKilograms.flatMap {
-            WorkoutEnergy.estimate(type: .strength, effort: assumedEffort, minutes: minutes(duration: duration), weightKilograms: $0)
+            WorkoutEnergy.estimate(met: met, minutes: minutes(duration: duration), weightKilograms: $0)
         }
     }
 

@@ -29,7 +29,12 @@ nonisolated enum WorkoutEnergy {
     /// Kilocalories, rounded to whole numbers; `nil` without a usable weight
     /// or duration.
     static func estimate(type: WorkoutType, effort: WorkoutEffort, minutes: Int, weightKilograms: Double) -> Double? {
+        estimate(met: met(for: type, effort: effort), minutes: minutes, weightKilograms: weightKilograms)
+    }
+
+    /// The same formula for a given MET (a logged strength session's own).
+    static func estimate(met: Double, minutes: Int, weightKilograms: Double) -> Double? {
         guard minutes > 0, weightKilograms > 0 else { return nil }
-        return (met(for: type, effort: effort) * weightKilograms * Double(minutes) / 60).rounded()
+        return (met * weightKilograms * Double(minutes) / 60).rounded()
     }
 }

@@ -18,20 +18,20 @@ struct StrengthEnergySplitTests {
 
     @Test("Total is Activity's estimate; resting is resting energy for the minutes; active the rest")
     func split() throws {
-        // MET 5.0 × 80 kg × 1 h = 400; resting 1 780 kcal/day × 60/1 440 ≈ 74.2.
+        // MET 3.5 × 80 kg × 1 h = 280; resting 1 780 kcal/day × 60/1 440 ≈ 74.2.
         let split = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: 30), now: now, calendar: calendar))
         #expect(split.total == StrengthActivity.estimatedKilocalories(duration: 3_600, weightKilograms: 80))
-        #expect(split.total == 400)
+        #expect(split.total == 280)
         let resting = try #require(split.resting)
         #expect(abs(resting - 1_780.0 / 24) < 0.01)
-        #expect(abs(split.active - (400 - 1_780.0 / 24)) < 0.01)
+        #expect(abs(split.active - (280 - 1_780.0 / 24)) < 0.01)
     }
 
     @Test("Without an age or a height there's no resting part, and the summary says why")
     func missingProfile() throws {
         let noAge = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: nil), now: now, calendar: calendar))
         #expect(noAge.resting == nil && noAge.missesProfile)
-        #expect(noAge.total == 400)
+        #expect(noAge.total == 280)
         let noHeight = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: 30, height: 0), now: now,
                                                                  calendar: calendar))
         #expect(noHeight.resting == nil && noHeight.missesProfile)
@@ -57,14 +57,14 @@ struct StrengthEnergySplitTests {
     @Test("A session counts at most 240 minutes, in both parts")
     func cap() throws {
         let split = try #require(StrengthActivity.energySplit(duration: 6 * 3_600, profile: profile(age: 30), now: now, calendar: calendar))
-        #expect(split.total == 5.0 * 80 * 4)
+        #expect(split.total == 3.5 * 80 * 4)
         #expect(abs((split.resting ?? 0) - 1_780.0 / 6) < 0.01)
     }
 
     @Test("Resting never exceeds the total, so active stays at zero or more")
     func restingClamp() throws {
         // An extreme profile (10 kg, 250 cm): resting 1 577.5 kcal a day,
-        // 1.10 a minute, above the MET total's 0.83.
+        // 1.10 a minute, above the MET total's 0.58.
         let split = try #require(StrengthActivity.energySplit(duration: 3_600, profile: profile(age: 18, weight: 10, height: 250),
                                                               now: now, calendar: calendar))
         #expect(split.resting == split.total)
