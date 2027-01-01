@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// A bar docked above the bottom edge, such as W01's workout clock and rest
-/// timer. Liquid Glass on a solid backing on iOS 26, solid before it and
-/// with Reduce Transparency. One of the approved glass controls (CLAUDE.md
-/// rule 4): use it for one live control per screen.
+/// timer: a glass edge on a solid backing on iOS 26, solid with a hairline
+/// before it and with Reduce Transparency (W01's dock,
+/// Redesign/docs/design-overhaul/01-language.md). Use it for one live
+/// control per screen.
 ///
 ///     .safeAreaInset(edge: .bottom, spacing: 0) {
 ///         VESSDockedBar { … }
