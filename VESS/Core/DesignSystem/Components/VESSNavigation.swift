@@ -210,29 +210,22 @@ extension View {
     /// centred title (You at rest) while `navigationTitle` still names the
     /// screen for back buttons.
     func vessDetailTitle(_ title: LocalizedStringResource, subtitle: Text? = nil, showsTitle: Bool = true) -> some View {
+        modifier(VESSDetailTitle(title: title, subtitle: subtitle, showsTitle: showsTitle))
+    }
+
+    fileprivate func detailTitleBar(_ title: LocalizedStringResource, subtitle: Text?, showsTitle: Bool,
+                                band: VESSSectionGradient?) -> some View {
         navigationBarTitleDisplayMode(.inline)
             .navigationTitle(Text(title))
             // Content scrolling under the bar gets a solid edge, never a ghost.
             .vessScrollEdgeEffect(.hard, for: .top)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    VStack(spacing: 2) {
-                        Text(title)
-                            .vessTextStyle(.labelCaps)
-                            .foregroundStyle(VESSColor.text)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        subtitle?
-                            .vessTextStyle(.caption)
-                            .foregroundStyle(VESSColor.secondaryText)
-                            .lineLimit(1)
-                    }
+                    VESSDetailTitleLabel(title: title, subtitle: subtitle, band: band)
                     // Like system nav titles: it stops growing, so the bar's
                     // buttons never squeeze it away; long-press shows it large.
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .fixedSize(horizontal: true, vertical: false)
-                    // The bar sits on the band's strong part.
-                    .vessOnBand()
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                     .modifier(TitleLargeContentViewer(title: title, isEnabled: showsTitle))
@@ -339,6 +332,57 @@ extension EnvironmentValues {
     @Entry var vessPush: VESSPushAction?
 }
 
+/// The band `vessScreenBackground` draws under this view, passed up, so a
+/// toolbar declared outside it can still know it.
+struct VESSScreenBandPreference: PreferenceKey {
+    static let defaultValue: VESSSectionGradient? = nil
+    static func reduce(value: inout VESSSectionGradient?, nextValue: () -> VESSSectionGradient?) {
+        value = value ?? nextValue()
+    }
+}
+
+/// `vessDetailTitle`, with the band read from below (the preference).
+private struct VESSDetailTitle: ViewModifier {
+    let title: LocalizedStringResource
+    let subtitle: Text?
+    let showsTitle: Bool
+    @State private var band: VESSSectionGradient?
+
+    func body(content: Content) -> some View {
+        content
+            .detailTitleBar(title, subtitle: subtitle, showsTitle: showsTitle, band: band)
+            .onPreferenceChange(VESSScreenBandPreference.self) { band = $0 }
+    }
+}
+
+/// The centred title and caption. The bar sits on the band's strong part,
+/// so in Light on a band the caption is `text`, as in `vessOnBand()`;
+/// chosen here because the toolbar's UIKit host doesn't pass the on-band
+/// trait to its colours. The band comes from below (the preference) or,
+/// with the background applied outside the title, from the environment.
+private struct VESSDetailTitleLabel: View {
+    let title: LocalizedStringResource
+    let subtitle: Text?
+    let band: VESSSectionGradient?
+    @Environment(\.vessScreenBand) private var outerBand
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let isOnBand = (band ?? outerBand) != .plain && colorScheme == .light
+        VStack(spacing: 2) {
+            Text(title)
+                .vessTextStyle(.labelCaps)
+                .foregroundStyle(VESSColor.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            subtitle?
+                .vessTextStyle(.caption)
+                .foregroundStyle(isOnBand ? VESSColor.text : VESSColor.secondaryText)
+                .lineLimit(1)
+        }
+    }
+}
+
 /// Long-press shows the nav title large, only while the title is shown.
 private struct TitleLargeContentViewer: ViewModifier {
     let title: LocalizedStringResource
@@ -361,7 +405,11 @@ private struct VESSScreenBackground: ViewModifier {
     func body(content: Content) -> some View {
         // What `vessOnBand()` blocks and hero rings read: no band in the
         // Add sheet, which has one plain canvas.
-        screen(content).environment(\.vessScreenBand, inAddSheet ? .plain : gradient)
+        screen(content)
+            .environment(\.vessScreenBand, inAddSheet ? .plain : gradient)
+            // Up to `vessDetailTitle` too, whichever modifier comes first:
+            // its toolbar doesn't see an environment set inside it.
+            .preference(key: VESSScreenBandPreference.self, value: inAddSheet ? .plain : gradient)
     }
 
     @ViewBuilder
